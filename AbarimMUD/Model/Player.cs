@@ -14,10 +14,13 @@ public sealed class Player
 
 	public void Validate()
 	{
-		if (string.IsNullOrWhiteSpace(Name))
+		Name = NameRules.Normalize(Name);
+		AccountName = NameRules.Normalize(AccountName);
+
+		if (Name.Length == 0)
 			throw new GameDataException("Player name must not be empty.");
 
-		if (string.IsNullOrWhiteSpace(AccountName))
+		if (AccountName.Length == 0)
 			throw new GameDataException($"Player '{Name}' must link to an account.");
 
 		if (!Enum.IsDefined(this.Role))

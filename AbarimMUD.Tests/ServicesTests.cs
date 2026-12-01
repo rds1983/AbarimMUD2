@@ -62,6 +62,36 @@ public sealed class ServicesTests : IDisposable
 		Assert.Throws<GameActionException>(() => _accounts.Register("HERO", "other"));
 	}
 
+	[Theory]
+	[InlineData("hero")]
+	[InlineData("HERO")]
+	[InlineData("Hero")]
+	[InlineData("  hero  ")]
+	public void Register_RejectsDuplicateAccountCaseInsensitiveAndTrimmed(string duplicate)
+	{
+		_accounts.Register("hero", "secret");
+
+		Assert.Throws<GameActionException>(() => _accounts.Register(duplicate, "other"));
+	}
+
+	[Fact]
+	public void Register_StoresTrimmedName()
+	{
+		var account = _accounts.Register("  hero  ", "secret");
+
+		Assert.Equal("hero", account.Name);
+	}
+
+	[Fact]
+	public void CreatePlayer_RejectsDuplicatePlayerCaseInsensitiveAndTrimmed()
+	{
+		var account = _accounts.Register("hero", "secret");
+		_players.CreatePlayer(account, "Aragorn");
+
+		foreach (var duplicate in new[] { "aragorn", "ARAGORN", "  Aragorn  " })
+			Assert.Throws<GameActionException>(() => _players.CreatePlayer(account, duplicate));
+	}
+
 	[Fact]
 	public void Register_RejectsInvalidName()
 	{

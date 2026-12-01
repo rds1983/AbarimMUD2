@@ -132,4 +132,62 @@ public class GameLoaderTests : IDisposable
 
 		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
 	}
+
+	[Fact]
+	public void Load_ThrowsOnDuplicateAccountNameWithDifferentCase()
+	{
+		WriteAccountAtPath(Path.Combine("a", "account1"), "Account");
+		WriteAccountAtPath(Path.Combine("a", "account2"), "ACCOUNT");
+
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_ThrowsOnDuplicatePlayerNameWithDifferentCase()
+	{
+		WritePlayerWithRawName("account", "One", "Hero", Role.Player);
+		WritePlayerWithRawName("account", "Two", "HERO", Role.Player);
+
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_NormalizesPaddedPlayerNames()
+	{
+		WritePlayerWithRawName("account", "Padded", "  Padded  ", Role.Player);
+
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.True(game.TryGetPlayer("padded", out var player));
+		Assert.Equal("Padded", player!.Name);
+	}
+
+	private void WriteAccountAtPath(string relativePath, string storedName)
+	{
+		var account = new Account { Name = "placeholder" };
+		account.SetPassword("secret");
+
+		var json = GameDataSerializer.SerializeAccount(account)
+			.Replace("\"placeholder\"", $"\"{storedName}\"");
+
+		var path = Path.Combine(
+			AccountPaths.GetAccountsRoot(_dataDirectory),
+			relativePath,
+			AccountPaths.AccountFileName);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, json);
+	}
+
+	private void WritePlayerWithRawName(
+		string accountName,
+		string directoryName,
+		string storedName,
+		Role role)
+	{
+		var json = $$"""{ "name": "{{storedName}}", "role": "{{role.ToString().ToLowerInvariant()}}" }""";
+
+		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, accountName, directoryName);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, json);
+	}
 }

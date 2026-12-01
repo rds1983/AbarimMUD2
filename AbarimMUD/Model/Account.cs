@@ -14,7 +14,8 @@ public sealed class Account
 
 	public void Validate()
 	{
-		if (string.IsNullOrWhiteSpace(Name))
+		Name = NameRules.Normalize(Name);
+		if (Name.Length == 0)
 			throw new GameDataException("Account name must not be empty.");
 
 		if (!PasswordHasher.IsValid(PasswordHash))
