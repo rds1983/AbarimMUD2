@@ -16,7 +16,13 @@ public static class AreaMapConverter
 	/// <summary>Text color applied to the area's spawn room.</summary>
 	public static readonly Color SpawnRoomColor = Color.SeaGreen;
 
-	public static MMBArea ToMapArea(Area area, int spawnRoomId)
+	/// <summary>Text color applied to mobile spawns inside rooms.</summary>
+	public static readonly Color SpawnColor = Color.DarkRed;
+
+	public static MMBArea ToMapArea(
+		Area area,
+		int spawnRoomId,
+		IReadOnlyDictionary<string, Mobile>? mobiles = null)
 	{
 		ArgumentNullException.ThrowIfNull(area);
 
@@ -40,6 +46,18 @@ public static class AreaMapConverter
 				var mapDirection = ToMapDirection(direction);
 				mapRoom.Connections[mapDirection] =
 					new MMBRoomConnection(mapDirection, targetRoomId);
+			}
+
+			if (room.MobileSpawns.Count > 0)
+			{
+				mapRoom.Contents = new List<MMBRoomContentRecord>();
+				foreach (var mobileId in room.MobileSpawns)
+				{
+					var label = mobiles is not null && mobiles.TryGetValue(mobileId, out var mobile)
+						? mobile.ShortName
+						: mobileId;
+					mapRoom.Contents.Add(new MMBRoomContentRecord(label, SpawnColor));
+				}
 			}
 
 			result.Add(mapRoom);

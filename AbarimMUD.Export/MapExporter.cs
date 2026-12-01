@@ -30,12 +30,14 @@ public sealed class MapExporter
 	{
 		var world = new WorldLoader(_dataDirectory).Load();
 		var settings = new GameLoader(_dataDirectory).LoadSettings();
+		var mobiles = new MobileLoader(_dataDirectory).Load()
+			.ToDictionary(m => m.Id, m => m, StringComparer.OrdinalIgnoreCase);
 		Directory.CreateDirectory(MapsDirectory);
 
 		var written = new List<string>();
 		foreach (var area in world.Areas)
 		{
-			var path = ExportArea(area, settings.StartingRoomId);
+			var path = ExportArea(area, settings.StartingRoomId, mobiles);
 			if (path is not null)
 				written.Add(path);
 		}
@@ -43,11 +45,14 @@ public sealed class MapExporter
 		return written;
 	}
 
-	private string? ExportArea(Area area, int spawnRoomId)
+	private string? ExportArea(
+		Area area,
+		int spawnRoomId,
+		IReadOnlyDictionary<string, Mobile> mobiles)
 	{
 		_log($"Building map for area '{area.Name}' ({area.Rooms.Count} rooms)...");
 
-		var mapArea = AreaMapConverter.ToMapArea(area, spawnRoomId);
+		var mapArea = AreaMapConverter.ToMapArea(area, spawnRoomId, mobiles);
 		var project = new MMBProject(mapArea, new BuildOptions());
 		var result = MapBuilder.MultiRun(project, _log);
 

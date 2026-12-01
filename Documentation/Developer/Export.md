@@ -50,6 +50,7 @@ The exporter colors rooms so important places stand out:
 | --- | --- |
 | Spawn room (`startingRoomId` from `Settings.json`) | Green frame |
 | Rooms with `"isSpecial": true` | Gold text |
+| Mobile spawns | Listed inside the room in dark red, by short name |
 
 The spawn room uses `Settings.local.json` if present, matching the engine's behavior.
 `isSpecial` is a per-room flag in the area JSON; mark guilds, shops, taverns and other
