@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Instructions for AI agents and contributors working on AbarimMUD.
+
+## Project
+
+AbarimMUD is an Action RPG MUD engine written in C# on .NET 10. All game data —
+areas, mobiles, items, player data, configuration, and everything else — is stored as
+JSON under `Data/`. Logging uses NLog. Tests use xUnit.
+
+## Technology stack
+
+- C# / .NET 10 (`net10.0`)
+- NLog for logging
+- xUnit for unit tests
+- System.Text.Json (preferred) for JSON serialization
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `Data/` | JSON game data: areas, mobiles, items, player data, configuration, etc. |
+| `Documentation/Player/` | End-user documentation for players |
+| `Documentation/Admin/` | MUD administration documentation |
+| `Documentation/Developer/` | Developer and architecture documentation |
+| `AbarimMUD/` | Engine source code plus `AbarimMUD.csproj` |
+| `AbarimMUD.Tests/` | xUnit test project |
+| `AbarimMUD.slnx` | Solution file for the whole repository |
+| `README.md` | Short overview only |
+
+## Commands
+
+```sh
+dotnet build AbarimMUD.slnx      # build everything
+dotnet test AbarimMUD.slnx       # run unit tests
+dotnet run --project AbarimMUD   # run the engine
+```
+
+## Guidelines
+
+- **Keep `README.md` brief.** Substantive documentation belongs in `Documentation/`,
+  split by audience (Player, Admin, Developer). Do not expand the README into a manual.
+- **Game data is JSON, always.** Do not hardcode areas, mobiles, items, player data,
+  configuration, or other game content in C#. Read and write it through the JSON data
+  layer under `Data/`.
+- **New game content goes in `Data/`** as JSON, following the existing file shapes and
+  naming conventions in that tree.
+- **Every behavior change gets tests.** Add or update xUnit tests in `AbarimMUD.Tests/`.
+- **Use NLog for logging.** No `Console.WriteLine` debugging left behind.
+- **Keep README and docs in sync** with any structural changes.
+- **Follow the existing code style** — nullable reference types enabled, async APIs
+  suffixed with `Async`, one public type per file, standard .NET naming conventions.
+
+## Before finishing a task
+
+1. `dotnet build AbarimMUD.slnx` succeeds.
+2. `dotnet test AbarimMUD.slnx` passes.
+3. Any JSON added under `Data/` is valid and consistent with existing data files.
+4. Documentation updated when behavior, data formats, or structure change.

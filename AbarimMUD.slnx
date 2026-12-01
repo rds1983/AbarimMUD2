@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AbarimMUD.Tests/AbarimMUD.Tests.csproj" />
+  <Project Path="AbarimMUD/AbarimMUD.csproj" />
+</Solution>
