@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Data;
@@ -18,29 +19,48 @@ public static class GameDataSerializer
             WriteIndented = true,
         };
 
+        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+
         return options;
     }
 
-    public static Area DeserializeArea(string json)
+    public static Area DeserializeArea(string json) => Deserialize<Area>(json, "Area");
+
+    public static string SerializeArea(Area area) => Serialize(area);
+
+    public static GameSettings DeserializeSettings(string json) =>
+        Deserialize<GameSettings>(json, "Settings");
+
+    public static string SerializeSettings(GameSettings settings) => Serialize(settings);
+
+    public static Account DeserializeAccount(string json) => Deserialize<Account>(json, "Account");
+
+    public static string SerializeAccount(Account account) => Serialize(account);
+
+    public static Player DeserializePlayer(string json) => Deserialize<Player>(json, "Player");
+
+    public static string SerializePlayer(Player player) => Serialize(player);
+
+    private static T Deserialize<T>(string json, string label)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
 
-        Area? area;
+        T? value;
         try
         {
-            area = JsonSerializer.Deserialize<Area>(json, Options);
+            value = JsonSerializer.Deserialize<T>(json, Options);
         }
         catch (JsonException ex)
         {
-            throw new GameDataException($"Area JSON is invalid: {ex.Message}", ex);
+            throw new GameDataException($"{label} JSON is invalid: {ex.Message}", ex);
         }
 
-        return area ?? throw new GameDataException("Area JSON was empty.");
+        return value ?? throw new GameDataException($"{label} JSON was empty.");
     }
 
-    public static string SerializeArea(Area area)
+    private static string Serialize<T>(T value)
     {
-        ArgumentNullException.ThrowIfNull(area);
-        return JsonSerializer.Serialize(area, Options);
+        ArgumentNullException.ThrowIfNull(value);
+        return JsonSerializer.Serialize(value, Options);
     }
 }

@@ -8,6 +8,10 @@ it is read from these files at startup.
 | Path | Contents |
 | --- | --- |
 | `Data/Areas/*.json` | One file per area, including its rooms |
+| `Data/Settings.json` | Global game settings |
+| `Data/Accounts/<letter>/<account>/account.json` | One account |
+| `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
+| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player log files |
 
 Each `*.json` file in `Data/Areas/` is loaded as a single area. File names are free-form;
 use lower `kebab-case` (for example `starting-area.json`).
@@ -74,3 +78,86 @@ example:
 - `repopPeriodMinutes` is not positive;
 - an exit names an unknown direction, repeats a direction, or points at a room that
   does not exist.
+
+## Game settings
+
+`Data/Settings.json` holds global settings.
+
+```json
+{ "startingRoomId": 1 }
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
+
+## Accounts
+
+Each account lives in its own directory, bucketed by the first letter of its name:
+
+```
+Data/Accounts/a/admin/account.json
+```
+
+An account is an authentication identity; one account can own several players.
+
+```json
+{
+  "name": "admin",
+  "passwordHash": "pbkdf2-sha256$100000$...$..."
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | string | Unique account name (case-insensitive). |
+| `passwordHash` | string | PBKDF2 hash of the password, see below. |
+
+Passwords are never stored in plaintext. The hash format is
+`pbkdf2-sha256$<iterations>$<base64 salt>$<base64 hash>`. Produce one with
+`Account.SetPassword` (or `PasswordHasher.Hash`) and verify with
+`Account.VerifyPassword`. Hand-editing a hash is error-prone; prefer a tool or a
+short helper that calls `Account.SetPassword` and serializes the result.
+
+## Players
+
+Each player lives in a directory named after the player, nested under its owning
+account:
+
+```
+Data/Accounts/a/admin/hero/player.json
+Data/Accounts/a/admin/hero/logs/
+```
+
+```json
+{
+  "name": "Hero",
+  "role": "owner"
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | string | Unique player name (case-insensitive). |
+| `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
+
+The directory path is the source of truth for ownership: a player belongs to the
+account whose directory contains it, and `account.json` next to it defines that
+account. The owning account name is therefore not stored in `player.json`. Player
+log files are written to the `logs/` directory beside `player.json`.
+
+Paths are managed by `AccountPaths`, which buckets accounts by the lowercased first
+letter of the account name and lowercases account and player directory names.
+
+Roles, in increasing order of privilege:
+
+| Role | Purpose |
+| --- | --- |
+| `player` | Regular player. |
+| `builder` | Can create and edit areas, rooms and other content. |
+| `admin` | Administrative powers. |
+| `owner` | Full control of the game. |
+
+Role values are case-insensitive when loaded and written in lowercase. Enums are
+serialized as strings throughout the data files.
+

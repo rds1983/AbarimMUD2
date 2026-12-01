@@ -10,11 +10,17 @@ try
     var dataDirectory = LocateDataDirectory();
     logger.Info("Loading game data from {DataDirectory}", dataDirectory);
 
-    var world = new WorldLoader(dataDirectory).Load();
+    var game = new GameLoader(dataDirectory).Load();
     logger.Info(
-        "Loaded {AreaCount} area(s) and {RoomCount} room(s).",
-        world.Areas.Count,
-        world.Rooms.Count);
+        "Loaded {AreaCount} area(s), {RoomCount} room(s), {AccountCount} account(s) and {PlayerCount} player(s).",
+        game.World.Areas.Count,
+        game.World.Rooms.Count,
+        game.Accounts.Count,
+        game.Players.Count);
+    logger.Info(
+        "Players start in room {RoomId} ('{RoomName}').",
+        game.Settings.StartingRoomId,
+        game.GetStartingRoom().Name);
 }
 catch (GameDataException ex)
 {
