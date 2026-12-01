@@ -5,27 +5,27 @@ namespace AbarimMUD.Tests;
 
 public class GameLoaderTests : IDisposable
 {
-    private readonly string _dataDirectory =
-        Path.Combine(Path.GetTempPath(), "abarim-game-tests-" + Guid.NewGuid().ToString("N"));
+	private readonly string _dataDirectory =
+		Path.Combine(Path.GetTempPath(), "abarim-game-tests-" + Guid.NewGuid().ToString("N"));
 
-    public GameLoaderTests()
-    {
-        Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
-        WriteArea();
-        WriteSettings();
-        WriteAccount("account", "secret");
-        WritePlayer("account", "Hero", Role.Owner);
-    }
+	public GameLoaderTests()
+	{
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
+		WriteArea();
+		WriteSettings();
+		WriteAccount("account", "secret");
+		WritePlayer("account", "Hero", Role.Owner);
+	}
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dataDirectory))
-            Directory.Delete(_dataDirectory, recursive: true);
-    }
+	public void Dispose()
+	{
+		if (Directory.Exists(_dataDirectory))
+			Directory.Delete(_dataDirectory, recursive: true);
+	}
 
-    private void WriteArea() => File.WriteAllText(
-        Path.Combine(_dataDirectory, "Areas", "area.json"),
-        """
+	private void WriteArea() => File.WriteAllText(
+		Path.Combine(_dataDirectory, "Areas", "area.json"),
+		"""
         {
           "name": "Area",
           "description": "Desc",
@@ -37,99 +37,99 @@ public class GameLoaderTests : IDisposable
         }
         """);
 
-    private void WriteSettings() =>
-        File.WriteAllText(
-            Path.Combine(_dataDirectory, "Settings.json"),
-            """{ "startingRoomId": 1 }""");
+	private void WriteSettings() =>
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "Settings.json"),
+			"""{ "startingRoomId": 1 }""");
 
-    private void WriteAccount(string name, string password)
-    {
-        var account = new Account { Name = name };
-        account.SetPassword(password);
+	private void WriteAccount(string name, string password)
+	{
+		var account = new Account { Name = name };
+		account.SetPassword(password);
 
-        var path = AccountPaths.GetAccountFilePath(_dataDirectory, name);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, GameDataSerializer.SerializeAccount(account));
-    }
+		var path = AccountPaths.GetAccountFilePath(_dataDirectory, name);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, GameDataSerializer.SerializeAccount(account));
+	}
 
-    private void WritePlayer(string accountName, string playerName, Role role)
-    {
-        var player = new Player { Name = playerName, AccountName = accountName, Role = role };
+	private void WritePlayer(string accountName, string playerName, Role role)
+	{
+		var player = new Player { Name = playerName, AccountName = accountName, Role = role };
 
-        var path = AccountPaths.GetPlayerFilePath(_dataDirectory, accountName, playerName);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, GameDataSerializer.SerializePlayer(player));
-    }
+		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, accountName, playerName);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, GameDataSerializer.SerializePlayer(player));
+	}
 
-    [Fact]
-    public void Load_BuildsGameFromDirectoryTree()
-    {
-        var game = new GameLoader(_dataDirectory).Load();
+	[Fact]
+	public void Load_BuildsGameFromDirectoryTree()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
 
-        Assert.Single(game.World.Rooms);
-        Assert.Equal(1, game.Settings.StartingRoomId);
-        Assert.Single(game.Accounts);
-        Assert.True(game.Accounts["account"].VerifyPassword("secret"));
-        Assert.Equal(Role.Owner, game.Players["hero"].Role);
-    }
+		Assert.Single(game.World.Rooms);
+		Assert.Equal(1, game.Settings.StartingRoomId);
+		Assert.Single(game.Accounts);
+		Assert.True(game.Accounts["account"].VerifyPassword("secret"));
+		Assert.Equal(Role.Owner, game.Players["hero"].Role);
+	}
 
-    [Fact]
-    public void Load_LinksPlayerToAccountFromDirectory()
-    {
-        var game = new GameLoader(_dataDirectory).Load();
+	[Fact]
+	public void Load_LinksPlayerToAccountFromDirectory()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
 
-        var player = game.Players["hero"];
-        Assert.Equal("account", player.AccountName);
-        Assert.Equal("account", game.GetAccount(player).Name);
-    }
+		var player = game.Players["hero"];
+		Assert.Equal("account", player.AccountName);
+		Assert.Equal("account", game.GetAccount(player).Name);
+	}
 
-    [Fact]
-    public void Load_ReadsMultiplePlayersForOneAccount()
-    {
-        WritePlayer("account", "Second", Role.Player);
+	[Fact]
+	public void Load_ReadsMultiplePlayersForOneAccount()
+	{
+		WritePlayer("account", "Second", Role.Player);
 
-        var game = new GameLoader(_dataDirectory).Load();
+		var game = new GameLoader(_dataDirectory).Load();
 
-        Assert.Equal(2, game.Players.Count);
-        Assert.Single(game.Accounts);
-    }
+		Assert.Equal(2, game.Players.Count);
+		Assert.Single(game.Accounts);
+	}
 
-    [Fact]
-    public void Load_ReadsAccountsAcrossBuckets()
-    {
-        WriteAccount("bob", "pw");
-        WritePlayer("bob", "Bobby", Role.Player);
+	[Fact]
+	public void Load_ReadsAccountsAcrossBuckets()
+	{
+		WriteAccount("bob", "pw");
+		WritePlayer("bob", "Bobby", Role.Player);
 
-        var game = new GameLoader(_dataDirectory).Load();
+		var game = new GameLoader(_dataDirectory).Load();
 
-        Assert.Equal(2, game.Accounts.Count);
-        Assert.Equal(2, game.Players.Count);
-    }
+		Assert.Equal(2, game.Accounts.Count);
+		Assert.Equal(2, game.Players.Count);
+	}
 
-    [Fact]
-    public void Load_ParsesRoleCaseInsensitive()
-    {
-        WritePlayer("account", "Hero", Role.Builder);
+	[Fact]
+	public void Load_ParsesRoleCaseInsensitive()
+	{
+		WritePlayer("account", "Hero", Role.Builder);
 
-        var game = new GameLoader(_dataDirectory).Load();
+		var game = new GameLoader(_dataDirectory).Load();
 
-        Assert.Equal(Role.Builder, game.Players["hero"].Role);
-    }
+		Assert.Equal(Role.Builder, game.Players["hero"].Role);
+	}
 
-    [Fact]
-    public void Load_ThrowsWhenSettingsFileMissing()
-    {
-        File.Delete(Path.Combine(_dataDirectory, "Settings.json"));
+	[Fact]
+	public void Load_ThrowsWhenSettingsFileMissing()
+	{
+		File.Delete(Path.Combine(_dataDirectory, "Settings.json"));
 
-        Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
-    }
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
+	}
 
-    [Fact]
-    public void Load_ThrowsOnDuplicatePlayerNamesAcrossAccounts()
-    {
-        WriteAccount("second", "pw");
-        WritePlayer("second", "Hero", Role.Player);
+	[Fact]
+	public void Load_ThrowsOnDuplicatePlayerNamesAcrossAccounts()
+	{
+		WriteAccount("second", "pw");
+		WritePlayer("second", "Hero", Role.Player);
 
-        Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
-    }
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
+	}
 }

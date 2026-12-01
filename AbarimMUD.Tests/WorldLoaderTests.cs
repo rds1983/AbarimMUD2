@@ -4,24 +4,24 @@ namespace AbarimMUD.Tests;
 
 public sealed class WorldLoaderTests : IDisposable
 {
-    private readonly string _dataDirectory =
-        Path.Combine(Path.GetTempPath(), "abarim-tests-" + Guid.NewGuid().ToString("N"));
+	private readonly string _dataDirectory =
+		Path.Combine(Path.GetTempPath(), "abarim-tests-" + Guid.NewGuid().ToString("N"));
 
-    public WorldLoaderTests()
-    {
-        Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
-    }
+	public WorldLoaderTests()
+	{
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
+	}
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dataDirectory))
-            Directory.Delete(_dataDirectory, recursive: true);
-    }
+	public void Dispose()
+	{
+		if (Directory.Exists(_dataDirectory))
+			Directory.Delete(_dataDirectory, recursive: true);
+	}
 
-    private void WriteArea(string fileName, string json) =>
-        File.WriteAllText(Path.Combine(_dataDirectory, "Areas", fileName), json);
+	private void WriteArea(string fileName, string json) =>
+		File.WriteAllText(Path.Combine(_dataDirectory, "Areas", fileName), json);
 
-    private const string OneRoomArea = """
+	private const string OneRoomArea = """
         {
           "name": "Loaded Area",
           "description": "Loaded from disk.",
@@ -33,13 +33,13 @@ public sealed class WorldLoaderTests : IDisposable
         }
         """;
 
-    [Fact]
-    public void Load_ReadsAllAreaFiles()
-    {
-        WriteArea("a.json", OneRoomArea);
-        WriteArea(
-            "b.json",
-            """
+	[Fact]
+	public void Load_ReadsAllAreaFiles()
+	{
+		WriteArea("a.json", OneRoomArea);
+		WriteArea(
+			"b.json",
+			"""
             {
               "name": "Second Area",
               "description": "Another area.",
@@ -51,24 +51,24 @@ public sealed class WorldLoaderTests : IDisposable
             }
             """);
 
-        var world = new WorldLoader(_dataDirectory).Load();
+		var world = new WorldLoader(_dataDirectory).Load();
 
-        Assert.Equal(2, world.Areas.Count);
-        Assert.Equal(2, world.Rooms.Count);
-    }
+		Assert.Equal(2, world.Areas.Count);
+		Assert.Equal(2, world.Rooms.Count);
+	}
 
-    [Fact]
-    public void Load_ThrowsWhenAreasDirectoryMissing()
-    {
-        var emptyDirectory = Path.Combine(_dataDirectory, "Missing");
-        Directory.CreateDirectory(emptyDirectory);
+	[Fact]
+	public void Load_ThrowsWhenAreasDirectoryMissing()
+	{
+		var emptyDirectory = Path.Combine(_dataDirectory, "Missing");
+		Directory.CreateDirectory(emptyDirectory);
 
-        Assert.Throws<GameDataException>(() => new WorldLoader(emptyDirectory).Load());
-    }
+		Assert.Throws<GameDataException>(() => new WorldLoader(emptyDirectory).Load());
+	}
 
-    [Fact]
-    public void Load_ThrowsWhenNoAreaFilesExist()
-    {
-        Assert.Throws<GameDataException>(() => new WorldLoader(_dataDirectory).Load());
-    }
+	[Fact]
+	public void Load_ThrowsWhenNoAreaFilesExist()
+	{
+		Assert.Throws<GameDataException>(() => new WorldLoader(_dataDirectory).Load());
+	}
 }

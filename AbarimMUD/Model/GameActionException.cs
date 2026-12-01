@@ -2,8 +2,8 @@ namespace AbarimMUD.Model;
 
 public sealed class GameActionException : Exception
 {
-    public GameActionException(string message)
-        : base(message)
-    {
-    }
+	public GameActionException(string message)
+		: base(message)
+	{
+	}
 }

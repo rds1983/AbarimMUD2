@@ -5,34 +5,34 @@ namespace AbarimMUD.Model;
 
 public sealed class Room
 {
-    public int Id { get; set; }
+	public int Id { get; set; }
 
-    public string Name { get; set; } = string.Empty;
+	public string Name { get; set; } = string.Empty;
 
-    public string Description { get; set; } = string.Empty;
+	public string Description { get; set; } = string.Empty;
 
-    [JsonConverter(typeof(ExitsJsonConverter))]
-    public Dictionary<Direction, int> Exits { get; set; } = new();
+	[JsonConverter(typeof(ExitsJsonConverter))]
+	public Dictionary<Direction, int> Exits { get; set; } = new();
 
-    public void Validate()
-    {
-        if (Id < 1)
-            throw new GameDataException($"Room id must be positive but was {Id}.");
+	public void Validate()
+	{
+		if (Id < 1)
+			throw new GameDataException($"Room id must be positive but was {Id}.");
 
-        if (string.IsNullOrWhiteSpace(Name))
-            throw new GameDataException($"Room {Id} must have a name.");
+		if (string.IsNullOrWhiteSpace(Name))
+			throw new GameDataException($"Room {Id} must have a name.");
 
-        if (string.IsNullOrWhiteSpace(Description))
-            throw new GameDataException($"Room {Id} must have a description.");
+		if (string.IsNullOrWhiteSpace(Description))
+			throw new GameDataException($"Room {Id} must have a description.");
 
-        if (Exits is null)
-            throw new GameDataException($"Room {Id} must define an exits object.");
+		if (Exits is null)
+			throw new GameDataException($"Room {Id} must define an exits object.");
 
-        foreach (var (direction, targetRoomId) in Exits)
-        {
-            if (targetRoomId < 1)
-                throw new GameDataException(
-                    $"Room {Id} has a {direction} exit to invalid room id {targetRoomId}.");
-        }
-    }
+		foreach (var (direction, targetRoomId) in Exits)
+		{
+			if (targetRoomId < 1)
+				throw new GameDataException(
+					$"Room {Id} has a {direction} exit to invalid room id {targetRoomId}.");
+		}
+	}
 }

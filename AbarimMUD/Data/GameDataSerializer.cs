@@ -6,61 +6,61 @@ namespace AbarimMUD.Data;
 
 public static class GameDataSerializer
 {
-    public static readonly JsonSerializerOptions Options = CreateOptions();
+	public static readonly JsonSerializerOptions Options = CreateOptions();
 
-    private static JsonSerializerOptions CreateOptions()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            PropertyNameCaseInsensitive = true,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true,
-            WriteIndented = true,
-        };
+	private static JsonSerializerOptions CreateOptions()
+	{
+		var options = new JsonSerializerOptions
+		{
+			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+			PropertyNameCaseInsensitive = true,
+			ReadCommentHandling = JsonCommentHandling.Skip,
+			AllowTrailingCommas = true,
+			WriteIndented = true,
+		};
 
-        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+		options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 
-        return options;
-    }
+		return options;
+	}
 
-    public static Area DeserializeArea(string json) => Deserialize<Area>(json, "Area");
+	public static Area DeserializeArea(string json) => Deserialize<Area>(json, "Area");
 
-    public static string SerializeArea(Area area) => Serialize(area);
+	public static string SerializeArea(Area area) => Serialize(area);
 
-    public static GameSettings DeserializeSettings(string json) =>
-        Deserialize<GameSettings>(json, "Settings");
+	public static GameSettings DeserializeSettings(string json) =>
+		Deserialize<GameSettings>(json, "Settings");
 
-    public static string SerializeSettings(GameSettings settings) => Serialize(settings);
+	public static string SerializeSettings(GameSettings settings) => Serialize(settings);
 
-    public static Account DeserializeAccount(string json) => Deserialize<Account>(json, "Account");
+	public static Account DeserializeAccount(string json) => Deserialize<Account>(json, "Account");
 
-    public static string SerializeAccount(Account account) => Serialize(account);
+	public static string SerializeAccount(Account account) => Serialize(account);
 
-    public static Player DeserializePlayer(string json) => Deserialize<Player>(json, "Player");
+	public static Player DeserializePlayer(string json) => Deserialize<Player>(json, "Player");
 
-    public static string SerializePlayer(Player player) => Serialize(player);
+	public static string SerializePlayer(Player player) => Serialize(player);
 
-    private static T Deserialize<T>(string json, string label)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(json);
+	private static T Deserialize<T>(string json, string label)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(json);
 
-        T? value;
-        try
-        {
-            value = JsonSerializer.Deserialize<T>(json, Options);
-        }
-        catch (JsonException ex)
-        {
-            throw new GameDataException($"{label} JSON is invalid: {ex.Message}", ex);
-        }
+		T? value;
+		try
+		{
+			value = JsonSerializer.Deserialize<T>(json, Options);
+		}
+		catch (JsonException ex)
+		{
+			throw new GameDataException($"{label} JSON is invalid: {ex.Message}", ex);
+		}
 
-        return value ?? throw new GameDataException($"{label} JSON was empty.");
-    }
+		return value ?? throw new GameDataException($"{label} JSON was empty.");
+	}
 
-    private static string Serialize<T>(T value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        return JsonSerializer.Serialize(value, Options);
-    }
+	private static string Serialize<T>(T value)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		return JsonSerializer.Serialize(value, Options);
+	}
 }
