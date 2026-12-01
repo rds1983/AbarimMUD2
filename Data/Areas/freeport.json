@@ -71,7 +71,7 @@
       "id": 10,
       "name": "West Gate",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "north": 13, "south": 7 },
+      "exits": { "north": 13, "south": 7, "west": 101 },
       "mobileSpawns": [ "cityGuard" ]
     },
     {
