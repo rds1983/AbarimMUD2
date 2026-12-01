@@ -149,4 +149,52 @@ public sealed class GameSessionTests : IDisposable
 
 		Assert.Contains("You can't go west from here.", output);
 	}
+
+	[Fact]
+	public async Task Help_ListsAvailableCommands()
+	{
+		var output = await RunAsync(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"help\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		Assert.Contains("Available commands:", output);
+		Assert.Contains("north (n)", output);
+		Assert.Contains("look (l)", output);
+		Assert.Contains("quit (q)", output);
+	}
+
+	[Fact]
+	public async Task UnknownCommand_PointsToHelp()
+	{
+		var output = await RunAsync(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"dance\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		Assert.Contains("Type 'help' for a list of commands.", output);
+	}
+
+	[Fact]
+	public async Task Look_RepeatsCurrentRoom()
+	{
+		var output = await RunAsync(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"east\n" +
+			"look\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		// The room is shown on entry, after moving, and again on 'look'.
+		var forestCount = output.Split("Forest").Length - 1;
+		Assert.True(forestCount >= 2, $"Expected Forest at least twice, found {forestCount}.");
+	}
 }

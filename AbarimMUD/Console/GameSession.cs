@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using AbarimMUD.Console.Commands;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
 using AbarimMUD.Services;
@@ -8,15 +8,14 @@ namespace AbarimMUD.Console;
 
 public sealed class GameSession
 {
-	private static readonly Regex AnsiPattern =
-		new("\u001b\\[[0-9;]*m", RegexOptions.Compiled);
-
 	private readonly Game _game;
 	private readonly AccountService _accounts;
 	private readonly PlayerService _players;
 	private readonly IClientConnection _connection;
 	private readonly string _dataDirectory;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
+
+	private readonly IReadOnlyList<BaseCommand> _commands;
 
 	private PlayerLog? _activeLog;
 
@@ -33,6 +32,22 @@ public sealed class GameSession
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
 		ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
 		_dataDirectory = dataDirectory;
+		_commands = CreateCommands();
+	}
+
+	private static IReadOnlyList<BaseCommand> CreateCommands()
+	{
+		var commands = new List<BaseCommand>
+		{
+			new MoveCommand(),
+			new LookCommand(),
+			new QuitCommand(),
+		};
+
+		// Help lists every command, including itself.
+		var help = new HelpCommand(commands);
+		commands.Add(help);
+		return commands;
 	}
 
 	public async Task RunAsync(CancellationToken cancellationToken = default)
@@ -251,7 +266,16 @@ public sealed class GameSession
 		try
 		{
 			var room = _game.GetStartingRoom();
-			await ShowRoomAsync(room, cancellationToken);
+
+			CommandContext CreateContext(string commandWord) => new(
+				_game,
+				player,
+				room,
+				commandWord,
+				_connection,
+				line => WriteAsync(line, cancellationToken));
+
+			await RoomRenderer.ShowAsync(CreateContext(string.Empty));
 
 			while (true)
 			{
@@ -262,7 +286,16 @@ public sealed class GameSession
 				if (command.Length == 0)
 					continue;
 
-				if (command is "q" or "quit" or "logout")
+				var matched = _commands.FirstOrDefault(c => c.Matches(command));
+				if (matched is null)
+				{
+					await WriteAsync(
+						Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red),
+						cancellationToken);
+					continue;
+				}
+
+				if (matched.IsTerminating)
 				{
 					await WriteAsync(
 						returnToMenu ? "You return to the main menu." : "Goodbye.",
@@ -270,25 +303,9 @@ public sealed class GameSession
 					return;
 				}
 
-				if (!DirectionParser.TryParse(command, out var direction))
-				{
-					await WriteAsync(
-						Color(
-							"Unknown command. Try a direction (north, south, east, west, up, down) or 'quit'.",
-							Ansi.Red),
-						cancellationToken);
-					continue;
-				}
-
-				try
-				{
-					room = Movement.Move(_game.World, room, direction);
-					await ShowRoomAsync(room, cancellationToken);
-				}
-				catch (GameActionException ex)
-				{
-					await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
-				}
+				var context = CreateContext(command);
+				await matched.ExecuteAsync(context);
+				room = context.CurrentRoom;
 			}
 		}
 		finally
@@ -297,28 +314,6 @@ public sealed class GameSession
 			_activeLog.Dispose();
 			_activeLog = null;
 		}
-	}
-
-	private async Task ShowRoomAsync(Room room, CancellationToken cancellationToken)
-	{
-		await WriteAsync("", cancellationToken);
-		await WriteAsync(Color(room.Name, Ansi.BoldCyan), cancellationToken);
-		await WriteAsync("", cancellationToken);
-		await WriteAsync(room.Description, cancellationToken);
-		await WriteAsync("", cancellationToken);
-
-		var exitNames = room.Exits.Keys
-			.OrderBy(d => d)
-			.Select(d => d.ToString().ToLowerInvariant())
-			.ToList();
-
-		await WriteAsync(
-			exitNames.Count == 0
-				? Color("Exits: none.", Ansi.Gray)
-				: Color($"Exits: {string.Join(", ", exitNames)}.", Ansi.BoldGreen),
-			cancellationToken);
-
-		await WriteAsync("", cancellationToken);
 	}
 
 	private async Task<string> PromptAsync(string label, CancellationToken cancellationToken)
@@ -337,13 +332,10 @@ public sealed class GameSession
 
 	private Task WriteAsync(string text, CancellationToken cancellationToken)
 	{
-		_activeLog?.WriteOutput(StripAnsi(text));
+		_activeLog?.WriteOutput(Ansi.Strip(text));
 		return _connection.WriteLineAsync(text, cancellationToken);
 	}
 
 	private string Color(string text, string color) =>
 		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;
-
-	private static string StripAnsi(string text) =>
-		AnsiPattern.Replace(text, string.Empty);
 }

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace AbarimMUD.Console;
 
 /// <summary>
@@ -5,6 +7,9 @@ namespace AbarimMUD.Console;
 /// </summary>
 public static class Ansi
 {
+	private static readonly Regex Pattern =
+		new("\u001b\\[[0-9;]*m", RegexOptions.Compiled);
+
 	public const string Reset = "\u001b[0m";
 
 	public const string Bold = "\u001b[1m";
@@ -19,4 +24,6 @@ public static class Ansi
 	public const string BoldGreen = "\u001b[1;32m";
 
 	public static string Wrap(string text, string color) => $"{color}{text}{Reset}";
+
+	public static string Strip(string text) => Pattern.Replace(text, string.Empty);
 }

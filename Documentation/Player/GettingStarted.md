@@ -55,14 +55,17 @@ supports ANSI colors.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 
-| Command | Direction |
+| Command | Effect |
 | --- | --- |
-| `north` (`n`) | North |
-| `south` (`s`) | South |
-| `east` (`e`) | East |
-| `west` (`w`) | West |
-| `up` (`u`) | Up |
-| `down` (`d`) | Down |
+| `north` (`n`) | Move north |
+| `south` (`s`) | Move south |
+| `east` (`e`) | Move east |
+| `west` (`w`) | Move west |
+| `up` (`u`) | Move up |
+| `down` (`d`) | Move down |
+| `look` (`l`) | Show your current room again |
+| `help` (`h`, `?`) | List the available commands |
+| `quit` (`q`) | Return to the main menu |
 
 If a room has no exit in that direction you are told so, and you stay put. Type
-`quit` to return to the main menu.
+`help` at any time in the game for a reminder of these commands.
