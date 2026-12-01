@@ -20,6 +20,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\AbarimMUD\AbarimMUD.csproj" />
+		<ProjectReference Include="..\AbarimMUD.Export\AbarimMUD.Export.csproj" />
 	</ItemGroup>
 
 </Project>

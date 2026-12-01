@@ -24,6 +24,18 @@ For each area a PNG is written to:
 The file name is the area's `name` with any characters invalid for file names replaced
 by `_`.
 
+Next to each PNG the exporter keeps a small cache file:
+
+```
+<output-directory>/maps/<area-name>.json
+  { "lastAccess": "<timestamp of the area file>" }
+```
+
+The cache records when the area file was last written. On each run, a map is
+**regenerated only when** its cache file is missing, or the area file's modification
+time is later than the timestamp stored in the cache. Otherwise the existing PNG is
+kept and the run is fast. Editing an area's JSON therefore rebuilds just that map.
+
 Example:
 
 ```sh
@@ -51,6 +63,12 @@ The exporter colors rooms so important places stand out:
 | Spawn room (`startingRoomId` from `Settings.json`) | Green frame |
 | Rooms with `"isSpecial": true` | Gold text |
 | Mobile spawns | Listed inside the room in dark red, by short name |
+| Exits into another area | A blue placeholder box labelled `To <area> #<roomId>` |
+
+When a room's exit points at a room in a different area, the exporter draws a blue
+stand-in room with the name `To <area> #<roomId>` (for example `To Eldwood #122`) and
+connects it, instead of leaving a dangling exit to a room not on this map. Repeated
+exits to the same foreign room share one placeholder.
 
 The spawn room uses `Settings.local.json` if present, matching the engine's behavior.
 `isSpecial` is a per-room flag in the area JSON; mark guilds, shops, taverns and other
