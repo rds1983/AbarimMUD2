@@ -28,6 +28,19 @@ dotnet test AbarimMUD.slnx
 - Administration guide: `Documentation/Admin/`
 - Developer guide: `Documentation/Developer/`
 
+## Running
+
+```sh
+dotnet run --project AbarimMUD -- Data
+```
+
+The first argument is the path to the data directory (for example `Data`).
+A local `AbarimMUD/Properties/launchSettings.json` (git-ignored) can point at your
+own data folder for IDE and `dotnet run` launches.
+
+Register an account, then create a player and move around with the direction commands
+(`north`, `south`, `east`, `west`, `up`, `down`). See the player guide for details.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -84,12 +84,13 @@ example:
 `Data/Settings.json` holds global settings.
 
 ```json
-{ "startingRoomId": 1 }
+{ "startingRoomId": 1, "port": 4000 }
 ```
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
+| `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
 
 ## Accounts
 

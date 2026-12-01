@@ -1,0 +1,65 @@
+# Player Guide
+
+This guide describes how to log in and move around AbarimMUD.
+
+## Connecting
+
+When you start the game you are shown the welcome menu:
+
+```
+== AbarimMUD ==
+1) Log in
+2) Register
+q) Quit
+```
+
+- **Register** — create a new account. You choose an account name (2–20 letters or
+  digits) and a password (at least 4 characters). After registering you are logged in
+  automatically.
+- **Log in** — enter your account name and password. Enter a blank account name to
+  cancel and return to the menu.
+- **Quit** — leave the game.
+
+## Main menu
+
+After logging in you see the main menu:
+
+```
+== Main menu (yourname) ==
+1) Play an existing player
+2) Create a new player
+q) Log out
+```
+
+- **Create a new player** — pick a player name (2–20 letters or digits). Player names
+  are unique across the whole game.
+- **Play an existing player** — choose one of your players, then enter the world.
+- **Log out** — go back to the welcome menu.
+
+The first player ever created in the game becomes the **Owner**. Every later player
+starts as a regular **Player**.
+
+## Moving around
+
+When you start playing, you are placed in the starting room:
+
+```
+Meadow
+A wide grassy meadow dotted with wildflowers. A worn path leads east.
+Exits: east.
+Aragorn is here.
+```
+
+Move by typing a direction. Accepted commands (short forms in brackets):
+
+| Command | Direction |
+| --- | --- |
+| `north` (`n`) | North |
+| `south` (`s`) | South |
+| `east` (`e`) | East |
+| `west` (`w`) | West |
+| `up` (`u`) | Up |
+| `down` (`d`) | Down |
+
+If a room has no exit in that direction you are told so, and you stay put. Type
+`quit` to return to the main menu.

@@ -121,4 +121,25 @@ public class AccountAndPlayerValidationTests
 
         Assert.Throws<GameDataException>(settings.Validate);
     }
+
+    [Fact]
+    public void GameSettings_DefaultPortIsValid()
+    {
+        var settings = new GameSettings { StartingRoomId = 1 };
+
+        settings.Validate();
+
+        Assert.Equal(GameSettings.DefaultPort, settings.Port);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(65536)]
+    public void GameSettings_RejectsInvalidPort(int port)
+    {
+        var settings = new GameSettings { StartingRoomId = 1, Port = port };
+
+        Assert.Throws<GameDataException>(settings.Validate);
+    }
 }

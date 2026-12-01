@@ -5,3 +5,5 @@ logs/
 .vs/
 .idea/
 .commandcode/
+**/launchSettings.json
+Data/Accounts/

@@ -1,13 +1,24 @@
 ﻿using AbarimMUD;
+using AbarimMUD.Console;
 using AbarimMUD.Data;
+using AbarimMUD.Services;
 using NLog;
 
 LogManager.Setup().LoadConfigurationFromFile("nlog.config");
 var logger = LogManager.GetCurrentClassLogger();
 
+if (args.Length == 0)
+{
+    System.Console.Error.WriteLine("Usage: AbarimMUD <data-directory>");
+    return 1;
+}
+
 try
 {
-    var dataDirectory = LocateDataDirectory();
+    var dataDirectory = Path.GetFullPath(args[0]);
+    if (!Directory.Exists(dataDirectory))
+        throw new GameDataException($"Data directory '{dataDirectory}' does not exist.");
+
     logger.Info("Loading game data from {DataDirectory}", dataDirectory);
 
     var game = new GameLoader(dataDirectory).Load();
@@ -17,10 +28,19 @@ try
         game.World.Rooms.Count,
         game.Accounts.Count,
         game.Players.Count);
-    logger.Info(
-        "Players start in room {RoomId} ('{RoomName}').",
-        game.Settings.StartingRoomId,
-        game.GetStartingRoom().Name);
+
+    var store = new GameStore(dataDirectory);
+    var session = new GameSession(
+        game,
+        new AccountService(game, store),
+        new PlayerService(game, store),
+        System.Console.In,
+        System.Console.Out);
+
+    logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);
+    logger.Info("Server port: {Port}.", game.Settings.Port);
+
+    session.Run();
 }
 catch (GameDataException ex)
 {
@@ -33,18 +53,3 @@ finally
 }
 
 return 0;
-
-static string LocateDataDirectory()
-{
-    var current = new DirectoryInfo(Directory.GetCurrentDirectory());
-    while (current is not null)
-    {
-        var candidate = Path.Combine(current.FullName, "Data");
-        if (Directory.Exists(candidate))
-            return candidate;
-
-        current = current.Parent;
-    }
-
-    throw new GameDataException("Could not locate the game data directory 'Data'.");
-}
