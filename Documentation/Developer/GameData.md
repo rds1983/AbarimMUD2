@@ -8,6 +8,7 @@ it is read from these files at startup.
 | Path | Contents |
 | --- | --- |
 | `Data/Areas/*.json` | One file per area, including its rooms |
+| `Data/Mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -47,7 +48,8 @@ may share an id.
   "name": "Meadow",
   "description": "A wide grassy meadow dotted with wildflowers. A worn path leads east.",
   "isSpecial": false,
-  "exits": { "east": 2 }
+  "exits": { "east": 2 },
+  "mobileSpawns": [ "grayWolf" ]
 }
 ```
 
@@ -58,6 +60,30 @@ may share an id.
 | `description` | string | Room description. Required, non-empty. |
 | `isSpecial` | boolean | Optional (default `false`). Marks a room of interest such as a guild, shop or tavern. The map exporter highlights special rooms. |
 | `exits` | object | Map of direction to destination room id. |
+| `mobileSpawns` | string[] | Symbolic mobile ids that spawn in this room (e.g. `grayWolf`). Optional (default empty). Every id must reference a defined mobile. |
+
+## Mobile
+
+Each file in `Data/Mobiles/` defines one mobile (a creature or NPC). The file name is
+free-form; by convention use the mobile id (for example `wolf.json`).
+
+```json
+{
+  "id": "grayWolf",
+  "shortName": "a gray wolf",
+  "longName": "a gray wolf growls at you.",
+  "description": "A lean gray wolf with matted fur and yellow eyes.",
+  "keywords": [ "wolf", "gray", "graywolf" ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–20 letters or digits (for example `grayWolf`). Unique across all mobiles. |
+| `shortName` | string | Short name used in actions, e.g. "a gray wolf bites you very hard." Required. |
+| `longName` | string? | Room-view sentence, e.g. "a gray wolf growls at you." Optional; when absent the room view uses "*shortName* is standing here." |
+| `description` | string | Shown when the mobile is examined. Required. |
+| `keywords` | string[] | Words a player can use to refer to the mobile. At least one required. |
 
 ## Exits and directions
 

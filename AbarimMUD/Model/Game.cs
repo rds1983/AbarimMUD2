@@ -9,12 +9,14 @@ public sealed class Game
 	private readonly object _sync = new();
 	private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
 
 	public Game(
 		World world,
 		GameSettings settings,
 		IEnumerable<Account> accounts,
-		IEnumerable<Player> players)
+		IEnumerable<Player> players,
+		IEnumerable<Mobile>? mobiles = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -54,6 +56,67 @@ public sealed class Game
 		if (settings.DefaultPlayer is not null && !_players.ContainsKey(settings.DefaultPlayer))
 			throw new GameDataException(
 				$"Default player '{settings.DefaultPlayer}' does not exist.");
+
+		foreach (var mobile in mobiles ?? Array.Empty<Mobile>())
+		{
+			ArgumentNullException.ThrowIfNull(mobile);
+			mobile.Validate();
+
+			if (!_mobiles.TryAdd(mobile.Id, mobile))
+				throw new GameDataException(
+					$"Mobile id '{mobile.Id}' is defined more than once.");
+		}
+
+		// Every room's mobile spawns must reference a known mobile.
+		foreach (var room in world.Rooms.Values)
+		{
+			foreach (var mobileId in room.MobileSpawns)
+			{
+				if (!_mobiles.ContainsKey(mobileId))
+					throw new GameDataException(
+						$"Room {room.Id} spawns unknown mobile '{mobileId}'.");
+			}
+		}
+	}
+
+	public IReadOnlyDictionary<string, Mobile> Mobiles
+	{
+		get
+		{
+			lock (_sync)
+				return new ReadOnlyDictionary<string, Mobile>(
+					new Dictionary<string, Mobile>(_mobiles, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetMobile(string id, [NotNullWhen(true)] out Mobile? mobile)
+	{
+		mobile = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		lock (_sync)
+			return _mobiles.TryGetValue(id.Trim(), out mobile);
+	}
+
+	/// <summary>
+	/// Resolves the mobiles that spawn in a room, in the order the room lists them.
+	/// </summary>
+	public IReadOnlyList<Mobile> GetRoomMobiles(Room room)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		lock (_sync)
+		{
+			var result = new List<Mobile>(room.MobileSpawns.Count);
+			foreach (var mobileId in room.MobileSpawns)
+			{
+				if (_mobiles.TryGetValue(mobileId, out var mobile))
+					result.Add(mobile);
+			}
+
+			return result;
+		}
 	}
 
 	public World World { get; }

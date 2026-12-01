@@ -1,6 +1,6 @@
 {
   "name": "Freeport",
-  "description": "A walled medieval city of cobbled streets, market stalls and guildhalls, its gates opening west, north, east and south to the roads beyond.",
+  "description": "A walled medieval city of cobbled streets, market stalls and guildhalls, with gates west, north and east and a busy harbor to the south.",
   "roomIdRange": { "from": 1, "to": 100 },
   "repopPeriodMinutes": 20,
   "rooms": [
@@ -8,376 +8,437 @@
       "id": 1,
       "name": "West Wall South",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 22, "west": 60, "north": 4 }
+      "exits": { "east": 22, "west": 60, "north": 4 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 2,
-      "name": "South Gate",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 24, "west": 23, "north": 5 }
+      "name": "Port",
+      "description": "The harbor of Freeport, where the docks meet the quays and salt-bitten sailors unload cargo from moored ships.",
+      "exits": { "east": 24, "west": 23, "north": 5 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 3,
       "name": "East Wall South",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "west": 25, "north": 6 }
+      "exits": { "west": 25, "north": 6 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 4,
       "name": "Southwest Lane",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 58, "west": 40, "north": 7, "south": 1 }
+      "exits": { "east": 58, "west": 40, "north": 7, "south": 1 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 5,
-      "name": "South Road",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 59, "west": 35, "north": 8, "south": 2 }
+      "name": "Harbor Road",
+      "description": "A busy road running north from the harbor between warehouses and ships chandlers.",
+      "exits": { "east": 59, "west": 35, "north": 8, "south": 2 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 6,
       "name": "Southeast Lane",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 61, "west": 47, "north": 9, "south": 3 }
+      "exits": { "east": 61, "west": 47, "north": 9, "south": 3 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 7,
       "name": "Guild Row",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 38, "west": 54, "north": 10, "south": 4 }
+      "exits": { "east": 38, "west": 54, "north": 10, "south": 4 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 8,
       "name": "South Market",
       "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 46, "west": 36, "north": 11, "south": 5 }
+      "exits": { "east": 46, "west": 36, "north": 11, "south": 5 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 9,
       "name": "Mages Way",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 37, "west": 34, "north": 12, "south": 6 }
+      "exits": { "east": 37, "west": 34, "north": 12, "south": 6 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 10,
       "name": "West Gate",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "north": 13, "south": 7 }
+      "exits": { "north": 13, "south": 7 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 11,
       "name": "Market Cross",
       "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 55, "west": 45, "north": 14, "south": 8 }
+      "exits": { "east": 55, "west": 45, "north": 14, "south": 8 },
+      "mobileSpawns": [ "citizen", "citizen" ]
     },
     {
       "id": 12,
       "name": "East Gate",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "north": 15, "south": 9 }
+      "exits": { "north": 15, "south": 9 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 13,
       "name": "Smithy Street",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 39, "west": 30, "north": 16, "south": 10 }
+      "exits": { "east": 39, "west": 30, "north": 16, "south": 10 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 14,
       "name": "North Market",
       "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 48, "west": 33, "north": 17, "south": 11 }
+      "exits": { "east": 48, "west": 33, "north": 17, "south": 11 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 15,
       "name": "Tanners Row",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 53, "west": 52, "north": 18, "south": 12 }
+      "exits": { "east": 53, "west": 52, "north": 18, "south": 12 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 16,
       "name": "Northwest Lane",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 51, "west": 41, "north": 19, "south": 13 }
+      "exits": { "east": 51, "west": 41, "north": 19, "south": 13 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 17,
       "name": "North Road",
       "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 32, "west": 31, "north": 20, "south": 14 }
+      "exits": { "east": 32, "west": 31, "north": 20, "south": 14 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 18,
       "name": "Northeast Lane",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 57, "west": 49, "north": 21, "south": 15 }
+      "exits": { "east": 57, "west": 49, "north": 21, "south": 15 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 19,
       "name": "West Wall North",
       "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 26, "south": 16 }
+      "exits": { "east": 26, "south": 16 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 20,
       "name": "North Gate",
       "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 28, "west": 27, "south": 17 }
+      "exits": { "east": 28, "west": 27, "south": 17 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 21,
       "name": "East Wall North",
       "description": "A street along the eastern wall of Freeport.",
-      "exits": { "west": 29, "south": 18 }
+      "exits": { "west": 29, "south": 18 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 22,
-      "name": "Gate Road West",
-      "description": "The western stretch of the southern gate road.",
-      "exits": { "east": 23, "west": 1, "north": 58, "south": 42 }
+      "name": "Quayside West",
+      "description": "The western stretch of the waterfront road along the harbor.",
+      "exits": { "east": 23, "west": 1, "north": 58, "south": 42 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 23,
-      "name": "Gate Road East",
-      "description": "The eastern stretch of the southern gate road.",
-      "exits": { "east": 2, "west": 22, "north": 35, "south": 43 }
+      "name": "Quayside East",
+      "description": "The eastern stretch of the waterfront road along the harbor.",
+      "exits": { "east": 2, "west": 22, "north": 35, "south": 43 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 24,
       "name": "South Arcade",
       "description": "An arched arcade sheltering shops from sun and rain.",
-      "exits": { "east": 25, "west": 2, "north": 59, "south": 44 }
+      "exits": { "east": 25, "west": 2, "north": 59, "south": 44 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 25,
       "name": "South Arcade East",
       "description": "The eastern end of the sheltered arcade.",
-      "exits": { "east": 3, "west": 24, "north": 47 }
+      "exits": { "east": 3, "west": 24, "north": 47 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 26,
       "name": "North Arcade West",
       "description": "The western end of the northern arcade.",
-      "exits": { "east": 27, "west": 19, "north": 56, "south": 51 }
+      "exits": { "east": 27, "west": 19, "north": 56, "south": 51 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 27,
       "name": "North Arcade",
       "description": "A quiet arcade of shops beneath the northern wall.",
-      "exits": { "east": 20, "west": 26, "north": 50, "south": 31 }
+      "exits": { "east": 20, "west": 26, "north": 50, "south": 31 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 28,
       "name": "Guild Square",
       "description": "An open square before the guild halls of the north.",
-      "exits": { "east": 29, "west": 20, "south": 32 }
+      "exits": { "east": 29, "west": 20, "south": 32 },
+      "mobileSpawns": [ "citizen" ]
     },
     {
       "id": 29,
       "name": "Guild Square East",
       "description": "The eastern side of Guild Square.",
-      "exits": { "east": 21, "west": 28, "south": 49 }
+      "exits": { "east": 21, "west": 28, "south": 49 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 30,
       "name": "Blacksmith",
       "description": "Heat rolls from the forge where the blacksmith shapes iron. Racks of swords, axes and shields line the walls.",
       "isSpecial": true,
-      "exits": { "east": 13 }
+      "exits": { "east": 13 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 31,
       "name": "Warrior Guild",
       "description": "Trophies of past battles hang on the walls of the warriors hall. The clash of blades echoes from the training yard.",
       "isSpecial": true,
-      "exits": { "east": 17, "north": 27 }
+      "exits": { "east": 17, "north": 27 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 32,
       "name": "Monk Guild",
       "description": "Quiet gardens surround a low stone hall where monks train body and mind in silence.",
       "isSpecial": true,
-      "exits": { "west": 17, "north": 28 }
+      "exits": { "west": 17, "north": 28 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 33,
       "name": "Cleric Guild",
       "description": "Stained-glass windows cast colored light across the clerics chapel, thick with the scent of incense.",
       "isSpecial": true,
-      "exits": { "east": 14 }
+      "exits": { "east": 14 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 34,
       "name": "Mage Guild",
       "description": "An imposing tower of dark stone where the citys mages study the arcane arts.",
       "isSpecial": true,
-      "exits": { "east": 9 }
+      "exits": { "east": 9 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 35,
       "name": "Rogue Guild",
       "description": "A smoky, dimly lit den where the citys rogues gather. Knives glint in the shadows.",
       "isSpecial": true,
-      "exits": { "east": 5, "south": 23 }
+      "exits": { "east": 5, "south": 23 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 36,
       "name": "Alchemist",
       "description": "Jars of strange reagents and bubbling flasks fill the shelves of the alchemists cluttered shop.",
       "isSpecial": true,
-      "exits": { "east": 8 }
+      "exits": { "east": 8 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 37,
       "name": "Magic Shop",
       "description": "Scrolls, wands, rings and enchanted trinkets fill every surface of this dim, dusty shop.",
       "isSpecial": true,
-      "exits": { "west": 9 }
+      "exits": { "west": 9 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 38,
       "name": "The Lantern Tavern",
       "description": "A warm, crowded tavern lit by hanging lanterns. The smell of ale, stew and woodsmoke fills the air while a bard strums in the corner.",
       "isSpecial": true,
-      "exits": { "west": 7 }
+      "exits": { "west": 7 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 39,
       "name": "Armourers Shop",
       "description": "A small shop crowded with helms, greaves and shirts of mail.",
-      "exits": { "west": 13 }
+      "exits": { "west": 13 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 40,
       "name": "Guard Barracks",
       "description": "A cramped barracks beside the West Gate, smelling of coal, leather and oiled steel.",
-      "exits": { "east": 4 }
+      "exits": { "east": 4 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 41,
       "name": "Stable Yard",
       "description": "The stamp of hooves and the smell of hay fill the citys stable yard.",
-      "exits": { "east": 16 }
+      "exits": { "east": 16 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 42,
       "name": "Coach House",
-      "description": "Hired coaches and their drivers wait in this dusty yard by the South Gate.",
-      "exits": { "north": 22 }
+      "description": "Hired coaches and their drivers wait in this dusty yard by the harbor.",
+      "exits": { "north": 22 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 43,
       "name": "Toll House",
-      "description": "The gate clerk collects tolls here from merchants entering the city.",
-      "exits": { "north": 23 }
+      "description": "The harbor clerk collects dues here from merchants bringing goods into the city.",
+      "exits": { "north": 23 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 44,
-      "name": "South Gate Watch",
-      "description": "The city watch keeps a small post here, watching all who pass the South Gate.",
-      "exits": { "north": 24 }
+      "name": "Harbor Watch",
+      "description": "The city watch keeps a small post here, watching all who come and go along the waterfront.",
+      "exits": { "north": 24 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 45,
       "name": "Coopers Yard",
       "description": "Rows of barrels, casks and buckets are stacked high around this busy yard.",
-      "exits": { "east": 11 }
+      "exits": { "east": 11 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 46,
       "name": "Chapel of the Dawn",
       "description": "A small chapel where priestesses tend candles and offer blessings to travelers.",
-      "exits": { "west": 8 }
+      "exits": { "west": 8 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 47,
       "name": "Fletchers Shop",
       "description": "Bundles of arrows and fine yew bows are displayed outside the fletchers workshop.",
-      "exits": { "east": 6, "south": 25 }
+      "exits": { "east": 6, "south": 25 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 48,
       "name": "Temple of the Dawn",
       "description": "A grand domed temple where priests tend the eternal flame of the Dawn.",
-      "exits": { "west": 14 }
+      "exits": { "west": 14 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 49,
       "name": "Clocktower",
       "description": "The great clocktower looms above, its bell marking the hours across the city.",
-      "exits": { "east": 18, "north": 29 }
+      "exits": { "east": 18, "north": 29 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 50,
       "name": "North Gate Tower",
       "description": "The tall tower above the North Gate, commanding a view of the hills.",
-      "exits": { "south": 27 }
+      "exits": { "south": 27 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 51,
       "name": "Pilgrims Rest",
       "description": "A modest inn for travelers, its common room quiet and clean.",
-      "exits": { "west": 16, "north": 26 }
+      "exits": { "west": 16, "north": 26 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 52,
       "name": "Merchants Guild",
       "description": "Ledgers, scales and strongboxes fill the halls of the merchants guild.",
-      "exits": { "east": 15 }
+      "exits": { "east": 15 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 53,
       "name": "Cartwright",
       "description": "Carts and wagons in various states of repair crowd this workshop.",
-      "exits": { "west": 15 }
+      "exits": { "west": 15 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 54,
       "name": "Candlemaker",
       "description": "Tallow candles of every size are stacked in the candlemakers narrow shop.",
-      "exits": { "east": 7 }
+      "exits": { "east": 7 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 55,
       "name": "Jeweler",
       "description": "Gems and gold gleam behind the iron grill of the jewelers shop.",
-      "exits": { "west": 11 }
+      "exits": { "west": 11 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 56,
       "name": "Apothecary",
       "description": "Bundles of dried herbs and rows of labeled bottles line the apothecarys walls.",
-      "exits": { "south": 26 }
+      "exits": { "south": 26 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 57,
       "name": "Potter",
       "description": "Rows of glazed pots and jugs dry on the shelves of the potters shop.",
-      "exits": { "west": 18 }
+      "exits": { "west": 18 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 58,
       "name": "City Hall",
       "description": "Magistrates and clerks conduct the business of Freeport in this grand hall.",
-      "exits": { "west": 4, "south": 22 }
+      "exits": { "west": 4, "south": 22 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 59,
       "name": "Public Baths",
       "description": "Steam rises from the warm pools of the citys public baths.",
-      "exits": { "west": 5, "south": 24 }
+      "exits": { "west": 5, "south": 24 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 60,
       "name": "Weaponsmith",
       "description": "Fine blades and polearms of every description hang in this weaponsmith shop.",
-      "exits": { "east": 1 }
+      "exits": { "east": 1 },
+      "mobileSpawns": [  ]
     },
     {
       "id": 61,
       "name": "Bowyer",
       "description": "Longbows and crossbows of rare woods are crafted in this workshop.",
-      "exits": { "west": 6 }
+      "exits": { "west": 6 },
+      "mobileSpawns": [  ]
     }
   ]
 }

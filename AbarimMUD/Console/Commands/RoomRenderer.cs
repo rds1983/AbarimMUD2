@@ -15,6 +15,13 @@ public static class RoomRenderer
 		await context.WriteLineAsync(room.Description);
 		await context.WriteLineAsync(string.Empty);
 
+		var mobiles = context.Game.GetRoomMobiles(room);
+		foreach (var mobile in mobiles)
+			await context.WriteLineAsync(context.Color(mobile.GetRoomDescription(), Ansi.Yellow));
+
+		if (mobiles.Count > 0)
+			await context.WriteLineAsync(string.Empty);
+
 		var exitNames = room.Exits.Keys
 			.OrderBy(d => d)
 			.Select(d => d.ToString().ToLowerInvariant())

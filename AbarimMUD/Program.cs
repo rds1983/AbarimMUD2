@@ -23,9 +23,10 @@ try
 	var loader = new GameLoader(dataDirectory);
 	var game = loader.Load();
 	logger.Info("Using settings file {SettingsFile}.", loader.SettingsFileUsed);
-	logger.Info("Loaded {AreaCount} area(s), {RoomCount} room(s), {AccountCount} account(s) and {PlayerCount} player(s).",
+	logger.Info("Loaded {AreaCount} area(s), {RoomCount} room(s), {MobileCount} mobile(s), {AccountCount} account(s) and {PlayerCount} player(s).",
 		game.World.Areas.Count,
 		game.World.Rooms.Count,
+		game.Mobiles.Count,
 		game.Accounts.Count,
 		game.Players.Count);
 	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);

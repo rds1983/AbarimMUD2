@@ -25,10 +25,11 @@ public sealed class GameLoader
 	{
 		var world = new WorldLoader(DataDirectory).Load();
 		var settings = LoadSettings();
+		var mobiles = new MobileLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
-		return new Game(world, settings, accounts, players);
+		return new Game(world, settings, accounts, players, mobiles);
 	}
 
 	/// <summary>

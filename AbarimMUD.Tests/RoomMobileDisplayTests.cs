@@ -1,0 +1,118 @@
+using AbarimMUD.Console.Commands;
+using AbarimMUD.Model;
+using AbarimMUD.Networking;
+
+namespace AbarimMUD.Tests;
+
+public class RoomMobileDisplayTests
+{
+	private static (CommandContext Context, List<string> Output) CreateContext(Room room, params Mobile[] mobiles)
+	{
+		var world = new World(new[]
+		{
+			new Area
+			{
+				Name = "Area",
+				Description = "Desc",
+				RoomIdRange = new RoomIdRange(1, 10),
+				RepopPeriodMinutes = 5,
+				Rooms = { room },
+			},
+		});
+
+		var game = new Game(
+			world,
+			new GameSettings { StartingRoomId = room.Id },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles);
+
+		var output = new List<string>();
+		var connection = new TextConnection(new StringReader(""), new StringWriter());
+		var context = new CommandContext(
+			game,
+			new Player { Name = "Hero", AccountName = "acct" },
+			room,
+			string.Empty,
+			connection,
+			line => { output.Add(line); return Task.CompletedTask; });
+
+		return (context, output);
+	}
+
+	private static Mobile CreateWolf() => new()
+	{
+		Id = "grayWolf",
+		ShortName = "a gray wolf",
+		LongName = "a gray wolf growls at you.",
+		Description = "A wolf.",
+		Keywords = { "wolf" },
+	};
+
+	[Fact]
+	public async Task Room_ShowsMobileLongName()
+	{
+		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
+		room.MobileSpawns.Add("grayWolf");
+
+		var (context, output) = CreateContext(room, CreateWolf());
+
+		await RoomRenderer.ShowAsync(context);
+
+		Assert.Contains("a gray wolf growls at you.", output);
+	}
+
+	[Fact]
+	public async Task Room_ShowsMobileFallbackWhenNoLongName()
+	{
+		var wolf = CreateWolf();
+		wolf.LongName = null;
+
+		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
+		room.MobileSpawns.Add("grayWolf");
+
+		var (context, output) = CreateContext(room, wolf);
+
+		await RoomRenderer.ShowAsync(context);
+
+		Assert.Contains("a gray wolf is standing here.", output);
+	}
+
+	[Fact]
+	public async Task Room_ShowsMultipleMobilesInOrder()
+	{
+		var citizen = new Mobile
+		{
+			Id = "citizen",
+			ShortName = "a citizen",
+			Description = "A citizen.",
+			Keywords = { "citizen" },
+		};
+
+		var room = new Room { Id = 1, Name = "Square", Description = "A square." };
+		room.MobileSpawns.Add("citizen");
+		room.MobileSpawns.Add("grayWolf");
+
+		var (context, output) = CreateContext(room, citizen, CreateWolf());
+
+		await RoomRenderer.ShowAsync(context);
+
+		var citizenIndex = output.IndexOf("a citizen is standing here.");
+		var wolfIndex = output.IndexOf("a gray wolf growls at you.");
+		Assert.True(citizenIndex >= 0 && wolfIndex >= 0);
+		Assert.True(citizenIndex < wolfIndex, "Mobiles should render in spawn order.");
+	}
+
+	[Fact]
+	public async Task Room_WithNoMobilesShowsNoExtraLines()
+	{
+		var room = new Room { Id = 1, Name = "Empty", Description = "An empty room." };
+
+		var (context, output) = CreateContext(room);
+
+		await RoomRenderer.ShowAsync(context);
+
+		Assert.Contains("Empty", output);
+		Assert.Contains("Exits: none.", output);
+	}
+}

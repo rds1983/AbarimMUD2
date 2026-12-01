@@ -46,12 +46,14 @@ When you start playing, you are placed in the starting room:
 ```
 Meadow
 A wide grassy meadow dotted with wildflowers. A worn path leads east.
+a gray wolf growls at you.
 Exits: east.
 ```
 
-The room name, description and exits are shown. You are not listed among the room's
-occupants, since you already know you are there. Output is colorized when your client
-supports ANSI colors.
+The room name, description and exits are shown. Any creatures or people present are
+listed between the description and the exits, each in yellow. You are not listed among
+the room's occupants, since you already know you are there. Output is colorized when
+your client supports ANSI colors.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 
