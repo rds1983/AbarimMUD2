@@ -48,6 +48,17 @@ telnet localhost 4000
 Register an account, then create a player and move around with the direction commands
 (`north`, `south`, `east`, `west`, `up`, `down`). See the player guide for details.
 
+## Code metrics
+
+C# source in `AbarimMUD/` and `AbarimMUD.Tests/`, excluding `bin/` and `obj/`.
+Lines are split into blank, comment and code; "Code" is the non-blank, non-comment total.
+
+| Project | Files | Lines | Blank | Comment | Code | Size |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `AbarimMUD` (engine) | 33 | 1,883 | 337 | 44 | 1,502 | 50.4 KiB |
+| `AbarimMUD.Tests` | 17 | 2,052 | 346 | 9 | 1,697 | 50.1 KiB |
+| **Total** | **50** | **3,935** | **683** | **53** | **3,199** | **100.5 KiB** |
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
