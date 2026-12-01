@@ -1,7 +1,6 @@
 using AbarimMUD;
-using AbarimMUD.Console;
 using AbarimMUD.Data;
-using AbarimMUD.Services;
+using AbarimMUD.Networking;
 using NLog;
 
 LogManager.Setup().LoadConfigurationFromFile("nlog.config");
@@ -21,26 +20,29 @@ try
 
 	logger.Info("Loading game data from {DataDirectory}", dataDirectory);
 
-	var game = new GameLoader(dataDirectory).Load();
-	logger.Info(
-		"Loaded {AreaCount} area(s), {RoomCount} room(s), {AccountCount} account(s) and {PlayerCount} player(s).",
+	var loader = new GameLoader(dataDirectory);
+	var game = loader.Load();
+	logger.Info("Using settings file {SettingsFile}.", loader.SettingsFileUsed);
+	logger.Info("Loaded {AreaCount} area(s), {RoomCount} room(s), {AccountCount} account(s) and {PlayerCount} player(s).",
 		game.World.Areas.Count,
 		game.World.Rooms.Count,
 		game.Accounts.Count,
 		game.Players.Count);
+	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);
 
 	var store = new GameStore(dataDirectory);
-	var session = new GameSession(
-		game,
-		new AccountService(game, store),
-		new PlayerService(game, store),
-		System.Console.In,
-		System.Console.Out);
+	var server = new GameServer(game, store);
 
-	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);
-	logger.Info("Server port: {Port}.", game.Settings.Port);
+	using var shutdown = new CancellationTokenSource();
+	System.Console.CancelKeyPress += (_, e) =>
+	{
+		e.Cancel = true;
+		logger.Info("Shutdown requested.");
+		server.Stop();
+		shutdown.Cancel();
+	};
 
-	session.Run();
+	await server.RunAsync(shutdown.Token);
 }
 catch (GameDataException ex)
 {

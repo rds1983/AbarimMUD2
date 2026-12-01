@@ -5,6 +5,8 @@ namespace AbarimMUD.Services;
 
 public sealed class AccountService
 {
+	private static readonly object RegistrationSync = new();
+
 	private readonly Game _game;
 	private readonly GameStore _store;
 
@@ -25,15 +27,21 @@ public sealed class AccountService
 				$"Invalid password. Use {PasswordRules.MinLength}-{PasswordRules.MaxLength} characters.");
 
 		var trimmed = name.Trim();
-		if (_game.TryGetAccount(trimmed, out _))
-			throw new GameActionException($"Account '{trimmed}' already exists.");
 
-		var account = new Account { Name = trimmed };
-		account.SetPassword(password);
+		// Serialize the check-then-insert so two concurrent registrations cannot
+		// both pass the existence check for the same name.
+		lock (RegistrationSync)
+		{
+			if (_game.TryGetAccount(trimmed, out _))
+				throw new GameActionException($"Account '{trimmed}' already exists.");
 
-		_game.AddAccount(account);
-		_store.SaveAccount(account);
-		return account;
+			var account = new Account { Name = trimmed };
+			account.SetPassword(password);
+
+			_game.AddAccount(account);
+			_store.SaveAccount(account);
+			return account;
+		}
 	}
 
 	public Account Login(string name, string password)

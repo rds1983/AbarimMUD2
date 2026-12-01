@@ -47,8 +47,11 @@ When you start playing, you are placed in the starting room:
 Meadow
 A wide grassy meadow dotted with wildflowers. A worn path leads east.
 Exits: east.
-Aragorn is here.
 ```
+
+The room name, description and exits are shown. You are not listed among the room's
+occupants, since you already know you are there. Output is colorized when your client
+supports ANSI colors.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 

@@ -6,6 +6,7 @@ namespace AbarimMUD.Model;
 
 public sealed class Game
 {
+	private readonly object _sync = new();
 	private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 
@@ -50,50 +51,81 @@ public sealed class Game
 			EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
 		}
 
-		Accounts = new ReadOnlyDictionary<string, Account>(_accounts);
-		Players = new ReadOnlyDictionary<string, Player>(_players);
+		if (settings.DefaultPlayer is not null && !_players.ContainsKey(settings.DefaultPlayer))
+			throw new GameDataException(
+				$"Default player '{settings.DefaultPlayer}' does not exist.");
 	}
 
 	public World World { get; }
 
 	public GameSettings Settings { get; }
 
-	public IReadOnlyDictionary<string, Account> Accounts { get; }
+	public IReadOnlyDictionary<string, Account> Accounts
+	{
+		get
+		{
+			lock (_sync)
+				return new ReadOnlyDictionary<string, Account>(
+					new Dictionary<string, Account>(_accounts, StringComparer.OrdinalIgnoreCase));
+		}
+	}
 
-	public IReadOnlyDictionary<string, Player> Players { get; }
+	public IReadOnlyDictionary<string, Player> Players
+	{
+		get
+		{
+			lock (_sync)
+				return new ReadOnlyDictionary<string, Player>(
+					new Dictionary<string, Player>(_players, StringComparer.OrdinalIgnoreCase));
+		}
+	}
 
 	public Room GetStartingRoom() => World.GetRoom(Settings.StartingRoomId);
 
 	public bool TryGetAccount(string name, [NotNullWhen(true)] out Account? account)
 	{
 		account = null;
-		return !string.IsNullOrWhiteSpace(name) && _accounts.TryGetValue(name.Trim(), out account);
+		if (string.IsNullOrWhiteSpace(name))
+			return false;
+
+		lock (_sync)
+			return _accounts.TryGetValue(name.Trim(), out account);
 	}
 
 	public bool TryGetPlayer(string name, [NotNullWhen(true)] out Player? player)
 	{
 		player = null;
-		return !string.IsNullOrWhiteSpace(name) && _players.TryGetValue(name.Trim(), out player);
+		if (string.IsNullOrWhiteSpace(name))
+			return false;
+
+		lock (_sync)
+			return _players.TryGetValue(name.Trim(), out player);
 	}
 
 	public IReadOnlyList<Player> GetPlayers(Account account)
 	{
 		ArgumentNullException.ThrowIfNull(account);
 
-		return _players.Values
-			.Where(p => string.Equals(p.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
-			.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-			.ToList();
+		lock (_sync)
+		{
+			return _players.Values
+				.Where(p => string.Equals(p.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
+				.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+		}
 	}
 
 	public Account GetAccount(Player player)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		return _accounts.TryGetValue(player.AccountName, out var account)
-			? account
-			: throw new GameDataException(
-				$"Player '{player.Name}' links to unknown account '{player.AccountName}'.");
+		lock (_sync)
+		{
+			return _accounts.TryGetValue(player.AccountName, out var account)
+				? account
+				: throw new GameDataException(
+					$"Player '{player.Name}' links to unknown account '{player.AccountName}'.");
+		}
 	}
 
 	internal void AddAccount(Account account)
@@ -101,20 +133,30 @@ public sealed class Game
 		ArgumentNullException.ThrowIfNull(account);
 		account.Validate();
 
-		if (!_accounts.TryAdd(account.Name, account))
-			throw new GameActionException(
-				$"Account '{account.Name}' already exists.");
+		lock (_sync)
+		{
+			if (!_accounts.TryAdd(account.Name, account))
+				throw new GameActionException($"Account '{account.Name}' already exists.");
+		}
 	}
 
 	internal void AddPlayer(Player player)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 		player.Validate();
-		EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
 
-		if (!_players.TryAdd(player.Name, player))
-			throw new GameActionException(
-				$"Player '{player.Name}' already exists.");
+		lock (_sync)
+		{
+			EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
+
+			if (_players.ContainsKey(player.Name))
+				throw new GameActionException($"A player named '{player.Name}' already exists.");
+
+			// The first player ever created owns the game.
+			player.Role = _players.Count == 0 ? Role.Owner : Role.Player;
+
+			_players.Add(player.Name, player);
+		}
 	}
 
 	private void EnsureAccountExists(string accountName, string subject)

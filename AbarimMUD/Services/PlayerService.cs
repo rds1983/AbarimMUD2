@@ -5,6 +5,8 @@ namespace AbarimMUD.Services;
 
 public sealed class PlayerService
 {
+	private static readonly object CreationSync = new();
+
 	private readonly Game _game;
 	private readonly GameStore _store;
 
@@ -25,19 +27,23 @@ public sealed class PlayerService
 				$"Invalid player name. Use {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
 
 		var trimmed = name.Trim();
-		if (_game.TryGetPlayer(trimmed, out _))
-			throw new GameActionException($"A player named '{trimmed}' already exists.");
 
-		var role = _game.Players.Count == 0 ? Role.Owner : Role.Player;
-		var player = new Player
+		// Serialize the check-then-insert so concurrent creates cannot both claim
+		// the same name or race for the Owner role.
+		lock (CreationSync)
 		{
-			Name = trimmed,
-			AccountName = account.Name,
-			Role = role,
-		};
+			if (_game.TryGetPlayer(trimmed, out _))
+				throw new GameActionException($"A player named '{trimmed}' already exists.");
 
-		_game.AddPlayer(player);
-		_store.SavePlayer(account.Name, player);
-		return player;
+			var player = new Player
+			{
+				Name = trimmed,
+				AccountName = account.Name,
+			};
+
+			_game.AddPlayer(player);
+			_store.SavePlayer(account.Name, player);
+			return player;
+		}
 	}
 }

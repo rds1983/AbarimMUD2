@@ -47,7 +47,10 @@ dotnet run --project AbarimMUD   # run the engine
   naming conventions in that tree.
 - **Every behavior change gets tests.** Add or update xUnit tests in `AbarimMUD.Tests/`.
 - **Use NLog for logging.** No `Console.WriteLine` debugging left behind.
-- **Keep README and docs in sync** with any structural changes.
+- **Keep README and docs in sync** with any structural changes. When a change affects
+  how the game is run, configured, or administered, update the matching doc under
+  `Documentation/` — in particular `Documentation/Admin/` for server and settings
+  changes (`Data/Settings.json` fields and their behavior).
 - **Follow the existing code style** — nullable reference types enabled, async APIs
   suffixed with `Async`, one public type per file, standard .NET naming conventions.
 

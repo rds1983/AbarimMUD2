@@ -190,4 +190,39 @@ public class GameLoaderTests : IDisposable
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		File.WriteAllText(path, json);
 	}
+
+	private void WriteLocalSettings(string json) =>
+		File.WriteAllText(Path.Combine(_dataDirectory, "Settings.local.json"), json);
+
+	[Fact]
+	public void Load_UsesSettingsJsonWhenNoLocalFile()
+	{
+		var loader = new GameLoader(_dataDirectory);
+		var game = loader.Load();
+
+		Assert.Equal(1, game.Settings.StartingRoomId);
+		Assert.EndsWith("Settings.json", loader.SettingsFileUsed);
+	}
+
+	[Fact]
+	public void Load_LocalSettingsOverrideSettingsJson()
+	{
+		WriteLocalSettings("""{ "startingRoomId": 1, "port": 5555 }""");
+
+		var loader = new GameLoader(_dataDirectory);
+		var game = loader.Load();
+
+		Assert.Equal(5555, game.Settings.Port);
+		Assert.EndsWith("Settings.local.json", loader.SettingsFileUsed);
+	}
+
+	[Fact]
+	public void Load_IgnoresLocalSettingsWhenAbsent()
+	{
+		var loader = new GameLoader(_dataDirectory);
+		loader.Load();
+
+		Assert.False(File.Exists(Path.Combine(_dataDirectory, "Settings.local.json")));
+		Assert.EndsWith("Settings.json", loader.SettingsFileUsed);
+	}
 }

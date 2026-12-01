@@ -1,4 +1,5 @@
 using AbarimMUD.Model;
+using AbarimMUD.Networking;
 using AbarimMUD.Services;
 using NLog;
 
@@ -9,185 +10,207 @@ public sealed class GameSession
 	private readonly Game _game;
 	private readonly AccountService _accounts;
 	private readonly PlayerService _players;
-	private readonly TextReader _input;
-	private readonly TextWriter _output;
+	private readonly IClientConnection _connection;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
 	public GameSession(
 		Game game,
 		AccountService accounts,
 		PlayerService players,
-		TextReader input,
-		TextWriter output)
+		IClientConnection connection)
 	{
 		_game = game ?? throw new ArgumentNullException(nameof(game));
 		_accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
 		_players = players ?? throw new ArgumentNullException(nameof(players));
-		_input = input ?? throw new ArgumentNullException(nameof(input));
-		_output = output ?? throw new ArgumentNullException(nameof(output));
+		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
 	}
 
-	public static string[] Commands { get; } =
+	public async Task RunAsync(CancellationToken cancellationToken = default)
 	{
-		"login", "register", "players", "create", "play", "quit",
-		"north", "south", "east", "west", "up", "down",
-	};
-
-	public void Run()
-	{
-		while (true)
+		if (_game.Settings.DefaultPlayer is not null)
 		{
-			if (!ShowWelcomeMenu(out var account))
+			await PlayDefaultPlayerAsync(cancellationToken);
+			return;
+		}
+
+		while (!cancellationToken.IsCancellationRequested)
+		{
+			var account = await ShowWelcomeMenuAsync(cancellationToken);
+			if (account is null)
 				return;
 
-			RunAccountMenu(account!);
+			await RunAccountMenuAsync(account, cancellationToken);
 		}
 	}
 
-	private bool ShowWelcomeMenu(out Account? account)
+	private async Task PlayDefaultPlayerAsync(CancellationToken cancellationToken)
 	{
-		account = null;
-
-		while (true)
+		if (!_game.TryGetPlayer(_game.Settings.DefaultPlayer!, out var player))
 		{
-			_output.WriteLine();
-			_output.WriteLine("== AbarimMUD ==");
-			_output.WriteLine("1) Log in");
-			_output.WriteLine("2) Register");
-			_output.WriteLine("q) Quit");
-			_output.Write("> ");
+			await WriteAsync(
+				Color($"Default player '{_game.Settings.DefaultPlayer}' does not exist.", Ansi.Red),
+				cancellationToken);
+			return;
+		}
 
-			switch (ReadCommand())
+		_logger.Info("Auto-play default player '{Player}'.", player.Name);
+		await WriteAsync(
+			Color($"Entering the world as {player.Name}.", Ansi.Green),
+			cancellationToken);
+		await PlayGameAsync(cancellationToken, returnToMenu: false);
+	}
+
+	private async Task<Account?> ShowWelcomeMenuAsync(CancellationToken cancellationToken)
+	{
+		while (!cancellationToken.IsCancellationRequested)
+		{
+			await WriteAsync("", cancellationToken);
+			await WriteAsync(Color("== AbarimMUD ==", Ansi.BoldCyan), cancellationToken);
+			await WriteAsync("1) Log in", cancellationToken);
+			await WriteAsync("2) Register", cancellationToken);
+			await WriteAsync("q) Quit", cancellationToken);
+			await WriteAsync("> ", cancellationToken);
+
+			switch (await ReadCommandAsync(cancellationToken))
 			{
 				case null:
-					_output.WriteLine("Goodbye.");
-					return false;
+				case "q" or "quit" or "exit":
+					await WriteAsync("Goodbye.", cancellationToken);
+					return null;
 				case "1" or "login" or "l":
-					account = PromptForAccount();
+					var account = await PromptForAccountAsync(cancellationToken);
 					if (account is not null)
-						return true;
+						return account;
 					break;
 				case "2" or "register" or "r":
-					account = RegisterAccount();
-					if (account is not null)
-						return true;
+					var registered = await RegisterAccountAsync(cancellationToken);
+					if (registered is not null)
+						return registered;
 					break;
-				case "q" or "quit" or "exit":
-					_output.WriteLine("Goodbye.");
-					return false;
 				case "":
 					break;
 				default:
-					_output.WriteLine("Unknown command.");
+					await WriteAsync(Color("Unknown command.", Ansi.Red), cancellationToken);
 					break;
 			}
 		}
+
+		return null;
 	}
 
-	private Account? RegisterAccount()
+	private async Task<Account?> RegisterAccountAsync(CancellationToken cancellationToken)
 	{
-		var name = Prompt("Account name (blank to cancel): ");
+		var name = await PromptAsync("Account name (blank to cancel): ", cancellationToken);
 		if (string.IsNullOrWhiteSpace(name))
 			return null;
 
-		var password = Prompt("Password: ");
+		var password = await PromptAsync("Password: ", cancellationToken);
 
 		try
 		{
 			var account = _accounts.Register(name, password);
-			_output.WriteLine($"Account '{account.Name}' created.");
+			await WriteAsync(Color($"Account '{account.Name}' created.", Ansi.Green), cancellationToken);
 			_logger.Info("Account '{Account}' registered.", account.Name);
 			return account;
 		}
 		catch (GameActionException ex)
 		{
-			_output.WriteLine(ex.Message);
+			await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
 			return null;
 		}
 	}
 
-	private Account? PromptForAccount()
+	private async Task<Account?> PromptForAccountAsync(CancellationToken cancellationToken)
 	{
-		var name = Prompt("Account name (blank to cancel): ");
+		var name = await PromptAsync("Account name (blank to cancel): ", cancellationToken);
 		if (string.IsNullOrWhiteSpace(name))
 			return null;
 
-		var password = Prompt("Password: ");
+		var password = await PromptAsync("Password: ", cancellationToken);
 
 		try
 		{
 			var account = _accounts.Login(name, password);
 			_logger.Info("Account '{Account}' logged in.", account.Name);
-			_output.WriteLine($"Welcome back, {account.Name}.");
+			await WriteAsync(Color($"Welcome back, {account.Name}.", Ansi.Green), cancellationToken);
 			return account;
 		}
 		catch (GameActionException ex)
 		{
-			_output.WriteLine(ex.Message);
+			await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
 			return null;
 		}
 	}
 
-	private void RunAccountMenu(Account account)
+	private async Task RunAccountMenuAsync(
+		Account account,
+		CancellationToken cancellationToken)
 	{
-		while (true)
+		while (!cancellationToken.IsCancellationRequested)
 		{
-			_output.WriteLine();
-			_output.WriteLine($"== Main menu ({account.Name}) ==");
-			_output.WriteLine("1) Play an existing player");
-			_output.WriteLine("2) Create a new player");
-			_output.WriteLine("q) Log out");
-			_output.Write("> ");
+			await WriteAsync("", cancellationToken);
+			await WriteAsync(Color($"== Main menu ({account.Name}) ==", Ansi.BoldCyan), cancellationToken);
+			await WriteAsync("1) Play an existing player", cancellationToken);
+			await WriteAsync("2) Create a new player", cancellationToken);
+			await WriteAsync("q) Log out", cancellationToken);
+			await WriteAsync("> ", cancellationToken);
 
-			switch (ReadCommand())
+			switch (await ReadCommandAsync(cancellationToken))
 			{
 				case null or "q" or "quit" or "logout":
-					_output.WriteLine("Logged out.");
+					await WriteAsync("Logged out.", cancellationToken);
 					return;
 				case "1" or "play":
-					PlayExistingPlayer(account);
+					await PlayExistingPlayerAsync(account, cancellationToken);
 					break;
 				case "2" or "create":
-					CreatePlayer(account);
+					await CreatePlayerAsync(account, cancellationToken);
 					break;
 				case "":
 					break;
 				default:
-					_output.WriteLine("Unknown command.");
+					await WriteAsync(Color("Unknown command.", Ansi.Red), cancellationToken);
 					break;
 			}
 		}
 	}
 
-	private void CreatePlayer(Account account)
+	private async Task CreatePlayerAsync(Account account, CancellationToken cancellationToken)
 	{
-		var name = Prompt("New player name: ");
+		var name = await PromptAsync("New player name: ", cancellationToken);
 
 		try
 		{
 			var player = _players.CreatePlayer(account, name);
-			_output.WriteLine($"Player '{player.Name}' created with role {player.Role}.");
+			await WriteAsync(
+				Color($"Player '{player.Name}' created with role {player.Role}.", Ansi.Green),
+				cancellationToken);
 		}
 		catch (GameActionException ex)
 		{
-			_output.WriteLine(ex.Message);
+			await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
 		}
 	}
 
-	private void PlayExistingPlayer(Account account)
+	private async Task PlayExistingPlayerAsync(Account account, CancellationToken cancellationToken)
 	{
 		var players = _players.GetPlayers(account);
 		if (players.Count == 0)
 		{
-			_output.WriteLine("You have no players yet. Create one first.");
+			await WriteAsync("You have no players yet. Create one first.", cancellationToken);
 			return;
 		}
 
-		_output.WriteLine("Your players:");
+		await WriteAsync("Your players:", cancellationToken);
 		for (var i = 0; i < players.Count; i++)
-			_output.WriteLine($"  {i + 1}) {players[i].Name} ({players[i].Role})");
+			await WriteAsync(
+				$"  {(i + 1).ToString()}) {Color(players[i].Name, Ansi.BoldYellow)} " +
+				$"({players[i].Role})",
+				cancellationToken);
 
-		var selection = Prompt("Choose a player (blank to go back): ");
+		var selection = await PromptAsync(
+			"Choose a player (blank to go back): ",
+			cancellationToken);
 		if (string.IsNullOrWhiteSpace(selection))
 			return;
 
@@ -199,22 +222,22 @@ public sealed class GameSession
 		else if (!_game.TryGetPlayer(selection, out selected)
 				 || !string.Equals(selected.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
 		{
-			_output.WriteLine("No such player.");
+			await WriteAsync(Color("No such player.", Ansi.Red), cancellationToken);
 			return;
 		}
 
 		_logger.Info("Player '{Player}' started by account '{Account}'.", selected.Name, account.Name);
-		PlayGame(selected);
+		await PlayGameAsync(cancellationToken);
 	}
 
-	private void PlayGame(Player player)
+	private async Task PlayGameAsync(CancellationToken cancellationToken, bool returnToMenu = true)
 	{
 		var room = _game.GetStartingRoom();
-		ShowRoom(player, room);
+		await ShowRoomAsync(room, cancellationToken);
 
 		while (true)
 		{
-			var command = ReadCommand();
+			var command = await ReadCommandAsync(cancellationToken);
 			if (command is null)
 				return;
 
@@ -223,55 +246,71 @@ public sealed class GameSession
 
 			if (command is "q" or "quit" or "logout")
 			{
-				_output.WriteLine("You return to the main menu.");
+				await WriteAsync(
+					returnToMenu ? "You return to the main menu." : "Goodbye.",
+					cancellationToken);
 				return;
 			}
 
 			if (!DirectionParser.TryParse(command, out var direction))
 			{
-				_output.WriteLine("Unknown command. Try a direction (north, south, east, west, up, down) or 'quit'.");
+				await WriteAsync(
+					Color(
+						"Unknown command. Try a direction (north, south, east, west, up, down) or 'quit'.",
+						Ansi.Red),
+					cancellationToken);
 				continue;
 			}
 
 			try
 			{
 				room = Movement.Move(_game.World, room, direction);
-				ShowRoom(player, room);
+				await ShowRoomAsync(room, cancellationToken);
 			}
 			catch (GameActionException ex)
 			{
-				_output.WriteLine(ex.Message);
+				await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
 			}
 		}
 	}
 
-	private void ShowRoom(Player player, Room room)
+	private async Task ShowRoomAsync(Room room, CancellationToken cancellationToken)
 	{
-		_output.WriteLine();
-		_output.WriteLine(room.Name);
-		_output.WriteLine(room.Description);
+		await WriteAsync("", cancellationToken);
+		await WriteAsync(Color(room.Name, Ansi.BoldCyan), cancellationToken);
+		await WriteAsync("", cancellationToken);
+		await WriteAsync(room.Description, cancellationToken);
+		await WriteAsync("", cancellationToken);
 
 		var exitNames = room.Exits.Keys
 			.OrderBy(d => d)
 			.Select(d => d.ToString().ToLowerInvariant())
 			.ToList();
 
-		_output.WriteLine(exitNames.Count == 0
-			? "Exits: none."
-			: $"Exits: {string.Join(", ", exitNames)}.");
+		await WriteAsync(
+			exitNames.Count == 0
+				? Color("Exits: none.", Ansi.Gray)
+				: Color($"Exits: {string.Join(", ", exitNames)}.", Ansi.BoldGreen),
+			cancellationToken);
 
-		_output.WriteLine($"{player.Name} is here.");
+		await WriteAsync("", cancellationToken);
 	}
 
-	private string Prompt(string label)
+	private async Task<string> PromptAsync(string label, CancellationToken cancellationToken)
 	{
-		_output.Write(label);
-		return _input.ReadLine()?.Trim() ?? string.Empty;
+		await WriteAsync(label, cancellationToken);
+		return (await _connection.ReadLineAsync(cancellationToken))?.Trim() ?? string.Empty;
 	}
 
-	private string? ReadCommand()
+	private async Task<string?> ReadCommandAsync(CancellationToken cancellationToken)
 	{
-		var line = _input.ReadLine();
+		var line = await _connection.ReadLineAsync(cancellationToken);
 		return line?.Trim().ToLowerInvariant();
 	}
+
+	private Task WriteAsync(string text, CancellationToken cancellationToken) =>
+		_connection.WriteLineAsync(text, cancellationToken);
+
+	private string Color(string text, string color) =>
+		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;
 }

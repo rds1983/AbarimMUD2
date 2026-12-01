@@ -55,6 +55,51 @@ public sealed class ServicesTests : IDisposable
 	}
 
 	[Fact]
+	public async Task Register_ConcurrentSameNameOnlyOneSucceeds()
+	{
+		var successes = 0;
+		var attempts = Enumerable.Range(0, 16).Select(_ => Task.Run(() =>
+		{
+			try
+			{
+				_accounts.Register("hero", "secret");
+				Interlocked.Increment(ref successes);
+			}
+			catch (GameActionException)
+			{
+			}
+		}));
+
+		await Task.WhenAll(attempts);
+
+		Assert.Equal(1, successes);
+	}
+
+	[Fact]
+	public async Task CreatePlayer_ConcurrentSameNameOnlyOneOwner()
+	{
+		var account = _accounts.Register("hero", "secret");
+		var successes = 0;
+		var attempts = Enumerable.Range(0, 16).Select(_ => Task.Run(() =>
+		{
+			try
+			{
+				_players.CreatePlayer(account, "Aragorn");
+				Interlocked.Increment(ref successes);
+			}
+			catch (GameActionException)
+			{
+			}
+		}));
+
+		await Task.WhenAll(attempts);
+
+		Assert.Equal(1, successes);
+		Assert.Single(_game.Players);
+		Assert.Equal(Role.Owner, _game.Players["aragorn"].Role);
+	}
+
+	[Fact]
 	public void Register_RejectsDuplicateAccount()
 	{
 		_accounts.Register("hero", "secret");

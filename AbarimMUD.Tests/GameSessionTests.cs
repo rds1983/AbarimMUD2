@@ -1,6 +1,7 @@
 using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
+using AbarimMUD.Networking;
 using AbarimMUD.Services;
 
 namespace AbarimMUD.Tests;
@@ -49,25 +50,24 @@ public sealed class GameSessionTests : IDisposable
 			Directory.Delete(_dataDirectory, recursive: true);
 	}
 
-	private string Run(string input)
+	private async Task<string> RunAsync(string input, bool supportsColor = false)
 	{
 		var writer = new StringWriter();
 		var session = new GameSession(
 			_game,
 			new AccountService(_game, _store),
 			new PlayerService(_game, _store),
-			new StringReader(input),
-			writer);
+			new TextConnection(new StringReader(input), writer, supportsColor));
 
-		session.Run();
+		await session.RunAsync();
 		return writer.ToString();
 	}
 
 	[Fact]
-	public void RegisterThenLoginAndQuit()
+	public async Task RegisterThenLoginAndQuit()
 	{
 		// Register logs straight into the main menu, then log out and log back in.
-		var output = Run("2\nhero\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
+		var output = await RunAsync("2\nhero\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
 
 		Assert.Contains("Account 'hero' created.", output);
 		Assert.Contains("Welcome back, hero.", output);
@@ -75,9 +75,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public void CreatePlayerThenPlayAndMove()
+	public async Task CreatePlayerThenPlayAndMove()
 	{
-		var output = Run(
+		var output = await RunAsync(
 			"2\nhero\nsecret\n" +   // register (lands in main menu)
 			"2\nAragorn\n" +        // create player
 			"1\n1\n" +              // play first player
@@ -91,26 +91,54 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public void QuitFromWelcomeEndsSession()
+	public async Task QuitFromWelcomeEndsSession()
 	{
-		var output = Run("q\n");
+		var output = await RunAsync("q\n");
 
 		Assert.Contains("Goodbye.", output);
 	}
 
 	[Fact]
-	public void LoginWithWrongPasswordIsRejected()
+	public async Task LoginWithWrongPasswordIsRejected()
 	{
 		// Register (auto-login), log out, then attempt a bad login.
-		var output = Run("2\nhero\nsecret\nq\n1\nhero\nwrong\nq\n");
+		var output = await RunAsync("2\nhero\nsecret\nq\n1\nhero\nwrong\nq\n");
 
 		Assert.Contains("Invalid account name or password.", output);
 	}
 
 	[Fact]
-	public void BlockedMoveReportsNoExit()
+	public async Task RoomDisplay_DoesNotListThePlayerThemselves()
 	{
-		var output = Run(
+		var output = await RunAsync(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		Assert.Contains("Meadow", output);
+		Assert.DoesNotContain("Aragorn is here", output);
+	}
+
+	[Fact]
+	public async Task RoomDisplay_ColorsOutputWhenSupported()
+	{
+		var output = await RunAsync(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"quit\n" +
+			"q\nq\n",
+			supportsColor: true);
+
+		Assert.Contains("\u001b[", output);
+	}
+
+	[Fact]
+	public async Task BlockedMoveReportsNoExit()
+	{
+		var output = await RunAsync(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +

@@ -6,6 +6,7 @@ namespace AbarimMUD;
 public sealed class GameLoader
 {
 	private const string SettingsFileName = "Settings.json";
+	private const string LocalSettingsFileName = "Settings.local.json";
 
 	public GameLoader(string dataDirectory)
 	{
@@ -15,16 +16,31 @@ public sealed class GameLoader
 
 	public string DataDirectory { get; }
 
+	/// <summary>
+	/// The settings file that was used by the last <see cref="Load"/> call.
+	/// </summary>
+	public string? SettingsFileUsed { get; private set; }
+
 	public Game Load()
 	{
 		var world = new WorldLoader(DataDirectory).Load();
-		var settings = ReadFile(
-			Path.Combine(DataDirectory, SettingsFileName),
-			GameDataSerializer.DeserializeSettings);
+		var settings = LoadSettings();
 
 		var (accounts, players) = LoadAccounts();
 
 		return new Game(world, settings, accounts, players);
+	}
+
+	private GameSettings LoadSettings()
+	{
+		// A local, uncommitted settings file overrides the shared one when present.
+		var localPath = Path.Combine(DataDirectory, LocalSettingsFileName);
+		var path = File.Exists(localPath)
+			? localPath
+			: Path.Combine(DataDirectory, SettingsFileName);
+
+		SettingsFileUsed = path;
+		return ReadFile(path, GameDataSerializer.DeserializeSettings);
 	}
 
 	private (List<Account> Accounts, List<Player> Players) LoadAccounts()

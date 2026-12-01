@@ -1,0 +1,22 @@
+namespace AbarimMUD.Console;
+
+/// <summary>
+/// ANSI SGR escape sequences used to color terminal output.
+/// </summary>
+public static class Ansi
+{
+	public const string Reset = "\u001b[0m";
+
+	public const string Bold = "\u001b[1m";
+	public const string Red = "\u001b[31m";
+	public const string Green = "\u001b[32m";
+	public const string Yellow = "\u001b[33m";
+	public const string Cyan = "\u001b[36m";
+	public const string Gray = "\u001b[90m";
+
+	public const string BoldCyan = "\u001b[1;36m";
+	public const string BoldYellow = "\u001b[1;33m";
+	public const string BoldGreen = "\u001b[1;32m";
+
+	public static string Wrap(string text, string color) => $"{color}{text}{Reset}";
+}

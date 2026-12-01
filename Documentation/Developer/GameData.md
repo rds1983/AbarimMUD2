@@ -84,13 +84,18 @@ example:
 `Data/Settings.json` holds global settings.
 
 ```json
-{ "startingRoomId": 1, "port": 4000 }
+{ "startingRoomId": 1, "port": 4000, "defaultPlayer": null }
 ```
+
+If `Data/Settings.local.json` exists, it replaces `Settings.json` entirely (no merging)
+and is used instead. That file is git-ignored for per-machine overrides.
+`GameLoader.SettingsFileUsed` reports which file was read.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
 | `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
+| `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. Must reference an existing player. |
 
 ## Accounts
 
