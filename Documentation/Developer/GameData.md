@@ -46,6 +46,7 @@ may share an id.
   "id": 1,
   "name": "Meadow",
   "description": "A wide grassy meadow dotted with wildflowers. A worn path leads east.",
+  "isSpecial": false,
   "exits": { "east": 2 }
 }
 ```
@@ -55,6 +56,7 @@ may share an id.
 | `id` | integer | Unique room id, at least 1. |
 | `name` | string | Room name. Required, non-empty. |
 | `description` | string | Room description. Required, non-empty. |
+| `isSpecial` | boolean | Optional (default `false`). Marks a room of interest such as a guild, shop or tavern. The map exporter highlights special rooms. |
 | `exits` | object | Map of direction to destination room id. |
 
 ## Exits and directions

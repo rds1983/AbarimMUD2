@@ -11,6 +11,12 @@ public sealed class Room
 
 	public string Description { get; set; } = string.Empty;
 
+	/// <summary>
+	/// Marks a room of special interest (a shop, guild, tavern and so on). Tools such
+	/// as the map exporter highlight special rooms.
+	/// </summary>
+	public bool IsSpecial { get; set; }
+
 	[JsonConverter(typeof(ExitsJsonConverter))]
 	public Dictionary<Direction, int> Exits { get; set; } = new();
 
