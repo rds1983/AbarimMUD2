@@ -8,3 +8,4 @@ logs/
 **/launchSettings.json
 Data/Accounts/
 **/Settings.local.json
+/Export/

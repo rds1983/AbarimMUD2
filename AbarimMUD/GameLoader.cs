@@ -31,7 +31,10 @@ public sealed class GameLoader
 		return new Game(world, settings, accounts, players);
 	}
 
-	private GameSettings LoadSettings()
+	/// <summary>
+	/// Loads the game settings, preferring a local <c>Settings.local.json</c> when present.
+	/// </summary>
+	public GameSettings LoadSettings()
 	{
 		// A local, uncommitted settings file overrides the shared one when present.
 		var localPath = Path.Combine(DataDirectory, LocalSettingsFileName);

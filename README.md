@@ -9,6 +9,7 @@ Action RPG MUD engine written in C# on .NET 10, with all game data stored as JSO
 | `Data/` | Game data (areas, mobiles, items, player data, configuration, etc.) in JSON |
 | `AbarimMUD/` | Engine source code and `AbarimMUD.csproj` |
 | `AbarimMUD.Tests/` | xUnit unit tests |
+| `AbarimMUD.Export/` | Console tool that exports area maps to PNG |
 | `Documentation/` | Player, Admin and Developer documentation |
 
 ## Requirements
@@ -48,16 +49,30 @@ telnet localhost 4000
 Register an account, then create a player and move around with the direction commands
 (`north`, `south`, `east`, `west`, `up`, `down`). See the player guide for details.
 
+## Exporting area maps
+
+`AbarimMUD.Export` renders a PNG map for every area using MUDMapBuilder:
+
+```sh
+dotnet run --project AbarimMUD.Export -- Data map-output
+```
+
+The first argument is the data directory, the second the output directory. Maps are
+written to `map-output/maps/<area-name>.png`. See the
+[export guide](Documentation/Developer/Export.md) for details.
+
 ## Code metrics
 
-C# source in `AbarimMUD/` and `AbarimMUD.Tests/`, excluding `bin/` and `obj/`.
-Lines are split into blank, comment and code; "Code" is the non-blank, non-comment total.
+C# source in `AbarimMUD/`, `AbarimMUD.Tests/` and `AbarimMUD.Export/`, excluding
+`bin/` and `obj/`. Lines are split into blank, comment and code; "Code" is the
+non-blank, non-comment total.
 
 | Project | Files | Lines | Blank | Comment | Code | Size |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `AbarimMUD` (engine) | 33 | 1,883 | 337 | 44 | 1,502 | 50.4 KiB |
 | `AbarimMUD.Tests` | 17 | 2,052 | 346 | 9 | 1,697 | 50.1 KiB |
-| **Total** | **50** | **3,935** | **683** | **53** | **3,199** | **100.5 KiB** |
+| `AbarimMUD.Export` | 3 | 156 | 28 | 6 | 122 | 4.0 KiB |
+| **Total** | **53** | **4,091** | **711** | **59** | **3,321** | **104.5 KiB** |
 
 ## License
 
