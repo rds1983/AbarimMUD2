@@ -37,6 +37,17 @@ public class AccountPathsTests
 	}
 
 	[Fact]
+	public void GetPlayerLogFilePath_UsesYearMonthDayName()
+	{
+		var path = AccountPaths.GetPlayerLogFilePath(
+			DataDirectory, "admin", "Hero", new DateOnly(2026, 12, 2));
+
+		Assert.Equal(
+			Path.Combine("root", "Data", "Accounts", "a", "admin", "hero", "logs", "2026-12-02.txt"),
+			path);
+	}
+
+	[Fact]
 	public void Paths_NormalizeNamesToLowercase()
 	{
 		Assert.Equal(

@@ -76,9 +76,39 @@ touch:
 | `Data/Areas/*.json` | Areas and their rooms |
 | `Data/Accounts/<letter>/<account>/account.json` | Accounts, with hashed passwords |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | Players and their roles |
-| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player log files |
+| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player session logs |
 
 See the [developer data reference](../Developer/GameData.md) for the full JSON shapes.
+
+## Player logs
+
+When a player enters the game, the server starts recording their session to a daily
+log file:
+
+```
+Data/Accounts/<letter>/<account>/<player>/logs/<year-month-day>.txt
+```
+
+Each line is prefixed with a `[HH:mm:ss]` timestamp. Player input is logged with a
+`> ` prefix, followed by the server's response, so you get a full transcript:
+
+```
+[01:34:47] === Hero entered the game ===
+[01:34:47] Meadow
+[01:34:47] A wide grassy meadow dotted with wildflowers. A worn path leads east.
+[01:34:47] Exits: east.
+[01:34:47] > east
+[01:34:47] Path
+...
+[01:34:48] > quit
+[01:34:48] You return to the main menu.
+[01:34:48] === Hero left the game ===
+```
+
+- Logging only runs while a player is in the game; the menu stages are not recorded.
+- Transcripts are plain text (color codes are stripped).
+- The folder is created on first login; older files are not rotated or deleted
+  automatically, so prune them yourself if disk usage matters.
 
 ## Accounts and roles
 

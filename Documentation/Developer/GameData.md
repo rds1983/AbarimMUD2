@@ -11,7 +11,7 @@ it is read from these files at startup.
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
-| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player log files |
+| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player session logs (`<yyyy-MM-dd>.txt`) |
 
 Each `*.json` file in `Data/Areas/` is loaded as a single area. File names are free-form;
 use lower `kebab-case` (for example `starting-area.json`).

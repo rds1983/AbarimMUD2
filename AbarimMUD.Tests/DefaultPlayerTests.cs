@@ -58,7 +58,8 @@ public sealed class DefaultPlayerTests : IDisposable
 			game,
 			new AccountService(game, store),
 			new PlayerService(game, store),
-			new TextConnection(new StringReader(input), writer));
+			new TextConnection(new StringReader(input), writer),
+			_dataDirectory);
 
 		await session.RunAsync();
 		return writer.ToString();

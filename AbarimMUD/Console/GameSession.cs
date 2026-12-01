@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
 using AbarimMUD.Services;
@@ -7,22 +8,31 @@ namespace AbarimMUD.Console;
 
 public sealed class GameSession
 {
+	private static readonly Regex AnsiPattern =
+		new("\u001b\\[[0-9;]*m", RegexOptions.Compiled);
+
 	private readonly Game _game;
 	private readonly AccountService _accounts;
 	private readonly PlayerService _players;
 	private readonly IClientConnection _connection;
+	private readonly string _dataDirectory;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
+
+	private PlayerLog? _activeLog;
 
 	public GameSession(
 		Game game,
 		AccountService accounts,
 		PlayerService players,
-		IClientConnection connection)
+		IClientConnection connection,
+		string dataDirectory)
 	{
 		_game = game ?? throw new ArgumentNullException(nameof(game));
 		_accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
 		_players = players ?? throw new ArgumentNullException(nameof(players));
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
+		ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
+		_dataDirectory = dataDirectory;
 	}
 
 	public async Task RunAsync(CancellationToken cancellationToken = default)
@@ -57,7 +67,7 @@ public sealed class GameSession
 		await WriteAsync(
 			Color($"Entering the world as {player.Name}.", Ansi.Green),
 			cancellationToken);
-		await PlayGameAsync(cancellationToken, returnToMenu: false);
+		await PlayGameAsync(player, cancellationToken, returnToMenu: false);
 	}
 
 	private async Task<Account?> ShowWelcomeMenuAsync(CancellationToken cancellationToken)
@@ -227,50 +237,65 @@ public sealed class GameSession
 		}
 
 		_logger.Info("Player '{Player}' started by account '{Account}'.", selected.Name, account.Name);
-		await PlayGameAsync(cancellationToken);
+		await PlayGameAsync(selected, cancellationToken);
 	}
 
-	private async Task PlayGameAsync(CancellationToken cancellationToken, bool returnToMenu = true)
+	private async Task PlayGameAsync(
+		Player player,
+		CancellationToken cancellationToken,
+		bool returnToMenu = true)
 	{
-		var room = _game.GetStartingRoom();
-		await ShowRoomAsync(room, cancellationToken);
+		_activeLog = new PlayerLog(_dataDirectory, player.AccountName, player.Name);
+		_activeLog.WriteOutput($"=== {player.Name} entered the game ===");
 
-		while (true)
+		try
 		{
-			var command = await ReadCommandAsync(cancellationToken);
-			if (command is null)
-				return;
+			var room = _game.GetStartingRoom();
+			await ShowRoomAsync(room, cancellationToken);
 
-			if (command.Length == 0)
-				continue;
+			while (true)
+			{
+				var command = await ReadCommandAsync(cancellationToken);
+				if (command is null)
+					return;
 
-			if (command is "q" or "quit" or "logout")
-			{
-				await WriteAsync(
-					returnToMenu ? "You return to the main menu." : "Goodbye.",
-					cancellationToken);
-				return;
-			}
+				if (command.Length == 0)
+					continue;
 
-			if (!DirectionParser.TryParse(command, out var direction))
-			{
-				await WriteAsync(
-					Color(
-						"Unknown command. Try a direction (north, south, east, west, up, down) or 'quit'.",
-						Ansi.Red),
-					cancellationToken);
-				continue;
-			}
+				if (command is "q" or "quit" or "logout")
+				{
+					await WriteAsync(
+						returnToMenu ? "You return to the main menu." : "Goodbye.",
+						cancellationToken);
+					return;
+				}
 
-			try
-			{
-				room = Movement.Move(_game.World, room, direction);
-				await ShowRoomAsync(room, cancellationToken);
+				if (!DirectionParser.TryParse(command, out var direction))
+				{
+					await WriteAsync(
+						Color(
+							"Unknown command. Try a direction (north, south, east, west, up, down) or 'quit'.",
+							Ansi.Red),
+						cancellationToken);
+					continue;
+				}
+
+				try
+				{
+					room = Movement.Move(_game.World, room, direction);
+					await ShowRoomAsync(room, cancellationToken);
+				}
+				catch (GameActionException ex)
+				{
+					await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
+				}
 			}
-			catch (GameActionException ex)
-			{
-				await WriteAsync(Color(ex.Message, Ansi.Red), cancellationToken);
-			}
+		}
+		finally
+		{
+			_activeLog.WriteOutput($"=== {player.Name} left the game ===");
+			_activeLog.Dispose();
+			_activeLog = null;
 		}
 	}
 
@@ -305,12 +330,20 @@ public sealed class GameSession
 	private async Task<string?> ReadCommandAsync(CancellationToken cancellationToken)
 	{
 		var line = await _connection.ReadLineAsync(cancellationToken);
+		if (line is not null)
+			_activeLog?.WriteInput(line.Trim());
 		return line?.Trim().ToLowerInvariant();
 	}
 
-	private Task WriteAsync(string text, CancellationToken cancellationToken) =>
-		_connection.WriteLineAsync(text, cancellationToken);
+	private Task WriteAsync(string text, CancellationToken cancellationToken)
+	{
+		_activeLog?.WriteOutput(StripAnsi(text));
+		return _connection.WriteLineAsync(text, cancellationToken);
+	}
 
 	private string Color(string text, string color) =>
 		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;
+
+	private static string StripAnsi(string text) =>
+		AnsiPattern.Replace(text, string.Empty);
 }

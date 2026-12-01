@@ -70,7 +70,8 @@ public sealed class GameServer
 				_game,
 				new AccountService(_game, _store),
 				new PlayerService(_game, _store),
-				client);
+				client,
+				_store.DataDirectory);
 
 			await session.RunAsync(cancellationToken);
 		}

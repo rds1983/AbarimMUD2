@@ -44,6 +44,15 @@ public static class AccountPaths
 		string playerName) =>
 		Path.Combine(GetPlayerDirectory(dataDirectory, accountName, playerName), LogsFolderName);
 
+	public static string GetPlayerLogFilePath(
+		string dataDirectory,
+		string accountName,
+		string playerName,
+		DateOnly date) =>
+		Path.Combine(
+			GetPlayerLogsDirectory(dataDirectory, accountName, playerName),
+			$"{date:yyyy-MM-dd}.txt");
+
 	private static string NormalizeName(string name, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
