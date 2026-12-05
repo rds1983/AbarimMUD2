@@ -3,5 +3,12 @@
   "shortName": "a deer",
   "longName": "a wary deer grazes among the ferns.",
   "description": "A slender brown deer with large, alert ears. It tenses at every sound, ready to bolt into the trees.",
-  "keywords": [ "deer", "doe", "animal" ]
+  "keywords": [ "deer", "doe", "animal" ],
+  "level": 2,
+  "hitpoints": 15,
+  "armorClass": 8,
+  "damageReduction": 0,
+  "attacks": [
+    { "attackType": "hit", "attackBonus": 1, "penetration": 0, "minimumDamage": 1, "maximumDamage": 3, "count": 1 }
+  ]
 }

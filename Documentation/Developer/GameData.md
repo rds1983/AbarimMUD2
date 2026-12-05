@@ -73,7 +73,15 @@ free-form; by convention use the mobile id (for example `wolf.json`).
   "shortName": "a gray wolf",
   "longName": "a gray wolf growls at you.",
   "description": "A lean gray wolf with matted fur and yellow eyes.",
-  "keywords": [ "wolf", "gray", "graywolf" ]
+  "keywords": [ "wolf", "gray", "graywolf" ],
+  "level": 3,
+  "hitpoints": 25,
+  "armorClass": 9,
+  "damageReduction": 0,
+  "attacks": [
+    { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5, "count": 1 },
+    { "attackType": "claw", "attackBonus": 2, "penetration": 5, "minimumDamage": 1, "maximumDamage": 3, "count": 1 }
+  ]
 }
 ```
 
@@ -84,6 +92,32 @@ free-form; by convention use the mobile id (for example `wolf.json`).
 | `longName` | string? | Room-view sentence, e.g. "a gray wolf growls at you." Optional; when absent the room view uses "*shortName* is standing here." |
 | `description` | string | Shown when the mobile is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the mobile. At least one required. |
+| `level` | integer | Mobile level, at least 1. Defaults to 1. |
+| `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
+| `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
+| `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
+| `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
+
+### Attacks
+
+Each attack has the following fields:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `attackType` | string | How the attack strikes: `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore` or `trample`. |
+| `attackBonus` | integer | Flat modifier applied to the attack roll; may be negative. |
+| `penetration` | integer | How much of the victim's damage reduction the attack ignores. At least 0. |
+| `minimumDamage` | integer | Lower bound of the attack's base damage. At least 0. |
+| `maximumDamage` | integer | Upper bound of the attack's base damage. Must be at least `minimumDamage`. |
+| `count` | integer | Optional (default `1`). How many times the mobile makes this exact attack each round. |
+
+Attacks that share the same values in every field except `count` are **grouped**:
+identical attacks are merged into one entry and their `count` values are summed. This
+happens automatically when mobiles are loaded, so two identical `claw` attacks listed
+separately become a single `claw` attack with `"count": 2`.
+
+Attack attribute meanings and how an attack resolves are described in the
+[combat guide](../Player/Combat.md).
 
 ## Exits and directions
 
@@ -105,7 +139,11 @@ example:
 - the same room id appears in more than one area;
 - `repopPeriodMinutes` is not positive;
 - an exit names an unknown direction, repeats a direction, or points at a room that
-  does not exist.
+  does not exist;
+- a mobile is missing its short name, description or keywords, or has a level or
+  hitpoints below 1, a negative armor class, a `damageReduction` outside 0–100, no
+  attacks, an unknown `attackType`, a non-positive `count`, a negative `penetration` or
+  `minimumDamage`, or a `maximumDamage` below its `minimumDamage`.
 
 ## Game settings
 

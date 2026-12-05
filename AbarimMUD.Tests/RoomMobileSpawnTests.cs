@@ -67,6 +67,9 @@ public class RoomMobileSpawnTests
 		ShortName = "a gray wolf",
 		Description = "A wolf.",
 		Keywords = { "wolf" },
+		Level = 3,
+		Hitpoints = 25,
+		Attacks = { new MobileAttack { AttackType = AttackType.Bite, MinimumDamage = 2, MaximumDamage = 5 } },
 	};
 
 	[Fact]

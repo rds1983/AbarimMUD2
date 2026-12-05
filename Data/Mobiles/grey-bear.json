@@ -3,5 +3,13 @@
   "shortName": "a grey bear",
   "longName": "a grey bear stands on its hind legs and roars.",
   "description": "A massive grey bear, scarred and old, with claws like daggers. It guards its territory fiercely.",
-  "keywords": [ "bear", "greybear", "graybear", "grey", "gray" ]
+  "keywords": [ "bear", "greybear", "graybear", "grey", "gray" ],
+  "level": 9,
+  "hitpoints": 90,
+  "armorClass": 14,
+  "damageReduction": 15,
+  "attacks": [
+    { "attackType": "claw", "attackBonus": 6, "penetration": 15, "minimumDamage": 6, "maximumDamage": 11, "count": 2 },
+    { "attackType": "bite", "attackBonus": 6, "penetration": 15, "minimumDamage": 8, "maximumDamage": 14, "count": 1 }
+  ]
 }

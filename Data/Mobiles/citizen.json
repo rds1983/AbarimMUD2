@@ -2,5 +2,12 @@
   "id": "citizen",
   "shortName": "a citizen",
   "description": "An ordinary citizen of Freeport, dressed in simple woolen clothes. They hurry about the streets, keeping to themselves.",
-  "keywords": [ "citizen", "commoner", "person", "man", "woman" ]
+  "keywords": [ "citizen", "commoner", "person", "man", "woman" ],
+  "level": 1,
+  "hitpoints": 10,
+  "armorClass": 5,
+  "damageReduction": 0,
+  "attacks": [
+    { "attackType": "hit", "attackBonus": 0, "penetration": 0, "minimumDamage": 1, "maximumDamage": 2, "count": 1 }
+  ]
 }

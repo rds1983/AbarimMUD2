@@ -1,0 +1,89 @@
+# Combat
+
+This guide explains how an attack is resolved: whether it hits, and how much damage it
+does. Combat is not part of the game yet — this page describes the rules it will use.
+
+## What an attack is
+
+Every attack has four offensive values:
+
+| Value | Meaning |
+| --- | --- |
+| Minimum damage | The least base damage the attack can deal. |
+| Maximum damage | The most base damage the attack can deal. |
+| Attack bonus | A flat modifier that helps (or hurts) the attack roll. |
+| Penetration | How much of the defender's damage reduction the attack ignores. |
+
+The defender brings two defensive values:
+
+| Value | Meaning |
+| --- | --- |
+| Armor class | How hard the defender is to hit. |
+| Damage reduction | The percentage of incoming damage the defender shrugs off. |
+
+An attack is resolved in two stages: first you find out whether it hits, and only then
+is the damage worked out.
+
+## Stage 1: hit or miss
+
+Roll a 200-sided die (1d200). This roll is the **attack dice**.
+
+- If the attack dice is **10 or less**, it is a **miss**.
+- If the attack dice is **190 or more**, it is a **hit**.
+- Anything in between (11 to 189) is compared against the defender's armor class:
+
+  ```
+  attack roll = attack dice + attack bonus - 100
+  ```
+
+  The attack is a **hit** if the attack roll is **at least the defender's armor class**.
+  Otherwise it is a **miss**.
+
+The very low and very high rolls always decide the outcome on their own: a 10 or less
+never hits and a 190 or more never misses, no matter the modifiers.
+
+## Stage 2: damage
+
+A miss deals no damage. A hit goes on to work out damage:
+
+1. Pick a random base damage between the attack's minimum and maximum damage,
+   inclusive.
+2. Work out the defender's effective reduction:
+
+   ```
+   reduction = max(0, damage reduction - penetration)
+   ```
+
+   Penetration can cancel out a defender's damage reduction completely, but it never
+   turns into extra damage.
+3. Reduce the damage by that percentage, then round to the nearest whole number:
+
+   ```
+   final damage = round(base damage * (100 - reduction) / 100)
+   ```
+
+Because the reduction is a percentage, a defender with enough damage reduction and no
+penetration to overcome can take no damage from a hit at all.
+
+## Example
+
+An attacker has attack bonus 20, minimum damage 5 and maximum damage 10. The defender
+has armor class 15 and damage reduction 40.
+
+| Attack dice | Result | Why |
+| ---: | --- | --- |
+| 7 | Miss | 10 or less is always a miss. |
+| 50 | Miss | Attack roll = 50 + 20 − 100 = −30, below armor class 15. |
+| 100 | Hit | Attack roll = 100 + 20 − 100 = 20, at least armor class 15. |
+| 195 | Hit | 190 or more is always a hit. |
+
+On the attack-dice 100 hit, suppose the attack has penetration 10 and rolls 7 base
+damage:
+
+```
+reduction    = max(0, 40 - 10) = 30
+final damage = round(7 * (100 - 30) / 100) = round(4.9) = 5
+```
+
+The damage is rounded to the nearest whole number. Exactly halfway values round to the
+nearest even number (so 2.5 becomes 2 and 3.5 becomes 4).

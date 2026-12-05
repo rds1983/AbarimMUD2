@@ -3,5 +3,13 @@
   "shortName": "a black bear",
   "longName": "a black bear snuffles through the undergrowth.",
   "description": "A hulking black bear with glossy fur and small, clever eyes. It could crush a man with one swipe of its paw.",
-  "keywords": [ "bear", "blackbear", "black" ]
+  "keywords": [ "bear", "blackbear", "black" ],
+  "level": 6,
+  "hitpoints": 60,
+  "armorClass": 12,
+  "damageReduction": 10,
+  "attacks": [
+    { "attackType": "claw", "attackBonus": 4, "penetration": 10, "minimumDamage": 4, "maximumDamage": 8, "count": 2 },
+    { "attackType": "bite", "attackBonus": 4, "penetration": 10, "minimumDamage": 6, "maximumDamage": 12, "count": 1 }
+  ]
 }

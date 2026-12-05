@@ -30,6 +30,7 @@ public sealed class MobileLoader
 		foreach (var file in Directory.EnumerateFiles(mobilesDirectory, "*.json"))
 		{
 			var mobile = GameDataSerializer.DeserializeMobile(File.ReadAllText(file));
+			mobile.GroupAttacks();
 			mobile.Validate();
 
 			if (!ids.Add(mobile.Id))

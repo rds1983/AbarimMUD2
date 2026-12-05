@@ -26,11 +26,51 @@ public sealed class Mobile
 	/// <summary>Words a player can use to refer to the mobile.</summary>
 	public List<string> Keywords { get; set; } = new();
 
+	/// <summary>Mobile level, at least 1.</summary>
+	public int Level { get; set; } = 1;
+
+	/// <summary>Maximum hit points, at least 1.</summary>
+	public int Hitpoints { get; set; } = 1;
+
+	/// <summary>How hard the mobile is to hit.</summary>
+	public int ArmorClass { get; set; }
+
+	/// <summary>Percentage of incoming damage the mobile shrugs off, 0–100.</summary>
+	public int DamageReduction { get; set; }
+
+	/// <summary>
+	/// Attacks the mobile makes. Identical attacks share one entry whose
+	/// <see cref="MobileAttack.Count"/> records how many times it is made.
+	/// </summary>
+	public List<MobileAttack> Attacks { get; set; } = new();
+
 	/// <summary>The text shown in the room view for this mobile.</summary>
 	public string GetRoomDescription() =>
 		string.IsNullOrWhiteSpace(LongName)
 			? $"{ShortName} is standing here."
 			: LongName;
+
+	/// <summary>
+	/// Merges attacks that match in every field except <see cref="MobileAttack.Count"/>,
+	/// summing their counts so each distinct attack appears once.
+	/// </summary>
+	public void GroupAttacks()
+	{
+		if (Attacks is null)
+			return;
+
+		var grouped = new List<MobileAttack>(Attacks.Count);
+		foreach (var attack in Attacks)
+		{
+			var existing = grouped.Find(g => g.HasSameValues(attack));
+			if (existing is null)
+				grouped.Add(attack);
+			else
+				existing.Count += attack.Count;
+		}
+
+		Attacks = grouped;
+	}
 
 	public void Validate()
 	{
@@ -54,6 +94,47 @@ public sealed class Mobile
 		{
 			if (string.IsNullOrWhiteSpace(keyword))
 				throw new GameDataException($"Mobile '{Id}' has a blank keyword.");
+		}
+
+		if (Level < 1)
+			throw new GameDataException($"Mobile '{Id}' must have a level of at least 1.");
+
+		if (Hitpoints < 1)
+			throw new GameDataException($"Mobile '{Id}' must have at least 1 hitpoint.");
+
+		if (ArmorClass < 0)
+			throw new GameDataException($"Mobile '{Id}' must have a non-negative armor class.");
+
+		if (DamageReduction is < 0 or > 100)
+			throw new GameDataException(
+				$"Mobile '{Id}' damage reduction must be between 0 and 100.");
+
+		if (Attacks is null || Attacks.Count == 0)
+			throw new GameDataException($"Mobile '{Id}' must have at least one attack.");
+
+		foreach (var attack in Attacks)
+		{
+			if (attack is null)
+				throw new GameDataException($"Mobile '{Id}' has a null attack.");
+
+			if (!Enum.IsDefined(attack.AttackType))
+				throw new GameDataException($"Mobile '{Id}' has an unknown attack type.");
+
+			if (attack.Count < 1)
+				throw new GameDataException(
+					$"Mobile '{Id}' attack count must be at least 1.");
+
+			if (attack.Penetration < 0)
+				throw new GameDataException(
+					$"Mobile '{Id}' attack penetration must be non-negative.");
+
+			if (attack.MinimumDamage < 0)
+				throw new GameDataException(
+					$"Mobile '{Id}' attack minimum damage must be non-negative.");
+
+			if (attack.MaximumDamage < attack.MinimumDamage)
+				throw new GameDataException(
+					$"Mobile '{Id}' attack maximum damage must be at least its minimum damage.");
 		}
 	}
 }

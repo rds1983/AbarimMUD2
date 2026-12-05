@@ -71,3 +71,6 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 
 If a room has no exit in that direction you are told so, and you stay put. Type
 `help` at any time in the game for a reminder of these commands.
+
+When fighting becomes available, see the [combat guide](Combat.md) for how attacks
+resolve.

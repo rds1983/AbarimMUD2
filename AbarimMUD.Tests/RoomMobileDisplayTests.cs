@@ -47,6 +47,18 @@ public class RoomMobileDisplayTests
 		LongName = "a gray wolf growls at you.",
 		Description = "A wolf.",
 		Keywords = { "wolf" },
+		Level = 3,
+		Hitpoints = 25,
+		Attacks =
+		{
+			new MobileAttack
+			{
+				AttackType = AttackType.Bite,
+				AttackBonus = 2,
+				MinimumDamage = 2,
+				MaximumDamage = 5,
+			},
+		},
 	};
 
 	[Fact]
@@ -87,6 +99,9 @@ public class RoomMobileDisplayTests
 			ShortName = "a citizen",
 			Description = "A citizen.",
 			Keywords = { "citizen" },
+			Level = 1,
+			Hitpoints = 10,
+			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
 		};
 
 		var room = new Room { Id = 1, Name = "Square", Description = "A square." };
