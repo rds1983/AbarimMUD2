@@ -4,22 +4,22 @@ using AbarimMUD.Model;
 
 namespace AbarimMUD.Data;
 
-public sealed class ExitsJsonConverter : JsonConverter<Dictionary<Direction, int>>
+public sealed class ExitsJsonConverter : JsonConverter<Dictionary<Direction, Room>>
 {
 	private static readonly JsonNamingPolicy NamingPolicy = JsonNamingPolicy.CamelCase;
 
-	public override Dictionary<Direction, int> Read(
+	public override Dictionary<Direction, Room> Read(
 		ref Utf8JsonReader reader,
 		Type typeToConvert,
 		JsonSerializerOptions options)
 	{
 		if (reader.TokenType == JsonTokenType.Null)
-			return new Dictionary<Direction, int>();
+			return new Dictionary<Direction, Room>();
 
 		if (reader.TokenType != JsonTokenType.StartObject)
 			throw new JsonException($"Expected an exits object but found {reader.TokenType}.");
 
-		var exits = new Dictionary<Direction, int>();
+		var exits = new Dictionary<Direction, Room>();
 		while (reader.Read())
 		{
 			if (reader.TokenType == JsonTokenType.EndObject)
@@ -32,7 +32,7 @@ public sealed class ExitsJsonConverter : JsonConverter<Dictionary<Direction, int
 			reader.Read();
 			var targetRoomId = reader.GetInt32();
 
-			if (!exits.TryAdd(direction, targetRoomId))
+			if (!exits.TryAdd(direction, new Room { Id = targetRoomId }))
 				throw new JsonException($"Duplicate exit direction '{directionName}'.");
 		}
 
@@ -41,14 +41,14 @@ public sealed class ExitsJsonConverter : JsonConverter<Dictionary<Direction, int
 
 	public override void Write(
 		Utf8JsonWriter writer,
-		Dictionary<Direction, int> value,
+		Dictionary<Direction, Room> value,
 		JsonSerializerOptions options)
 	{
 		writer.WriteStartObject();
-		foreach (var (direction, targetRoomId) in value)
+		foreach (var (direction, target) in value)
 		{
 			writer.WritePropertyName(NamingPolicy.ConvertName(direction.ToString()));
-			writer.WriteNumberValue(targetRoomId);
+			writer.WriteNumberValue(target.Id);
 		}
 
 		writer.WriteEndObject();

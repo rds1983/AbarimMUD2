@@ -30,14 +30,31 @@ public sealed class GameSessionTests : IDisposable
 						Id = 1,
 						Name = "Meadow",
 						Description = "A grassy meadow.",
-						Exits = { [Direction.East] = 2 },
+						Exits = { [Direction.East] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 				},
 			},
 		});
 
-		_game = new Game(world, new GameSettings { StartingRoomId = 1 }, Array.Empty<Account>(), Array.Empty<Player>());
+		_game = new Game(
+			world,
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			playerClasses: new[]
+			{
+				new PlayerClass
+				{
+					Id = "warrior",
+					Name = "Warrior",
+					Description = "A fighter.",
+					StartingHitpoints = 30,
+					StartingMoves = 90,
+					HitpointsPerLevel = 12,
+					MovesPerLevel = 8,
+				},
+			});
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
@@ -67,13 +84,13 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +
 			"q\nq\n");
 
-		Assert.Contains("Player 'Aragorn' created with role Owner.", output);
+		Assert.Contains("Player 'Aragorn' created: Warrior, male, role Owner.", output);
 		Assert.Contains("Meadow", output);
 		Assert.Contains("Forest", output);
 	}
@@ -99,7 +116,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"quit\n" +
 			"q\nq\n");
@@ -113,7 +130,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"quit\n" +
 			"q\nq\n",
@@ -127,7 +144,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"west\n" +
 			"quit\n" +
@@ -141,7 +158,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"help\n" +
 			"quit\n" +
@@ -158,7 +175,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"dance\n" +
 			"quit\n" +
@@ -172,7 +189,7 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var output = Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"east\n" +
 			"look\n" +
@@ -433,8 +450,8 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var account = new Account { Name = "acct" };
 		account.SetPassword("secret");
-		var builder = new Player { Name = "Rds", AccountName = account.Name, Role = Role.Builder };
-		var target = new Player { Name = "Aragorn", AccountName = account.Name, Role = Role.Player };
+		var builder = new Player { Name = "Rds", Account = account, Role = Role.Builder };
+		var target = new Player { Name = "Aragorn", Account = account, Role = Role.Player };
 
 		var world = new World(new[]
 		{
@@ -451,7 +468,7 @@ public sealed class GameSessionTests : IDisposable
 						Id = 1,
 						Name = "Meadow",
 						Description = "A grassy meadow.",
-						Exits = { [Direction.East] = 2 },
+						Exits = { [Direction.East] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 				},
@@ -460,7 +477,7 @@ public sealed class GameSessionTests : IDisposable
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { account },
 			new[] { builder, target });
 		GameContext.Game = game;
@@ -490,8 +507,8 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var account = new Account { Name = "acct" };
 		account.SetPassword("secret");
-		var first = new Player { Name = "Aragorn", AccountName = account.Name };
-		var second = new Player { Name = "Legolas", AccountName = account.Name };
+		var first = new Player { Name = "Aragorn", Account = account };
+		var second = new Player { Name = "Legolas", Account = account };
 
 		var world = new World(new[]
 		{
@@ -508,7 +525,7 @@ public sealed class GameSessionTests : IDisposable
 						Id = 1,
 						Name = "Meadow",
 						Description = "A grassy meadow.",
-						Exits = { [Direction.East] = 2 },
+						Exits = { [Direction.East] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 				},
@@ -517,7 +534,13 @@ public sealed class GameSessionTests : IDisposable
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1, DefaultPlayer = defaultPlayer },
+			new GameSettings
+			{
+				StartingRoom = new Room { Id = 1 },
+				DefaultPlayer = defaultPlayer is null
+					? null
+					: new Player { Name = defaultPlayer },
+			},
 			new[] { account },
 			new[] { first, second });
 
@@ -543,8 +566,8 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var account = new Account { Name = "acct" };
 		account.SetPassword("secret");
-		builder = new Player { Name = "Rds", AccountName = account.Name, Role = Role.Builder };
-		plain = new Player { Name = "Aragorn", AccountName = account.Name, Role = Role.Player };
+		builder = new Player { Name = "Rds", Account = account, Role = Role.Builder };
+		plain = new Player { Name = "Aragorn", Account = account, Role = Role.Player };
 
 		var world = new World(new[]
 		{
@@ -560,7 +583,7 @@ public sealed class GameSessionTests : IDisposable
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { account },
 			new[] { builder, plain });
 

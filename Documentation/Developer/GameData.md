@@ -3,6 +3,25 @@
 All game data is stored as JSON under `Data/`. The engine never hardcodes game content;
 it is read from these files at startup.
 
+## Loading and object references
+
+JSON only holds *symbolic* references between objects: an exit names a room id, a mobile
+spawn names a mobile id, a player names its class id and owning account. These are read in
+two phases:
+
+1. **Load.** Each file is deserialized. A reference becomes a *stub* — the target object
+   holding only its id/name (for example an exit reads as `new Room { Id = 2 }`, a player's
+   `class` reads as `new PlayerClass { Id = "warrior" }`).
+2. **Resolve.** The in-memory model only ever holds real object references. `World` turns
+   exit stubs into the actual rooms, and `Game` turns player account/class stubs, mobile
+   spawn stubs, the starting room and the default player into the loaded instances.
+
+Resolution is strict: if a reference cannot be resolved, loading throws `GameDataException`
+and the server refuses to start. No model type keeps a raw id after loading — e.g.
+`Player.Account` is an `Account`, `Player.Class` is a `PlayerClass`, `Room.Exits` maps to
+`Room` objects, and `Room.MobileSpawns` is a list of `MobileSpawnSlot`s each holding a
+`Mobile`.
+
 ## Layout
 
 | Path | Contents |
@@ -318,7 +337,9 @@ Data/Accounts/a/admin/hero/logs/
 ```json
 {
   "name": "Hero",
-  "role": "owner"
+  "role": "owner",
+  "sex": "male",
+  "class": "warrior"
 }
 ```
 
@@ -326,6 +347,8 @@ Data/Accounts/a/admin/hero/logs/
 | --- | --- | --- |
 | `name` | string | Unique player name (case-insensitive). |
 | `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
+| `sex` | string | `male` or `female`. Defaults to `male`. |
+| `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 
 The directory path is the source of truth for ownership: a player belongs to the

@@ -28,16 +28,21 @@ public sealed class Area
 		Array.Empty<MobileSpawnSlot>();
 
 	/// <summary>
-	/// Builds the spawn slots from the area's declared <see cref="Room.MobileSpawns"/>.
-	/// Call after the rooms are in place; any previously spawned instances are discarded.
+	/// Builds the area's spawn slots from each room's declared <see cref="Room.MobileSpawns"/>,
+	/// tagging each slot with its room. Call after the rooms are in place; any previously
+	/// spawned instances are discarded.
 	/// </summary>
 	public void BuildSpawnSlots()
 	{
 		var slots = new List<MobileSpawnSlot>();
 		foreach (var room in Rooms)
 		{
-			foreach (var mobileId in room.MobileSpawns)
-				slots.Add(new MobileSpawnSlot(room, mobileId));
+			foreach (var slot in room.MobileSpawns)
+			{
+				slot.Room = room;
+				slot.Instance = null;
+				slots.Add(slot);
+			}
 		}
 
 		SpawnSlots = slots;

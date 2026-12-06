@@ -26,7 +26,7 @@ public class RoomMobileSpawnTests
 	public void Validate_AcceptsSpawnIds()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		room.Validate();
 	}
@@ -35,7 +35,7 @@ public class RoomMobileSpawnTests
 	public void Validate_RejectsBlankSpawnId()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("  ");
+		room.AddMobileSpawn("  ");
 
 		Assert.Throws<GameDataException>(room.Validate);
 	}
@@ -76,11 +76,11 @@ public class RoomMobileSpawnTests
 	public void Game_AcceptsSpawnOfKnownMobile()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var game = new Game(
 			CreateWorld(room),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateMobile() });
@@ -92,11 +92,11 @@ public class RoomMobileSpawnTests
 	public void Game_RejectsSpawnOfUnknownMobile()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("dragon");
+		room.AddMobileSpawn("dragon");
 
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(room),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateMobile() }));
@@ -104,7 +104,7 @@ public class RoomMobileSpawnTests
 
 	private static Game CreateGame(Room[] rooms, params Mobile[] mobiles) => new(
 		CreateWorld(rooms),
-		new GameSettings { StartingRoomId = rooms[0].Id },
+		new GameSettings { StartingRoom = new Room { Id = rooms[0].Id  }},
 		Array.Empty<Account>(),
 		Array.Empty<Player>(),
 		mobiles);
@@ -113,7 +113,7 @@ public class RoomMobileSpawnTests
 	public void Game_DoesNotSpawnMobilesOnConstruction()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { room }, CreateMobile());
 
@@ -122,11 +122,32 @@ public class RoomMobileSpawnTests
 	}
 
 	[Fact]
+	public void Game_ResolvesSpawnStubsToTheRealMobile()
+	{
+		var room = CreateRoom();
+		room.AddMobileSpawn("grayWolf");
+		var mobiles = new[] { CreateMobile() };
+
+		CreateGame(new[] { room }, mobiles);
+
+		Assert.Same(mobiles[0], room.MobileSpawns[0].Mobile);
+	}
+
+	[Fact]
+	public void Game_ThrowsOnUnknownSpawnMobile()
+	{
+		var room = CreateRoom();
+		room.AddMobileSpawn("dragon");
+
+		Assert.Throws<GameDataException>(() => CreateGame(new[] { room }, CreateMobile()));
+	}
+
+	[Fact]
 	public void RespawnArea_FillsEmptySlotsOnly()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { room }, CreateMobile());
 		var area = game.World.Areas[0];
@@ -152,7 +173,7 @@ public class RoomMobileSpawnTests
 	public void RespawnArea_RecordsLastRespawn()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { room }, CreateMobile());
 		var area = game.World.Areas[0];
@@ -167,7 +188,7 @@ public class RoomMobileSpawnTests
 	public void RemoveMobile_EmptiesTheSlotItOccupied()
 	{
 		var room = CreateRoom();
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { room }, CreateMobile());
 		var area = game.World.Areas[0];
@@ -193,14 +214,14 @@ public class RoomMobileSpawnTests
 	public void RespawnArea_OnlyAffectsThatArea()
 	{
 		var areaOne = CreateArea(1,
-			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { "grayWolf" } });
+			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
 		var areaTwo = CreateArea(11,
-			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { "grayWolf" } });
+			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
 
 		var world = new World(new[] { areaOne, areaTwo });
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateMobile() });
@@ -217,13 +238,13 @@ public class RoomMobileSpawnTests
 	public void RespawnAreas_SpawnsEveryArea()
 	{
 		var areaOne = CreateArea(1,
-			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { "grayWolf" } });
+			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
 		var areaTwo = CreateArea(11,
-			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { "grayWolf" } });
+			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
 
 		var game = new Game(
 			new World(new[] { areaOne, areaTwo }),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateMobile() });
@@ -249,9 +270,9 @@ public class RoomMobileSpawnTests
 	{
 		var meadow = CreateRoom();
 		var forest = new Room { Id = 2, Name = "Forest", Description = "A forest." };
-		meadow.Exits[Direction.East] = 2;
-		forest.Exits[Direction.West] = 1;
-		meadow.MobileSpawns.Add("grayWolf");
+		meadow.Exits[Direction.East] = new Room { Id = 2 };
+		forest.Exits[Direction.West] = new Room { Id = 1 };
+		meadow.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { meadow, forest }, CreateMobile());
 		game.RespawnAreas();
@@ -271,7 +292,7 @@ public class RoomMobileSpawnTests
 	public void TryMoveMobile_LeavesMobileWhenNoExit()
 	{
 		var meadow = CreateRoom();
-		meadow.MobileSpawns.Add("grayWolf");
+		meadow.AddMobileSpawn("grayWolf");
 
 		var game = CreateGame(new[] { meadow }, CreateMobile());
 		game.RespawnAreas();
@@ -298,9 +319,9 @@ public class RoomMobileSpawnTests
 	{
 		var meadow = CreateRoom();
 		var forest = new Room { Id = 2, Name = "Forest", Description = "A forest." };
-		meadow.MobileSpawns.Add("grayWolf");
-		meadow.MobileSpawns.Add("grayWolf");
-		forest.MobileSpawns.Add("grayWolf");
+		meadow.AddMobileSpawn("grayWolf");
+		meadow.AddMobileSpawn("grayWolf");
+		forest.AddMobileSpawn("grayWolf");
 
 		var area = CreateArea(1, meadow, forest);
 		new World(new[] { area });

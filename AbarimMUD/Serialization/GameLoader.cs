@@ -30,6 +30,15 @@ public sealed class GameLoader
 
 		var (accounts, players) = LoadAccounts();
 
+		// Loaded players must declare a class; Game resolves it (and throws if unknown).
+		foreach (var player in players)
+		{
+			if (string.IsNullOrWhiteSpace(player.Class?.Id))
+				throw new GameDataException($"Player '{player.Name}' has no class.");
+		}
+
+		// The Game resolves every symbolic reference (accounts, classes, starting room,
+		// default player, mobile spawns, exits) and throws if any cannot be resolved.
 		return new Game(world, settings, accounts, players, mobiles, playerClasses);
 	}
 
@@ -65,13 +74,13 @@ public sealed class GameLoader
 			accounts.Add(account);
 
 			var accountDirectory = Path.GetDirectoryName(accountFile)!;
-			players.AddRange(LoadPlayers(account.Name, accountDirectory));
+			players.AddRange(LoadPlayers(account, accountDirectory));
 		}
 
 		return (accounts, players);
 	}
 
-	private static IEnumerable<Player> LoadPlayers(string accountName, string accountDirectory)
+	private static IEnumerable<Player> LoadPlayers(Account account, string accountDirectory)
 	{
 		var playerFiles = Directory.EnumerateFiles(
 			accountDirectory, AccountPaths.PlayerFileName, SearchOption.AllDirectories);
@@ -79,7 +88,7 @@ public sealed class GameLoader
 		foreach (var playerFile in playerFiles)
 		{
 			var player = ReadFile(playerFile, GameDataSerializer.DeserializePlayer);
-			player.AccountName = accountName;
+			player.Account = account;
 			yield return player;
 		}
 	}

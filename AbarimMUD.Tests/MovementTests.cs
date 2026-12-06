@@ -19,7 +19,7 @@ public class MovementTests
 					Id = 1,
 					Name = "Hall",
 					Description = "Desc.",
-					Exits = { [Direction.North] = 2 },
+					Exits = { [Direction.North] = new Room { Id = 2 } },
 				},
 				new Room { Id = 2, Name = "Chamber", Description = "Desc." },
 			},

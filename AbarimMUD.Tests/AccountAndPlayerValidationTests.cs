@@ -15,7 +15,7 @@ public class AccountAndPlayerValidationTests
 	private static Player CreateValidPlayer() => new()
 	{
 		Name = "Hero",
-		AccountName = "tester",
+		Account = new Account { Name = "tester" },
 		Role = Role.Player,
 	};
 
@@ -109,7 +109,7 @@ public class AccountAndPlayerValidationTests
 	public void Player_RejectsMissingAccountLink()
 	{
 		var player = CreateValidPlayer();
-		player.AccountName = "";
+		player.Account = new Account { Name = "" };
 
 		Assert.Throws<GameDataException>(player.Validate);
 	}
@@ -117,7 +117,7 @@ public class AccountAndPlayerValidationTests
 	[Fact]
 	public void GameSettings_RejectsNonPositiveStartingRoomId()
 	{
-		var settings = new GameSettings { StartingRoomId = 0 };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 0  }};
 
 		Assert.Throws<GameDataException>(settings.Validate);
 	}
@@ -125,7 +125,7 @@ public class AccountAndPlayerValidationTests
 	[Fact]
 	public void GameSettings_DefaultPortIsValid()
 	{
-		var settings = new GameSettings { StartingRoomId = 1 };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1  }};
 
 		settings.Validate();
 
@@ -138,7 +138,7 @@ public class AccountAndPlayerValidationTests
 	[InlineData(65536)]
 	public void GameSettings_RejectsInvalidPort(int port)
 	{
-		var settings = new GameSettings { StartingRoomId = 1, Port = port };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, Port = port };
 
 		Assert.Throws<GameDataException>(settings.Validate);
 	}

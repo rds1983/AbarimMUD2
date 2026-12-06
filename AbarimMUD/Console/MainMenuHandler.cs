@@ -13,11 +13,15 @@ public sealed class MainMenuHandler : Handler
 		Top,
 		SelectPlayer,
 		CreatePlayer,
+		CreateSex,
+		CreateClass,
 		ConfirmReconnect,
 	}
 
 	private Mode _mode = Mode.Top;
 	private Player? _pendingReconnect;
+	private string? _pendingName;
+	private Sex _pendingSex;
 
 	public MainMenuHandler(GameSession session)
 		: base(session)
@@ -38,6 +42,12 @@ public sealed class MainMenuHandler : Handler
 				break;
 			case Mode.CreatePlayer:
 				ProcessCreatePlayer(input);
+				break;
+			case Mode.CreateSex:
+				ProcessCreateSex(input);
+				break;
+			case Mode.CreateClass:
+				ProcessCreateClass(input);
 				break;
 			case Mode.ConfirmReconnect:
 				ProcessConfirmReconnect(input);
@@ -84,16 +94,77 @@ public sealed class MainMenuHandler : Handler
 
 	private void ProcessCreatePlayer(string name)
 	{
+		if (string.IsNullOrWhiteSpace(name))
+		{
+			ShowMainMenu();
+			return;
+		}
+
+		_pendingName = name.Trim();
+		_mode = Mode.CreateSex;
+		Send("Sex (m/f): ");
+	}
+
+	private void ProcessCreateSex(string input)
+	{
+		if (!SexParser.TryParse(input, out var sex))
+		{
+			Send(Color("Please enter m or f: ", Ansi.Red));
+			return;
+		}
+
+		_pendingSex = sex;
+
+		var classes = GameContext.Game.PlayerClasses.Values
+			.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+		if (classes.Count == 0)
+		{
+			SendLine(Color("No player classes are defined; cannot create a player.", Ansi.Red));
+			ShowMainMenu();
+			return;
+		}
+
+		_mode = Mode.CreateClass;
+		SendLine("Choose a class:");
+		for (var i = 0; i < classes.Count; i++)
+			SendLine($"  {i + 1}) {Color(classes[i].Name, Ansi.BoldYellow)} - {classes[i].Description}");
+		Send("Class: ");
+	}
+
+	private void ProcessCreateClass(string input)
+	{
+		var classes = GameContext.Game.PlayerClasses.Values
+			.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+
+		PlayerClass? selected = null;
+		if (int.TryParse(input, out var index) && index >= 1 && index <= classes.Count)
+			selected = classes[index - 1];
+		else if (!string.IsNullOrWhiteSpace(input))
+			selected = classes.FirstOrDefault(c =>
+				string.Equals(c.Id, input.Trim(), StringComparison.OrdinalIgnoreCase));
+
+		if (selected is null)
+		{
+			Send(Color("No such class. Enter a number or class id: ", Ansi.Red));
+			return;
+		}
+
 		try
 		{
-			var player = PlayerService.CreatePlayer(Session.Account!, name);
-			SendLine(Color($"Player '{player.Name}' created with role {player.Role}.", Ansi.Green));
+			var player = PlayerService.CreatePlayer(
+				Session.Account!, _pendingName!, selected, _pendingSex);
+			SendLine(Color(
+				$"Player '{player.Name}' created: {selected.Name}, {player.Sex.ToString().ToLowerInvariant()}, role {player.Role}.",
+				Ansi.Green));
 		}
 		catch (GameActionException ex)
 		{
 			SendLine(Color(ex.Message, Ansi.Red));
 		}
 
+		_pendingName = null;
 		ShowMainMenu();
 	}
 
@@ -134,7 +205,7 @@ public sealed class MainMenuHandler : Handler
 		if (int.TryParse(selection, out var index) && index >= 1 && index <= players.Count)
 			selected = players[index - 1];
 		else if (GameContext.Game.TryGetPlayer(selection, out var byName)
-			&& string.Equals(byName.AccountName, Session.Account!.Name, StringComparison.OrdinalIgnoreCase))
+			&& string.Equals(byName.Account.Name, Session.Account!.Name, StringComparison.OrdinalIgnoreCase))
 			selected = byName;
 
 		if (selected is null)

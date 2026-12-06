@@ -15,18 +15,18 @@ public class AreaMapConverterTests
 		Rooms = rooms.ToList(),
 	};
 
-	private static Room MakeRoom(int id, string name, Dictionary<Direction, int>? exits = null) => new()
+	private static Room MakeRoom(int id, string name, Dictionary<Direction, Room>? exits = null) => new()
 	{
 		Id = id,
 		Name = name,
 		Description = "Desc.",
-		Exits = exits ?? new Dictionary<Direction, int>(),
+		Exits = exits ?? new Dictionary<Direction, Room>(),
 	};
 
 	[Fact]
 	public void ToMapArea_KeepsIntraAreaExitsAsRoomIds()
 	{
-		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.East] = 2 }), MakeRoom(2, "Two"));
+		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.East] = new Room { Id = 2 } }), MakeRoom(2, "Two"));
 
 		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 1);
 
@@ -37,7 +37,7 @@ public class AreaMapConverterTests
 	[Fact]
 	public void ToMapArea_RendersCrossAreaExitAsPortal()
 	{
-		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = 500 }));
+		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }));
 		var roomAreas = new Dictionary<int, string> { [1] = "A", [500] = "Eldwood" };
 
 		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 0, mobiles: null, roomAreas);
@@ -54,8 +54,8 @@ public class AreaMapConverterTests
 	{
 		var area = CreateArea(
 			"A",
-			MakeRoom(1, "One", new() { [Direction.West] = 500 }),
-			MakeRoom(2, "Two", new() { [Direction.West] = 500 }));
+			MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }),
+			MakeRoom(2, "Two", new() { [Direction.West] = new Room { Id = 500 } }));
 		var roomAreas = new Dictionary<int, string> { [1] = "A", [2] = "A", [500] = "Eldwood" };
 
 		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 0, mobiles: null, roomAreas);
@@ -70,7 +70,7 @@ public class AreaMapConverterTests
 	[Fact]
 	public void ToMapArea_NoPortalWhenNoRoomAreaMap()
 	{
-		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = 500 }));
+		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }));
 
 		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 0);
 
@@ -81,7 +81,7 @@ public class AreaMapConverterTests
 	[Fact]
 	public void ToMapArea_OneWayCrossExitHasNoReturnConnection()
 	{
-		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = 500 }));
+		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }));
 		var roomAreas = new Dictionary<int, string> { [1] = "A", [500] = "Eldwood" };
 		// The foreign room has no exits at all, so it is a one-way link.
 		var allRooms = new Dictionary<int, Room>
@@ -100,13 +100,13 @@ public class AreaMapConverterTests
 	[Fact]
 	public void ToMapArea_TwoWayCrossExitAddsReturnConnection()
 	{
-		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = 500 }));
+		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }));
 		var roomAreas = new Dictionary<int, string> { [1] = "A", [500] = "Eldwood" };
 		// The foreign room points back east into area A, so it is two-way.
 		var allRooms = new Dictionary<int, Room>
 		{
 			[1] = area.Rooms[0],
-			[500] = MakeRoom(500, "Trail", new() { [Direction.East] = 1 }),
+			[500] = MakeRoom(500, "Trail", new() { [Direction.East] = new Room { Id = 1 } }),
 		};
 
 		var map = AreaMapConverter.ToMapArea(area, 0, null, roomAreas, allRooms);

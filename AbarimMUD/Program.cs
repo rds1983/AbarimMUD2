@@ -30,7 +30,7 @@ try
 		game.Mobiles.Count,
 		game.Accounts.Count,
 		game.Players.Count);
-	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);
+	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoom.Id, game.GetStartingRoom().Name);
 
 	var store = new GameStore(dataDirectory);
 	GameContext.Game = game;

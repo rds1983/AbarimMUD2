@@ -11,6 +11,16 @@ public sealed class ServicesTests : IDisposable
 
 	private readonly Game _game;
 	private readonly GameStore _store;
+	private readonly PlayerClass _warrior = new()
+	{
+		Id = "warrior",
+		Name = "Warrior",
+		Description = "A fighter.",
+		StartingHitpoints = 30,
+		StartingMoves = 90,
+		HitpointsPerLevel = 12,
+		MovesPerLevel = 8,
+	};
 
 	public ServicesTests()
 	{
@@ -28,7 +38,12 @@ public sealed class ServicesTests : IDisposable
 			},
 		});
 
-		_game = new Game(world, new GameSettings { StartingRoomId = 1 }, Array.Empty<Account>(), Array.Empty<Player>());
+		_game = new Game(
+			world,
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			playerClasses: new[] { _warrior });
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
@@ -82,7 +97,7 @@ public sealed class ServicesTests : IDisposable
 		{
 			try
 			{
-				PlayerService.CreatePlayer(account, "Aragorn");
+				PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
 				Interlocked.Increment(ref successes);
 			}
 			catch (GameActionException)
@@ -129,10 +144,10 @@ public sealed class ServicesTests : IDisposable
 	public void CreatePlayer_RejectsDuplicatePlayerCaseInsensitiveAndTrimmed()
 	{
 		var account = AccountService.Register("hero", "secret");
-		PlayerService.CreatePlayer(account, "Aragorn");
+		PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
 
 		foreach (var duplicate in new[] { "aragorn", "ARAGORN", "  Aragorn  " })
-			Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, duplicate));
+			Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, duplicate, _warrior, Sex.Male));
 	}
 
 	[Fact]
@@ -176,13 +191,13 @@ public sealed class ServicesTests : IDisposable
 	{
 		var account = AccountService.Register("hero", "secret");
 
-		var player = PlayerService.CreatePlayer(account, "Aragorn");
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
 
 		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, "hero", "Aragorn");
 		Assert.True(File.Exists(path));
 		Assert.True(Directory.Exists(
 			AccountPaths.GetPlayerLogsDirectory(_dataDirectory, "hero", "Aragorn")));
-		Assert.Equal(account.Name, player.AccountName);
+		Assert.Equal(account.Name, player.Account.Name);
 	}
 
 	[Fact]
@@ -190,8 +205,8 @@ public sealed class ServicesTests : IDisposable
 	{
 		var account = AccountService.Register("hero", "secret");
 
-		var first = PlayerService.CreatePlayer(account, "First");
-		var second = PlayerService.CreatePlayer(account, "Second");
+		var first = PlayerService.CreatePlayer(account, "First", _warrior, Sex.Male);
+		var second = PlayerService.CreatePlayer(account, "Second", _warrior, Sex.Male);
 
 		Assert.Equal(Role.Owner, first.Role);
 		Assert.Equal(Role.Player, second.Role);
@@ -203,8 +218,8 @@ public sealed class ServicesTests : IDisposable
 		var accountA = AccountService.Register("alpha", "secret");
 		var accountB = AccountService.Register("beta", "secret");
 
-		var first = PlayerService.CreatePlayer(accountA, "First");
-		var second = PlayerService.CreatePlayer(accountB, "Second");
+		var first = PlayerService.CreatePlayer(accountA, "First", _warrior, Sex.Male);
+		var second = PlayerService.CreatePlayer(accountB, "Second", _warrior, Sex.Male);
 
 		Assert.Equal(Role.Owner, first.Role);
 		Assert.Equal(Role.Player, second.Role);
@@ -214,9 +229,9 @@ public sealed class ServicesTests : IDisposable
 	public void CreatePlayer_RejectsDuplicateName()
 	{
 		var account = AccountService.Register("hero", "secret");
-		PlayerService.CreatePlayer(account, "Aragorn");
+		PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
 
-		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "aragorn"));
+		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "aragorn", _warrior, Sex.Male));
 	}
 
 	[Fact]
@@ -224,7 +239,28 @@ public sealed class ServicesTests : IDisposable
 	{
 		var account = AccountService.Register("hero", "secret");
 
-		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "x"));
+		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "x", _warrior, Sex.Male));
+	}
+
+	[Fact]
+	public void CreatePlayer_StoresClassAndSex()
+	{
+		var account = AccountService.Register("hero", "secret");
+
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Female);
+
+		Assert.Same(_warrior, player.Class);
+		Assert.Equal(Sex.Female, player.Sex);
+	}
+
+	[Fact]
+	public void CreatePlayer_RejectsUnknownClass()
+	{
+		var account = AccountService.Register("hero", "secret");
+		var unknown = new PlayerClass { Id = "nope" };
+
+		Assert.Throws<GameActionException>(() =>
+			PlayerService.CreatePlayer(account, "Aragorn", unknown, Sex.Male));
 	}
 
 	[Fact]
@@ -232,9 +268,9 @@ public sealed class ServicesTests : IDisposable
 	{
 		var account = AccountService.Register("hero", "secret");
 		var other = AccountService.Register("other", "secret");
-		PlayerService.CreatePlayer(account, "Zed");
-		PlayerService.CreatePlayer(account, "Alice");
-		PlayerService.CreatePlayer(other, "Bob");
+		PlayerService.CreatePlayer(account, "Zed", _warrior, Sex.Male);
+		PlayerService.CreatePlayer(account, "Alice", _warrior, Sex.Male);
+		PlayerService.CreatePlayer(other, "Bob", _warrior, Sex.Male);
 
 		var players = PlayerService.GetPlayers(account);
 

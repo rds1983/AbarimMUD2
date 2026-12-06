@@ -30,9 +30,6 @@ public sealed class Game
 		Settings = settings;
 
 		settings.Validate();
-		if (!world.TryGetRoom(settings.StartingRoomId, out _))
-			throw new GameDataException(
-				$"Starting room {settings.StartingRoomId} does not exist.");
 
 		foreach (var account in accounts)
 		{
@@ -44,22 +41,6 @@ public sealed class Game
 					$"Account '{account.Name}' is defined more than once.");
 		}
 
-		foreach (var player in players)
-		{
-			ArgumentNullException.ThrowIfNull(player);
-			player.Validate();
-
-			if (!_players.TryAdd(player.Name, player))
-				throw new GameDataException(
-					$"Player '{player.Name}' is defined more than once.");
-
-			EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
-		}
-
-		if (settings.DefaultPlayer is not null && !_players.ContainsKey(settings.DefaultPlayer))
-			throw new GameDataException(
-				$"Default player '{settings.DefaultPlayer}' does not exist.");
-
 		foreach (var mobile in mobiles ?? Array.Empty<Mobile>())
 		{
 			ArgumentNullException.ThrowIfNull(mobile);
@@ -70,17 +51,6 @@ public sealed class Game
 					$"Mobile id '{mobile.Id}' is defined more than once.");
 		}
 
-		// Every room's mobile spawns must reference a known mobile.
-		foreach (var room in world.Rooms.Values)
-		{
-			foreach (var mobileId in room.MobileSpawns)
-			{
-				if (!_mobiles.ContainsKey(mobileId))
-					throw new GameDataException(
-						$"Room {room.Id} spawns unknown mobile '{mobileId}'.");
-			}
-		}
-
 		foreach (var playerClass in playerClasses ?? Array.Empty<PlayerClass>())
 		{
 			ArgumentNullException.ThrowIfNull(playerClass);
@@ -89,6 +59,73 @@ public sealed class Game
 			if (!_playerClasses.TryAdd(playerClass.Id, playerClass))
 				throw new GameDataException(
 					$"Player class id '{playerClass.Id}' is defined more than once.");
+		}
+
+		foreach (var player in players)
+		{
+			ArgumentNullException.ThrowIfNull(player);
+			player.Validate();
+
+			if (!_players.TryAdd(player.Name, player))
+				throw new GameDataException(
+					$"Player '{player.Name}' is defined more than once.");
+		}
+
+		// Phase 2: resolve every symbolic reference to its canonical object.
+		ResolveReferences(world, settings);
+	}
+
+	/// <summary>
+	/// Replaces stubs (objects holding only an id) with the canonical loaded instances.
+	/// Throws when any reference cannot be resolved, so the server refuses to start on
+	/// broken data.
+	/// </summary>
+	private void ResolveReferences(World world, GameSettings settings)
+	{
+		// Settings: starting room and default player.
+		if (!world.TryGetRoom(settings.StartingRoom.Id, out var startingRoom))
+			throw new GameDataException(
+				$"Starting room {settings.StartingRoom.Id} does not exist.");
+		settings.StartingRoom = startingRoom;
+
+		if (settings.DefaultPlayer is not null)
+		{
+			if (!_players.TryGetValue(settings.DefaultPlayer.Name, out var defaultPlayer))
+				throw new GameDataException(
+					$"Default player '{settings.DefaultPlayer.Name}' does not exist.");
+			settings.DefaultPlayer = defaultPlayer;
+		}
+
+		// Players: owning account and class.
+		foreach (var player in _players.Values)
+		{
+			if (!_accounts.TryGetValue(player.Account.Name, out var account))
+				throw new GameDataException(
+					$"Player '{player.Name}' links to unknown account '{player.Account.Name}'.");
+			player.Account = account;
+
+			// An absent class (empty id) is only produced by in-memory players in tests;
+			// real data must specify one (enforced by the loader).
+			if (!string.IsNullOrWhiteSpace(player.Class.Id))
+			{
+				if (!_playerClasses.TryGetValue(player.Class.Id, out var playerClass))
+					throw new GameDataException(
+						$"Player '{player.Name}' references unknown class '{player.Class.Id}'.");
+				player.Class = playerClass;
+			}
+		}
+
+		// Room mobile spawns: resolve each slot's mobile.
+		foreach (var room in world.Rooms.Values)
+		{
+			foreach (var slot in room.MobileSpawns)
+			{
+				var id = slot.Mobile.Id;
+				if (!_mobiles.TryGetValue(id, out var mobile))
+					throw new GameDataException(
+						$"Room {room.Id} spawns unknown mobile '{id}'.");
+				slot.Mobile = mobile;
+			}
 		}
 	}
 
@@ -261,7 +298,14 @@ public sealed class Game
 			if (!slot.IsEmpty)
 				continue;
 
-			var instance = new MobileInstance(GetMobileDefinition(slot.MobileId), slot.Room);
+			// Slots added after construction may still hold a stub; resolve to the real
+			// mobile by id.
+			if (!_mobiles.TryGetValue(slot.Mobile.Id, out var mobile))
+				throw new GameDataException(
+					$"Room {slot.Room?.Id} spawns unknown mobile '{slot.Mobile.Id}'.");
+			slot.Mobile = mobile;
+
+			var instance = new MobileInstance(mobile, slot.Room!);
 			slot.Instance = instance;
 			_mobileInstances.Add(instance);
 			spawned.Add(instance);
@@ -303,11 +347,6 @@ public sealed class Game
 		return true;
 	}
 
-	private Mobile GetMobileDefinition(string id) =>
-		_mobiles.TryGetValue(id, out var mobile)
-			? mobile
-			: throw new GameDataException($"Unknown mobile '{id}'.");
-
 	public World World { get; }
 
 	public GameSettings Settings { get; }
@@ -330,7 +369,7 @@ public sealed class Game
 		}
 	}
 
-	public Room GetStartingRoom() => World.GetRoom(Settings.StartingRoomId);
+	public Room GetStartingRoom() => Settings.StartingRoom;
 
 	public bool TryGetAccount(string name, [NotNullWhen(true)] out Account? account)
 	{
@@ -355,7 +394,7 @@ public sealed class Game
 		ArgumentNullException.ThrowIfNull(account);
 
 		return _players.Values
-			.Where(p => string.Equals(p.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
+			.Where(p => string.Equals(p.Account.Name, account.Name, StringComparison.OrdinalIgnoreCase))
 			.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
 			.ToList();
 	}
@@ -364,10 +403,7 @@ public sealed class Game
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		return _accounts.TryGetValue(player.AccountName, out var account)
-			? account
-			: throw new GameDataException(
-				$"Player '{player.Name}' links to unknown account '{player.AccountName}'.");
+		return player.Account;
 	}
 
 	internal void AddAccount(Account account)
@@ -384,7 +420,9 @@ public sealed class Game
 		ArgumentNullException.ThrowIfNull(player);
 		player.Validate();
 
-		EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
+		if (!_accounts.ContainsKey(player.Account.Name))
+			throw new GameDataException(
+				$"Player '{player.Name}' links to unknown account '{player.Account.Name}'.");
 
 		if (_players.ContainsKey(player.Name))
 			throw new GameActionException($"A player named '{player.Name}' already exists.");
@@ -393,11 +431,5 @@ public sealed class Game
 		player.Role = _players.Count == 0 ? Role.Owner : Role.Player;
 
 		_players.Add(player.Name, player);
-	}
-
-	private void EnsureAccountExists(string accountName, string subject)
-	{
-		if (!_accounts.ContainsKey(accountName))
-			throw new GameDataException($"{subject} links to unknown account '{accountName}'.");
 	}
 }

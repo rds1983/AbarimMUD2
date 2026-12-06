@@ -31,8 +31,9 @@ After logging in you see the main menu:
 q) Log out
 ```
 
-- **Create a new player** — pick a player name (2–20 letters or digits). Player names
-  are unique across the whole game.
+- **Create a new player** — pick a player name (2–20 letters or digits), then choose a
+  sex (`m`/`f`) and a class (warrior, rogue, cleric, mage or monk). Player names are
+  unique across the whole game.
 - **Play an existing player** — choose one of your players, then enter the world. The
   list marks any player who is already in the game with a yellow `(in game)`.
 - **Log out** — go back to the welcome menu.

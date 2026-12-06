@@ -47,7 +47,7 @@ public class CommandTests
 						Id = 1,
 						Name = "Hall",
 						Description = "A plain hall.",
-						Exits = { [Direction.North] = 2 },
+						Exits = { [Direction.North] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Chamber", Description = "A chamber." },
 				},
@@ -58,7 +58,7 @@ public class CommandTests
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			accounts,
 			players,
 			mobiles);
@@ -66,7 +66,7 @@ public class CommandTests
 		if (mobiles.Length > 0)
 		{
 			foreach (var mobile in mobiles)
-				world.GetRoom(1).MobileSpawns.Add(mobile.Id);
+				world.GetRoom(1).AddMobileSpawn(mobile.Id);
 
 			world.Areas[0].BuildSpawnSlots();
 			game.RespawnAreas();
@@ -80,7 +80,7 @@ public class CommandTests
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
 		var actor = game.AddPlayerInstance(
-			new Player { Name = "Hero", AccountName = "acct", Role = callerRole },
+			new Player { Name = "Hero", Account = new Account { Name = "acct" }, Role = callerRole },
 			room ?? world.GetRoom(1));
 		var context = new CommandContext(
 			actor,
@@ -212,7 +212,7 @@ public class CommandTests
 		var other = new Player
 		{
 			Name = "Aragorn",
-			AccountName = "acct",
+			Account = new Account { Name = "acct" },
 			Description = "A tall ranger with a weather-beaten cloak.",
 		};
 
@@ -229,7 +229,7 @@ public class CommandTests
 	[Fact]
 	public void LookCommand_WithPlayerWithoutDescription_ShowsFallback()
 	{
-		var other = new Player { Name = "Aragorn", AccountName = "acct" };
+		var other = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
 
 		var (context, output) = CreateContextCore(
 			null, "", false, "Aragorn", Array.Empty<Mobile>(), new[] { other });
@@ -279,7 +279,7 @@ public class CommandTests
 	[Fact]
 	public void NameCommand_ListsPlayerNameAsKeyword()
 	{
-		var other = new Player { Name = "Aragorn", AccountName = "acct" };
+		var other = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
 
 		var (context, output) = CreateContextCore(
 			null, "", false, "arag", Array.Empty<Mobile>(), new[] { other });
@@ -417,7 +417,7 @@ public class CommandTests
 	[Fact]
 	public void ForceCommand_RefusesTargetsThatOutrankTheCaller()
 	{
-		var superior = new Player { Name = "Aragorn", AccountName = "acct", Role = Role.Admin };
+		var superior = new Player { Name = "Aragorn", Account = new Account { Name = "acct" }, Role = Role.Admin };
 
 		var (context, output) = CreateContextCore(
 			null, "force", false, "aragorn n", Array.Empty<Mobile>(), new[] { superior },

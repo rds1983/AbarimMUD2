@@ -37,7 +37,7 @@ public sealed class GameServerTests : IDisposable
 						Id = 1,
 						Name = "Meadow",
 						Description = "A grassy meadow.",
-						Exits = { [Direction.East] = 2 },
+						Exits = { [Direction.East] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 				},
@@ -47,7 +47,7 @@ public sealed class GameServerTests : IDisposable
 		var port = GetFreePort();
 		_game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1, Port = port },
+			new GameSettings { StartingRoom = new Room { Id = 1 }, Port = port },
 			Array.Empty<Account>(),
 			Array.Empty<Player>());
 

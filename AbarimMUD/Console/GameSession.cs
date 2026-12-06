@@ -81,12 +81,9 @@ public sealed class GameSession
 		var defaultPlayer = Game.Settings.DefaultPlayer;
 		if (defaultPlayer is not null)
 		{
-			if (!Game.TryGetPlayer(defaultPlayer, out var player))
-			{
-				SendLine(Color($"Default player '{defaultPlayer}' does not exist.", Ansi.Red));
-				End();
-				return;
-			}
+			// The settings loader resolves the default player to the real one, or throws
+			// at startup, so it cannot be missing here.
+			var player = defaultPlayer;
 
 			// If the default player is already in the game, fall back to the normal
 			// login flow instead of taking over their session silently.
@@ -142,7 +139,7 @@ public sealed class GameSession
 		var room = existing?.CurrentRoom ?? Game.GetStartingRoom();
 		PlayerInstance = Game.AddPlayerInstance(player, room);
 		player.Session = this;
-		Log = new PlayerLog(GameContext.Store.DataDirectory, player.AccountName, player.Name);
+		Log = new PlayerLog(GameContext.Store.DataDirectory, player.Account.Name, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
 		NotifyStaff(existing is not null

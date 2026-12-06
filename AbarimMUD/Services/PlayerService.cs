@@ -9,13 +9,21 @@ public static class PlayerService
 
 	public static IReadOnlyList<Player> GetPlayers(Account account) => GameContext.Game.GetPlayers(account);
 
-	public static Player CreatePlayer(Account account, string name)
+	public static Player CreatePlayer(Account account, string name, PlayerClass playerClass, Sex sex)
 	{
 		ArgumentNullException.ThrowIfNull(account);
+		ArgumentNullException.ThrowIfNull(playerClass);
 
 		if (!NameRules.IsValid(name))
 			throw new GameActionException(
 				$"Invalid player name. Use {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+
+		// The class must be one this game actually knows about.
+		if (!GameContext.Game.TryGetPlayerClass(playerClass.Id, out var resolved))
+			throw new GameActionException($"Unknown player class '{playerClass.Id}'.");
+
+		if (!Enum.IsDefined(sex))
+			throw new GameActionException($"Unknown sex '{sex}'.");
 
 		var trimmed = name.Trim();
 
@@ -29,7 +37,9 @@ public static class PlayerService
 			var player = new Player
 			{
 				Name = trimmed,
-				AccountName = account.Name,
+				Account = account,
+				Class = resolved,
+				Sex = sex,
 			};
 
 			GameContext.Game.AddPlayer(player);

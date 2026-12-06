@@ -22,7 +22,7 @@ public class RoomMobileDisplayTests
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = room.Id },
+			new GameSettings { StartingRoom = new Room { Id = room.Id  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			mobiles);
@@ -32,7 +32,7 @@ public class RoomMobileDisplayTests
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter());
-		var actor = game.AddPlayerInstance(new Player { Name = "Hero", AccountName = "acct" }, room);
+		var actor = game.AddPlayerInstance(new Player { Name = "Hero", Account = new Account { Name = "acct" } }, room);
 		var context = new CommandContext(
 			actor,
 			string.Empty,
@@ -68,7 +68,7 @@ public class RoomMobileDisplayTests
 	public void Room_ShowsMobileLongName()
 	{
 		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var (context, output) = CreateContext(room, CreateWolf());
 
@@ -84,7 +84,7 @@ public class RoomMobileDisplayTests
 		wolf.LongName = null;
 
 		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("grayWolf");
 
 		var (context, output) = CreateContext(room, wolf);
 
@@ -108,8 +108,8 @@ public class RoomMobileDisplayTests
 		};
 
 		var room = new Room { Id = 1, Name = "Square", Description = "A square." };
-		room.MobileSpawns.Add("citizen");
-		room.MobileSpawns.Add("grayWolf");
+		room.AddMobileSpawn("citizen");
+		room.AddMobileSpawn("grayWolf");
 
 		var (context, output) = CreateContext(room, citizen, CreateWolf());
 
@@ -140,7 +140,7 @@ public class RoomMobileDisplayTests
 		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
 
 		var (context, output) = CreateContext(room);
-		context.Game.AddPlayerInstance(new Player { Name = "Aragorn", AccountName = "acct" }, room);
+		context.Game.AddPlayerInstance(new Player { Name = "Aragorn", Account = new Account { Name = "acct" } }, room);
 
 		RoomRenderer.Show(context);
 

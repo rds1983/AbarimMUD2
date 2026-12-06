@@ -30,14 +30,20 @@ public sealed class World
 			}
 		}
 
+		// Resolve each exit's stub room to the real room; reject unknown targets.
 		foreach (var room in _rooms.Values)
 		{
-			foreach (var (direction, targetRoomId) in room.Exits)
+			var resolved = new Dictionary<Direction, Room>(room.Exits.Count);
+			foreach (var (direction, target) in room.Exits)
 			{
-				if (!_rooms.ContainsKey(targetRoomId))
+				if (target is null || !_rooms.TryGetValue(target.Id, out var real))
 					throw new GameDataException(
-						$"Room {room.Id} has a {direction} exit to unknown room {targetRoomId}.");
+						$"Room {room.Id} has a {direction} exit to unknown room {target?.Id}.");
+
+				resolved[direction] = real;
 			}
+
+			room.Exits = resolved;
 		}
 
 		// Rooms are final now, so each area can build its mobile spawn slots.

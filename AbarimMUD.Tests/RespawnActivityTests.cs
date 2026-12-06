@@ -21,7 +21,8 @@ public sealed class RespawnActivityTests
 	private static Area CreateArea(int id, int repopMinutes, params string[] spawns)
 	{
 		var room = new Room { Id = id, Name = "Meadow", Description = "A meadow." };
-		room.MobileSpawns.AddRange(spawns);
+		foreach (var spawn in spawns)
+			room.AddMobileSpawn(spawn);
 
 		return new Area
 		{
@@ -37,7 +38,7 @@ public sealed class RespawnActivityTests
 	{
 		var game = new Game(
 			new World(areas),
-			new GameSettings { StartingRoomId = areas[0].Rooms[0].Id },
+			new GameSettings { StartingRoom = new Room { Id = areas[0].Rooms[0].Id  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateWolf() });

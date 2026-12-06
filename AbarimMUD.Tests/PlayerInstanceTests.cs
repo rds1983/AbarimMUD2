@@ -22,12 +22,12 @@ public class PlayerInstanceTests
 
 	private static Game CreateGame(params Room[] rooms) => new(
 		CreateWorld(rooms),
-		new GameSettings { StartingRoomId = rooms[0].Id },
+		new GameSettings { StartingRoom = new Room { Id = rooms[0].Id  }},
 		Array.Empty<Account>(),
 		Array.Empty<Player>());
 
 	private static Player CreatePlayer(string name) =>
-		new() { Name = name, AccountName = "account" };
+		new() { Name = name, Account = new Account { Name = "account" } };
 
 	[Fact]
 	public void GetRoomDescription_UsesNameAndIsHere()

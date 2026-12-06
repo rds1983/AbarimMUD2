@@ -46,7 +46,7 @@ public class GameTests
 	{
 		var game = new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			playerClasses: new[] { CreateClass("warrior"), CreateClass("mage") });
@@ -61,7 +61,7 @@ public class GameTests
 	{
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			playerClasses: new[] { CreateClass("warrior"), CreateClass("WARRIOR") }));
@@ -72,12 +72,12 @@ public class GameTests
 	{
 		var game = new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount(), CreateAccount("second") },
 			new[]
 			{
-				new Player { Name = "Alice", AccountName = "account", Role = Role.Player },
-				new Player { Name = "Bob", AccountName = "second", Role = Role.Admin },
+				new Player { Name = "Alice", Account = new Account { Name = "account" }, Role = Role.Player },
+				new Player { Name = "Bob", Account = new Account { Name = "second" }, Role = Role.Admin },
 			});
 
 		Assert.Equal(2, game.Accounts.Count);
@@ -90,7 +90,7 @@ public class GameTests
 	{
 		var game = new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 2 },
+			new GameSettings { StartingRoom = new Room { Id = 2  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>());
 
@@ -100,10 +100,10 @@ public class GameTests
 	[Fact]
 	public void GetAccount_ReturnsLinkedAccount()
 	{
-		var player = new Player { Name = "Alice", AccountName = "account" };
+		var player = new Player { Name = "Alice", Account = new Account { Name = "account" } };
 		var game = new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount() },
 			new[] { player });
 
@@ -115,7 +115,7 @@ public class GameTests
 	{
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 99 },
+			new GameSettings { StartingRoom = new Room { Id = 99  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>()));
 	}
@@ -125,7 +125,7 @@ public class GameTests
 	{
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount("dup"), CreateAccount("DUP") },
 			Array.Empty<Player>()));
 	}
@@ -135,12 +135,12 @@ public class GameTests
 	{
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount() },
 			new[]
 			{
-				new Player { Name = "Hero", AccountName = "account" },
-				new Player { Name = "hero", AccountName = "account" },
+				new Player { Name = "Hero", Account = new Account { Name = "account" } },
+				new Player { Name = "hero", Account = new Account { Name = "account" } },
 			}));
 	}
 
@@ -149,8 +149,8 @@ public class GameTests
 	{
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount() },
-			new[] { new Player { Name = "Ghost", AccountName = "nobody" } }));
+			new[] { new Player { Name = "Ghost", Account = new Account { Name = "nobody" } } }));
 	}
 }

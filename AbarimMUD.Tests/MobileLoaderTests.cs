@@ -134,7 +134,7 @@ public sealed class MobileLoaderTests : IDisposable
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new MobileLoader(_dataDirectory).Load());

@@ -12,11 +12,29 @@ public class GameLoaderTests : IDisposable
 	public GameLoaderTests()
 	{
 		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "PlayerClasses"));
 		WriteArea();
 		WriteSettings();
+		WritePlayerClass();
 		WriteAccount("account", "secret");
 		WritePlayer("account", "Hero", Role.Owner);
 	}
+
+	private void WritePlayerClass() => File.WriteAllText(
+		Path.Combine(_dataDirectory, "PlayerClasses", "warrior.json"),
+		"""
+		{
+		  "id": "warrior",
+		  "name": "Warrior",
+		  "description": "A disciplined fighter.",
+		  "startingHitpoints": 30,
+		  "startingMana": 0,
+		  "startingMoves": 90,
+		  "hitpointsPerLevel": 12,
+		  "manaPerLevel": 0,
+		  "movesPerLevel": 8
+		}
+		""");
 
 	public void Dispose()
 	{
@@ -55,7 +73,13 @@ public class GameLoaderTests : IDisposable
 
 	private void WritePlayer(string accountName, string playerName, Role role)
 	{
-		var player = new Player { Name = playerName, AccountName = accountName, Role = role };
+		var player = new Player
+		{
+			Name = playerName,
+			Account = new Account { Name = accountName },
+			Role = role,
+			Class = new PlayerClass { Id = "warrior" },
+		};
 
 		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, accountName, playerName);
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -68,7 +92,7 @@ public class GameLoaderTests : IDisposable
 		var game = new GameLoader(_dataDirectory).Load();
 
 		Assert.Single(game.World.Rooms);
-		Assert.Equal(1, game.Settings.StartingRoomId);
+		Assert.Equal(1, game.Settings.StartingRoom.Id);
 		Assert.Single(game.Accounts);
 		Assert.True(game.Accounts["account"].VerifyPassword("secret"));
 		Assert.Equal(Role.Owner, game.Players["hero"].Role);
@@ -100,12 +124,34 @@ public class GameLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ResolvesPlayerClassToTheLoadedObject()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
+
+		var player = game.Players["hero"];
+		Assert.Same(game.PlayerClasses["warrior"], player.Class);
+	}
+
+	[Fact]
+	public void Load_ThrowsWhenPlayerClassIsUnknown()
+	{
+		// Point the player at a class that is not defined.
+		var playerJson = """
+			{ "name": "Hero", "role": "owner", "class": "nope" }
+			""";
+		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, "account", "Hero");
+		File.WriteAllText(path, playerJson);
+
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
 	public void Load_LinksPlayerToAccountFromDirectory()
 	{
 		var game = new GameLoader(_dataDirectory).Load();
 
 		var player = game.Players["hero"];
-		Assert.Equal("account", player.AccountName);
+		Assert.Equal("account", player.Account.Name);
 		Assert.Equal("account", game.GetAccount(player).Name);
 	}
 
@@ -210,7 +256,7 @@ public class GameLoaderTests : IDisposable
 		string storedName,
 		Role role)
 	{
-		var json = $$"""{ "name": "{{storedName}}", "role": "{{role.ToString().ToLowerInvariant()}}" }""";
+		var json = $$"""{ "name": "{{storedName}}", "role": "{{role.ToString().ToLowerInvariant()}}", "class": "warrior" }""";
 
 		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, accountName, directoryName);
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -226,7 +272,7 @@ public class GameLoaderTests : IDisposable
 		var loader = new GameLoader(_dataDirectory);
 		var game = loader.Load();
 
-		Assert.Equal(1, game.Settings.StartingRoomId);
+		Assert.Equal(1, game.Settings.StartingRoom.Id);
 		Assert.EndsWith("Settings.json", loader.SettingsFileUsed);
 	}
 

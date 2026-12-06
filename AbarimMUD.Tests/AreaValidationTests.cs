@@ -18,14 +18,14 @@ public class AreaValidationTests
 				Id = 1,
 				Name = "Hall",
 				Description = "A plain stone hall.",
-				Exits = { [Direction.East] = 2 },
+				Exits = { [Direction.East] = new Room { Id = 2 } },
 			},
 			new Room
 			{
 				Id = 2,
 				Name = "Chamber",
 				Description = "A small dusty chamber.",
-				Exits = { [Direction.West] = 1 },
+				Exits = { [Direction.West] = new Room { Id = 1 } },
 			},
 		},
 	};

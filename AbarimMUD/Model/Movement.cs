@@ -7,11 +7,11 @@ public static class Movement
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(from);
 
-		if (!from.Exits.TryGetValue(direction, out var targetRoomId))
+		if (!from.Exits.TryGetValue(direction, out var target))
 			throw new GameActionException(
 				$"You can't go {direction.ToString().ToLowerInvariant()} from here.");
 
-		return world.GetRoom(targetRoomId);
+		return target;
 	}
 
 	/// <summary>The direction opposite to <paramref name="direction"/>.</summary>

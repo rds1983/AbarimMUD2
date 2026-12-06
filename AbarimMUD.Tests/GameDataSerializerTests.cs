@@ -52,8 +52,8 @@ public class GameDataSerializerTests
 		var area = GameDataSerializer.DeserializeArea(ValidAreaJson);
 		var hall = area.Rooms.Single(r => r.Id == 1);
 
-		Assert.Equal(2, hall.Exits[Direction.East]);
-		Assert.Equal(3, hall.Exits[Direction.Up]);
+		Assert.Equal(2, hall.Exits[Direction.East].Id);
+		Assert.Equal(3, hall.Exits[Direction.Up].Id);
 		Assert.False(hall.Exits.ContainsKey(Direction.West));
 	}
 
@@ -75,8 +75,8 @@ public class GameDataSerializerTests
 
 		var area = GameDataSerializer.DeserializeArea(json);
 
-		Assert.Equal(2, area.Rooms[0].Exits[Direction.North]);
-		Assert.Equal(1, area.Rooms[1].Exits[Direction.South]);
+		Assert.Equal(2, area.Rooms[0].Exits[Direction.North].Id);
+		Assert.Equal(1, area.Rooms[1].Exits[Direction.South].Id);
 	}
 
 	[Fact]
@@ -127,7 +127,8 @@ public class GameDataSerializerTests
 		var actual = roundTripped.Rooms.Single(r => r.Id == 1).Exits;
 
 		Assert.Equal(expected.Count, actual.Count);
-		Assert.Equal(expected, actual);
+		foreach (var (direction, room) in expected)
+			Assert.Equal(room.Id, actual[direction].Id);
 	}
 
 	[Fact]
@@ -155,5 +156,23 @@ public class GameDataSerializerTests
 			GameDataSerializer.SerializePlayer(original));
 
 		Assert.Null(roundTripped.Description);
+	}
+
+	[Fact]
+	public void Player_RoundTripsSexAndClass()
+	{
+		var original = new Player
+		{
+			Name = "Aragorn",
+			Role = Role.Player,
+			Sex = Sex.Female,
+			Class = new PlayerClass { Id = "ranger" },
+		};
+
+		var roundTripped = GameDataSerializer.DeserializePlayer(
+			GameDataSerializer.SerializePlayer(original));
+
+		Assert.Equal(Sex.Female, roundTripped.Sex);
+		Assert.Equal("ranger", roundTripped.Class.Id);
 	}
 }

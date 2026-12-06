@@ -30,7 +30,7 @@ public sealed class PlayerLogTests : IDisposable
 						Id = 1,
 						Name = "Meadow",
 						Description = "A grassy meadow.",
-						Exits = { [Direction.East] = 2 },
+						Exits = { [Direction.East] = new Room { Id = 2 } },
 					},
 					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 				},
@@ -39,9 +39,22 @@ public sealed class PlayerLogTests : IDisposable
 
 		_game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			playerClasses: new[]
+			{
+				new PlayerClass
+				{
+					Id = "warrior",
+					Name = "Warrior",
+					Description = "A fighter.",
+					StartingHitpoints = 30,
+					StartingMoves = 90,
+					HitpointsPerLevel = 12,
+					MovesPerLevel = 8,
+				},
+			});
 		_store = new GameStore(_dataDirectory);
 	}
 
@@ -66,7 +79,7 @@ public sealed class PlayerLogTests : IDisposable
 	{
 		Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +
@@ -86,7 +99,7 @@ public sealed class PlayerLogTests : IDisposable
 	{
 		Run(
 			"2\nhero\nsecret\n" +
-			"2\nAragorn\n" +
+			"2\nAragorn\nm\n1\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +

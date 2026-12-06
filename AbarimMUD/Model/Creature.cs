@@ -43,10 +43,10 @@ public abstract class Creature
 	{
 		ArgumentNullException.ThrowIfNull(world);
 
-		if (!CurrentRoom.Exits.TryGetValue(direction, out var targetRoomId))
+		if (!CurrentRoom.Exits.TryGetValue(direction, out var target))
 			return false;
 
-		MoveTo(world.GetRoom(targetRoomId));
+		MoveTo(target);
 		return true;
 	}
 }

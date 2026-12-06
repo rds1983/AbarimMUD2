@@ -52,8 +52,9 @@ public static class AreaMapConverter
 			else if (room.IsSpecial)
 				mapRoom.Color = SpecialRoomColor;
 
-			foreach (var (direction, targetRoomId) in room.Exits)
+			foreach (var (direction, targetRoom) in room.Exits)
 			{
+				var targetRoomId = targetRoom.Id;
 				var mapDirection = ToMapDirection(direction);
 
 				if (roomAreas is not null
@@ -102,8 +103,9 @@ public static class AreaMapConverter
 			if (room.MobileSpawns.Count > 0)
 			{
 				mapRoom.Contents = new List<MMBRoomContentRecord>();
-				foreach (var mobileId in room.MobileSpawns)
+				foreach (var slot in room.MobileSpawns)
 				{
+					var mobileId = slot.Mobile.Id;
 					var label = mobiles is not null && mobiles.TryGetValue(mobileId, out var mobile)
 						? mobile.ShortName
 						: mobileId;
@@ -132,9 +134,9 @@ public static class AreaMapConverter
 		if (allRooms is null || !allRooms.TryGetValue(foreignRoomId, out var foreignRoom))
 			return null;
 
-		foreach (var (direction, targetRoomId) in foreignRoom.Exits)
+		foreach (var (direction, targetRoom) in foreignRoom.Exits)
 		{
-			if (area.Rooms.Any(r => r.Id == targetRoomId))
+			if (area.Rooms.Any(r => r.Id == targetRoom.Id))
 				return direction;
 		}
 

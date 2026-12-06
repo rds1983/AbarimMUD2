@@ -9,7 +9,7 @@ public class CreatureTests
 		new() { Id = id, Name = name, Description = "A room." };
 
 	private static PlayerInstance CreatePlayer(Room room) =>
-		new(new Player { Name = "Aragorn", AccountName = "acct" }, room);
+		new(new Player { Name = "Aragorn", Account = new Account { Name = "acct" } }, room);
 
 	private static MobileInstance CreateWolf(Room room) => new(
 		new Mobile
@@ -59,7 +59,7 @@ public class CreatureTests
 	{
 		var meadow = CreateRoom(1, "Meadow");
 		var forest = CreateRoom(2, "Forest");
-		meadow.Exits[Direction.East] = 2;
+		meadow.Exits[Direction.East] = new Room { Id = 2 };
 		var world = new World(new[]
 		{
 			new Area
@@ -147,7 +147,7 @@ public class CreatureTests
 		Assert.False(guard.MatchesKeyword("uard"));
 
 		Creature player = new PlayerInstance(
-			new Player { Name = "Aragorn", AccountName = "acct" },
+			new Player { Name = "Aragorn", Account = new Account { Name = "acct" } },
 			room);
 
 		Assert.True(player.MatchesKeyword("ar"));
@@ -160,7 +160,7 @@ public class CreatureTests
 	{
 		var room = CreateRoom(1, "Meadow");
 		var described = new PlayerInstance(
-			new Player { Name = "Aragorn", AccountName = "acct", Description = "A ranger." },
+			new Player { Name = "Aragorn", Account = new Account { Name = "acct" }, Description = "A ranger." },
 			room);
 		var bare = CreatePlayer(room);
 

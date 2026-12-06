@@ -34,20 +34,37 @@ public sealed class DefaultPlayerTests : IDisposable
 					Id = 1,
 					Name = "Meadow",
 					Description = "A grassy meadow.",
-					Exits = { [Direction.East] = 2 },
+					Exits = { [Direction.East] = new Room { Id = 2 } },
 				},
 				new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
 			},
 		},
 	});
 
+	private static readonly PlayerClass Warrior = new()
+	{
+		Id = "warrior",
+		Name = "Warrior",
+		Description = "A fighter.",
+		StartingHitpoints = 30,
+		StartingMoves = 90,
+		HitpointsPerLevel = 12,
+		MovesPerLevel = 8,
+	};
+
 	private string Run(GameSettings settings, string input)
 	{
 		var account = new Account { Name = "hero" };
 		account.SetPassword("secret");
-		var player = new Player { Name = "Aragorn", AccountName = "hero" };
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = account,
+			Class = Warrior,
+		};
 
-		var game = new Game(CreateWorld(), settings, new[] { account }, new[] { player });
+		var game = new Game(
+			CreateWorld(), settings, new[] { account }, new[] { player }, playerClasses: new[] { Warrior });
 		var store = new GameStore(_dataDirectory);
 
 		return SessionRunner.Run(game, store, _dataDirectory, input);
@@ -56,7 +73,7 @@ public sealed class DefaultPlayerTests : IDisposable
 	[Fact]
 	public void DefaultPlayer_SkipsMenusAndEntersGame()
 	{
-		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "aragorn" };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, DefaultPlayer = new Player { Name = "aragorn" } };
 
 		var output = Run(settings, "east\nquit\n");
 
@@ -70,7 +87,7 @@ public sealed class DefaultPlayerTests : IDisposable
 	[Fact]
 	public void DefaultPlayer_QuitEndsConnectionWithoutMenuMessage()
 	{
-		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "Aragorn" };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, DefaultPlayer = new Player { Name = "Aragorn" } };
 
 		var output = Run(settings, "quit\n");
 
@@ -81,7 +98,7 @@ public sealed class DefaultPlayerTests : IDisposable
 	[Fact]
 	public void Game_RejectsUnknownDefaultPlayer()
 	{
-		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "ghost" };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, DefaultPlayer = new Player { Name = "ghost" } };
 
 		Assert.Throws<GameDataException>(() => new Game(
 			CreateWorld(),
@@ -93,7 +110,7 @@ public sealed class DefaultPlayerTests : IDisposable
 	[Fact]
 	public void Settings_NormalizesBlankDefaultPlayerToNull()
 	{
-		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "   " };
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, DefaultPlayer = new Player { Name = "   " } };
 
 		settings.Validate();
 

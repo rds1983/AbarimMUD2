@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -6,26 +7,32 @@ public sealed class GameSettings
 {
 	public const int DefaultPort = 4000;
 
-	public int StartingRoomId { get; set; }
+	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
+	[JsonPropertyName("startingRoomId")]
+	[JsonConverter(typeof(RoomRefConverter))]
+	public Room StartingRoom { get; set; } = new();
 
 	public int Port { get; set; } = DefaultPort;
 
 	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
-	/// game directly as this player.
+	/// game directly as this player. Loaded as a stub holding only the name.
 	/// </summary>
-	public string? DefaultPlayer { get; set; }
+	[JsonPropertyName("defaultPlayer")]
+	[JsonConverter(typeof(PlayerRefConverter))]
+	public Player? DefaultPlayer { get; set; }
 
 	public void Validate()
 	{
-		if (StartingRoomId < 1)
+		if (StartingRoom is null || StartingRoom.Id < 1)
 			throw new GameDataException(
-				$"Starting room id must be positive but was {StartingRoomId}.");
+				$"Starting room id must be positive but was {StartingRoom?.Id ?? 0}.");
 
 		if (Port is < 1 or > 65535)
 			throw new GameDataException(
 				$"Port must be between 1 and 65535 but was {Port}.");
 
-		DefaultPlayer = string.IsNullOrWhiteSpace(DefaultPlayer) ? null : DefaultPlayer.Trim();
+		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
+			DefaultPlayer = null;
 	}
 }

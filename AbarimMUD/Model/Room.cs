@@ -17,13 +17,25 @@ public sealed class Room
 	/// </summary>
 	public bool IsSpecial { get; set; }
 
+	/// <summary>
+	/// Exits to neighbouring rooms. Loaded as stubs holding only a room id, then resolved
+	/// by <see cref="World"/> to the real rooms.
+	/// </summary>
 	[JsonConverter(typeof(ExitsJsonConverter))]
-	public Dictionary<Direction, int> Exits { get; set; } = new();
+	public Dictionary<Direction, Room> Exits { get; set; } = new();
 
 	/// <summary>
-	/// Symbolic ids of mobiles that spawn in this room (for example <c>grayWolf</c>).
+	/// The mobile spawns declared in this room. Loaded as slots holding only a mobile id,
+	/// then resolved by <see cref="Game"/> to the real mobiles.
 	/// </summary>
-	public List<string> MobileSpawns { get; set; } = new();
+	[JsonConverter(typeof(MobileSpawnsJsonConverter))]
+	public List<MobileSpawnSlot> MobileSpawns { get; set; } = new();
+
+	/// <summary>Adds a spawn slot referring to a mobile by id (resolved later).</summary>
+	public void AddMobileSpawn(string mobileId)
+	{
+		MobileSpawns.Add(new MobileSpawnSlot { Mobile = new Mobile { Id = mobileId } });
+	}
 
 	public void Validate()
 	{
@@ -39,19 +51,19 @@ public sealed class Room
 		if (Exits is null)
 			throw new GameDataException($"Room {Id} must define an exits object.");
 
-		foreach (var (direction, targetRoomId) in Exits)
+		foreach (var (direction, target) in Exits)
 		{
-			if (targetRoomId < 1)
+			if (target is null || target.Id < 1)
 				throw new GameDataException(
-					$"Room {Id} has a {direction} exit to invalid room id {targetRoomId}.");
+					$"Room {Id} has a {direction} exit to invalid room.");
 		}
 
 		if (MobileSpawns is null)
 			throw new GameDataException($"Room {Id} must define a mobileSpawns array.");
 
-		foreach (var mobileId in MobileSpawns)
+		foreach (var slot in MobileSpawns)
 		{
-			if (string.IsNullOrWhiteSpace(mobileId))
+			if (slot?.Mobile is null || string.IsNullOrWhiteSpace(slot.Mobile.Id))
 				throw new GameDataException($"Room {Id} has a blank mobile spawn id.");
 		}
 	}

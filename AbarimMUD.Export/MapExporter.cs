@@ -58,7 +58,7 @@ public sealed class MapExporter
 		var written = new List<string>();
 		foreach (var (file, area) in sources)
 		{
-			var path = ExportArea(file, area, settings.StartingRoomId, mobiles, roomAreas, allRooms);
+			var path = ExportArea(file, area, settings.StartingRoom.Id, mobiles, roomAreas, allRooms);
 			if (path is not null)
 				written.Add(path);
 		}

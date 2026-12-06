@@ -14,12 +14,12 @@ public class WorldTests
 		Rooms = rooms.ToList(),
 	};
 
-	private static Room CreateRoom(int id, Dictionary<Direction, int>? exits = null) => new()
+	private static Room CreateRoom(int id, Dictionary<Direction, Room>? exits = null) => new()
 	{
 		Id = id,
 		Name = $"Room {id}",
 		Description = "Description.",
-		Exits = exits ?? new Dictionary<Direction, int>(),
+		Exits = exits ?? new Dictionary<Direction, Room>(),
 	};
 
 	[Fact]
@@ -41,11 +41,23 @@ public class WorldTests
 	{
 		var world = new World(new[]
 		{
-			CreateArea(1, 10, CreateRoom(1, new() { [Direction.East] = 11 })),
-			CreateArea(11, 20, CreateRoom(11, new() { [Direction.West] = 1 })),
+			CreateArea(1, 10, CreateRoom(1, new() { [Direction.East] = new Room { Id = 11 } })),
+			CreateArea(11, 20, CreateRoom(11, new() { [Direction.West] = new Room { Id = 1 } })),
 		});
 
-		Assert.Equal(11, world.GetRoom(1).Exits[Direction.East]);
+		Assert.Equal(11, world.GetRoom(1).Exits[Direction.East].Id);
+	}
+
+	[Fact]
+	public void Constructor_ResolvesExitStubsToTheRealRooms()
+	{
+		var east = CreateRoom(2);
+		var world = new World(new[]
+		{
+			CreateArea(1, 10, CreateRoom(1, new() { [Direction.East] = new Room { Id = 2 } }), east),
+		});
+
+		Assert.Same(east, world.GetRoom(1).Exits[Direction.East]);
 	}
 
 	[Fact]
@@ -65,7 +77,7 @@ public class WorldTests
 	{
 		var areas = new[]
 		{
-			CreateArea(1, 10, CreateRoom(1, new() { [Direction.North] = 99 })),
+			CreateArea(1, 10, CreateRoom(1, new() { [Direction.North] = new Room { Id = 99 } })),
 		};
 
 		Assert.Throws<GameDataException>(() => new World(areas));
