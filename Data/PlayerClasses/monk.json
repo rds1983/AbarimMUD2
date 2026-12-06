@@ -7,5 +7,13 @@
   "startingMoves": 180,
   "hitpointsPerLevel": 8,
   "manaPerLevel": 8,
-  "movesPerLevel": 11
+  "movesPerLevel": 11,
+  "startingEquipment": [
+    "leatherCap",
+    "leatherTunic",
+    "leatherLeggings",
+    "leatherBoots",
+    "leatherGloves",
+    "leatherBracers"
+  ]
 }

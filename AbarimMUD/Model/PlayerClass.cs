@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -38,6 +39,13 @@ public sealed class PlayerClass
 	/// <summary>Movement points gained per level.</summary>
 	public int MovesPerLevel { get; set; }
 
+	/// <summary>
+	/// Items a new member of this class starts wearing. Serialized as item ids; the loader
+	/// resolves the stubs to real items, and a player receives them on entering the world.
+	/// </summary>
+	[JsonConverter(typeof(ItemRefListConverter))]
+	public List<Item> StartingEquipment { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -73,5 +81,20 @@ public sealed class PlayerClass
 
 		if (MovesPerLevel < 0)
 			throw new GameDataException($"Player class '{Id}' moves per level must be non-negative.");
+
+		if (StartingEquipment is null)
+			StartingEquipment = new();
+
+		var equippedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var item in StartingEquipment)
+		{
+			if (item is null || string.IsNullOrWhiteSpace(item.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' has a blank starting equipment id.");
+
+			if (!equippedIds.Add(item.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' lists item '{item.Id}' in its starting equipment more than once.");
+		}
 	}
 }

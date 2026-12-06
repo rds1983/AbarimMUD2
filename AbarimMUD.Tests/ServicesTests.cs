@@ -11,6 +11,16 @@ public sealed class ServicesTests : IDisposable
 
 	private readonly Game _game;
 	private readonly GameStore _store;
+	private readonly Item _sword = new()
+	{
+		Id = "ironSword",
+		ShortName = "an iron sword",
+		Description = "An iron sword.",
+		Keywords = { "sword" },
+		Type = ItemType.EquipmentWeapon,
+		AttackType = AttackType.Slash,
+		DamageRange = new ValueRange(3, 7),
+	};
 	private readonly PlayerClass _warrior = new()
 	{
 		Id = "warrior",
@@ -22,6 +32,7 @@ public sealed class ServicesTests : IDisposable
 		HitpointsPerLevel = 12,
 		ManaPerLevel = 0,
 		MovesPerLevel = 8,
+		StartingEquipment = new List<Item>(),
 	};
 
 	public ServicesTests()
@@ -45,7 +56,8 @@ public sealed class ServicesTests : IDisposable
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			playerClasses: new[] { _warrior });
+			playerClasses: new[] { _warrior },
+			items: new[] { _sword });
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
@@ -210,6 +222,21 @@ public sealed class ServicesTests : IDisposable
 	public void Login_RejectsUnknownAccount()
 	{
 		Assert.Throws<GameActionException>(() => AccountService.Login("ghost", "secret"));
+	}
+
+	[Fact]
+	public void CreatePlayer_IsEquippedWithStartingGearAndPersistsIt()
+	{
+		_warrior.StartingEquipment.Add(_sword);
+		var account = AccountService.Register("hero", "secret");
+
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
+
+		Assert.Same(_sword, player.Equipment.Weapon!.Definition);
+
+		// The saved player file lists the worn item id.
+		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, "hero", "Aragorn");
+		Assert.Contains("ironSword", File.ReadAllText(path));
 	}
 
 	[Fact]

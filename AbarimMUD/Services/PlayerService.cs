@@ -43,6 +43,10 @@ public static class PlayerService
 				CreationDateTime = DateTime.UtcNow,
 			};
 
+			// A new player starts wearing their class's equipment.
+			foreach (var item in resolved.StartingEquipment)
+				player.Equipment.Equip(new ItemInstance(item));
+
 			GameContext.Game.AddPlayer(player);
 			GameContext.Store.SavePlayer(account.Name, player);
 			return player;

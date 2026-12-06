@@ -7,5 +7,15 @@
   "startingMoves": 130,
   "hitpointsPerLevel": 9,
   "manaPerLevel": 12,
-  "movesPerLevel": 7
+  "movesPerLevel": 7,
+  "startingEquipment": [
+    "ironHelm",
+    "ironCuirass",
+    "ironLeggings",
+    "ironBoots",
+    "ironGauntlets",
+    "ironVambraces",
+    "ironShield",
+    "ironMace"
+  ]
 }

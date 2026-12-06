@@ -1,0 +1,142 @@
+using AbarimMUD.Data;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public class EquipmentTests
+{
+	private static ItemInstance CreateItem(ItemType type, string id = "item") =>
+		new(new Item
+		{
+			Id = id,
+			ShortName = "an item",
+			Description = "An item.",
+			Keywords = { "item" },
+			Type = type,
+		});
+
+	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
+
+	[Fact]
+	public void ItemInstance_WrapsItsDefinition()
+	{
+		var definition = new Item
+		{
+			Id = "ironSword",
+			ShortName = "an iron sword",
+			Description = "An iron sword.",
+			Keywords = { "sword" },
+			Type = ItemType.EquipmentWeapon,
+		};
+
+		var instance = new ItemInstance(definition);
+
+		Assert.Same(definition, instance.Definition);
+		Assert.Equal("an iron sword", instance.Name);
+		Assert.Equal(ItemType.EquipmentWeapon, instance.Type);
+		Assert.True(instance.MatchesKeyword("sw"));
+	}
+
+	[Fact]
+	public void Slots_StartEmpty()
+	{
+		var equipment = new Equipment();
+
+		Assert.Null(equipment.Head);
+		Assert.Null(equipment.Weapon);
+		Assert.Empty(equipment.WornItems);
+	}
+
+	[Fact]
+	public void Set_WearsAnItemInItsSlot()
+	{
+		var equipment = new Equipment();
+		var helm = CreateItem(ItemType.EquipmentHead, "ironHelm");
+
+		equipment.Head = helm;
+
+		Assert.Same(helm, equipment.Head);
+		Assert.Same(helm, equipment.Get(ItemType.EquipmentHead));
+		Assert.Contains(helm, equipment.WornItems);
+	}
+
+	[Fact]
+	public void Set_NullClearsTheSlot()
+	{
+		var equipment = new Equipment();
+		equipment.Head = CreateItem(ItemType.EquipmentHead);
+
+		equipment.Head = null;
+
+		Assert.Null(equipment.Head);
+		Assert.Empty(equipment.WornItems);
+	}
+
+	[Fact]
+	public void Set_RejectsWrongSlotType()
+	{
+		var equipment = new Equipment();
+		var sword = CreateItem(ItemType.EquipmentWeapon, "ironSword");
+
+		Assert.Throws<GameActionException>(() => equipment.Head = sword);
+		Assert.Null(equipment.Head);
+	}
+
+	[Fact]
+	public void Get_RejectsNonEquipmentSlot()
+	{
+		var equipment = new Equipment();
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => equipment.Get(ItemType.Potion));
+	}
+
+	[Fact]
+	public void DifferentSlotsHoldDifferentItems()
+	{
+		var equipment = new Equipment();
+		var helm = CreateItem(ItemType.EquipmentHead, "ironHelm");
+		var body = CreateItem(ItemType.EquipmentBody, "ironCuirass");
+
+		equipment.Head = helm;
+		equipment.Body = body;
+
+		Assert.Same(helm, equipment.Head);
+		Assert.Same(body, equipment.Body);
+		Assert.Equal(2, equipment.WornItems.Count);
+	}
+
+	[Fact]
+	public void Player_RoundTripsEquipmentBySlot()
+	{
+		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		player.Equipment.Head = CreateItem(ItemType.EquipmentHead, "ironHelm");
+		player.Equipment.Weapon = CreateItem(ItemType.EquipmentWeapon, "ironAxe");
+
+		var json = GameDataSerializer.SerializePlayer(player);
+		var roundTripped = GameDataSerializer.DeserializePlayer(json);
+
+		Assert.Equal("ironHelm", roundTripped.Equipment.Head!.Definition.Id);
+		Assert.Equal("ironAxe", roundTripped.Equipment.Weapon!.Definition.Id);
+	}
+
+	[Fact]
+	public void Creature_StartsWithEmptyEquipment()
+	{
+		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		player.MoveTo(CreateRoom());
+		var wolf = new MobileInstance(
+			new Mobile
+			{
+				Id = "grayWolf",
+				ShortName = "a gray wolf",
+				Description = "A wolf.",
+				Keywords = { "wolf" },
+				Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+			},
+			CreateRoom());
+
+		Assert.Empty(player.Equipment.WornItems);
+		Assert.Empty(wolf.Equipment.WornItems);
+		Assert.NotSame(player.Equipment, wolf.Equipment);
+	}
+}

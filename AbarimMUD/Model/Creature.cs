@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using AbarimMUD.Data;
+
 namespace AbarimMUD.Model;
 
 /// <summary>
@@ -8,13 +11,13 @@ namespace AbarimMUD.Model;
 /// </summary>
 public abstract class Creature
 {
-	protected Creature(Room currentRoom)
+	protected Creature(Room? currentRoom)
 	{
-		CurrentRoom = currentRoom ?? throw new ArgumentNullException(nameof(currentRoom));
+		CurrentRoom = currentRoom;
 	}
 
 	/// <summary>A short name used in messages and lookups.</summary>
-	public abstract string Name { get; }
+	public virtual string Name { get; set; } = string.Empty;
 
 	/// <summary>True when <paramref name="keyword"/> refers to this creature.</summary>
 	public abstract bool MatchesKeyword(string keyword);
@@ -25,11 +28,18 @@ public abstract class Creature
 	/// <summary>Description shown when the creature is examined; may be empty.</summary>
 	public abstract string? LookDescription { get; }
 
-	/// <summary>The room the creature is currently in.</summary>
-	public Room CurrentRoom { get; private set; }
+	/// <summary>The room the creature is currently in, or <c>null</c> when it is not in the world.</summary>
+	public Room? CurrentRoom { get; private set; }
+
+	/// <summary>True while the creature is in the world (its <see cref="CurrentRoom"/> is set).</summary>
+	public bool IsInWorld => CurrentRoom is not null;
 
 	/// <summary>The text shown for this creature in the room view.</summary>
 	public abstract string GetRoomDescription();
+
+	/// <summary>What the creature is wearing and wielding.</summary>
+	[JsonConverter(typeof(EquipmentJsonConverter))]
+	public Equipment Equipment { get; set; } = new();
 
 	/// <summary>Places the creature in <paramref name="room"/>.</summary>
 	public void MoveTo(Room room)
@@ -37,15 +47,18 @@ public abstract class Creature
 		CurrentRoom = room ?? throw new ArgumentNullException(nameof(room));
 	}
 
+	/// <summary>Takes the creature out of the world (for example on logout).</summary>
+	public void LeaveWorld() => CurrentRoom = null;
+
 	/// <summary>
 	/// Moves the creature through an exit of its current room. Returns false and leaves it
-	/// where it was when the room has no exit in that direction.
+	/// where it was when it is not in the world or the room has no exit in that direction.
 	/// </summary>
 	public bool TryMove(World world, Direction direction)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 
-		if (!CurrentRoom.Exits.TryGetValue(direction, out var target))
+		if (CurrentRoom is null || !CurrentRoom.Exits.TryGetValue(direction, out var target))
 			return false;
 
 		MoveTo(target);

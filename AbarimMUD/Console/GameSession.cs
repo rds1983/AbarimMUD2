@@ -35,13 +35,11 @@ public sealed class GameSession
 
 	public Account? Account { get; set; }
 
-	/// <summary>The player's live creature in the world, or <c>null</c> when not playing.</summary>
-	public PlayerInstance? PlayerInstance { get; private set; }
-
-	public Player? Player => PlayerInstance?.Player;
+	/// <summary>The player this session controls while in the game, or <c>null</c> when not playing.</summary>
+	public Player? Player { get; private set; }
 
 	/// <summary>The room the player is in, or <c>null</c> when not playing.</summary>
-	public Room? CurrentRoom => PlayerInstance?.CurrentRoom;
+	public Room? CurrentRoom => Player?.CurrentRoom;
 
 	public PlayerLog? Log { get; set; }
 
@@ -140,7 +138,7 @@ public sealed class GameSession
 		// player entering the world for the first time starts at the starting room.
 		var existing = Game.FindPlayerInstance(player);
 		var room = existing?.CurrentRoom ?? Game.GetStartingRoom();
-		PlayerInstance = Game.AddPlayerInstance(player, room);
+		Player = Game.AddPlayerInstance(player, room);
 		player.Session = this;
 		player.LastLoginDateTime = DateTime.UtcNow;
 		GameContext.Store.SavePlayer(player.Account.Name, player);
@@ -177,7 +175,7 @@ public sealed class GameSession
 		Log.WriteOutput($"=== {player?.Name} left the game ===");
 		Log.Dispose();
 		Log = null;
-		PlayerInstance = null;
+		Player = null;
 	}
 
 	/// <summary>
@@ -186,15 +184,15 @@ public sealed class GameSession
 	/// </summary>
 	private void NotifyStaff(string message)
 	{
-		var self = PlayerInstance;
+		var self = Player;
 		foreach (var instance in Game.PlayerInstances)
 		{
 			if (ReferenceEquals(instance, self))
 				continue;
-			if (instance.Player.Role < Role.Builder)
+			if (instance.Role < Role.Builder)
 				continue;
 
-			instance.Player.Session?.SendExternal(message);
+			instance.Session?.SendExternal(message);
 		}
 	}
 
@@ -214,10 +212,10 @@ public sealed class GameSession
 	/// </summary>
 	public void Prompt()
 	{
-		if (PlayerInstance is null)
+		if (Player is null)
 			return;
 
-		Connection.Send(PromptRenderer.Render(PlayerInstance, Connection.SupportsColor));
+		Connection.Send(PromptRenderer.Render(Player, Connection.SupportsColor));
 		_promptPending = true;
 	}
 

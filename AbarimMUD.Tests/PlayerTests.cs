@@ -3,7 +3,7 @@ using AbarimMUD.Model;
 
 namespace AbarimMUD.Tests;
 
-public class PlayerInstanceTests
+public class PlayerTests
 {
 	private static Room CreateRoom(int id, string name) =>
 		new() { Id = id, Name = name, Description = "A room." };
@@ -30,11 +30,26 @@ public class PlayerInstanceTests
 		new() { Name = name, Account = new Account { Name = "account" } };
 
 	[Fact]
+	public void Player_IsACreature()
+	{
+		Assert.IsAssignableFrom<Creature>(CreatePlayer("Aragorn"));
+	}
+
+	[Fact]
+	public void Player_StartsOffline()
+	{
+		var player = CreatePlayer("Aragorn");
+
+		Assert.Null(player.CurrentRoom);
+		Assert.False(player.IsInWorld);
+	}
+
+	[Fact]
 	public void GetRoomDescription_UsesNameAndIsHere()
 	{
-		var inst = new PlayerInstance(CreatePlayer("Aragorn"), CreateRoom(1, "Meadow"));
+		var player = CreatePlayer("Aragorn");
 
-		Assert.Equal("Aragorn is here.", inst.GetRoomDescription());
+		Assert.Equal("Aragorn is here.", player.GetRoomDescription());
 	}
 
 	[Fact]
@@ -46,7 +61,7 @@ public class PlayerInstanceTests
 
 		game.AddPlayerInstance(player, meadow);
 
-		Assert.Same(player, Assert.Single(game.GetRoomPlayers(meadow)).Player);
+		Assert.Same(player, Assert.Single(game.GetRoomPlayers(meadow)));
 		Assert.Single(game.PlayerInstances);
 	}
 
@@ -63,7 +78,7 @@ public class PlayerInstanceTests
 
 		Assert.Single(game.PlayerInstances);
 		Assert.Empty(game.GetRoomPlayers(meadow));
-		Assert.Same(player, Assert.Single(game.GetRoomPlayers(forest)).Player);
+		Assert.Same(player, Assert.Single(game.GetRoomPlayers(forest)));
 	}
 
 	[Fact]
@@ -78,6 +93,7 @@ public class PlayerInstanceTests
 
 		Assert.Empty(game.PlayerInstances);
 		Assert.Empty(game.GetRoomPlayers(meadow));
+		Assert.Null(player.CurrentRoom);
 	}
 
 	[Fact]
@@ -99,8 +115,8 @@ public class PlayerInstanceTests
 		game.AddPlayerInstance(CreatePlayer("Aragorn"), meadow);
 		game.AddPlayerInstance(CreatePlayer("Legolas"), forest);
 
-		Assert.Equal("Aragorn", Assert.Single(game.GetRoomPlayers(meadow)).Player.Name);
-		Assert.Equal("Legolas", Assert.Single(game.GetRoomPlayers(forest)).Player.Name);
+		Assert.Equal("Aragorn", Assert.Single(game.GetRoomPlayers(meadow)).Name);
+		Assert.Equal("Legolas", Assert.Single(game.GetRoomPlayers(forest)).Name);
 	}
 
 	[Fact]
@@ -121,14 +137,14 @@ public class PlayerInstanceTests
 	[Fact]
 	public void TrySpendMana_SpendsWhenEnoughElseNothing()
 	{
-		var instance = new PlayerInstance(CreatePlayer("Aragorn"), CreateRoom(1, "Meadow"));
-		instance.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
-		instance.RestoreAll();
+		var player = CreatePlayer("Aragorn");
+		player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		player.RestoreAll();
 
-		Assert.True(instance.TrySpendMana(35));
-		Assert.Equal(65, instance.CurrentMana);
+		Assert.True(player.TrySpendMana(35));
+		Assert.Equal(65, player.CurrentMana);
 
-		Assert.False(instance.TrySpendMana(100));
-		Assert.Equal(65, instance.CurrentMana);
+		Assert.False(player.TrySpendMana(100));
+		Assert.Equal(65, player.CurrentMana);
 	}
 }

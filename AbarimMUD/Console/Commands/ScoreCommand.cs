@@ -16,7 +16,7 @@ public sealed class ScoreCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
-		if (context.Actor is not PlayerInstance player)
+		if (context.Actor is not Player player)
 		{
 			context.WriteLine(context.Color("Only players have a score.", Ansi.Red));
 			return;
@@ -24,14 +24,13 @@ public sealed class ScoreCommand : BaseCommand
 
 		var game = context.Game;
 		var settings = game.Settings;
-		var data = player.Player;
-		var account = data.Account;
+		var account = player.Account;
 
 		context.WriteLine(string.Empty);
-		context.WriteLine(context.Color(data.Name, Ansi.BoldCyan));
+		context.WriteLine(context.Color(player.Name, Ansi.BoldCyan));
 		context.WriteLine(
-			$" {context.Color(data.Class.Name, Ansi.BoldYellow)}, level {data.Level}" +
-			$" ({data.Sex.ToString().ToLowerInvariant()}, {data.Role.ToString().ToLowerInvariant()})");
+			$" {context.Color(player.Class.Name, Ansi.BoldYellow)}, level {player.Level}" +
+			$" ({player.Sex.ToString().ToLowerInvariant()}, {player.Role.ToString().ToLowerInvariant()})");
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));

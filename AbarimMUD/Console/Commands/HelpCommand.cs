@@ -19,7 +19,7 @@ public sealed class HelpCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
-		var role = (context.Actor as PlayerInstance)?.Player.Role ?? Role.Player;
+		var role = (context.Actor as Player)?.Role ?? Role.Player;
 
 		context.WriteLine(string.Empty);
 		context.WriteLine(context.Color("Available commands:", Ansi.BoldCyan));

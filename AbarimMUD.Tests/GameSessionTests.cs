@@ -187,7 +187,8 @@ public sealed class GameSessionTests : IDisposable
 				MovesPerLevel = 8,
 			},
 		};
-		var instance = new PlayerInstance(player, _game.GetStartingRoom());
+		var instance = player;
+		instance.MoveTo(_game.GetStartingRoom());
 
 		Assert.Equal(54, instance.MaxHitpoints);
 		Assert.Equal(20, instance.MaxMana);
@@ -596,7 +597,7 @@ public sealed class GameSessionTests : IDisposable
 
 		// The replaced session's cleanup must not remove the player from the world.
 		firstSession.Disconnect();
-		Assert.Same(first, Assert.Single(game.GetRoomPlayers(game.GetStartingRoom())).Player);
+		Assert.Same(first, Assert.Single(game.GetRoomPlayers(game.GetStartingRoom())));
 
 		secondSession.Disconnect();
 	}

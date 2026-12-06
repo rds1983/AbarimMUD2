@@ -8,7 +8,7 @@ namespace AbarimMUD.Console;
 /// </summary>
 public static class PromptRenderer
 {
-	public static string Render(PlayerInstance player, bool supportsColor)
+	public static string Render(Player player, bool supportsColor)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 

@@ -386,6 +386,25 @@ public sealed class ShippedItemDataTests
 	}
 
 	[Fact]
+	public void ShippedGame_LoadsAndResolvesStartingEquipment()
+	{
+		var directory = new DirectoryInfo(AppContext.BaseDirectory);
+		while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "Data", "PlayerClasses")))
+			directory = directory.Parent;
+
+		Assert.NotNull(directory);
+		var game = new GameLoader(Path.Combine(directory!.FullName, "Data")).Load();
+
+		Assert.True(game.TryGetPlayerClass("warrior", out var warrior));
+		Assert.Contains(warrior!.StartingEquipment, i => i.Id == "ironAxe");
+
+		// The loader resolves the class's starting items to their real definitions.
+		var axe = warrior.StartingEquipment.Single(i => i.Id == "ironAxe");
+		Assert.Equal(ItemType.EquipmentWeapon, axe.Type);
+		Assert.NotNull(axe.DamageRange);
+	}
+
+	[Fact]
 	public void IronArmor_IsTougherThanLeatherForTheSameSlot()
 	{
 		var items = LoadItems().ToDictionary(i => i.Id, StringComparer.OrdinalIgnoreCase);

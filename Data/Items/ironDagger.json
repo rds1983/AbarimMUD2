@@ -1,0 +1,10 @@
+{
+  "id": "ironDagger",
+  "shortName": "an iron dagger",
+  "description": "A slim iron dagger, quick and quiet, prized by those who strike from the shadows.",
+  "keywords": [ "dagger", "irondagger", "knife", "blade" ],
+  "type": "equipmentWeapon",
+  "attackType": "stab",
+  "damageRange": "2-4",
+  "wornAffects": { "attackBonus": 30 }
+}

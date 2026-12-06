@@ -12,7 +12,7 @@ public sealed class Game
 	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
-	private readonly List<PlayerInstance> _playerInstances = new();
+	private readonly List<Player> _playerInstances = new();
 
 	public Game(
 		World world,
@@ -126,6 +126,16 @@ public sealed class Game
 						$"Player '{player.Name}' references unknown class '{player.Class.Id}'.");
 				player.Class = playerClass;
 			}
+
+			// Resolve the player's worn items to their real definitions.
+			foreach (var (slot, instance) in player.Equipment.Slots)
+			{
+				var id = instance.Definition.Id;
+				if (!_items.TryGetValue(id, out var item))
+					throw new GameDataException(
+						$"Player '{player.Name}' wears unknown item '{id}'.");
+				instance.Definition = item;
+			}
 		}
 
 		// Room mobile spawns: resolve each slot's mobile.
@@ -138,6 +148,19 @@ public sealed class Game
 					throw new GameDataException(
 						$"Room {room.Id} spawns unknown mobile '{id}'.");
 				slot.Mobile = mobile;
+			}
+		}
+
+		// Player classes: resolve each starting equipment stub to the real item.
+		foreach (var playerClass in _playerClasses.Values)
+		{
+			for (var i = 0; i < playerClass.StartingEquipment.Count; i++)
+			{
+				var id = playerClass.StartingEquipment[i].Id;
+				if (!_items.TryGetValue(id, out var item))
+					throw new GameDataException(
+						$"Player class '{playerClass.Id}' lists unknown starting item '{id}'.");
+				playerClass.StartingEquipment[i] = item;
 			}
 		}
 	}
@@ -234,7 +257,7 @@ public sealed class Game
 	/// <summary>
 	/// Live players currently in a room, in join order.
 	/// </summary>
-	public IReadOnlyList<PlayerInstance> GetRoomPlayers(Room room)
+	public IReadOnlyList<Player> GetRoomPlayers(Room room)
 	{
 		ArgumentNullException.ThrowIfNull(room);
 
@@ -244,7 +267,7 @@ public sealed class Game
 	/// <summary>
 	/// Every player currently in the world.
 	/// </summary>
-	public IReadOnlyList<PlayerInstance> PlayerInstances
+	public IReadOnlyList<Player> PlayerInstances
 	{
 		get
 		{
@@ -263,34 +286,32 @@ public sealed class Game
 	/// The live instance of <paramref name="player"/>, or <c>null</c> when they are not
 	/// in the world.
 	/// </summary>
-	public PlayerInstance? FindPlayerInstance(Player player)
+	public Player? FindPlayerInstance(Player player)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		return _playerInstances.FirstOrDefault(p => ReferenceEquals(p.Player, player));
+		return _playerInstances.FirstOrDefault(p => ReferenceEquals(p, player));
 	}
 
 	/// <summary>
-	/// Registers a live player instance so others can see them. Does nothing when the
-	/// player is already in the world.
+	/// Puts a live player into a room so others can see them. Moves the existing entry when
+	/// the player is already in the world.
 	/// </summary>
-	public PlayerInstance AddPlayerInstance(Player player, Room room)
+	public Player AddPlayerInstance(Player player, Room room)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 		ArgumentNullException.ThrowIfNull(room);
 
-		var existing = _playerInstances.FirstOrDefault(
-			p => ReferenceEquals(p.Player, player));
-		if (existing is not null)
+		if (_playerInstances.Contains(player))
 		{
-			existing.MoveTo(room);
-			return existing;
+			player.MoveTo(room);
+			return player;
 		}
 
-		var instance = new PlayerInstance(player, room);
-		instance.RestoreAll();
-		_playerInstances.Add(instance);
-		return instance;
+		player.MoveTo(room);
+		player.RestoreAll();
+		_playerInstances.Add(player);
+		return player;
 	}
 
 	/// <summary>
@@ -301,9 +322,8 @@ public sealed class Game
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		var instance = _playerInstances.FirstOrDefault(
-			p => ReferenceEquals(p.Player, player));
-		return instance is not null && _playerInstances.Remove(instance);
+		player.LeaveWorld();
+		return _playerInstances.Remove(player);
 	}
 
 	/// <summary>

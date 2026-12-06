@@ -71,8 +71,8 @@ public sealed class CommandContext
 		{
 			if (ReferenceEquals(creature, except))
 				continue;
-			if (creature is PlayerInstance player)
-				player.Player.Session?.SendExternal(line);
+			if (creature is Player player)
+				player.Session?.SendExternal(line);
 		}
 	}
 
@@ -86,7 +86,7 @@ public sealed class CommandContext
 		{
 			if (ReferenceEquals(player, except))
 				continue;
-			player.Player.Session?.SendExternal(line);
+			player.Session?.SendExternal(line);
 		}
 	}
 
@@ -94,9 +94,9 @@ public sealed class CommandContext
 	/// Finds the player currently in the game whose name starts with
 	/// <paramref name="keyword"/>, or <c>null</c> when none matches.
 	/// </summary>
-	public PlayerInstance? FindPlayerInGame(string keyword) =>
+	public Player? FindPlayerInGame(string keyword) =>
 		Game.PlayerInstances
-			.FirstOrDefault(p => p.Player.Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase));
+			.FirstOrDefault(p => p.Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>
 	public string Color(string text, string color) =>

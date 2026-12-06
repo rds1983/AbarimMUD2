@@ -18,7 +18,12 @@ public sealed class RegenActivityTests
 		},
 	};
 
-	private static PlayerInstance CreatePlayer(Room room) => new(CreatePlayerDefinition(), room);
+	private static Player CreatePlayer(Room room)
+	{
+		var player = CreatePlayerDefinition();
+		player.MoveTo(room);
+		return player;
+	}
 
 	private static Game CreateGame(int hitpointsPercent = 5, int manaPercent = 5, int movesPercent = 5)
 	{

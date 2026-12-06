@@ -5,21 +5,20 @@ namespace AbarimMUD.Tests;
 
 public sealed class PromptRendererTests
 {
-	private static PlayerInstance CreatePlayer(int maxHitpoints = 100, int maxMana = 100)
+	private static Player CreatePlayer(int maxHitpoints = 100, int maxMana = 100)
 	{
-		var player = new PlayerInstance(
-			new Player
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Class = new PlayerClass
 			{
-				Name = "Aragorn",
-				Account = new Account { Name = "acct" },
-				Class = new PlayerClass
-				{
-					StartingHitpoints = maxHitpoints,
-					StartingMana = maxMana,
-					StartingMoves = 0,
-				},
+				StartingHitpoints = maxHitpoints,
+				StartingMana = maxMana,
+				StartingMoves = 0,
 			},
-			new Room { Id = 1, Name = "Meadow", Description = "A meadow." });
+		};
+		player.MoveTo(new Room { Id = 1, Name = "Meadow", Description = "A meadow." });
 
 		player.RestoreAll();
 		return player;

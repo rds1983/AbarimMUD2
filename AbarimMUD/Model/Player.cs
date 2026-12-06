@@ -4,9 +4,20 @@ using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
 
-public sealed class Player
+/// <summary>
+/// A player character. It is a <see cref="Creature"/> like a mobile, so it has hit points,
+/// mana and moves and can move through the world; it additionally belongs to an account and
+/// is controlled by a session while online.
+/// </summary>
+public sealed class Player : Creature
 {
-	public string Name { get; set; } = string.Empty;
+	public Player()
+		: base(null)
+	{
+	}
+
+	/// <summary>The player's name. Also their <see cref="Creature.Name"/>.</summary>
+	public override string Name { get; set; } = string.Empty;
 
 	/// <summary>Optional description shown when another player examines this one.</summary>
 	public string? Description { get; set; }
@@ -41,6 +52,31 @@ public sealed class Player
 	public GameSession? Session { get; set; }
 
 	public Role Role { get; set; } = Role.Player;
+
+	public override string? LookDescription => Description;
+
+	/// <summary>Players are matched by the start of their name, ignoring case.</summary>
+	public override bool MatchesKeyword(string keyword) =>
+		!string.IsNullOrWhiteSpace(keyword)
+		&& Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>A player is referred to simply by their name.</summary>
+	public override IReadOnlyList<string> Keywords => new[] { Name };
+
+	/// <summary>Natural hit points for the player's class and level.</summary>
+	public override int NaturalHitpoints =>
+		Class.StartingHitpoints + Class.HitpointsPerLevel * (Level - 1);
+
+	/// <summary>Natural mana for the player's class and level.</summary>
+	public override int NaturalMana =>
+		Class.StartingMana + Class.ManaPerLevel * (Level - 1);
+
+	/// <summary>Natural movement points for the player's class and level.</summary>
+	public override int NaturalMoves =>
+		Class.StartingMoves + Class.MovesPerLevel * (Level - 1);
+
+	/// <summary>The text shown for this player in the room view.</summary>
+	public override string GetRoomDescription() => $"{Name} is here.";
 
 	public void Validate()
 	{

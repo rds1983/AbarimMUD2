@@ -161,7 +161,8 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "startingMoves": 150,
   "hitpointsPerLevel": 12,
   "manaPerLevel": 0,
-  "movesPerLevel": 8
+  "movesPerLevel": 8,
+  "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ]
 }
 ```
 
@@ -176,6 +177,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `hitpointsPerLevel` | integer | Hit points gained per level. At least 0. |
 | `manaPerLevel` | integer | Mana gained per level. At least 0. |
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |
+| `startingEquipment` | string[] | Item ids a new member of the class is created wearing. Resolved to real items at load; a new player is seeded with these. |
 
 `Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
 up by id (case-insensitive).
@@ -212,6 +214,25 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
 returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).
 
+### Item instances and equipment
+
+An `Item` is a shared definition. An `ItemInstance` wraps one definition (`Definition`,
+`Name`, `Type`, `MatchesKeyword`) and represents the individual object a creature carries
+or wears.
+
+`Equipment` holds one slot per equipment item type (`Light`, `Finger`, `Neck`, `Head`,
+`Cloak`, `Body`, `Legs`, `Feet`, `Arms`, `Hands`, `Waist`, `Weapon`, `Shield`). Assign an
+`ItemInstance` to a slot property, or `null` to clear it; `Get(slot)`/`Set(slot, item)`
+do the same by `ItemType`. `Equip(item)` wears an item in the slot matching its type.
+Wearing an item whose type does not match the slot throws a `GameActionException`, and
+potions/scrolls have no slot. `WornItems` lists everything worn.
+
+Every `Creature` (players and mobiles alike) has its own `Equipment`, and it is persisted
+per creature: `EquipmentJsonConverter` writes it as a map of slot name to item id (for
+example `{ "head": "ironHelm", "weapon": "ironAxe" }`) and reads it back. A new player is
+seeded with their class's `startingEquipment` at creation, and those ids are resolved to
+real items when the game loads.
+
 ## Live mobiles
 
 The JSON under `Data/Mobiles/` defines mobile *types*. Each area keeps a list of
@@ -235,12 +256,12 @@ where they were declared to spawn.
 
 ## Live players
 
-Whereas mobiles exist only in the world, players connect and disconnect. A
-`PlayerInstance` pairs a `Player` with the room they currently occupy, and `Game` keeps
-the connected ones:
+Whereas mobiles exist only in the world, players connect and disconnect. A `Player` *is*
+a `Creature` (there is no separate instance type): it is offline (its `CurrentRoom` is
+`null`) while logged out, and `Game` keeps the ones currently in the world:
 
-- `Game.AddPlayerInstance(player, room)` registers (or re-positions) a logged-in player.
-- `Game.RemovePlayerInstance(player)` removes them when they leave the world.
+- `Game.AddPlayerInstance(player, room)` puts a logged-in player into the world at a room.
+- `Game.RemovePlayerInstance(player)` takes them out of the world (clearing `CurrentRoom`).
 - `Game.GetRoomPlayers(room)` returns the players currently in a room.
 - `Game.PlayerInstances` returns every player in the world.
 
@@ -250,8 +271,8 @@ except the viewer. While a player is in the game, `Player.Session` points at the
 `GameSession` controlling them (it is `null` when offline), so the session can be reached
 directly without a lookup.
 
-`PlayerInstance` computes the player's maximum hit points, mana and moves from their
-class and level (`MaxHitpoints`, `MaxMana`, `MaxMoves`) and tracks the current values
+`Player` computes its maximum hit points, mana and moves from class and level
+(`MaxHitpoints`, `MaxMana`, `MaxMoves`) and tracks the current values
 (`CurrentHitpoints`, `CurrentMana`, `CurrentMoves`). `Game.AddPlayerInstance` fills the
 current values to their maximum via `RestoreAll`; abilities spend them, for example
 `TrySpendMana`. `GameSession.Prompt` renders the current values as the status line
@@ -262,15 +283,16 @@ first.
 
 ## Creatures
 
-`PlayerInstance` and `MobileInstance` both derive from `Creature` (in
+`Player` and `MobileInstance` both derive from `Creature` (in
 `AbarimMUD/Model/Creature.cs`). The base owns the room a living thing occupies and its
 movement:
 
-- `Creature.CurrentRoom` — the room it is in.
-- `Creature.MoveTo(room)` — place it in a room.
+- `Creature.CurrentRoom` — the room it is in, or `null` when it is not in the world.
+- `Creature.MoveTo(room)` / `Creature.LeaveWorld()` — enter or leave the world.
 - `Creature.TryMove(world, direction)` — move through an exit, returning `false` when
   there is no exit that way.
-- `Creature.Name` and `Creature.GetRoomDescription()` — abstract, filled in per subtype.
+- `Creature.Name` and `Creature.GetRoomDescription()` — filled in per subtype.
+- `Creature.Equipment` — what the creature wears; persisted per creature (see items).
 - `Creature.NaturalHitpoints` / `NaturalMana` / `NaturalMoves` — the natural maximums,
   abstract: a player computes them from class and level, a mobile from its definition.
 - `Creature.MaxHitpoints` / `MaxMana` / `MaxMoves` — the effective maximums, defaulting

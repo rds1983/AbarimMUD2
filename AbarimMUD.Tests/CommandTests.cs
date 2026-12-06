@@ -107,8 +107,8 @@ public class CommandTests
 	public void RecallCommand_TeleportsActorToStartingRoom()
 	{
 		var (context, output) = CreateContext(command: "recall");
-		var actor = (PlayerInstance)context.Actor;
-		actor.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		var actor = (Player)context.Actor;
+		actor.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
 		actor.RestoreAll();
 		actor.MoveTo(GameContext.Game.World.GetRoom(2));
 
@@ -123,8 +123,8 @@ public class CommandTests
 	public void RecallCommand_NoManaStaysPut()
 	{
 		var (context, output) = CreateContext(command: "recall");
-		var actor = (PlayerInstance)context.Actor;
-		actor.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		var actor = (Player)context.Actor;
+		actor.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
 		actor.RestoreAll();
 		actor.TrySpendMana(80);
 		actor.MoveTo(GameContext.Game.World.GetRoom(2));

@@ -26,7 +26,7 @@ public sealed class ForceCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
-		var callerRole = (context.Actor as PlayerInstance)?.Player.Role ?? Role.Player;
+		var callerRole = (context.Actor as Player)?.Role ?? Role.Player;
 
 		if (!IsAvailableTo(callerRole))
 		{
@@ -58,7 +58,7 @@ public sealed class ForceCommand : BaseCommand
 		}
 
 		// A target that outranks the caller cannot be forced.
-		var targetRole = (target as PlayerInstance)?.Player.Role ?? Role.Player;
+		var targetRole = (target as Player)?.Role ?? Role.Player;
 		if (targetRole > callerRole)
 		{
 			context.WriteLine(context.Color($"You cannot force {target.Name}.", Ansi.Red));
@@ -80,7 +80,7 @@ public sealed class ForceCommand : BaseCommand
 		// session, so its output is discarded.
 		var targetConnection = context.Connection;
 		Action<string> targetWrite = _ => { };
-		var targetSession = (target as PlayerInstance)?.Player.Session;
+		var targetSession = (target as Player)?.Session;
 
 		if (targetSession is not null)
 		{

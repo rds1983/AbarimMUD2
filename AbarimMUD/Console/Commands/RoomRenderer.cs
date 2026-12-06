@@ -23,7 +23,7 @@ public static class RoomRenderer
 			.ToList();
 		foreach (var creature in creatures)
 		{
-			var color = creature is PlayerInstance ? Ansi.BoldYellow : Ansi.Yellow;
+			var color = creature is Player ? Ansi.BoldYellow : Ansi.Yellow;
 			context.WriteLine(context.Color(creature.GetRoomDescription(), color));
 		}
 

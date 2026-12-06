@@ -8,8 +8,12 @@ public class CreatureTests
 	private static Room CreateRoom(int id, string name) =>
 		new() { Id = id, Name = name, Description = "A room." };
 
-	private static PlayerInstance CreatePlayer(Room room) =>
-		new(new Player { Name = "Aragorn", Account = new Account { Name = "acct" } }, room);
+	private static Player CreatePlayer(Room room)
+	{
+		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		player.MoveTo(room);
+		return player;
+	}
 
 	private static MobileInstance CreateWolf(Room room) => new(
 		new Mobile
@@ -25,7 +29,7 @@ public class CreatureTests
 		room);
 
 	[Fact]
-	public void PlayerInstance_And_MobileInstance_ShareTheCreatureBase()
+	public void Player_And_MobileInstance_ShareTheCreatureBase()
 	{
 		var room = CreateRoom(1, "Meadow");
 
@@ -146,9 +150,8 @@ public class CreatureTests
 		Assert.True(guard.MatchesKeyword("guard"));
 		Assert.False(guard.MatchesKeyword("uard"));
 
-		Creature player = new PlayerInstance(
-			new Player { Name = "Aragorn", Account = new Account { Name = "acct" } },
-			room);
+		Creature player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		player.MoveTo(room);
 
 		Assert.True(player.MatchesKeyword("ar"));
 		Assert.True(player.MatchesKeyword("arag"));
@@ -159,9 +162,8 @@ public class CreatureTests
 	public void LookDescription_IsThePlayersOrMobilesDescription()
 	{
 		var room = CreateRoom(1, "Meadow");
-		var described = new PlayerInstance(
-			new Player { Name = "Aragorn", Account = new Account { Name = "acct" }, Description = "A ranger." },
-			room);
+		var described = new Player { Name = "Aragorn", Account = new Account { Name = "acct" }, Description = "A ranger." };
+		described.MoveTo(room);
 		var bare = CreatePlayer(room);
 
 		Assert.Equal("A ranger.", described.LookDescription);

@@ -19,7 +19,7 @@ public sealed class RecallCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
-		if (context.Actor is not PlayerInstance player)
+		if (context.Actor is not Player player)
 		{
 			context.WriteLine(context.Color("A mere beast has no homeland to be recalled to.", Ansi.Red));
 			return;
@@ -27,6 +27,9 @@ public sealed class RecallCommand : BaseCommand
 
 		var from = context.CurrentRoom;
 		var to = context.Game.GetStartingRoom();
+
+		if (from is null)
+			return;
 
 		if (ReferenceEquals(from, to))
 		{
