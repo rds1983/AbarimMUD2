@@ -51,7 +51,8 @@ Exits: east.
 ```
 
 The room name, description and exits are shown. Any creatures or people present are
-listed between the description and the exits, each in yellow. You are not listed among
+listed between the description and the exits. Other players in the room are shown as
+"*Name* is here." in bold yellow; creatures appear in yellow. You are not listed among
 the room's occupants, since you already know you are there. Output is colorized when
 your client supports ANSI colors.
 

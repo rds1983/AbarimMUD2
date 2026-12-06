@@ -10,6 +10,7 @@ public sealed class Game
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
+	private readonly List<PlayerInstance> _playerInstances = new();
 
 	public Game(
 		World world,
@@ -116,6 +117,62 @@ public sealed class Game
 		{
 			return _mobileInstances.ToList();
 		}
+	}
+
+	/// <summary>
+	/// Live players currently in a room, in join order.
+	/// </summary>
+	public IReadOnlyList<PlayerInstance> GetRoomPlayers(Room room)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		return _playerInstances.Where(p => p.CurrentRoom == room).ToList();
+	}
+
+	/// <summary>
+	/// Every player currently in the world.
+	/// </summary>
+	public IReadOnlyList<PlayerInstance> PlayerInstances
+	{
+		get
+		{
+			return _playerInstances.ToList();
+		}
+	}
+
+	/// <summary>
+	/// Registers a live player instance so others can see them. Does nothing when the
+	/// player is already in the world.
+	/// </summary>
+	public PlayerInstance AddPlayerInstance(Player player, Room room)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+		ArgumentNullException.ThrowIfNull(room);
+
+		var existing = _playerInstances.FirstOrDefault(
+			p => ReferenceEquals(p.Player, player));
+		if (existing is not null)
+		{
+			existing.MoveTo(room);
+			return existing;
+		}
+
+		var instance = new PlayerInstance(player, room);
+		_playerInstances.Add(instance);
+		return instance;
+	}
+
+	/// <summary>
+	/// Removes a live player from the world (for example when they log out). Returns false
+	/// when the player was not in the world.
+	/// </summary>
+	public bool RemovePlayerInstance(Player player)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+
+		var instance = _playerInstances.FirstOrDefault(
+			p => ReferenceEquals(p.Player, player));
+		return instance is not null && _playerInstances.Remove(instance);
 	}
 
 	/// <summary>

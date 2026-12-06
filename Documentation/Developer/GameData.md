@@ -145,6 +145,21 @@ leave their spawn room and wander:
 Room display uses the instances, so mobiles are listed wherever they currently are, not
 where they were declared to spawn.
 
+## Live players
+
+Whereas mobiles exist only in the world, players connect and disconnect. A
+`PlayerInstance` pairs a `Player` with the room they currently occupy, and `Game` keeps
+the connected ones:
+
+- `Game.AddPlayerInstance(player, room)` registers (or re-positions) a logged-in player.
+- `Game.RemovePlayerInstance(player)` removes them when they leave the world.
+- `Game.GetRoomPlayers(room)` returns the players currently in a room.
+- `Game.PlayerInstances` returns every player in the world.
+
+A `GameSession` calls these from `EnterGameplay` (after choosing a room), from `MoveTo`
+on every move, and from `EndGameplay` on logout, so the room view lists everyone present
+except the viewer.
+
 ## Activities
 
 Background work runs through `BaseActivity` (in `AbarimMUD/Activities`, namespace

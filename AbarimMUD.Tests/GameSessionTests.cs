@@ -180,4 +180,86 @@ public sealed class GameSessionTests : IDisposable
 		var forestCount = output.Split("Forest").Length - 1;
 		Assert.True(forestCount >= 2, $"Expected Forest at least twice, found {forestCount}.");
 	}
+
+	[Fact]
+	public void RoomDisplay_ListsOtherPlayersInTheSameRoom()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession(game);
+		var (secondSession, _) = StartSession(game);
+
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		// The first player looks again after the second has entered.
+		firstSession.Process("look");
+
+		Assert.Contains("Legolas is here.", firstConn.Output);
+		Assert.DoesNotContain("Aragorn is here.", firstConn.Output);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void EndGameplay_RemovesPlayerFromRoom()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession(game);
+		var (secondSession, secondConn) = StartSession(game);
+
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+		firstSession.EndGameplay();
+
+		var before = secondConn.Output.Length;
+		secondSession.Process("look");
+		var lookOutput = secondConn.Output[before..];
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+
+		Assert.DoesNotContain("Aragorn is here.", lookOutput);
+		Assert.Contains("Meadow", lookOutput);
+	}
+
+	private (Game Game, Player First, Player Second) CreateGameWithTwoPlayers()
+	{
+		var account = new Account { Name = "acct" };
+		account.SetPassword("secret");
+		var first = new Player { Name = "Aragorn", AccountName = account.Name };
+		var second = new Player { Name = "Legolas", AccountName = account.Name };
+
+		var world = new World(new[]
+		{
+			new Area
+			{
+				Name = "Area",
+				Description = "Desc",
+				RoomIdRange = new RoomIdRange(1, 10),
+				RepopPeriodMinutes = 5,
+				Rooms = { new Room { Id = 1, Name = "Meadow", Description = "A grassy meadow." } },
+			},
+		});
+
+		var game = new Game(
+			world,
+			new GameSettings { StartingRoomId = 1 },
+			new[] { account },
+			new[] { first, second });
+
+		return (game, first, second);
+	}
+
+	private (AbarimMUD.Console.GameSession Session, ScriptedConnection Connection) StartSession(Game game)
+	{
+		var connection = new ScriptedConnection(Array.Empty<string>());
+		var session = new AbarimMUD.Console.GameSession(
+			game,
+			new AbarimMUD.Services.AccountService(game, _store),
+			new AbarimMUD.Services.PlayerService(game, _store),
+			connection,
+			_dataDirectory);
+		return (session, connection);
+	}
 }

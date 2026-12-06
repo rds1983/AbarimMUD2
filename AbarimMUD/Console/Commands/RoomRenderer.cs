@@ -19,7 +19,14 @@ public static class RoomRenderer
 		foreach (var mobile in mobiles)
 			context.WriteLine(context.Color(mobile.GetRoomDescription(), Ansi.Yellow));
 
-		if (mobiles.Count > 0)
+		var otherPlayers = context.Game
+			.GetRoomPlayers(room)
+			.Where(p => !ReferenceEquals(p.Player, context.Player))
+			.ToList();
+		foreach (var player in otherPlayers)
+			context.WriteLine(context.Color(player.GetRoomDescription(), Ansi.BoldYellow));
+
+		if (mobiles.Count > 0 || otherPlayers.Count > 0)
 			context.WriteLine(string.Empty);
 
 		var exitNames = room.Exits.Keys

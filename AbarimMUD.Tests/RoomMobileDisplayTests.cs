@@ -133,4 +133,19 @@ public class RoomMobileDisplayTests
 		Assert.Contains("Empty", output);
 		Assert.Contains("Exits: none.", output);
 	}
+
+	[Fact]
+	public void Room_ShowsOtherPlayersButNotTheViewer()
+	{
+		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
+
+		var (context, output) = CreateContext(room);
+		context.Game.AddPlayerInstance(context.Player, room);
+		context.Game.AddPlayerInstance(new Player { Name = "Aragorn", AccountName = "acct" }, room);
+
+		RoomRenderer.Show(context);
+
+		Assert.Contains("Aragorn is here.", output);
+		Assert.DoesNotContain("Hero is here.", output);
+	}
 }

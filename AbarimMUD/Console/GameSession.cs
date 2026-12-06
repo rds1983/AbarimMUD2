@@ -122,6 +122,7 @@ public sealed class GameSession
 	{
 		Player = player;
 		CurrentRoom = Game.GetStartingRoom();
+		Game.AddPlayerInstance(player, CurrentRoom);
 		Log = new PlayerLog(DataDirectory, player.AccountName, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
@@ -133,10 +134,27 @@ public sealed class GameSession
 		if (Log is null)
 			return;
 
+		if (Player is not null)
+			Game.RemovePlayerInstance(Player);
+
 		Log.WriteOutput($"=== {Player?.Name} left the game ===");
 		Log.Dispose();
 		Log = null;
 		Player = null;
+	}
+
+	/// <summary>
+	/// Moves the current player to <paramref name="room"/>, keeping the live world state
+	/// in sync so other players see them there.
+	/// </summary>
+	public void MoveTo(Room room)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		CurrentRoom = room;
+
+		if (Player is not null)
+			Game.AddPlayerInstance(Player, room);
 	}
 
 	public void End() => IsActive = false;
