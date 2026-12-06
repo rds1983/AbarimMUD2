@@ -13,6 +13,12 @@
 
 	<ItemGroup>
 		<PackageReference Include="MUDMapBuilder" Version="0.4.5" />
+		<!--
+			MUDMapBuilder renders PNGs through SkiaSharp, whose native binaries are only
+			pulled in for Windows and macOS. Add the Linux assets so the exporter (and the
+			render tests) also run on Linux, e.g. in CI.
+		-->
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.8" />
 	</ItemGroup>
 
 </Project>
