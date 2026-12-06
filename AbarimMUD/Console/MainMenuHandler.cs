@@ -15,6 +15,7 @@ public sealed class MainMenuHandler : Handler
 		CreatePlayer,
 		CreateSex,
 		CreateClass,
+		ConfirmCreate,
 		ConfirmReconnect,
 	}
 
@@ -22,6 +23,7 @@ public sealed class MainMenuHandler : Handler
 	private Player? _pendingReconnect;
 	private string? _pendingName;
 	private Sex _pendingSex;
+	private PlayerClass? _pendingClass;
 
 	public MainMenuHandler(GameSession session)
 		: base(session)
@@ -48,6 +50,9 @@ public sealed class MainMenuHandler : Handler
 				break;
 			case Mode.CreateClass:
 				ProcessCreateClass(input);
+				break;
+			case Mode.ConfirmCreate:
+				ProcessConfirmCreate(input);
 				break;
 			case Mode.ConfirmReconnect:
 				ProcessConfirmReconnect(input);
@@ -151,21 +156,53 @@ public sealed class MainMenuHandler : Handler
 			return;
 		}
 
-		try
-		{
-			var player = PlayerService.CreatePlayer(
-				Session.Account!, _pendingName!, selected, _pendingSex);
-			SendLine(Color(
-				$"Player '{player.Name}' created: {selected.Name}, {player.Sex.ToString().ToLowerInvariant()}, role {player.Role}.",
-				Ansi.Green));
-		}
-		catch (GameActionException ex)
-		{
-			SendLine(Color(ex.Message, Ansi.Red));
-		}
+		_pendingClass = selected;
+		_mode = Mode.ConfirmCreate;
+		SendLine("Create this player?");
+		SendLine($"  Name: {Color(_pendingName!, Ansi.BoldYellow)}");
+		SendLine($"  Sex: {_pendingSex.ToString().ToLowerInvariant()}");
+		SendLine($"  Class: {Color(selected.Name, Ansi.BoldYellow)} - {selected.Description}");
+		if (GameContext.Game.Players.Count == 0)
+			SendLine(Color("This is the first player in the game; it will be given the Owner role.", Ansi.Yellow));
+		Send("Confirm (y/n): ");
+	}
 
-		_pendingName = null;
-		ShowMainMenu();
+	private void ProcessConfirmCreate(string input)
+	{
+		switch (input.ToLowerInvariant())
+		{
+			case "y" or "yes":
+				try
+				{
+					var player = PlayerService.CreatePlayer(
+						Session.Account!, _pendingName!, _pendingClass!, _pendingSex);
+					SendLine(Color(
+						$"Player '{player.Name}' created: {_pendingClass!.Name}, {player.Sex.ToString().ToLowerInvariant()}, role {player.Role}.",
+						Ansi.Green));
+					if (player.Role == Role.Owner)
+						SendLine(Color(
+							$"'{player.Name}' is the first player, so it is now the Owner of the game.",
+							Ansi.Yellow));
+				}
+				catch (GameActionException ex)
+				{
+					SendLine(Color(ex.Message, Ansi.Red));
+				}
+
+				_pendingName = null;
+				_pendingClass = null;
+				ShowMainMenu();
+				break;
+			case "n" or "no" or "":
+				SendLine("Player creation cancelled.");
+				_pendingName = null;
+				_pendingClass = null;
+				ShowMainMenu();
+				break;
+			default:
+				Send(Color("Please answer y or n: ", Ansi.Red));
+				break;
+		}
 	}
 
 	private void ShowPlayerList()

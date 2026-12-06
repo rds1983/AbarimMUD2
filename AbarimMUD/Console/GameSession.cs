@@ -139,6 +139,9 @@ public sealed class GameSession
 		var room = existing?.CurrentRoom ?? Game.GetStartingRoom();
 		PlayerInstance = Game.AddPlayerInstance(player, room);
 		player.Session = this;
+		player.LastLoginDateTime = DateTime.UtcNow;
+		GameContext.Store.SavePlayer(player.Account.Name, player);
+
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.Account.Name, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 

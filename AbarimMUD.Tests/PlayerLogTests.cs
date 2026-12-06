@@ -78,8 +78,8 @@ public sealed class PlayerLogTests : IDisposable
 	public void Play_WritesDailyLogWithActionsAndResponses()
 	{
 		Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +
@@ -98,8 +98,8 @@ public sealed class PlayerLogTests : IDisposable
 	public void Play_LogContainsNoAnsiCodes()
 	{
 		Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +
@@ -115,7 +115,7 @@ public sealed class PlayerLogTests : IDisposable
 	[Fact]
 	public void Play_NoLogFileBeforePlayerEntersGame()
 	{
-		Run("2\nhero\nsecret\nq\nq\n", supportsColor: false);
+		Run("2\nhero\nsecret\nsecret\nq\nq\n", supportsColor: false);
 
 		var path = AccountPaths.GetPlayerLogFilePath(
 			_dataDirectory, "hero", "Aragorn", DateOnly.FromDateTime(DateTime.Now));

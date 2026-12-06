@@ -16,10 +16,12 @@ public sealed class LoginHandler : Handler
 		LoginPassword,
 		RegisterAccount,
 		RegisterPassword,
+		RegisterPasswordConfirmation,
 	}
 
 	private Mode _mode = Mode.Welcome;
 	private string? _pendingName;
+	private string? _pendingPassword;
 
 	public LoginHandler(GameSession session)
 		: base(session)
@@ -46,6 +48,9 @@ public sealed class LoginHandler : Handler
 				break;
 			case Mode.RegisterPassword:
 				ProcessRegisterPassword(input);
+				break;
+			case Mode.RegisterPasswordConfirmation:
+				ProcessRegisterPasswordConfirmation(input);
 				break;
 		}
 	}
@@ -131,9 +136,25 @@ public sealed class LoginHandler : Handler
 
 	private void ProcessRegisterPassword(string password)
 	{
+		_pendingPassword = password;
+		_mode = Mode.RegisterPasswordConfirmation;
+		Send("Confirm password: ");
+	}
+
+	private void ProcessRegisterPasswordConfirmation(string confirmation)
+	{
+		if (confirmation != _pendingPassword)
+		{
+			_pendingName = null;
+			_pendingPassword = null;
+			SendLine(Color("Passwords do not match. Registration cancelled.", Ansi.Red));
+			ShowWelcomeMenu();
+			return;
+		}
+
 		try
 		{
-			var account = AccountService.Register(_pendingName!, password);
+			var account = AccountService.Register(_pendingName!, _pendingPassword!);
 			Session.Logger.Info("Account '{Account}' registered.", account.Name);
 			SendLine(Color($"Account '{account.Name}' created.", Ansi.Green));
 			EnterMainMenu(account);

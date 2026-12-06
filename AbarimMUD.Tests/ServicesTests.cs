@@ -62,9 +62,33 @@ public sealed class ServicesTests : IDisposable
 
 		Assert.Equal("hero", account.Name);
 		Assert.True(_game.TryGetAccount("hero", out _));
+		Assert.NotEqual(default, account.CreationDateTime);
+		Assert.Null(account.LastLoginDateTime);
 
 		var path = AccountPaths.GetAccountFilePath(_dataDirectory, "hero");
 		Assert.True(File.Exists(path));
+	}
+
+	[Fact]
+	public void Login_StampsAccountLastLogin()
+	{
+		var account = AccountService.Register("hero", "secret");
+		Assert.Null(account.LastLoginDateTime);
+
+		var loggedIn = AccountService.Login("hero", "secret");
+
+		Assert.NotEqual(default, loggedIn.LastLoginDateTime);
+	}
+
+	[Fact]
+	public void CreatePlayer_StampsCreationDateTime()
+	{
+		var account = AccountService.Register("hero", "secret");
+
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
+
+		Assert.NotEqual(default, player.CreationDateTime);
+		Assert.Null(player.LastLoginDateTime);
 	}
 
 	[Fact]

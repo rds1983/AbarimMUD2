@@ -8,6 +8,12 @@ public sealed class Account
 
 	public string PasswordHash { get; set; } = string.Empty;
 
+	/// <summary>When the account was registered, in UTC.</summary>
+	public DateTime CreationDateTime { get; set; }
+
+	/// <summary>When the account last logged in, in UTC. Null if never logged in.</summary>
+	public DateTime? LastLoginDateTime { get; set; }
+
 	public void SetPassword(string password) => PasswordHash = PasswordHasher.Hash(password);
 
 	public bool VerifyPassword(string password) => PasswordHasher.Verify(password, PasswordHash);

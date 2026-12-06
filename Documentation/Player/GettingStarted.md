@@ -14,8 +14,9 @@ q) Quit
 ```
 
 - **Register** — create a new account. You choose an account name (2–20 letters or
-  digits) and a password (at least 4 characters). After registering you are logged in
-  automatically.
+  digits) and a password (at least 4 characters), then re-enter the password to confirm
+  it. If the two entries do not match, registration is cancelled. After registering you
+  are logged in automatically.
 - **Log in** — enter your account name and password. Enter a blank account name to
   cancel and return to the menu.
 - **Quit** — leave the game.
@@ -31,9 +32,11 @@ After logging in you see the main menu:
 q) Log out
 ```
 
-- **Create a new player** — pick a player name (2–20 letters or digits), then choose a
-  sex (`m`/`f`) and a class (warrior, rogue, cleric, mage or monk). Player names are
-  unique across the whole game.
+- **Create a new player** — pick a player name (2–20 letters or digits), choose a sex
+  (`m`/`f`) and a class (warrior, rogue, cleric, mage or monk), then confirm the
+  summary of your choices (`y`/`n`). Answering `n` cancels creation. Player names are
+  unique across the whole game. The first player ever created becomes the game's
+  Owner.
 - **Play an existing player** — choose one of your players, then enter the world. The
   list marks any player who is already in the game with a yellow `(in game)`.
 - **Log out** — go back to the welcome menu.

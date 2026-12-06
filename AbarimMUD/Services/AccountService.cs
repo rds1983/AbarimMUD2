@@ -26,7 +26,11 @@ public static class AccountService
 			if (GameContext.Game.TryGetAccount(trimmed, out _))
 				throw new GameActionException($"Account '{trimmed}' already exists.");
 
-			var account = new Account { Name = trimmed };
+			var account = new Account
+			{
+				Name = trimmed,
+				CreationDateTime = DateTime.UtcNow,
+			};
 			account.SetPassword(password);
 
 			GameContext.Game.AddAccount(account);
@@ -42,6 +46,9 @@ public static class AccountService
 
 		if (!GameContext.Game.TryGetAccount(name, out var account) || !account.VerifyPassword(password))
 			throw new GameActionException("Invalid account name or password.");
+
+		account.LastLoginDateTime = DateTime.UtcNow;
+		GameContext.Store.SaveAccount(account);
 
 		return account;
 	}

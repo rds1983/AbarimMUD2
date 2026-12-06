@@ -309,7 +309,9 @@ An account is an authentication identity; one account can own several players.
 ```json
 {
   "name": "admin",
-  "passwordHash": "pbkdf2-sha256$100000$...$..."
+  "passwordHash": "pbkdf2-sha256$100000$...$...",
+  "creationDateTime": "2026-12-06T12:00:00Z",
+  "lastLoginDateTime": "2026-12-06T12:34:56Z"
 }
 ```
 
@@ -317,6 +319,8 @@ An account is an authentication identity; one account can own several players.
 | --- | --- | --- |
 | `name` | string | Unique account name (case-insensitive). |
 | `passwordHash` | string | PBKDF2 hash of the password, see below. |
+| `creationDateTime` | string | UTC timestamp when the account was registered. |
+| `lastLoginDateTime` | string? | UTC timestamp of the last successful login. Null until the first login. |
 
 Passwords are never stored in plaintext. The hash format is
 `pbkdf2-sha256$<iterations>$<base64 salt>$<base64 hash>`. Produce one with
@@ -339,7 +343,10 @@ Data/Accounts/a/admin/hero/logs/
   "name": "Hero",
   "role": "owner",
   "sex": "male",
-  "class": "warrior"
+  "level": 1,
+  "class": "warrior",
+  "creationDateTime": "2026-12-06T12:00:00Z",
+  "lastLoginDateTime": "2026-12-06T12:34:56Z"
 }
 ```
 
@@ -348,6 +355,9 @@ Data/Accounts/a/admin/hero/logs/
 | `name` | string | Unique player name (case-insensitive). |
 | `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
 | `sex` | string | `male` or `female`. Defaults to `male`. |
+| `level` | integer | Player level, at least 1. Defaults to 1. |
+| `creationDateTime` | string | UTC timestamp when the player was created. |
+| `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 

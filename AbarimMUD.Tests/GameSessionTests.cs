@@ -72,7 +72,7 @@ public sealed class GameSessionTests : IDisposable
 	[Fact]
 	public void RegisterThenLoginAndQuit()
 	{
-		var output = Run("2\nhero\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
+		var output = Run("2\nhero\nsecret\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
 
 		Assert.Contains("Account 'hero' created.", output);
 		Assert.Contains("Welcome back, hero.", output);
@@ -80,19 +80,48 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void RegisterWithMismatchedConfirmationIsCancelled()
+	{
+		var output = Run("2\nhero\nsecret\nwrong\n");
+
+		Assert.Contains("Passwords do not match. Registration cancelled.", output);
+		Assert.DoesNotContain("Account 'hero' created.", output);
+		Assert.False(_game.TryGetAccount("hero", out _));
+	}
+
+	[Fact]
 	public void CreatePlayerThenPlayAndMove()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"east\n" +
 			"quit\n" +
 			"q\nq\n");
 
+		Assert.Contains("Create this player?", output);
+		Assert.Contains("Name: Aragorn", output);
+		Assert.Contains("Sex: male", output);
+		Assert.Contains("Class: Warrior", output);
+		Assert.Contains("This is the first player in the game; it will be given the Owner role.", output);
 		Assert.Contains("Player 'Aragorn' created: Warrior, male, role Owner.", output);
+		Assert.Contains("'Aragorn' is the first player, so it is now the Owner of the game.", output);
 		Assert.Contains("Meadow", output);
 		Assert.Contains("Forest", output);
+	}
+
+	[Fact]
+	public void CreatePlayerDeclinedAtConfirmationCreatesNothing()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\nn\n" +
+			"q\nq\n");
+
+		Assert.Contains("Player creation cancelled.", output);
+		Assert.DoesNotContain("Player 'Aragorn' created", output);
+		Assert.False(_game.TryGetPlayer("Aragorn", out _));
 	}
 
 	[Fact]
@@ -106,7 +135,7 @@ public sealed class GameSessionTests : IDisposable
 	[Fact]
 	public void LoginWithWrongPasswordIsRejected()
 	{
-		var output = Run("2\nhero\nsecret\nq\n1\nhero\nwrong\nq\n");
+		var output = Run("2\nhero\nsecret\nsecret\nq\n1\nhero\nwrong\nq\n");
 
 		Assert.Contains("Invalid account name or password.", output);
 	}
@@ -115,8 +144,8 @@ public sealed class GameSessionTests : IDisposable
 	public void RoomDisplay_DoesNotListThePlayerThemselves()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"quit\n" +
 			"q\nq\n");
@@ -129,8 +158,8 @@ public sealed class GameSessionTests : IDisposable
 	public void RoomDisplay_ColorsOutputWhenSupported()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"quit\n" +
 			"q\nq\n",
@@ -143,8 +172,8 @@ public sealed class GameSessionTests : IDisposable
 	public void BlockedMoveReportsNoExit()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"west\n" +
 			"quit\n" +
@@ -157,8 +186,8 @@ public sealed class GameSessionTests : IDisposable
 	public void Help_ListsAvailableCommands()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"help\n" +
 			"quit\n" +
@@ -174,8 +203,8 @@ public sealed class GameSessionTests : IDisposable
 	public void UnknownCommand_PointsToHelp()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"dance\n" +
 			"quit\n" +
@@ -188,8 +217,8 @@ public sealed class GameSessionTests : IDisposable
 	public void Look_RepeatsCurrentRoom()
 	{
 		var output = Run(
-			"2\nhero\nsecret\n" +
-			"2\nAragorn\nm\n1\n" +
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
 			"1\n1\n" +
 			"east\n" +
 			"look\n" +

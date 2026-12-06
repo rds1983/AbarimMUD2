@@ -40,6 +40,7 @@ public static class PlayerService
 				Account = account,
 				Class = resolved,
 				Sex = sex,
+				CreationDateTime = DateTime.UtcNow,
 			};
 
 			GameContext.Game.AddPlayer(player);

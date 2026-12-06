@@ -74,6 +74,23 @@ public class AccountAndPlayerValidationTests
 		Assert.Equal(Role.Player, new Player().Role);
 	}
 
+	[Fact]
+	public void Player_DefaultLevelIsOne()
+	{
+		Assert.Equal(1, new Player().Level);
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	public void Player_RejectsLevelBelowOne(int level)
+	{
+		var player = CreateValidPlayer();
+		player.Level = level;
+
+		Assert.Throws<GameDataException>(player.Validate);
+	}
+
 	[Theory]
 	[InlineData(Role.Player)]
 	[InlineData(Role.Builder)]

@@ -14,6 +14,15 @@ public sealed class Player
 	/// <summary>The player's sex.</summary>
 	public Sex Sex { get; set; } = Sex.Male;
 
+	/// <summary>Player level, at least 1.</summary>
+	public int Level { get; set; } = 1;
+
+	/// <summary>When the player was created, in UTC.</summary>
+	public DateTime CreationDateTime { get; set; }
+
+	/// <summary>When the player last entered the game, in UTC. Null if never played.</summary>
+	public DateTime? LastLoginDateTime { get; set; }
+
 	/// <summary>
 	/// The player's class. Serialized as just its id; the loader resolves the stub to the
 	/// real class and rejects players whose class is missing or unknown.
@@ -48,5 +57,8 @@ public sealed class Player
 
 		if (!Enum.IsDefined(this.Sex))
 			throw new GameDataException($"Player '{Name}' has an unknown sex '{this.Sex}'.");
+
+		if (Level < 1)
+			throw new GameDataException($"Player '{Name}' must have a level of at least 1.");
 	}
 }
