@@ -147,6 +147,15 @@ Roles, in increasing order of privilege:
 
 The first player ever created in a game becomes the `owner`.
 
+### Staff commands
+
+Some commands are only available to builders and above and are hidden from everyone
+else (they do not appear in an ordinary player's `help`, and typing them is rejected).
+
+| Command | Minimum role | Effect |
+| --- | --- | --- |
+| `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. Refused when the target outranks you. |
+
 ## Troubleshooting
 
 - **"Data directory does not exist"** — the path passed on the command line is wrong

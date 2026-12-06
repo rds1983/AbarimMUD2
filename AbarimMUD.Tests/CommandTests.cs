@@ -29,7 +29,8 @@ public class CommandTests
 		bool supportsColor,
 		string argument,
 		Mobile[] mobiles,
-		Player[] players)
+		Player[] players,
+		Role callerRole = Role.Player)
 	{
 		var world = new World(new[]
 		{
@@ -81,7 +82,7 @@ public class CommandTests
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
 		var actor = new PlayerInstance(
-			new Player { Name = "Hero", AccountName = "acct" },
+			new Player { Name = "Hero", AccountName = "acct", Role = callerRole },
 			room ?? world.GetRoom(1));
 		var context = new CommandContext(
 			actor,
@@ -298,6 +299,103 @@ public class CommandTests
 		Assert.Contains(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
 	}
 
+	private static Mobile CreateGuard() => new()
+	{
+		Id = "cityGuard",
+		ShortName = "a city guard",
+		Description = "A guard.",
+		Keywords = { "guard" },
+		Level = 2,
+		Hitpoints = 20,
+		Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
+	};
+
+	private static List<BaseCommand> CreateCommands()
+	{
+		var commands = new List<BaseCommand>
+		{
+			new MoveCommand(),
+			new LookCommand(),
+			new NameCommand(),
+			new QuitCommand(),
+		};
+		commands.Add(new ForceCommand(commands));
+		commands.Add(new HelpCommand(commands));
+		return commands;
+	}
+
+	[Fact]
+	public void ForceCommand_MakesAMobileRunACommand()
+	{
+		var (context, output) = CreateContextCore(
+			null, "force", false, "gua n", new[] { CreateGuard() }, Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		// The guard moved north into the Chamber.
+		var guard = context.Game.GetRoomCreatures(context.Game.World.GetRoom(2)).Single();
+		Assert.Equal("a city guard", guard.Name);
+		Assert.Contains(output, l => l.Contains("You force a city guard to 'n'"));
+	}
+
+	[Fact]
+	public void ForceCommand_RequiresBuilderOrHigher()
+	{
+		var (context, output) = CreateContextCore(
+			null, "force", false, "gua n", new[] { CreateGuard() }, Array.Empty<Player>(),
+			callerRole: Role.Player);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("not powerful enough"));
+		// The guard did not move.
+		Assert.Single(context.Game.GetRoomCreatures(context.Game.World.GetRoom(1)));
+	}
+
+	[Fact]
+	public void ForceCommand_RefusesTargetsThatOutrankTheCaller()
+	{
+		var superior = new Player { Name = "Aragorn", AccountName = "acct", Role = Role.Admin };
+
+		var (context, output) = CreateContextCore(
+			null, "force", false, "aragorn n", Array.Empty<Mobile>(), new[] { superior },
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("You cannot force Aragorn"));
+	}
+
+	[Fact]
+	public void ForceCommand_RequiresATargetAndACommand()
+	{
+		var (context, output) = CreateContextCore(
+			null, "force", false, "gua", Array.Empty<Mobile>(), Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("Force what?"));
+	}
+
+	[Fact]
+	public void ForceCommand_UnknownSubCommandIsRejected()
+	{
+		var (context, output) = CreateContextCore(
+			null, "force", false, "gua dance", new[] { CreateGuard() }, Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("Unknown command 'dance'"));
+	}
+
 	[Fact]
 	public void HelpCommand_ListsAllCommands()
 	{
@@ -306,6 +404,7 @@ public class CommandTests
 			new MoveCommand(),
 			new LookCommand(),
 			new NameCommand(),
+			new ForceCommand(new List<BaseCommand>()),
 			new QuitCommand(),
 		};
 		commands.Add(new HelpCommand(commands));
@@ -320,6 +419,32 @@ public class CommandTests
 		Assert.Contains("name <keyword>", text);
 		Assert.Contains("quit (q)", text);
 		Assert.Contains("help (h, ?)", text);
+	}
+
+	[Fact]
+	public void HelpCommand_HidesStaffCommandsFromPlayers()
+	{
+		var commands = CreateCommands();
+		var (context, output) = CreateContextCore(
+			null, "", false, "", Array.Empty<Mobile>(), Array.Empty<Player>(),
+			callerRole: Role.Player);
+		commands.OfType<HelpCommand>().Single().Execute(context);
+
+		var text = string.Join("\n", output);
+		Assert.DoesNotContain("force", text);
+	}
+
+	[Fact]
+	public void HelpCommand_ShowsStaffCommandsToBuilders()
+	{
+		var commands = CreateCommands();
+		var (context, output) = CreateContextCore(
+			null, "", false, "", Array.Empty<Mobile>(), Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		commands.OfType<HelpCommand>().Single().Execute(context);
+
+		var text = string.Join("\n", output);
+		Assert.Contains("force <creature> <command>", text);
 	}
 
 	[Fact]

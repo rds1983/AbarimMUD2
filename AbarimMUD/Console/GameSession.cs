@@ -65,8 +65,8 @@ public sealed class GameSession
 			new QuitCommand(),
 		};
 
-		var help = new HelpCommand(commands);
-		commands.Add(help);
+		commands.Add(new ForceCommand(commands));
+		commands.Add(new HelpCommand(commands));
 		return commands;
 	}
 

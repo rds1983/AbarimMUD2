@@ -30,6 +30,9 @@ public sealed class CommandContext
 	/// <summary>The creature running the command.</summary>
 	public Creature Actor { get; }
 
+	/// <summary>The connection the actor is talking through.</summary>
+	public IClientConnection Connection => _connection;
+
 	/// <summary>The lowercased command word that triggered this command.</summary>
 	public string Command { get; }
 

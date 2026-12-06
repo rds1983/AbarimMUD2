@@ -36,6 +36,13 @@ public sealed class GameHandler : Handler
 			return;
 		}
 
+		var role = Session.Player?.Role ?? Model.Role.Player;
+		if (!matched.IsAvailableTo(role))
+		{
+			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			return;
+		}
+
 		if (matched.IsTerminating)
 		{
 			SendLine(_returnToMenu ? "You return to the main menu." : "Goodbye.");

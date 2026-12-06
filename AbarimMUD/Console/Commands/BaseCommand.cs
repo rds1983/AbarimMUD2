@@ -1,3 +1,5 @@
+using AbarimMUD.Model;
+
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
@@ -15,6 +17,12 @@ public abstract class BaseCommand
 
 	/// <summary>Usage string shown by <c>help</c>, e.g. <c>north (n)</c>.</summary>
 	public abstract string Usage { get; }
+
+	/// <summary>The lowest role allowed to use this command. Defaults to everyone.</summary>
+	public virtual Role MinRole => Role.Player;
+
+	/// <summary>True when a player with <paramref name="role"/> may use this command.</summary>
+	public bool IsAvailableTo(Role role) => role >= MinRole;
 
 	/// <summary>
 	/// Returns true when this command handles the supplied command word.

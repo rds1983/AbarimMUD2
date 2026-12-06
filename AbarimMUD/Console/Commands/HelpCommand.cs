@@ -1,3 +1,5 @@
+using AbarimMUD.Model;
+
 namespace AbarimMUD.Console.Commands;
 
 public sealed class HelpCommand : BaseCommand
@@ -17,11 +19,17 @@ public sealed class HelpCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
+		var role = (context.Actor as PlayerInstance)?.Player.Role ?? Role.Player;
+
 		context.WriteLine(string.Empty);
 		context.WriteLine(context.Color("Available commands:", Ansi.BoldCyan));
 
-		foreach (var command in _allCommands.OrderBy(c => c.Usage, StringComparer.Ordinal))
+		foreach (var command in _allCommands
+			.Where(c => c.IsAvailableTo(role))
+			.OrderBy(c => c.Usage, StringComparer.Ordinal))
+		{
 			context.WriteLine($"  {command.Usage,-44}- {command.Description}");
+		}
 
 		context.WriteLine(string.Empty);
 	}
