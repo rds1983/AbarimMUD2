@@ -1,0 +1,9 @@
+{
+  "id": "ironAxe",
+  "shortName": "an iron axe",
+  "description": "A broad-bladed iron axe. It cleaves deep when it lands, but is slow enough to often miss.",
+  "keywords": [ "axe", "ironaxe" ],
+  "type": "equipmentWeapon",
+  "attackType": "slash",
+  "damageRange": "5-7"
+}

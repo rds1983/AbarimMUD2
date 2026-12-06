@@ -1,0 +1,8 @@
+{
+  "id": "leatherTunic",
+  "shortName": "a leather tunic",
+  "description": "A supple tunic of cured leather, stitched to ward off glancing blows.",
+  "keywords": [ "tunic", "leathertunic", "armor" ],
+  "type": "equipmentBody",
+  "wornAffects": { "armorClass": 4 }
+}

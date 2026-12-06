@@ -193,7 +193,8 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
   "keywords": [ "sword", "shortsword", "blade" ],
   "type": "equipmentWeapon",
   "attackType": "slash",
-  "damageRange": "3-7"
+  "damageRange": "3-7",
+  "wornAffects": { "attackBonus": 2, "damage": 1 }
 }
 ```
 
@@ -206,6 +207,7 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
 | `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
+| `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
 
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
 returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).

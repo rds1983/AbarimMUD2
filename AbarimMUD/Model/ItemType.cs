@@ -21,3 +21,13 @@ public enum ItemType
 	Potion,
 	Scroll,
 }
+
+public static class ItemTypeExtensions
+{
+	/// <summary>True when the type is worn equipment (rather than a potion or scroll).</summary>
+	public static bool IsEquipment(this ItemType type) => type switch
+	{
+		ItemType.Potion or ItemType.Scroll => false,
+		_ => true,
+	};
+}

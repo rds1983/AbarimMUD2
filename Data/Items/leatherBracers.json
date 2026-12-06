@@ -1,0 +1,8 @@
+{
+  "id": "leatherBracers",
+  "shortName": "a pair of leather bracers",
+  "description": "Close-fitting leather bracers that shield the forearms.",
+  "keywords": [ "bracers", "leatherbracers" ],
+  "type": "equipmentArms",
+  "wornAffects": { "armorClass": 2 }
+}

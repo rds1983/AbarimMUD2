@@ -1,0 +1,8 @@
+{
+  "id": "ironBoots",
+  "shortName": "a pair of iron-shod boots",
+  "description": "Heavy boots capped with iron, made to stand firm against a charge.",
+  "keywords": [ "boots", "ironboots" ],
+  "type": "equipmentFeet",
+  "wornAffects": { "armorClass": 6 }
+}

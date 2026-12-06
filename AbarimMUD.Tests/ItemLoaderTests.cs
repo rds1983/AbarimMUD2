@@ -275,4 +275,148 @@ public sealed class ItemValidationTests
 
 		Assert.Throws<GameDataException>(() => GameDataSerializer.DeserializeItem(json));
 	}
+
+	[Fact]
+	public void DeserializeItem_ReadsWornAffects()
+	{
+		var item = GameDataSerializer.DeserializeItem("""
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "slash",
+			  "damageRange": "3-7",
+			  "wornAffects": { "attackBonus": 2, "damage": 1 }
+			}
+			""");
+
+		Assert.Equal(2, item.WornAffects[ModifierType.AttackBonus]);
+		Assert.Equal(1, item.WornAffects[ModifierType.Damage]);
+	}
+
+	[Fact]
+	public void SerializeItem_WritesWornAffects()
+	{
+		var item = CreateValid();
+		item.WornAffects[ModifierType.ArmorClass] = 4;
+
+		var json = GameDataSerializer.SerializeItem(item);
+
+		Assert.Contains("\"wornAffects\"", json);
+		Assert.Contains("\"armorClass\": 4", json);
+	}
+
+	[Fact]
+	public void Item_RejectsWornAffectsOnNonEquipment()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = null;
+		item.DamageRange = null;
+		item.WornAffects[ModifierType.ArmorClass] = 2;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsUnknownWornAffect()
+	{
+		var item = CreateValid();
+		item.WornAffects[(ModifierType)42] = 1;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsZeroWornAffect()
+	{
+		var item = CreateValid();
+		item.WornAffects[ModifierType.ArmorClass] = 0;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_AcceptsNegativeWornAffect()
+	{
+		var item = CreateValid();
+		item.WornAffects[ModifierType.ArmorClass] = -2;
+
+		item.Validate();
+	}
+
+	[Theory]
+	[InlineData(ItemType.EquipmentLight, true)]
+	[InlineData(ItemType.EquipmentWeapon, true)]
+	[InlineData(ItemType.Potion, false)]
+	[InlineData(ItemType.Scroll, false)]
+	public void ItemType_IsEquipment(ItemType type, bool expected)
+	{
+		Assert.Equal(expected, type.IsEquipment());
+	}
+}
+
+/// <summary>
+/// Checks the item data that ships in the repository under <c>Data/Items/</c>.
+/// </summary>
+public sealed class ShippedItemDataTests
+{
+	private static IReadOnlyList<Item> LoadItems()
+	{
+		// Walk up from the test assembly to the repository root, then use its Data directory.
+		var directory = new DirectoryInfo(AppContext.BaseDirectory);
+		while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "Data", "Items")))
+			directory = directory.Parent;
+
+		Assert.NotNull(directory);
+		return new ItemLoader(Path.Combine(directory!.FullName, "Data")).Load();
+	}
+
+	[Fact]
+	public void ShippedItems_Load()
+	{
+		var items = LoadItems();
+
+		Assert.Contains(items, i => i.Id == "leatherCap");
+		Assert.Contains(items, i => i.Id == "ironHelm");
+		Assert.Contains(items, i => i.Id == "ironCuirass");
+		Assert.Contains(items, i => i.Id == "ironShield");
+	}
+
+	[Fact]
+	public void IronArmor_IsTougherThanLeatherForTheSameSlot()
+	{
+		var items = LoadItems().ToDictionary(i => i.Id, StringComparer.OrdinalIgnoreCase);
+
+		int Armor(string id) => items[id].WornAffects.GetValueOrDefault(ModifierType.ArmorClass);
+
+		// Each iron piece out-armors the leather piece worn in the same slot.
+		Assert.True(Armor("ironHelm") > Armor("leatherCap"));
+		Assert.True(Armor("ironCuirass") > Armor("leatherTunic"));
+		Assert.True(Armor("ironLeggings") > Armor("leatherLeggings"));
+		Assert.True(Armor("ironBoots") > Armor("leatherBoots"));
+		Assert.True(Armor("ironGauntlets") > Armor("leatherGloves"));
+		Assert.True(Armor("ironVambraces") > Armor("leatherBracers"));
+		Assert.True(Armor("ironShield") > Armor("woodenShield"));
+	}
+
+	[Fact]
+	public void IronWeapons_TradeDamageForAttackBonus()
+	{
+		var items = LoadItems().ToDictionary(i => i.Id, StringComparer.OrdinalIgnoreCase);
+
+		int AttackBonus(string id) => items[id].WornAffects.GetValueOrDefault(ModifierType.AttackBonus);
+		int MaxDamage(string id) => items[id].DamageRange!.Value.Max;
+
+		// The mace hits least but has the biggest attack bonus.
+		Assert.True(AttackBonus("ironMace") > AttackBonus("ironSword"));
+		Assert.True(AttackBonus("ironSword") > AttackBonus("ironAxe"));
+		Assert.Equal(0, AttackBonus("ironAxe"));
+
+		// The axe hits hardest, the mace weakest.
+		Assert.True(MaxDamage("ironAxe") > MaxDamage("ironSword"));
+		Assert.True(MaxDamage("ironSword") > MaxDamage("ironMace"));
+	}
 }

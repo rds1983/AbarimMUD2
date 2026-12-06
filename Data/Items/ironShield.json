@@ -1,0 +1,8 @@
+{
+  "id": "ironShield",
+  "shortName": "an iron shield",
+  "description": "A broad shield of banded iron, its face polished to a dull sheen.",
+  "keywords": [ "shield", "ironshield" ],
+  "type": "equipmentShield",
+  "wornAffects": { "armorClass": 10, "damageReduction": 8 }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ironMace",
+  "shortName": "an iron mace",
+  "description": "A heavy iron mace. It seldom misses, though it strikes a lighter blow than larger weapons.",
+  "keywords": [ "mace", "ironmace" ],
+  "type": "equipmentWeapon",
+  "attackType": "bash",
+  "damageRange": "3-5",
+  "wornAffects": { "attackBonus": 40 }
+}

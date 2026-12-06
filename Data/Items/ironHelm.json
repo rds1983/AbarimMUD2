@@ -1,0 +1,8 @@
+{
+  "id": "ironHelm",
+  "shortName": "an iron helm",
+  "description": "A heavy iron helm, dented from many battles but still sound.",
+  "keywords": [ "helm", "ironhelm", "helmet" ],
+  "type": "equipmentHead",
+  "wornAffects": { "armorClass": 7 }
+}

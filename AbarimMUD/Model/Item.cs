@@ -40,6 +40,12 @@ public sealed class Item
 	public ValueRange? DamageRange { get; set; }
 
 	/// <summary>
+	/// Flat bonuses this item grants while worn, keyed by the value they modify. Only
+	/// meaningful for equipment; non-equipment items must leave it empty.
+	/// </summary>
+	public Dictionary<ModifierType, int> WornAffects { get; set; } = new();
+
+	/// <summary>
 	/// True when <paramref name="keyword"/> is the start of one of this item's keywords,
 	/// ignoring case (so "sw" and "short" both match "shortsword").
 	/// </summary>
@@ -104,6 +110,24 @@ public sealed class Item
 			if (DamageRange is not null)
 				throw new GameDataException(
 					$"Item '{Id}' has a damage range but is not a weapon.");
+		}
+
+		if (WornAffects is null)
+			WornAffects = new();
+
+		foreach (var (modifier, value) in WornAffects)
+		{
+			if (!Enum.IsDefined(modifier))
+				throw new GameDataException(
+					$"Item '{Id}' has an unknown worn affect '{modifier}'.");
+
+			if (!Type.IsEquipment())
+				throw new GameDataException(
+					$"Item '{Id}' has worn affects but is not equipment.");
+
+			if (value == 0)
+				throw new GameDataException(
+					$"Item '{Id}' worn affect '{modifier}' must not be zero.");
 		}
 	}
 }

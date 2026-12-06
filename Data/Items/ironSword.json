@@ -1,0 +1,10 @@
+{
+  "id": "ironSword",
+  "shortName": "an iron sword",
+  "description": "A plain iron sword: a balanced blade that bites well and rarely strays from its mark.",
+  "keywords": [ "sword", "ironsword", "blade" ],
+  "type": "equipmentWeapon",
+  "attackType": "slash",
+  "damageRange": "4-6",
+  "wornAffects": { "attackBonus": 20 }
+}
