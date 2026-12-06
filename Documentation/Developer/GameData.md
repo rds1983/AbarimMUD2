@@ -149,10 +149,11 @@ where they were declared to spawn.
 
 Background work runs through `BaseActivity` (in `AbarimMUD/Activities`, namespace
 `AbarimMUD.Activities`). An activity exposes a `Period`, a nullable `LastRun`, an
-`Enabled` flag (default `true`) and a `Run()` method. The `GameLoop` owns the activity
-set (created from the `Game`) and pumps them: they run on the single game thread, one at
-a time, alongside player commands. A disabled activity is skipped. New recurring
-features are added to `GameLoop.CreateDefaultActivities`.
+`Enabled` flag (default `true`) and a `Run()` method. `ActivityScheduler` (created from
+the `Game`) owns the activities; the server calls its `Tick()` every pulse, and it runs
+each enabled activity that is due, synchronously on the pulse thread. `Enabled` is
+checked every tick, so activities can be paused and resumed at runtime, and
+`AddActivity` registers new ones at runtime.
 
 `RespawnActivity` runs once a minute. For each area it checks `Area.LastRespawn` against
 the area's `repopPeriodMinutes`; when the period has elapsed it calls

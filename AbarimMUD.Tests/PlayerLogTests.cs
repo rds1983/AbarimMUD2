@@ -1,8 +1,5 @@
-using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
-using AbarimMUD.Networking;
-using AbarimMUD.Services;
 
 namespace AbarimMUD.Tests;
 
@@ -54,20 +51,8 @@ public sealed class PlayerLogTests : IDisposable
 			Directory.Delete(_dataDirectory, recursive: true);
 	}
 
-	private async Task<string> RunAsync(string input, bool supportsColor)
-	{
-		var writer = new StringWriter();
-		var session = new GameSession(
-			_game,
-			new AccountService(_game, _store),
-			new PlayerService(_game, _store),
-			new TextConnection(new StringReader(input), writer, supportsColor),
-			new GameLoop(_game),
-			_dataDirectory);
-
-		await session.RunAsync();
-		return writer.ToString();
-	}
+	private void Run(string input, bool supportsColor) =>
+		SessionRunner.Run(_game, _store, _dataDirectory, input, supportsColor);
 
 	private string ReadLogFile()
 	{
@@ -77,9 +62,9 @@ public sealed class PlayerLogTests : IDisposable
 	}
 
 	[Fact]
-	public async Task Play_WritesDailyLogWithActionsAndResponses()
+	public void Play_WritesDailyLogWithActionsAndResponses()
 	{
-		await RunAsync(
+		Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -97,9 +82,9 @@ public sealed class PlayerLogTests : IDisposable
 	}
 
 	[Fact]
-	public async Task Play_LogContainsNoAnsiCodes()
+	public void Play_LogContainsNoAnsiCodes()
 	{
-		await RunAsync(
+		Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -115,10 +100,9 @@ public sealed class PlayerLogTests : IDisposable
 	}
 
 	[Fact]
-	public async Task Play_NoLogFileBeforePlayerEntersGame()
+	public void Play_NoLogFileBeforePlayerEntersGame()
 	{
-		// Register and stop at the main menu without playing a player.
-		await RunAsync("2\nhero\nsecret\nq\nq\n", supportsColor: false);
+		Run("2\nhero\nsecret\nq\nq\n", supportsColor: false);
 
 		var path = AccountPaths.GetPlayerLogFilePath(
 			_dataDirectory, "hero", "Aragorn", DateOnly.FromDateTime(DateTime.Now));

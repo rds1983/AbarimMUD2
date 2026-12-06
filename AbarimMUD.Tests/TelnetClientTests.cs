@@ -8,66 +8,70 @@ public class TelnetClientTests
 	private static TelnetClient CreateClient(string input) =>
 		new(new MemoryStream(Encoding.ASCII.GetBytes(input)));
 
+	private static string? ReadNext(TelnetClient client)
+	{
+		// The read pump runs on the pool; wait briefly for a line to arrive.
+		var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+		while (DateTime.UtcNow < deadline)
+		{
+			var line = client.TryTakeLine();
+			if (line is not null)
+				return line;
+
+			Thread.Sleep(5);
+		}
+
+		return null;
+	}
+
 	[Fact]
-	public async Task ReadLine_ReturnsLineAtNewline()
+	public async Task TryTakeLine_ReturnsLineAtNewline()
 	{
 		await using var client = CreateClient("hello\r\n");
 
-		Assert.Equal("hello", await client.ReadLineAsync());
+		Assert.Equal("hello", ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_ConsumesCrlfAsSingleLineEnding()
+	public async Task TryTakeLine_ConsumesCrlfAsSingleLineEnding()
 	{
-		// A telnet client sends CRLF. The LF must not surface as an empty line.
 		await using var client = CreateClient("1\r\n2\r\n");
 
-		Assert.Equal("1", await client.ReadLineAsync());
-		Assert.Equal("2", await client.ReadLineAsync());
-		Assert.Null(await client.ReadLineAsync());
+		Assert.Equal("1", ReadNext(client));
+		Assert.Equal("2", ReadNext(client));
+		Assert.Null(ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_HandlesConsecutiveCrlfLines()
-	{
-		await using var client = CreateClient("hero\r\nsecret\r\n");
-
-		Assert.Equal("hero", await client.ReadLineAsync());
-		Assert.Equal("secret", await client.ReadLineAsync());
-	}
-
-	[Fact]
-	public async Task ReadLine_HandlesLfOnly()
+	public async Task TryTakeLine_HandlesLfOnly()
 	{
 		await using var client = CreateClient("first\nsecond\n");
 
-		Assert.Equal("first", await client.ReadLineAsync());
-		Assert.Equal("second", await client.ReadLineAsync());
+		Assert.Equal("first", ReadNext(client));
+		Assert.Equal("second", ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_ReturnsNullAtEndOfStream()
+	public async Task TryTakeLine_ReturnsNullWhenNoInput()
 	{
 		await using var client = CreateClient("");
 
-		Assert.Null(await client.ReadLineAsync());
+		Assert.Null(ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_StripsTelnetNegotiation()
+	public async Task TryTakeLine_StripsTelnetNegotiation()
 	{
-		// IAC WILL ECHO, then "hi\n".
 		var bytes = new byte[] { 255, 251, 1, (byte)'h', (byte)'i', (byte)'\n' };
 
 		await using var client = new TelnetClient(new MemoryStream(bytes));
 
-		Assert.Equal("hi", await client.ReadLineAsync());
+		Assert.Equal("hi", ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_SkipsSubnegotiation()
+	public async Task TryTakeLine_SkipsSubnegotiation()
 	{
-		// IAC SB 1 1 1 IAC SE, then "ok\n".
 		var bytes = new byte[]
 		{
 			255, 250, 1, 1, 1, 255, 240,
@@ -76,24 +80,27 @@ public class TelnetClientTests
 
 		await using var client = new TelnetClient(new MemoryStream(bytes));
 
-		Assert.Equal("ok", await client.ReadLineAsync());
+		Assert.Equal("ok", ReadNext(client));
 	}
 
 	[Fact]
-	public async Task ReadLine_HandlesBackspace()
+	public async Task TryTakeLine_HandlesBackspace()
 	{
 		// "abc", two backspaces remove "c" and "b", then "d" -> "ad".
 		await using var client = CreateClient("abc\b\bd\n");
 
-		Assert.Equal("ad", await client.ReadLineAsync());
+		Assert.Equal("ad", ReadNext(client));
 	}
 
 	[Fact]
-	public async Task WriteLine_UsesCrlf()
+	public async Task FlushAsync_WritesQueuedOutputWithCrlf()
 	{
 		var stream = new MemoryStream();
 		await using (var client = new TelnetClient(stream))
-			await client.WriteLineAsync("hello");
+		{
+			client.SendLine("hello");
+			await client.FlushAsync();
+		}
 
 		var text = Encoding.ASCII.GetString(stream.ToArray());
 		Assert.Equal("hello\r\n", text);

@@ -16,6 +16,7 @@ public sealed class GameServerTests : IDisposable
 	private readonly GameServer _server;
 	private readonly CancellationTokenSource _serverCts = new();
 	private readonly Task _serverTask;
+	private readonly int _port;
 
 	public GameServerTests()
 	{
@@ -51,11 +52,11 @@ public sealed class GameServerTests : IDisposable
 			Array.Empty<Player>());
 
 		_server = new GameServer(_game, new GameStore(_dataDirectory));
-		_serverTask = _server.RunAsync(_serverCts.Token);
-		Port = port;
+		_port = port;
+		_serverTask = Task.Run(() => _server.Run(_serverCts.Token));
 	}
 
-	private int Port { get; }
+	private int Port => _port;
 
 	public void Dispose()
 	{

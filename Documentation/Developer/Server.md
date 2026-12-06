@@ -34,30 +34,38 @@ send input line by line.
 
 ## Concurrency
 
-Game logic runs on a single thread — the `GameLoop`. It owns one `BlockingCollection`
-queue and executes work items one at a time, in order, with plain synchronous method
-calls. Because only that thread ever touches `Game`, its state needs no locks.
+The server runs one blocking pulse loop on the main thread (see `GameServer.Run`). Each
+pulse:
 
-Socket I/O stays off the game loop, on the thread pool:
+1. adopts newly accepted connections,
+2. drains each session's input lines and processes them,
+3. ticks the activity scheduler,
+4. flushes each session's queued output.
 
-- A session reads lines with `IClientConnection.ReadLineAsync` on the pool.
-- Each in-game command is handed to the loop via `GameLoop.InvokeAsync` and runs there
-  (`BaseCommand.Execute`), then the session continues reading.
-- Output is queued to a per-session ordered channel and written asynchronously, so
-  writes never block the loop and never interleave on the stream.
+Sessions and activities are plain synchronous code; game state is only ever touched by
+this one thread, so it needs no locks. The only asynchronous code is the raw socket I/O
+inside `TelnetClient`: a background read pump parses bytes into complete lines, and
+output is queued and written on flush (serialized so writes never interleave).
 
-The split is therefore: **all shared game state is single-threaded; only send/receive
-of player data is asynchronous.**
+The split is therefore: **all game logic is single-threaded; only the socket send/receive
+is asynchronous.** `GameStore` file writes happen on the pulse thread as part of
+`Register` / `CreatePlayer`.
 
-`GameStore` file writes happen on the loop (as part of `Register` / `CreatePlayer`).
+## Session handlers
+
+A `GameSession` owns the connection and shared state, and dispatches each input line to its
+current `Handler`. Handlers model the session's stages — `LoginHandler`, `MainMenuHandler`,
+`GameHandler` — and switch stages by assigning `GameSession.CurrentHandler`, whose `OnSet`
+renders the new screen. This replaces long `async` menu loops with small synchronous state
+machines, following the reference engine's approach.
 
 ## Activities
 
-The `GameLoop` also pumps activities (see
-[the game data reference](GameData.md#activities)). When its queue is idle the loop
-sleeps until either work arrives or the next activity is due, then runs due activities
-inline before returning to the queue. An activity with `Enabled = false` is never run.
-An exception in one activity is logged and does not stop the others.
+The pulse loop calls `ActivityScheduler.Tick()` every pulse (see
+[the game data reference](GameData.md#activities)). It runs each activity that is enabled
+and due, inline on the pulse thread; `Enabled` is checked every tick, so activities can be
+paused and resumed at runtime. An exception in one activity is logged and does not stop the
+others.
 
 ## Shutdown
 

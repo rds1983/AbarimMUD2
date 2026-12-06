@@ -39,11 +39,11 @@ try
 	{
 		e.Cancel = true;
 		logger.Info("Shutdown requested.");
-		server.Stop();
 		shutdown.Cancel();
 	};
 
-	await server.RunAsync(shutdown.Token);
+	// The server runs its pulse loop on this thread until shutdown is requested.
+	server.Run(shutdown.Token);
 }
 catch (GameDataException ex)
 {

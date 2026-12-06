@@ -1,8 +1,9 @@
 namespace AbarimMUD.Networking;
 
 /// <summary>
-/// Adapts a <see cref="TextReader"/>/<see cref="TextWriter"/> pair (for example a
-/// console or an in-memory stream) to <see cref="IClientConnection"/>.
+/// Adapts a <see cref="TextReader"/>/<see cref="TextWriter"/> pair (for example an
+/// in-memory stream) to <see cref="IClientConnection"/>. Input lines are read lazily by
+/// <see cref="TryTakeLine"/>; output is written immediately.
 /// </summary>
 public sealed class TextConnection : IClientConnection
 {
@@ -18,12 +19,24 @@ public sealed class TextConnection : IClientConnection
 
 	public bool SupportsColor { get; }
 
-	public Task<string?> ReadLineAsync(CancellationToken cancellationToken = default) =>
-		Task.FromResult(_input.ReadLine());
+	public bool IsConnected { get; private set; } = true;
 
-	public Task WriteAsync(string text, CancellationToken cancellationToken = default) =>
-		_output.WriteAsync(text);
+	public string? TryTakeLine()
+	{
+		var line = _input.ReadLine();
+		if (line is null)
+			IsConnected = false;
 
-	public async Task WriteLineAsync(string text = "", CancellationToken cancellationToken = default) =>
-		await _output.WriteLineAsync(text);
+		return line;
+	}
+
+	public void Send(string text) => _output.Write(text);
+
+	public void SendLine(string text) => _output.WriteLine(text);
+
+	public Task FlushAsync()
+	{
+		_output.Flush();
+		return Task.CompletedTask;
+	}
 }

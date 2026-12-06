@@ -1,8 +1,5 @@
-using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
-using AbarimMUD.Networking;
-using AbarimMUD.Services;
 
 namespace AbarimMUD.Tests;
 
@@ -44,7 +41,7 @@ public sealed class DefaultPlayerTests : IDisposable
 		},
 	});
 
-	private async Task<string> RunAsync(GameSettings settings, string input)
+	private string Run(GameSettings settings, string input)
 	{
 		var account = new Account { Name = "hero" };
 		account.SetPassword("secret");
@@ -53,25 +50,15 @@ public sealed class DefaultPlayerTests : IDisposable
 		var game = new Game(CreateWorld(), settings, new[] { account }, new[] { player });
 		var store = new GameStore(_dataDirectory);
 
-		var writer = new StringWriter();
-		var session = new GameSession(
-			game,
-			new AccountService(game, store),
-			new PlayerService(game, store),
-			new TextConnection(new StringReader(input), writer),
-			new GameLoop(game),
-			_dataDirectory);
-
-		await session.RunAsync();
-		return writer.ToString();
+		return SessionRunner.Run(game, store, _dataDirectory, input);
 	}
 
 	[Fact]
-	public async Task DefaultPlayer_SkipsMenusAndEntersGame()
+	public void DefaultPlayer_SkipsMenusAndEntersGame()
 	{
 		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "aragorn" };
 
-		var output = await RunAsync(settings, "east\nquit\n");
+		var output = Run(settings, "east\nquit\n");
 
 		Assert.Contains("Entering the world as Aragorn.", output);
 		Assert.Contains("Meadow", output);
@@ -81,11 +68,11 @@ public sealed class DefaultPlayerTests : IDisposable
 	}
 
 	[Fact]
-	public async Task DefaultPlayer_QuitEndsConnectionWithoutMenuMessage()
+	public void DefaultPlayer_QuitEndsConnectionWithoutMenuMessage()
 	{
 		var settings = new GameSettings { StartingRoomId = 1, DefaultPlayer = "Aragorn" };
 
-		var output = await RunAsync(settings, "quit\n");
+		var output = Run(settings, "quit\n");
 
 		Assert.Contains("Goodbye.", output);
 		Assert.DoesNotContain("You return to the main menu.", output);

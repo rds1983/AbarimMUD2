@@ -1,8 +1,12 @@
+using System.Collections.Concurrent;
+using System.Text;
+
 namespace AbarimMUD.Networking;
 
 /// <summary>
-/// Minimal telnet client stream: strips IAC negotiation, normalizes line endings to
-/// CRLF, and provides line editing with backspace support.
+/// Telnet connection over a socket stream. A background read pump parses bytes into
+/// complete lines and queues them; the game server drains those lines and periodically
+/// flushes queued output. This is the only place that touches the socket asynchronously.
 /// </summary>
 public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 {
@@ -15,69 +19,147 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 	private const byte Se = 240;    // End of subnegotiation
 
 	private readonly Stream _stream;
+	private readonly CancellationTokenSource _readCts = new();
+	private readonly Task _readTask;
+	private readonly ConcurrentQueue<string> _inputLines = new();
+	private readonly StringBuilder _output = new();
+	private readonly SemaphoreSlim _writeLock = new(1, 1);
 	private readonly byte[] _readBuffer = new byte[1024];
+
 	private int _readOffset;
 	private int _readCount;
 	private int _pushback = -1;
+	private volatile bool _connected = true;
 
 	public TelnetClient(Stream stream)
 	{
 		_stream = stream ?? throw new ArgumentNullException(nameof(stream));
+		_readTask = Task.Run(PumpInputAsync);
 	}
 
 	public bool SupportsColor => true;
 
-	/// <summary>
-	/// Reads one line of input, or null when the client disconnects.
-	/// Carriage returns and line feeds both end a line; echo is handled by the caller.
-	/// </summary>
-	public async Task<string?> ReadLineAsync(CancellationToken cancellationToken = default)
+	public bool IsConnected => _connected;
+
+	public string? TryTakeLine() =>
+		_inputLines.TryDequeue(out var line) ? line : null;
+
+	public void Send(string text)
 	{
-		var chars = new List<char>();
+		lock (_output)
+			_output.Append(text);
+	}
 
-		while (true)
+	public void SendLine(string text) => Send(text + "\n");
+
+	/// <summary>
+	/// Sends everything queued since the last flush. Called by the server on each pulse.
+	/// </summary>
+	public async Task FlushAsync()
+	{
+		string payload;
+		lock (_output)
 		{
-			var value = await ReadByteAsync(cancellationToken);
-			if (value < 0)
-				return chars.Count == 0 ? null : new string(chars.ToArray());
+			if (_output.Length == 0)
+				return;
 
-			var b = (byte)value;
+			payload = _output.ToString();
+			_output.Clear();
+		}
 
-			switch (b)
-			{
-				case (byte)'\r':
-					// Swallow the LF of a CRLF pair so it does not become an empty line.
-					await SkipLineFeedAsync(cancellationToken);
-					return new string(chars.ToArray());
-				case (byte)'\n':
-					return new string(chars.ToArray());
-				case 8:      // backspace
-				case 127:    // delete
-					if (chars.Count > 0)
-						chars.RemoveAt(chars.Count - 1);
-					break;
-				default:
-					if (b >= 32)
-						chars.Add((char)b);
-					break;
-			}
+		if (!_connected)
+			return;
+
+		var normalized = payload.Replace("\r\n", "\n").Replace("\n", "\r\n");
+		var bytes = Encoding.ASCII.GetBytes(normalized);
+
+		// Serialize writes so overlapping flushes never interleave on the stream.
+		await _writeLock.WaitAsync();
+		try
+		{
+			if (!_connected)
+				return;
+
+			await _stream.WriteAsync(bytes);
+			await _stream.FlushAsync();
+		}
+		catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+		{
+			_connected = false;
+		}
+		finally
+		{
+			_writeLock.Release();
 		}
 	}
 
-	public async Task WriteAsync(string text, CancellationToken cancellationToken = default)
+	public async ValueTask DisposeAsync()
 	{
-		var normalized = text.Replace("\r\n", "\n").Replace("\n", "\r\n");
-		var bytes = System.Text.Encoding.ASCII.GetBytes(normalized);
-		await _stream.WriteAsync(bytes, cancellationToken);
-		await _stream.FlushAsync(cancellationToken);
+		_connected = false;
+		_readCts.Cancel();
+
+		try
+		{
+			await _readTask;
+		}
+		catch (OperationCanceledException)
+		{
+		}
+
+		_readCts.Dispose();
+		await _stream.DisposeAsync();
 	}
 
-	public async Task WriteLineAsync(string text = "", CancellationToken cancellationToken = default) =>
-		await WriteAsync(text + "\n", cancellationToken);
+	private async Task PumpInputAsync()
+	{
+		try
+		{
+			var chars = new List<char>();
 
-	public ValueTask DisposeAsync() => _stream.DisposeAsync();
+			while (!_readCts.IsCancellationRequested)
+			{
+				var value = await ReadByteAsync();
+				if (value < 0)
+					return;
 
-	private async Task<int> ReadByteAsync(CancellationToken cancellationToken)
+				var b = (byte)value;
+
+				switch (b)
+				{
+					case (byte)'\r':
+						await SkipLineFeedAsync();
+						_inputLines.Enqueue(new string(chars.ToArray()));
+						chars.Clear();
+						break;
+					case (byte)'\n':
+						_inputLines.Enqueue(new string(chars.ToArray()));
+						chars.Clear();
+						break;
+					case 8:      // backspace
+					case 127:    // delete
+						if (chars.Count > 0)
+							chars.RemoveAt(chars.Count - 1);
+						break;
+					default:
+						if (b >= 32)
+							chars.Add((char)b);
+						break;
+				}
+			}
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+		{
+		}
+		finally
+		{
+			_connected = false;
+		}
+	}
+
+	private async Task<int> ReadByteAsync()
 	{
 		if (_pushback >= 0)
 		{
@@ -90,7 +172,7 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 		{
 			if (_readOffset >= _readCount)
 			{
-				_readCount = await _stream.ReadAsync(_readBuffer, cancellationToken);
+				_readCount = await _stream.ReadAsync(_readBuffer, _readCts.Token);
 				_readOffset = 0;
 				if (_readCount == 0)
 					return -1;
@@ -101,33 +183,32 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 			if (b != Iac)
 				return b;
 
-			// Telnet command sequence: skip it entirely.
-			var command = await ReadRawByteAsync(cancellationToken);
+			var command = await ReadRawByteAsync();
 			if (command < 0)
 				return -1;
 
 			switch (command)
 			{
 				case Iac:
-					return Iac; // escaped 255 literal
+					return Iac;
 				case Will:
 				case Wont:
 				case Do:
 				case Dont:
-					await ReadRawByteAsync(cancellationToken); // option byte
+					await ReadRawByteAsync();
 					break;
 				case Sb:
-					await SkipSubnegotiationAsync(cancellationToken);
+					await SkipSubnegotiationAsync();
 					break;
 			}
 		}
 	}
 
-	private async Task<int> ReadRawByteAsync(CancellationToken cancellationToken)
+	private async Task<int> ReadRawByteAsync()
 	{
 		if (_readOffset >= _readCount)
 		{
-			_readCount = await _stream.ReadAsync(_readBuffer, cancellationToken);
+			_readCount = await _stream.ReadAsync(_readBuffer, _readCts.Token);
 			_readOffset = 0;
 			if (_readCount == 0)
 				return -1;
@@ -136,22 +217,18 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 		return _readBuffer[_readOffset++];
 	}
 
-	/// <summary>
-	/// After a CR, consumes a following LF (ignoring interleaved telnet commands).
-	/// A non-LF byte is pushed back so it is processed as normal input.
-	/// </summary>
-	private async Task SkipLineFeedAsync(CancellationToken cancellationToken)
+	private async Task SkipLineFeedAsync()
 	{
-		var next = await ReadByteAsync(cancellationToken);
+		var next = await ReadByteAsync();
 		if (next >= 0 && next != '\n')
 			_pushback = next;
 	}
 
-	private async Task SkipSubnegotiationAsync(CancellationToken cancellationToken)
+	private async Task SkipSubnegotiationAsync()
 	{
 		while (true)
 		{
-			var b = await ReadRawByteAsync(cancellationToken);
+			var b = await ReadRawByteAsync();
 			if (b < 0 || b == Se)
 				return;
 		}

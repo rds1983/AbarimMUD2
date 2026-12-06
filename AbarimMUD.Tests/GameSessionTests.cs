@@ -1,8 +1,5 @@
-using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
-using AbarimMUD.Networking;
-using AbarimMUD.Services;
 
 namespace AbarimMUD.Tests;
 
@@ -50,26 +47,13 @@ public sealed class GameSessionTests : IDisposable
 			Directory.Delete(_dataDirectory, recursive: true);
 	}
 
-	private async Task<string> RunAsync(string input, bool supportsColor = false)
-	{
-		var writer = new StringWriter();
-		var session = new GameSession(
-			_game,
-			new AccountService(_game, _store),
-			new PlayerService(_game, _store),
-			new TextConnection(new StringReader(input), writer, supportsColor),
-			new GameLoop(_game),
-			_dataDirectory);
-
-		await session.RunAsync();
-		return writer.ToString();
-	}
+	private string Run(string input, bool supportsColor = false) =>
+		SessionRunner.Run(_game, _store, _dataDirectory, input, supportsColor);
 
 	[Fact]
-	public async Task RegisterThenLoginAndQuit()
+	public void RegisterThenLoginAndQuit()
 	{
-		// Register logs straight into the main menu, then log out and log back in.
-		var output = await RunAsync("2\nhero\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
+		var output = Run("2\nhero\nsecret\nq\n1\nhero\nsecret\nq\nq\n");
 
 		Assert.Contains("Account 'hero' created.", output);
 		Assert.Contains("Welcome back, hero.", output);
@@ -77,13 +61,13 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task CreatePlayerThenPlayAndMove()
+	public void CreatePlayerThenPlayAndMove()
 	{
-		var output = await RunAsync(
-			"2\nhero\nsecret\n" +   // register (lands in main menu)
-			"2\nAragorn\n" +        // create player
-			"1\n1\n" +              // play first player
-			"east\n" +              // move east
+		var output = Run(
+			"2\nhero\nsecret\n" +
+			"2\nAragorn\n" +
+			"1\n1\n" +
+			"east\n" +
 			"quit\n" +
 			"q\nq\n");
 
@@ -93,26 +77,25 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task QuitFromWelcomeEndsSession()
+	public void QuitFromWelcomeEndsSession()
 	{
-		var output = await RunAsync("q\n");
+		var output = Run("q\n");
 
 		Assert.Contains("Goodbye.", output);
 	}
 
 	[Fact]
-	public async Task LoginWithWrongPasswordIsRejected()
+	public void LoginWithWrongPasswordIsRejected()
 	{
-		// Register (auto-login), log out, then attempt a bad login.
-		var output = await RunAsync("2\nhero\nsecret\nq\n1\nhero\nwrong\nq\n");
+		var output = Run("2\nhero\nsecret\nq\n1\nhero\nwrong\nq\n");
 
 		Assert.Contains("Invalid account name or password.", output);
 	}
 
 	[Fact]
-	public async Task RoomDisplay_DoesNotListThePlayerThemselves()
+	public void RoomDisplay_DoesNotListThePlayerThemselves()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -124,9 +107,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task RoomDisplay_ColorsOutputWhenSupported()
+	public void RoomDisplay_ColorsOutputWhenSupported()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -138,9 +121,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task BlockedMoveReportsNoExit()
+	public void BlockedMoveReportsNoExit()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -152,9 +135,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task Help_ListsAvailableCommands()
+	public void Help_ListsAvailableCommands()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -169,9 +152,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task UnknownCommand_PointsToHelp()
+	public void UnknownCommand_PointsToHelp()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -183,9 +166,9 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
-	public async Task Look_RepeatsCurrentRoom()
+	public void Look_RepeatsCurrentRoom()
 	{
-		var output = await RunAsync(
+		var output = Run(
 			"2\nhero\nsecret\n" +
 			"2\nAragorn\n" +
 			"1\n1\n" +
@@ -194,7 +177,6 @@ public sealed class GameSessionTests : IDisposable
 			"quit\n" +
 			"q\nq\n");
 
-		// The room is shown on entry, after moving, and again on 'look'.
 		var forestCount = output.Split("Forest").Length - 1;
 		Assert.True(forestCount >= 2, $"Expected Forest at least twice, found {forestCount}.");
 	}
