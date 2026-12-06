@@ -61,6 +61,7 @@ public sealed class GameSession
 		{
 			new MoveCommand(),
 			new LookCommand(),
+			new NameCommand(),
 			new QuitCommand(),
 		};
 

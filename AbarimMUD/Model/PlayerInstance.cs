@@ -22,6 +22,9 @@ public sealed class PlayerInstance : Creature
 		!string.IsNullOrWhiteSpace(keyword)
 		&& Player.Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase);
 
+	/// <summary>A player is referred to simply by their name.</summary>
+	public override IReadOnlyList<string> Keywords => new[] { Player.Name };
+
 	/// <summary>The player's description, shown when they are examined.</summary>
 	public override string? LookDescription => Player.Description;
 

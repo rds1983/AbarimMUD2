@@ -18,10 +18,7 @@ public sealed class LookCommand : BaseCommand
 			return;
 		}
 
-		var creature = context.Game
-			.GetRoomCreatures(context.CurrentRoom)
-			.Where(c => !ReferenceEquals(c, context.Actor))
-			.FirstOrDefault(c => c.MatchesKeyword(context.Argument));
+		var creature = context.FindCreature(context.Argument);
 
 		if (creature is null)
 		{

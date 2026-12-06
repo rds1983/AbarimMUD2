@@ -17,6 +17,9 @@ public abstract class Creature
 	/// <summary>True when <paramref name="keyword"/> refers to this creature.</summary>
 	public abstract bool MatchesKeyword(string keyword);
 
+	/// <summary>The words that refer to this creature (its keywords).</summary>
+	public abstract IReadOnlyList<string> Keywords { get; }
+
 	/// <summary>Description shown when the creature is examined; may be empty.</summary>
 	public abstract string? LookDescription { get; }
 

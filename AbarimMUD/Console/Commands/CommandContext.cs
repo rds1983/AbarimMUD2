@@ -46,6 +46,15 @@ public sealed class CommandContext
 	/// <summary>Writes a single line to the creature.</summary>
 	public Action<string> WriteLine { get; }
 
+	/// <summary>
+	/// Finds the creature in the room matching <paramref name="keyword"/>, excluding the
+	/// actor, or <c>null</c> when nothing matches.
+	/// </summary>
+	public Creature? FindCreature(string keyword) =>
+		Game.GetRoomCreatures(CurrentRoom)
+			.Where(c => !ReferenceEquals(c, Actor))
+			.FirstOrDefault(c => c.MatchesKeyword(keyword));
+
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>
 	public string Color(string text, string color) =>
 		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;

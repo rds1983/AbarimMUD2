@@ -240,12 +240,72 @@ public class CommandTests
 	}
 
 	[Fact]
+	public void NameCommand_ListsMobileKeywords()
+	{
+		var guard = new Mobile
+		{
+			Id = "cityGuard",
+			ShortName = "a city guard",
+			Description = "A guard.",
+			Keywords = { "guard", "cityguard", "man" },
+			Level = 2,
+			Hitpoints = 20,
+			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
+		};
+
+		var (context, output) = CreateContext(argument: "gua", mobiles: guard);
+		var command = new NameCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("guard, cityguard, man"));
+		Assert.Contains(output, l => l.Contains("a city guard"));
+	}
+
+	[Fact]
+	public void NameCommand_ListsPlayerNameAsKeyword()
+	{
+		var other = new Player { Name = "Aragorn", AccountName = "acct" };
+
+		var (context, output) = CreateContextCore(
+			null, "", false, "arag", Array.Empty<Mobile>(), new[] { other });
+		var command = new NameCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("(Aragorn)"));
+	}
+
+	[Fact]
+	public void NameCommand_WithoutArgument_AsksWhatToName()
+	{
+		var (context, output) = CreateContext();
+		var command = new NameCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("Name what?", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void NameCommand_UnmatchedKeyword_ReportsNotFound()
+	{
+		var (context, output) = CreateContext(argument: "dragon");
+		var command = new NameCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
 	public void HelpCommand_ListsAllCommands()
 	{
 		var commands = new List<BaseCommand>
 		{
 			new MoveCommand(),
 			new LookCommand(),
+			new NameCommand(),
 			new QuitCommand(),
 		};
 		commands.Add(new HelpCommand(commands));
@@ -257,6 +317,7 @@ public class CommandTests
 		Assert.Contains("Available commands:", text);
 		Assert.Contains("north", text);
 		Assert.Contains("look (l)", text);
+		Assert.Contains("name <keyword>", text);
 		Assert.Contains("quit (q)", text);
 		Assert.Contains("help (h, ?)", text);
 	}

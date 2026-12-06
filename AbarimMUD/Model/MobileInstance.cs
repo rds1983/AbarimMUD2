@@ -22,6 +22,9 @@ public sealed class MobileInstance : Creature
 	/// <summary>Mobiles are matched by their definition's keywords.</summary>
 	public override bool MatchesKeyword(string keyword) => Definition.MatchesKeyword(keyword);
 
+	/// <summary>The mobile's keywords.</summary>
+	public override IReadOnlyList<string> Keywords => Definition.Keywords;
+
 	/// <summary>The mobile's description, shown when it is examined.</summary>
 	public override string LookDescription => Definition.Description;
 

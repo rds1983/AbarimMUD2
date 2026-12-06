@@ -81,13 +81,15 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `down` (`d`) | Move down |
 | `look` (`l`) | Show your current room again |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
+| `name <keyword>` | List the keywords you can use for a creature or person present |
 | `help` (`h`, `?`) | List the available commands |
 | `quit` (`q`) | Return to the main menu |
 
 If a room has no exit in that direction you are told so, and you stay put. Type
 `look` with no argument to redraw the room, or `look <keyword>` to examine a creature
 or person present (for example `look wolf`). You only need the start of a keyword, so
-`look gua` and even `look g` will find a guard. Type
+`look gua` and even `look g` will find a guard. Use `name <keyword>` (for example
+`name guard`) to see all the words that refer to that creature. Type
 `help` at any time in the game for a reminder of these commands.
 
 When fighting becomes available, see the [combat guide](Combat.md) for how attacks
