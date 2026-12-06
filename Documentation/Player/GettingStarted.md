@@ -65,6 +65,8 @@ Meadow
 A wide grassy meadow dotted with wildflowers. A worn path leads east.
 a gray wolf growls at you.
 Exits: east.
+
+30hp 0ma 90mv ->
 ```
 
 The room name, description and exits are shown. Any creatures or people present are
@@ -72,6 +74,11 @@ listed between the description and the exits. Other players in the room are show
 "*Name* is here." in bold yellow; creatures appear in yellow. You are not listed among
 the room's occupants, since you already know you are there. Output is colorized when
 your client supports ANSI colors.
+
+The last line is your **status prompt** — your maximum hit points, mana and movement
+points for your class and level (here `30hp 0ma 90mv ->`). It is drawn after every
+command and after any message that arrives from outside, such as another player
+speaking or a staff notice.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 

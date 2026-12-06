@@ -112,6 +112,86 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Prompt_ShowsMaxStatsAfterEachCommand()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"east\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		// A level 1 warrior: 30 hp, 0 mana, 90 moves.
+		Assert.Contains("30hp 0ma 90mv ->", output);
+	}
+
+	[Fact]
+	public void Prompt_ShowsMaxStatsThatScaleWithLevel()
+	{
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Level = 3,
+			Class = new PlayerClass
+			{
+				Id = "warrior",
+				StartingHitpoints = 30,
+				StartingMana = 10,
+				StartingMoves = 90,
+				HitpointsPerLevel = 12,
+				ManaPerLevel = 5,
+				MovesPerLevel = 8,
+			},
+		};
+		var instance = new PlayerInstance(player, _game.GetStartingRoom());
+
+		Assert.Equal(54, instance.MaxHitpoints);
+		Assert.Equal(20, instance.MaxMana);
+		Assert.Equal(106, instance.MaxMoves);
+	}
+
+	[Fact]
+	public void Prompt_IsColoredWhenSupported()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"east\n" +
+			"quit\n" +
+			"q\nq\n",
+			supportsColor: true);
+
+		// The prompt colors each number green and its unit white.
+		Assert.Contains("\u001b[32m30\u001b[0m\u001b[37mhp\u001b[0m", output);
+		Assert.Contains("\u001b[32m0\u001b[0m\u001b[37mma\u001b[0m", output);
+		Assert.Contains("\u001b[32m90\u001b[0m\u001b[37mmv\u001b[0m", output);
+	}
+
+	[Fact]
+	public void Prompt_FollowsExternalMessages()
+	{
+		var (_, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		firstSession.Process("gossip hi there");
+
+		// The recipient's gossip line is immediately followed by their prompt.
+		var lines = secondConn.Output.Split('\n');
+		var gossipIndex = Array.IndexOf(lines, "Aragorn gossips, 'hi there'");
+		Assert.True(gossipIndex >= 0, $"Recipient should see the gossip. Output:\n{secondConn.Output}");
+		Assert.EndsWith("->", lines[gossipIndex + 1]);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
 	public void CreatePlayerDeclinedAtConfirmationCreatesNothing()
 	{
 		var output = Run(

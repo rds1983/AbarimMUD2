@@ -38,7 +38,7 @@ public sealed class TellCommand : BaseCommand
 			return;
 		}
 
-		target.Player.Session?.SendLine($"{context.Actor.Name} tells you, '{message}'");
+		target.Player.Session?.SendExternal($"{context.Actor.Name} tells you, '{message}'");
 		context.WriteLine(context.Color($"You tell {target.Name}, '{message}'", Ansi.Gray));
 	}
 }

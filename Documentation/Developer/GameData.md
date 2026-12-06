@@ -217,6 +217,13 @@ except the viewer. While a player is in the game, `Player.Session` points at the
 `GameSession` controlling them (it is `null` when offline), so the session can be reached
 directly without a lookup.
 
+`PlayerInstance` computes the player's maximum hit points, mana and moves from their
+class and level (`MaxHitpoints`, `MaxMana`, `MaxMoves`). `GameSession.Prompt` renders them
+as the status line (`PromptRenderer`) and is called after each command batch, on entering
+the world, and after external messages (`GameSession.SendExternal`) so the prompt always
+ends a batch of output. The prompt has no trailing newline; the next `Send`/`SendLine`
+starts a fresh line first.
+
 ## Creatures
 
 `PlayerInstance` and `MobileInstance` both derive from `Creature` (in

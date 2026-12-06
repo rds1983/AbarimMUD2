@@ -33,6 +33,7 @@ public sealed class GameHandler : Handler
 		if (matched is null)
 		{
 			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			Session.Prompt();
 			return;
 		}
 
@@ -40,6 +41,7 @@ public sealed class GameHandler : Handler
 		if (!matched.IsAvailableTo(role))
 		{
 			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			Session.Prompt();
 			return;
 		}
 
@@ -58,6 +60,7 @@ public sealed class GameHandler : Handler
 
 		var context = CreateContext(word, argument);
 		matched.Execute(context);
+		Session.Prompt();
 	}
 
 	private CommandContext CreateContext(string command, string argument = "") => new(

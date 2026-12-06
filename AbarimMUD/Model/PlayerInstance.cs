@@ -28,6 +28,18 @@ public sealed class PlayerInstance : Creature
 	/// <summary>The player's description, shown when they are examined.</summary>
 	public override string? LookDescription => Player.Description;
 
+	/// <summary>Maximum hit points for the player's class and level.</summary>
+	public int MaxHitpoints =>
+		Player.Class.StartingHitpoints + Player.Class.HitpointsPerLevel * (Player.Level - 1);
+
+	/// <summary>Maximum mana for the player's class and level.</summary>
+	public int MaxMana =>
+		Player.Class.StartingMana + Player.Class.ManaPerLevel * (Player.Level - 1);
+
+	/// <summary>Maximum movement points for the player's class and level.</summary>
+	public int MaxMoves =>
+		Player.Class.StartingMoves + Player.Class.MovesPerLevel * (Player.Level - 1);
+
 	/// <summary>The text shown for this player in the room view.</summary>
 	public override string GetRoomDescription() => $"{Player.Name} is here.";
 }

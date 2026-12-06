@@ -72,7 +72,7 @@ public sealed class CommandContext
 			if (ReferenceEquals(creature, except))
 				continue;
 			if (creature is PlayerInstance player)
-				player.Player.Session?.SendLine(line);
+				player.Player.Session?.SendExternal(line);
 		}
 	}
 
@@ -86,7 +86,7 @@ public sealed class CommandContext
 		{
 			if (ReferenceEquals(player, except))
 				continue;
-			player.Player.Session?.SendLine(line);
+			player.Player.Session?.SendExternal(line);
 		}
 	}
 

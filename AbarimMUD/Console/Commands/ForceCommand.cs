@@ -80,11 +80,12 @@ public sealed class ForceCommand : BaseCommand
 		// session, so its output is discarded.
 		var targetConnection = context.Connection;
 		Action<string> targetWrite = _ => { };
+		var targetSession = (target as PlayerInstance)?.Player.Session;
 
-		if ((target as PlayerInstance)?.Player.Session is { } session)
+		if (targetSession is not null)
 		{
-			targetConnection = session.Connection;
-			targetWrite = session.SendLine;
+			targetConnection = targetSession.Connection;
+			targetWrite = targetSession.SendLine;
 		}
 
 		targetWrite($"{context.Actor.Name} forced you to '{commandLine}'.");
@@ -97,5 +98,8 @@ public sealed class ForceCommand : BaseCommand
 			targetConnection,
 			targetWrite);
 		subCommand.Execute(forced);
+
+		// The forced command is its own batch for the target, so it ends with a prompt.
+		targetSession?.Prompt();
 	}
 }

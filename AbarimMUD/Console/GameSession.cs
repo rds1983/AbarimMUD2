@@ -13,6 +13,7 @@ namespace AbarimMUD.Console;
 public sealed class GameSession
 {
 	private Handler? _currentHandler;
+	private bool _promptPending;
 
 	public GameSession(IClientConnection connection, string remoteAddress = "unknown")
 	{
@@ -150,6 +151,7 @@ public sealed class GameSession
 			: $"{player.Name} has entered the game from {RemoteAddress}.");
 
 		CurrentHandler = new GameHandler(this, returnToMenu);
+		Prompt();
 	}
 
 	public void EndGameplay(string reason = "left the game")
@@ -190,22 +192,60 @@ public sealed class GameSession
 			if (instance.Player.Role < Role.Builder)
 				continue;
 
-			instance.Player.Session?.SendLine(message);
+			instance.Player.Session?.SendExternal(message);
 		}
+	}
+
+	/// <summary>
+	/// Sends an external message (for example a staff notice or a message from another
+	/// player) and, when the recipient is in the world, the status prompt after it.
+	/// </summary>
+	public void SendExternal(string line)
+	{
+		SendLine(line);
+		Prompt();
+	}
+
+	/// <summary>
+	/// Shows the status prompt (hit points, mana, moves) when a player is in the world.
+	/// Call it after a complete batch of output so the prompt ends the batch.
+	/// </summary>
+	public void Prompt()
+	{
+		if (PlayerInstance is null)
+			return;
+
+		Connection.Send(PromptRenderer.Render(PlayerInstance, Connection.SupportsColor));
+		_promptPending = true;
 	}
 
 	public void End() => IsActive = false;
 
 	public void Send(string text)
 	{
+		TerminatePrompt();
 		Log?.WriteOutput(Ansi.Strip(text));
 		Connection.Send(text);
 	}
 
 	public void SendLine(string text = "")
 	{
+		TerminatePrompt();
 		Log?.WriteOutput(Ansi.Strip(text));
 		Connection.SendLine(text);
+	}
+
+	/// <summary>
+	/// The prompt is drawn without a trailing newline so it sits at the cursor. Any output
+	/// that follows it must first start a fresh line.
+	/// </summary>
+	private void TerminatePrompt()
+	{
+		if (!_promptPending)
+			return;
+
+		Connection.SendLine(string.Empty);
+		_promptPending = false;
 	}
 
 	public string Color(string text, string color) =>
