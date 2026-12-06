@@ -1,0 +1,9 @@
+{
+  "id": "shortSword",
+  "shortName": "a short sword",
+  "description": "A plain short sword with a well-worn leather grip.",
+  "keywords": [ "sword", "shortsword", "blade" ],
+  "type": "equipmentWeapon",
+  "attackType": "slash",
+  "damageRange": "3-7"
+}

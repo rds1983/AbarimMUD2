@@ -29,6 +29,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/Areas/*.json` | One file per area, including its rooms |
 | `Data/Mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/PlayerClasses/*.json` | One file per player class |
+| `Data/Items/*.json` | One file per item, named after its id (for example `shortSword.json`) |
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -178,6 +179,36 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 
 `Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
 up by id (case-insensitive).
+
+## Item
+
+Each file in `Data/Items/` defines one item. The file name must match the item id (for
+example `shortSword.json`); the loader refuses a file whose name and `id` disagree.
+
+```json
+{
+  "id": "shortSword",
+  "shortName": "a short sword",
+  "description": "A plain short sword with a well-worn leather grip.",
+  "keywords": [ "sword", "shortsword", "blade" ],
+  "type": "equipmentWeapon",
+  "attackType": "slash",
+  "damageRange": "3-7"
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–20 letters or digits. Also the file name. Unique across all items. |
+| `shortName` | string | Name shown to players, for example "a short sword". Required. |
+| `description` | string | Shown when the item is examined. Required. |
+| `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
+| `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
+| `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
+| `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
+
+`ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
+returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).
 
 ## Live mobiles
 

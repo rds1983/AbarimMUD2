@@ -1,0 +1,109 @@
+using System.Text.Json.Serialization;
+using AbarimMUD.Data;
+
+namespace AbarimMUD.Model;
+
+/// <summary>
+/// An item definition (weapon, armour, potion, scroll...). Stored one-per-file under
+/// <c>Data/Items/</c>, with the file named after the id (for example <c>shortSword.json</c>).
+/// </summary>
+public sealed class Item
+{
+	/// <summary>Symbolic id such as <c>shortSword</c>; also used as the file name.</summary>
+	public string Id { get; set; } = string.Empty;
+
+	/// <summary>
+	/// Name shown to players, for example "a short sword". May begin with an article.
+	/// </summary>
+	public string ShortName { get; set; } = string.Empty;
+
+	/// <summary>Description shown when the item is examined.</summary>
+	public string Description { get; set; } = string.Empty;
+
+	/// <summary>Words a player can use to refer to the item.</summary>
+	public List<string> Keywords { get; set; } = new();
+
+	/// <summary>What the item is and where it is worn or how it is used.</summary>
+	public ItemType Type { get; set; }
+
+	/// <summary>
+	/// The kind of attack a weapon makes. Only meaningful for
+	/// <see cref="ItemType.EquipmentWeapon"/>; ignored otherwise.
+	/// </summary>
+	public AttackType? AttackType { get; set; }
+
+	/// <summary>
+	/// The damage range of a weapon, written as a compact "min-max" string (for example
+	/// <c>"3-7"</c>). Only meaningful for <see cref="ItemType.EquipmentWeapon"/>.
+	/// </summary>
+	[JsonConverter(typeof(ValueRangeJsonConverter))]
+	public ValueRange? DamageRange { get; set; }
+
+	/// <summary>
+	/// True when <paramref name="keyword"/> is the start of one of this item's keywords,
+	/// ignoring case (so "sw" and "short" both match "shortsword").
+	/// </summary>
+	public bool MatchesKeyword(string keyword) =>
+		!string.IsNullOrWhiteSpace(keyword)
+		&& Keywords is not null
+		&& Keywords.Any(k => k.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase));
+
+	public void Validate()
+	{
+		if (string.IsNullOrWhiteSpace(Id))
+			throw new GameDataException("Item id must not be empty.");
+
+		if (!NameRules.IsValid(Id))
+			throw new GameDataException(
+				$"Item id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+
+		if (string.IsNullOrWhiteSpace(ShortName))
+			throw new GameDataException($"Item '{Id}' must have a short name.");
+
+		if (string.IsNullOrWhiteSpace(Description))
+			throw new GameDataException($"Item '{Id}' must have a description.");
+
+		if (Keywords is null || Keywords.Count == 0)
+			throw new GameDataException($"Item '{Id}' must have at least one keyword.");
+
+		foreach (var keyword in Keywords)
+		{
+			if (string.IsNullOrWhiteSpace(keyword))
+				throw new GameDataException($"Item '{Id}' has a blank keyword.");
+		}
+
+		if (!Enum.IsDefined(this.Type))
+			throw new GameDataException($"Item '{Id}' has an unknown type '{this.Type}'.");
+
+		var isWeapon = Type == ItemType.EquipmentWeapon;
+
+		if (isWeapon)
+		{
+			if (AttackType is null)
+				throw new GameDataException(
+					$"Weapon '{Id}' must have an attack type.");
+
+			if (!Enum.IsDefined(AttackType.Value))
+				throw new GameDataException(
+					$"Item '{Id}' has an unknown attack type '{AttackType}'.");
+
+			if (DamageRange is null)
+				throw new GameDataException(
+					$"Weapon '{Id}' must have a damage range.");
+
+			if (!DamageRange.Value.IsValid)
+				throw new GameDataException(
+					$"Item '{Id}' damage range must have 0 <= min <= max but was {DamageRange.Value}.");
+		}
+		else
+		{
+			if (AttackType is not null)
+				throw new GameDataException(
+					$"Item '{Id}' has an attack type but is not a weapon.");
+
+			if (DamageRange is not null)
+				throw new GameDataException(
+					$"Item '{Id}' has a damage range but is not a weapon.");
+		}
+	}
+}

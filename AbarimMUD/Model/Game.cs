@@ -10,6 +10,7 @@ public sealed class Game
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<PlayerInstance> _playerInstances = new();
 
@@ -19,7 +20,8 @@ public sealed class Game
 		IEnumerable<Account> accounts,
 		IEnumerable<Player> players,
 		IEnumerable<Mobile>? mobiles = null,
-		IEnumerable<PlayerClass>? playerClasses = null)
+		IEnumerable<PlayerClass>? playerClasses = null,
+		IEnumerable<Item>? items = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -69,6 +71,16 @@ public sealed class Game
 			if (!_players.TryAdd(player.Name, player))
 				throw new GameDataException(
 					$"Player '{player.Name}' is defined more than once.");
+		}
+
+		foreach (var item in items ?? Array.Empty<Item>())
+		{
+			ArgumentNullException.ThrowIfNull(item);
+			item.Validate();
+
+			if (!_items.TryAdd(item.Id, item))
+				throw new GameDataException(
+					$"Item id '{item.Id}' is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -146,6 +158,24 @@ public sealed class Game
 			return false;
 
 		return _playerClasses.TryGetValue(id.Trim(), out playerClass);
+	}
+
+	public IReadOnlyDictionary<string, Item> Items
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, Item>(
+				new Dictionary<string, Item>(_items, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetItem(string id, [NotNullWhen(true)] out Item? item)
+	{
+		item = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _items.TryGetValue(id.Trim(), out item);
 	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles

@@ -1,0 +1,7 @@
+{
+  "id": "healingPotion",
+  "shortName": "a healing potion",
+  "description": "A small vial of glimmering crimson liquid that is said to close wounds.",
+  "keywords": [ "potion", "healingpotion", "healing" ],
+  "type": "potion"
+}

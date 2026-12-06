@@ -1,0 +1,278 @@
+using AbarimMUD.Data;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public sealed class ItemLoaderTests : IDisposable
+{
+	private readonly string _dataDirectory =
+		Path.Combine(Path.GetTempPath(), "abarim-item-tests-" + Guid.NewGuid().ToString("N"));
+
+	public ItemLoaderTests()
+	{
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Items"));
+	}
+
+	public void Dispose()
+	{
+		if (Directory.Exists(_dataDirectory))
+			Directory.Delete(_dataDirectory, recursive: true);
+	}
+
+	private void WriteItem(string fileName, string json) =>
+		File.WriteAllText(Path.Combine(_dataDirectory, "Items", fileName), json);
+
+	[Fact]
+	public void Load_ReadsOneItemPerFile()
+	{
+		WriteItem("shortSword.json", """
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword", "shortsword" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "slash",
+			  "damageRange": "3-7"
+			}
+			""");
+		WriteItem("healingPotion.json", """
+			{
+			  "id": "healingPotion",
+			  "shortName": "a healing potion",
+			  "description": "A vial of crimson liquid.",
+			  "keywords": [ "potion" ],
+			  "type": "potion"
+			}
+			""");
+
+		var items = new ItemLoader(_dataDirectory).Load();
+
+		Assert.Equal(2, items.Count);
+
+		var sword = Assert.Single(items, i => i.Id == "shortSword");
+		Assert.Equal(ItemType.EquipmentWeapon, sword.Type);
+		Assert.Equal(AttackType.Slash, sword.AttackType);
+		Assert.Equal(new ValueRange(3, 7), sword.DamageRange);
+
+		var potion = Assert.Single(items, i => i.Id == "healingPotion");
+		Assert.Equal(ItemType.Potion, potion.Type);
+		Assert.Null(potion.AttackType);
+		Assert.Null(potion.DamageRange);
+	}
+
+	[Fact]
+	public void Load_ReturnsEmptyWhenFolderMissing()
+	{
+		var empty = Path.Combine(Path.GetTempPath(), "abarim-item-empty-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(empty);
+		try
+		{
+			Assert.Empty(new ItemLoader(empty).Load());
+		}
+		finally
+		{
+			Directory.Delete(empty, recursive: true);
+		}
+	}
+
+	[Fact]
+	public void Load_RejectsFileNameNotMatchingId()
+	{
+		WriteItem("wrongName.json", """
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsDuplicateIds()
+	{
+		const string json = """
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword" ],
+			  "type": "potion"
+			}
+			""";
+		WriteItem("shortSword.json", json);
+		WriteItem("shortSword2.json", json);
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsWeaponWithoutAttackTypeAndDamageRange()
+	{
+		WriteItem("bareBlade.json", """
+			{
+			  "id": "bareBlade",
+			  "shortName": "a bare blade",
+			  "description": "A blade with no combat data.",
+			  "keywords": [ "blade" ],
+			  "type": "equipmentWeapon"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsInvalidItem()
+	{
+		WriteItem("broken.json", """
+			{
+			  "id": "broken",
+			  "shortName": "",
+			  "description": "Broken.",
+			  "keywords": [],
+			  "type": "potion"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+}
+
+public sealed class ItemValidationTests
+{
+	private static Item CreateValid() => new()
+	{
+		Id = "shortSword",
+		ShortName = "a short sword",
+		Description = "A plain short sword.",
+		Keywords = { "sword" },
+		Type = ItemType.EquipmentWeapon,
+		AttackType = AttackType.Slash,
+		DamageRange = new ValueRange(3, 7),
+	};
+
+	[Fact]
+	public void Item_Validates()
+	{
+		CreateValid().Validate();
+	}
+
+	[Fact]
+	public void Item_RejectsMissingDescription()
+	{
+		var item = CreateValid();
+		item.Description = "";
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsWeaponWithoutAttackType()
+	{
+		var item = CreateValid();
+		item.AttackType = null;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsWeaponWithoutDamageRange()
+	{
+		var item = CreateValid();
+		item.DamageRange = null;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsAttackTypeOnNonWeapon()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = AttackType.Slash;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsDamageRangeOnNonWeapon()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.DamageRange = new ValueRange(1, 2);
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Theory]
+	[InlineData(5, 3)]
+	[InlineData(-1, 3)]
+	public void Item_RejectsInvalidDamageRange(int min, int max)
+	{
+		var item = CreateValid();
+		item.DamageRange = new ValueRange(min, max);
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_MatchesKeywordByPrefix()
+	{
+		var item = CreateValid();
+		item.Keywords.Add("shortsword");
+
+		Assert.True(item.MatchesKeyword("sw"));
+		Assert.True(item.MatchesKeyword("short"));
+		Assert.True(item.MatchesKeyword("SHORT"));
+		Assert.False(item.MatchesKeyword("axe"));
+	}
+
+	[Fact]
+	public void DeserializeItem_ReadsDamageRangeFromMinMaxString()
+	{
+		var item = GameDataSerializer.DeserializeItem("""
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "slash",
+			  "damageRange": "3-7"
+			}
+			""");
+
+		Assert.Equal(new ValueRange(3, 7), item.DamageRange);
+	}
+
+	[Fact]
+	public void SerializeItem_WritesDamageRangeAsMinMaxString()
+	{
+		var json = GameDataSerializer.SerializeItem(CreateValid());
+
+		Assert.Contains("\"damageRange\": \"3-7\"", json);
+	}
+
+	[Fact]
+	public void DeserializeItem_RejectsMalformedDamageRange()
+	{
+		const string json = """
+			{
+			  "id": "shortSword",
+			  "shortName": "a short sword",
+			  "description": "A plain short sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "slash",
+			  "damageRange": "seven"
+			}
+			""";
+
+		Assert.Throws<GameDataException>(() => GameDataSerializer.DeserializeItem(json));
+	}
+}

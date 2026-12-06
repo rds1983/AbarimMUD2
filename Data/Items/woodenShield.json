@@ -1,0 +1,7 @@
+{
+  "id": "woodenShield",
+  "shortName": "a wooden shield",
+  "description": "A round shield of sturdy oak planks, bound with iron at the rim.",
+  "keywords": [ "shield", "woodenshield" ],
+  "type": "equipmentShield"
+}

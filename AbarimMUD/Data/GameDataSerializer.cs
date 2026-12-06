@@ -50,6 +50,10 @@ public static class GameDataSerializer
 
 	public static string SerializePlayerClass(PlayerClass playerClass) => Serialize(playerClass);
 
+	public static Item DeserializeItem(string json) => Deserialize<Item>(json, "Item");
+
+	public static string SerializeItem(Item item) => Serialize(item);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

@@ -1,0 +1,7 @@
+{
+  "id": "leatherCap",
+  "shortName": "a leather cap",
+  "description": "A simple cap of boiled leather, offering a little protection to the head.",
+  "keywords": [ "cap", "leathercap", "helmet" ],
+  "type": "equipmentHead"
+}
