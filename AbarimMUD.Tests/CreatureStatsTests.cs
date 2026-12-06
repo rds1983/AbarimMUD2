@@ -48,7 +48,9 @@ public class CreatureStatsTests
 		Assert.Equal(50, player.CreatureStats.MaxMana);
 		Assert.Equal(60, player.CreatureStats.MaxMoves);
 		Assert.Equal(0, player.CreatureStats.ArmorClass);
-		Assert.Empty(player.CreatureStats.Attacks);
+		// Unarmed, the player still has a basic martial-arts strike.
+		Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(AttackType.Punch, player.CreatureStats.Attacks[0].AttackType);
 	}
 
 	[Fact]
@@ -116,7 +118,7 @@ public class CreatureStatsTests
 		var attack = Assert.Single(player.CreatureStats.Attacks);
 		Assert.Equal(AttackType.Slash, attack.AttackType);
 		Assert.Equal(2, attack.AttackBonus);
-		Assert.Equal(3, attack.MinimumDamage);
+		Assert.Equal(4, attack.MinimumDamage);
 		Assert.Equal(8, attack.MaximumDamage);
 	}
 }

@@ -120,22 +120,51 @@ public sealed class Player : Creature
 			BuildAttacks());
 	}
 
-	/// <summary>Turns the worn weapon into the player's attack, if any.</summary>
+	/// <summary>Turns the worn weapon (or bare hands) into the player's attack.</summary>
 	private IReadOnlyList<Attack> BuildAttacks()
 	{
-		if (Equipment.Weapon?.Definition is not { DamageRange: { } damage, AttackType: { } attackType } weapon)
-			return Array.Empty<Attack>();
+		// SumWornAffects already includes the weapon itself. Generic AttackBonus/Damage/
+		// AttacksCount apply always; Weapon* apply only when armed, MartialArts* only unarmed.
+		var genericBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.AttackBonus);
+		var genericDamage = CreatureStats.SumWornAffects(Equipment, ModifierType.Damage);
+		var genericExtraAttacks = CreatureStats.SumWornAffects(Equipment, ModifierType.AttacksCount);
+		var weapon = Equipment.Weapon?.Definition;
 
-		return new[]
+		Attack attack;
+		if (weapon is { DamageRange: { } damage, AttackType: { } attackType })
 		{
-			new Attack
+			attack = new Attack
 			{
 				AttackType = attackType,
-				AttackBonus = weapon.WornAffects.GetValueOrDefault(ModifierType.AttackBonus),
-				MinimumDamage = damage.Min,
-				MaximumDamage = damage.Max + weapon.WornAffects.GetValueOrDefault(ModifierType.Damage),
-			},
-		};
+				AttackBonus = genericBonus
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponAttackBonus),
+				MinimumDamage = damage.Min + genericDamage
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponDamage),
+				MaximumDamage = damage.Max + genericDamage
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponDamage),
+				Count = 1 + genericExtraAttacks
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponAttacksCount),
+			};
+		}
+		else
+		{
+			// Unarmed: a basic martial-arts strike, improved by martial-arts modifiers.
+			attack = new Attack
+			{
+				AttackType = AttackType.Punch,
+				AttackBonus = genericBonus
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsAttackBonus),
+				MinimumDamage = 1 + genericDamage
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsDamage),
+				MaximumDamage = 2 + genericDamage
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsDamage),
+				Count = 1 + genericExtraAttacks
+					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsAttacksCount),
+			};
+		}
+
+		attack.Count = Math.Max(1, attack.Count);
+		return new[] { attack };
 	}
 
 	public void Validate()

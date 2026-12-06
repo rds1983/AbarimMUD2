@@ -11,6 +11,31 @@ public enum ModifierType
 	Moves,
 	ArmorClass,
 	DamageReduction,
+
+	/// <summary>Flat bonus to attack rolls, applied whether wielding a weapon or unarmed.</summary>
 	AttackBonus,
+
+	/// <summary>Flat bonus to damage, applied whether wielding a weapon or unarmed.</summary>
 	Damage,
+
+	/// <summary>Extra attacks per round with whatever the creature attacks with.</summary>
+	AttacksCount,
+
+	/// <summary>Flat bonus to a weapon's attack bonus (only while wielding a weapon).</summary>
+	WeaponAttackBonus,
+
+	/// <summary>Flat bonus to a weapon's damage (only while wielding a weapon).</summary>
+	WeaponDamage,
+
+	/// <summary>Extra attacks per round with a weapon (only while wielding a weapon).</summary>
+	WeaponAttacksCount,
+
+	/// <summary>Flat bonus to unarmed (martial arts) attack bonus (only while unarmed).</summary>
+	MartialArtsAttackBonus,
+
+	/// <summary>Flat bonus to unarmed (martial arts) damage (only while unarmed).</summary>
+	MartialArtsDamage,
+
+	/// <summary>Extra unarmed attacks per round (only while unarmed).</summary>
+	MartialArtsAttacksCount,
 }
