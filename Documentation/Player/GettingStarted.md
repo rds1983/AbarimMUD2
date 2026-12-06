@@ -93,6 +93,7 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `up` (`u`) | Move up |
 | `down` (`d`) | Move down |
 | `look` (`l`) | Show your current room again |
+| `score` | Show your character summary: class, level, attributes and regeneration |
 | `recall` | Return to where your journey began (costs 35 mana) |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |

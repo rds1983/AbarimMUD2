@@ -114,6 +114,29 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Score_ShowsCharacterSummary()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"score\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("Aragorn", text);
+		Assert.Contains("Warrior, level 1", text);
+		Assert.Contains("Hit points: 200/200 hp", text);
+		Assert.Contains("Mana: 100/100 ma", text);
+		Assert.Contains("Moves: 150/150 mv", text);
+		// 200 hp at 5% per minute is +10/min.
+		Assert.Contains("(+10/min)", text);
+		Assert.Contains("Account", text);
+		Assert.Contains("Name: hero", text);
+	}
+
+	[Fact]
 	public void Prompt_ShowsMaxStatsAfterEachCommand()
 	{
 		var output = Run(
