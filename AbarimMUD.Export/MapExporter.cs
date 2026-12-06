@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
+using AbarimMUD.Serialization;
 using MUDMapBuilder;
 
 namespace AbarimMUD.Export;

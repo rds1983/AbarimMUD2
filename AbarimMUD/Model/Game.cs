@@ -9,6 +9,7 @@ public sealed class Game
 	private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<PlayerInstance> _playerInstances = new();
 
@@ -17,7 +18,8 @@ public sealed class Game
 		GameSettings settings,
 		IEnumerable<Account> accounts,
 		IEnumerable<Player> players,
-		IEnumerable<Mobile>? mobiles = null)
+		IEnumerable<Mobile>? mobiles = null,
+		IEnumerable<PlayerClass>? playerClasses = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -78,6 +80,34 @@ public sealed class Game
 						$"Room {room.Id} spawns unknown mobile '{mobileId}'.");
 			}
 		}
+
+		foreach (var playerClass in playerClasses ?? Array.Empty<PlayerClass>())
+		{
+			ArgumentNullException.ThrowIfNull(playerClass);
+			playerClass.Validate();
+
+			if (!_playerClasses.TryAdd(playerClass.Id, playerClass))
+				throw new GameDataException(
+					$"Player class id '{playerClass.Id}' is defined more than once.");
+		}
+	}
+
+	public IReadOnlyDictionary<string, PlayerClass> PlayerClasses
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, PlayerClass>(
+				new Dictionary<string, PlayerClass>(_playerClasses, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetPlayerClass(string id, [NotNullWhen(true)] out PlayerClass? playerClass)
+	{
+		playerClass = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _playerClasses.TryGetValue(id.Trim(), out playerClass);
 	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles

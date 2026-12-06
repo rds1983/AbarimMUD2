@@ -45,6 +45,11 @@ public static class GameDataSerializer
 
 	public static string SerializeMobile(Mobile mobile) => Serialize(mobile);
 
+	public static PlayerClass DeserializePlayerClass(string json) =>
+		Deserialize<PlayerClass>(json, "Player class");
+
+	public static string SerializePlayerClass(PlayerClass playerClass) => Serialize(playerClass);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

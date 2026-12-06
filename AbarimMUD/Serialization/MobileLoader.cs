@@ -1,7 +1,7 @@
 using AbarimMUD.Data;
 using AbarimMUD.Model;
 
-namespace AbarimMUD;
+namespace AbarimMUD.Serialization;
 
 /// <summary>
 /// Loads mobile definitions from <c>Data/Mobiles/</c>, one mobile per JSON file.

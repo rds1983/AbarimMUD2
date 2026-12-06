@@ -1,5 +1,6 @@
 using AbarimMUD.Data;
 using AbarimMUD.Model;
+using AbarimMUD.Serialization;
 
 namespace AbarimMUD.Tests;
 
@@ -71,6 +72,31 @@ public class GameLoaderTests : IDisposable
 		Assert.Single(game.Accounts);
 		Assert.True(game.Accounts["account"].VerifyPassword("secret"));
 		Assert.Equal(Role.Owner, game.Players["hero"].Role);
+	}
+
+	[Fact]
+	public void Load_ReadsPlayerClasses()
+	{
+		var dir = Path.Combine(_dataDirectory, "PlayerClasses");
+		Directory.CreateDirectory(dir);
+		File.WriteAllText(Path.Combine(dir, "warrior.json"), """
+			{
+			  "id": "warrior",
+			  "name": "Warrior",
+			  "description": "A disciplined fighter.",
+			  "startingHitpoints": 30,
+			  "startingMana": 0,
+			  "startingMoves": 90,
+			  "hitpointsPerLevel": 12,
+			  "manaPerLevel": 0,
+			  "movesPerLevel": 8
+			}
+			""");
+
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.True(game.TryGetPlayerClass("warrior", out var warrior));
+		Assert.Equal("Warrior", warrior.Name);
 	}
 
 	[Fact]

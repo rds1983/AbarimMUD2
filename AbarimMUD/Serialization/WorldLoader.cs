@@ -1,7 +1,7 @@
 using AbarimMUD.Data;
 using AbarimMUD.Model;
 
-namespace AbarimMUD;
+namespace AbarimMUD.Serialization;
 
 public sealed class WorldLoader
 {

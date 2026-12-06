@@ -1,0 +1,11 @@
+{
+  "id": "warrior",
+  "name": "Warrior",
+  "description": "A disciplined fighter trained in blade and shield, enduring the heaviest blows and striking back in kind.",
+  "startingHitpoints": 30,
+  "startingMana": 0,
+  "startingMoves": 90,
+  "hitpointsPerLevel": 12,
+  "manaPerLevel": 0,
+  "movesPerLevel": 8
+}

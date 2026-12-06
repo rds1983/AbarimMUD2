@@ -1,7 +1,7 @@
 using AbarimMUD.Data;
 using AbarimMUD.Model;
 
-namespace AbarimMUD;
+namespace AbarimMUD.Serialization;
 
 public sealed class GameLoader
 {
@@ -26,10 +26,11 @@ public sealed class GameLoader
 		var world = new WorldLoader(DataDirectory).Load();
 		var settings = LoadSettings();
 		var mobiles = new MobileLoader(DataDirectory).Load();
+		var playerClasses = new PlayerClassLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
-		return new Game(world, settings, accounts, players, mobiles);
+		return new Game(world, settings, accounts, players, mobiles, playerClasses);
 	}
 
 	/// <summary>

@@ -9,6 +9,7 @@ it is read from these files at startup.
 | --- | --- |
 | `Data/Areas/*.json` | One file per area, including its rooms |
 | `Data/Mobiles/*.json` | One file per mobile (NPC/creature) |
+| `Data/PlayerClasses/*.json` | One file per player class |
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -123,6 +124,41 @@ separately become a single `claw` attack with `"count": 2`.
 
 Attack attribute meanings and how an attack resolves are described in the
 [combat guide](../Player/Combat.md).
+
+## Player class
+
+Each file in `Data/PlayerClasses/` defines one player class. The file name is free-form;
+by convention use the class id (for example `warrior.json`). The bundled classes are
+`warrior`, `rogue`, `cleric`, `mage` and `monk`.
+
+```json
+{
+  "id": "warrior",
+  "name": "Warrior",
+  "description": "A disciplined fighter trained in blade and shield.",
+  "startingHitpoints": 30,
+  "startingMana": 0,
+  "startingMoves": 90,
+  "hitpointsPerLevel": 12,
+  "manaPerLevel": 0,
+  "movesPerLevel": 8
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–20 letters or digits (for example `warrior`). Unique across all classes. |
+| `name` | string | Display name, for example "Warrior". Required. |
+| `description` | string | Shown when the class is examined. Required. |
+| `startingHitpoints` | integer | Hit points a new member starts with. At least 1. |
+| `startingMana` | integer | Mana a new member starts with. At least 0. |
+| `startingMoves` | integer | Movement points a new member starts with. At least 0. |
+| `hitpointsPerLevel` | integer | Hit points gained per level. At least 0. |
+| `manaPerLevel` | integer | Mana gained per level. At least 0. |
+| `movesPerLevel` | integer | Movement points gained per level. At least 0. |
+
+`Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
+up by id (case-insensitive).
 
 ## Live mobiles
 

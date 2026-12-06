@@ -1,6 +1,7 @@
 using AbarimMUD;
 using AbarimMUD.Data;
 using AbarimMUD.Networking;
+using AbarimMUD.Serialization;
 using NLog;
 
 LogManager.Setup().LoadConfigurationFromFile("nlog.config");

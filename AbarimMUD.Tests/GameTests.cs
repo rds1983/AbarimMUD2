@@ -28,6 +28,45 @@ public class GameTests
 		return account;
 	}
 
+	private static PlayerClass CreateClass(string id) => new()
+	{
+		Id = id,
+		Name = id,
+		Description = "Desc.",
+		StartingHitpoints = 10,
+		StartingMana = 0,
+		StartingMoves = 50,
+		HitpointsPerLevel = 5,
+		ManaPerLevel = 0,
+		MovesPerLevel = 5,
+	};
+
+	[Fact]
+	public void Constructor_IndexesPlayerClasses()
+	{
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoomId = 1 },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			playerClasses: new[] { CreateClass("warrior"), CreateClass("mage") });
+
+		Assert.Equal(2, game.PlayerClasses.Count);
+		Assert.True(game.TryGetPlayerClass("WARRIOR", out var warrior));
+		Assert.Equal("warrior", warrior.Id);
+	}
+
+	[Fact]
+	public void Constructor_ThrowsOnDuplicatePlayerClass()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoomId = 1 },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			playerClasses: new[] { CreateClass("warrior"), CreateClass("WARRIOR") }));
+	}
+
 	[Fact]
 	public void Constructor_IndexesAccountsAndPlayers()
 	{
