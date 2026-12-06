@@ -60,6 +60,9 @@ public sealed class GameSession
 			new MoveCommand(),
 			new LookCommand(),
 			new NameCommand(),
+			new SayCommand(),
+			new TellCommand(),
+			new GossipCommand(),
 			new QuitCommand(),
 		};
 

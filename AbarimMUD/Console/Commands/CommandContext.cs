@@ -76,6 +76,28 @@ public sealed class CommandContext
 		}
 	}
 
+	/// <summary>
+	/// Sends <paramref name="line"/> to every other player currently in the game,
+	/// excluding <paramref name="except"/>.
+	/// </summary>
+	public void TellGame(string line, Creature except)
+	{
+		foreach (var player in Game.PlayerInstances)
+		{
+			if (ReferenceEquals(player, except))
+				continue;
+			player.Player.Session?.SendLine(line);
+		}
+	}
+
+	/// <summary>
+	/// Finds the player currently in the game whose name starts with
+	/// <paramref name="keyword"/>, or <c>null</c> when none matches.
+	/// </summary>
+	public PlayerInstance? FindPlayerInGame(string keyword) =>
+		Game.PlayerInstances
+			.FirstOrDefault(p => p.Player.Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase));
+
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>
 	public string Color(string text, string color) =>
 		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;

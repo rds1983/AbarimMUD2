@@ -531,4 +531,114 @@ public sealed class GameSessionTests : IDisposable
 		var session = new AbarimMUD.Console.GameSession(connection);
 		return (session, connection);
 	}
+
+	[Fact]
+	public void Say_ReachesEveryoneInTheRoomButNotTheSpeaker()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		firstSession.Process("say hello, room dwellers");
+
+		Assert.Contains("You say, 'hello, room dwellers'", firstConn.Output);
+		Assert.Contains("Aragorn says, 'hello, room dwellers'", secondConn.Output);
+		Assert.DoesNotContain("Aragorn says", firstConn.Output);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Say_DoesNotReachPlayersInOtherRooms()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		// Legolas walks east into the Forest, so he should not hear the Meadow.
+		secondSession.Process("east");
+		var before = secondConn.Output.Length;
+		firstSession.Process("say only in the meadow");
+
+		Assert.DoesNotContain("only in the meadow", secondConn.Output[before..]);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Tell_ReachesOnlyTheTarget()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		firstSession.Process("tell legolas how are you?");
+
+		Assert.Contains("Aragorn tells you, 'how are you?'", secondConn.Output);
+		Assert.Contains("You tell Legolas, 'how are you?'", firstConn.Output);
+		Assert.DoesNotContain("tells you", firstConn.Output);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Tell_WorksAcrossRooms()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		secondSession.Process("east");
+		firstSession.Process("tell legolas hi");
+
+		Assert.Contains("Aragorn tells you, 'hi'", secondConn.Output);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Gossip_ReachesEveryPlayerInTheGame()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		// Move Legolas to another room; gossip should still reach him.
+		secondSession.Process("east");
+		firstSession.Process("gossip hello, MUD");
+
+		Assert.Contains("You gossip, 'hello, MUD'", firstConn.Output);
+		Assert.Contains("Aragorn gossips, 'hello, MUD'", secondConn.Output);
+
+		firstSession.Disconnect();
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Tell_UnknownPlayerIsReported()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		firstSession.Process("tell nobody hi");
+
+		Assert.Contains("You do not see that player in the game.", firstConn.Output);
+
+		firstSession.Disconnect();
+	}
 }

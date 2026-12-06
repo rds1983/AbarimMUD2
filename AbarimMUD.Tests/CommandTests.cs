@@ -463,6 +463,9 @@ public class CommandTests
 			new MoveCommand(),
 			new LookCommand(),
 			new NameCommand(),
+			new SayCommand(),
+			new TellCommand(),
+			new GossipCommand(),
 			new ForceCommand(new List<BaseCommand>()),
 			new QuitCommand(),
 		};
@@ -476,6 +479,9 @@ public class CommandTests
 		Assert.Contains("north", text);
 		Assert.Contains("look (l)", text);
 		Assert.Contains("name <keyword>", text);
+		Assert.Contains("say <message>", text);
+		Assert.Contains("tell <player> <message>", text);
+		Assert.Contains("gossip <message>", text);
 		Assert.Contains("quit (q)", text);
 		Assert.Contains("help (h, ?)", text);
 	}

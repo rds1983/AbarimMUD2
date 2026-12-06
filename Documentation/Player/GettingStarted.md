@@ -82,6 +82,9 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `look` (`l`) | Show your current room again |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |
+| `say <message>` | Speak to everyone in your room |
+| `tell <player> <message>` | Send a private message to a player anywhere in the game |
+| `gossip <message>` | Speak to everyone in the game |
 | `help` (`h`, `?`) | List the available commands |
 | `quit` (`q`) | Return to the main menu |
 
@@ -92,7 +95,11 @@ who come and go. Type
 `look` with no argument to redraw the room, or `look <keyword>` to examine a creature
 or person present (for example `look wolf`). You only need the start of a keyword, so
 `look gua` and even `look g` will find a guard. Use `name <keyword>` (for example
-`name guard`) to see all the words that refer to that creature. Type
+`name guard`) to see all the words that refer to that creature.
+
+To talk, use `say` (your room), `tell <player> <message>` (one player, anywhere), or
+`gossip` (everyone online) — for example `say hello, room dwellers`, `tell rds how are
+you?`, or `gossip hello, MUD`. Type
 `help` at any time in the game for a reminder of these commands.
 
 When fighting becomes available, see the [combat guide](Combat.md) for how attacks
