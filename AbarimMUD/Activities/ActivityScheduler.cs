@@ -1,5 +1,3 @@
-using AbarimMUD.Model;
-
 namespace AbarimMUD.Activities;
 
 /// <summary>
@@ -12,12 +10,10 @@ public sealed class ActivityScheduler
 	private readonly List<BaseActivity> _activities = new();
 	private readonly Action<Exception>? _onError;
 
-	public ActivityScheduler(Game game, Action<Exception>? onError = null)
+	public ActivityScheduler(Action<Exception>? onError = null)
 	{
-		ArgumentNullException.ThrowIfNull(game);
-
 		_onError = onError;
-		_activities.Add(new RespawnActivity(game));
+		_activities.Add(new RespawnActivity());
 	}
 
 	public IReadOnlyList<BaseActivity> Activities => _activities;

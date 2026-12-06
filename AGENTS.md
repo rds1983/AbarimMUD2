@@ -51,6 +51,11 @@ dotnet run --project AbarimMUD   # run the engine
   how the game is run, configured, or administered, update the matching doc under
   `Documentation/` — in particular `Documentation/Admin/` for server and settings
   changes (`Data/Settings.json` fields and their behavior).
+- **Update the README code metrics** whenever you add, remove or rename C# files, or
+  change a source file's size materially. Recompute the table in `README.md` →
+  "Code metrics" (files, lines, blank, comment, code, size) from `AbarimMUD/`,
+  `AbarimMUD.Tests/` and `AbarimMUD.Export/`, excluding `bin/` and `obj/`, so it stays
+  accurate rather than drifting.
 - **Follow the existing code style** — nullable reference types enabled, async APIs
   suffixed with `Async`, one public type per file, standard .NET naming conventions.
 
@@ -60,3 +65,5 @@ dotnet run --project AbarimMUD   # run the engine
 2. `dotnet test AbarimMUD.slnx` passes.
 3. Any JSON added under `Data/` is valid and consistent with existing data files.
 4. Documentation updated when behavior, data formats, or structure change.
+5. README "Code metrics" recomputed if C# files were added, removed, renamed, or
+   changed in size.

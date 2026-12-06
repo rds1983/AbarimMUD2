@@ -10,6 +10,7 @@ public sealed class GameSessionTests : IDisposable
 
 	private readonly Game _game;
 	private readonly GameStore _store;
+	private readonly AbarimMUD.Console.SessionRegistry _registry = new();
 
 	public GameSessionTests()
 	{
@@ -39,6 +40,9 @@ public sealed class GameSessionTests : IDisposable
 
 		_game = new Game(world, new GameSettings { StartingRoomId = 1 }, Array.Empty<Account>(), Array.Empty<Player>());
 		_store = new GameStore(_dataDirectory);
+		GameContext.Game = _game;
+		GameContext.Store = _store;
+		GameContext.Sessions = _registry;
 	}
 
 	public void Dispose()
@@ -185,8 +189,8 @@ public sealed class GameSessionTests : IDisposable
 	public void RoomDisplay_ListsOtherPlayersInTheSameRoom()
 	{
 		var (game, first, second) = CreateGameWithTwoPlayers();
-		var (firstSession, firstConn) = StartSession(game);
-		var (secondSession, _) = StartSession(game);
+		var (firstSession, firstConn) = StartSession();
+		var (secondSession, _) = StartSession();
 
 		firstSession.EnterGameplay(first, returnToMenu: false);
 		secondSession.EnterGameplay(second, returnToMenu: false);
@@ -205,8 +209,8 @@ public sealed class GameSessionTests : IDisposable
 	public void EndGameplay_RemovesPlayerFromRoom()
 	{
 		var (game, first, second) = CreateGameWithTwoPlayers();
-		var (firstSession, _) = StartSession(game);
-		var (secondSession, secondConn) = StartSession(game);
+		var (firstSession, _) = StartSession();
+		var (secondSession, secondConn) = StartSession();
 
 		firstSession.EnterGameplay(first, returnToMenu: false);
 		secondSession.EnterGameplay(second, returnToMenu: false);
@@ -223,7 +227,130 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Meadow", lookOutput);
 	}
 
-	private (Game Game, Player First, Player Second) CreateGameWithTwoPlayers()
+	[Fact]
+	public void Start_FallsBackToLoginWhenDefaultPlayerAlreadyInGame()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers(defaultPlayer: "Aragorn");
+		var (firstSession, _) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		var (secondSession, secondConn) = StartSession();
+		secondSession.Start();
+
+		// Instead of silently taking over, the new connection gets the normal login menu.
+		Assert.Contains("== AbarimMUD ==", secondConn.Output);
+		Assert.DoesNotContain("Entering the world as Aragorn.", secondConn.Output);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
+	public void SelectingPlayerAlreadyInGame_AsksBeforeReconnecting()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		var (secondSession, secondConn) = StartSession();
+		EnterMainMenu(secondSession);
+		secondSession.Process("1");   // Play an existing player
+		secondSession.Process("1");   // Choose Aragorn
+
+		Assert.Contains("Aragorn is already in the game.", secondConn.Output);
+		Assert.Contains("Reconnect", secondConn.Output);
+		Assert.True(firstSession.IsActive);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
+	public void DecliningReconnect_LeavesExistingSessionUntouched()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		var (secondSession, secondConn) = StartSession();
+		EnterMainMenu(secondSession);
+		secondSession.Process("1");
+		secondSession.Process("1");
+		secondSession.Process("n");
+
+		Assert.True(firstSession.IsActive);
+		Assert.Same(firstSession, _registry.FindSession(first));
+		Assert.Contains("== Main menu", secondConn.Output);
+		Assert.DoesNotContain("Your connection was replaced", firstConn.Output);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
+	public void AcceptingReconnect_KicksOldSessionAndTakesOver()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		var (secondSession, secondConn) = StartSession();
+		EnterMainMenu(secondSession);
+		secondSession.Process("1");
+		secondSession.Process("1");
+		secondSession.Process("y");
+
+		// The old connection is told it was replaced and is no longer active.
+		Assert.False(firstSession.IsActive);
+		Assert.Contains("Your connection was replaced", firstConn.Output);
+
+		// The new session now controls the player and is in the world.
+		Assert.Same(secondSession, _registry.FindSession(first));
+		Assert.Contains("Meadow", secondConn.Output);
+
+		// The replaced session's cleanup must not remove the player from the world.
+		firstSession.Disconnect();
+		Assert.Same(first, Assert.Single(game.GetRoomPlayers(game.GetStartingRoom())).Player);
+
+		secondSession.Disconnect();
+	}
+
+	[Fact]
+	public void Reconnect_KeepsPlayerCurrentRoom()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		// Walk east into the Forest.
+		firstSession.Process("east");
+		Assert.Equal(2, game.FindPlayerInstance(first)!.CurrentRoom.Id);
+
+		// Reconnect and take over.
+		var (secondSession, secondConn) = StartSession();
+		EnterMainMenu(secondSession);
+		secondSession.Process("1");
+		secondSession.Process("1");
+		secondSession.Process("y");
+
+		// The new session resumes in the Forest, not back at the starting Meadow.
+		Assert.Equal(2, secondSession.CurrentRoom.Id);
+		Assert.Equal(2, game.FindPlayerInstance(first)!.CurrentRoom.Id);
+		Assert.Contains("Forest", secondConn.Output);
+		Assert.DoesNotContain("Meadow", secondConn.Output);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	private void EnterMainMenu(AbarimMUD.Console.GameSession session)
+	{
+		var account = new Account { Name = "acct" };
+		session.Account = account;
+		session.CurrentHandler = new AbarimMUD.Console.MainMenuHandler(session);
+	}
+
+	private (Game Game, Player First, Player Second) CreateGameWithTwoPlayers(string? defaultPlayer = null)
 	{
 		var account = new Account { Name = "acct" };
 		account.SetPassword("secret");
@@ -238,28 +365,34 @@ public sealed class GameSessionTests : IDisposable
 				Description = "Desc",
 				RoomIdRange = new RoomIdRange(1, 10),
 				RepopPeriodMinutes = 5,
-				Rooms = { new Room { Id = 1, Name = "Meadow", Description = "A grassy meadow." } },
+				Rooms =
+				{
+					new Room
+					{
+						Id = 1,
+						Name = "Meadow",
+						Description = "A grassy meadow.",
+						Exits = { [Direction.East] = 2 },
+					},
+					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
+				},
 			},
 		});
 
 		var game = new Game(
 			world,
-			new GameSettings { StartingRoomId = 1 },
+			new GameSettings { StartingRoomId = 1, DefaultPlayer = defaultPlayer },
 			new[] { account },
 			new[] { first, second });
 
+		GameContext.Game = game;
 		return (game, first, second);
 	}
 
-	private (AbarimMUD.Console.GameSession Session, ScriptedConnection Connection) StartSession(Game game)
+	private (AbarimMUD.Console.GameSession Session, ScriptedConnection Connection) StartSession()
 	{
 		var connection = new ScriptedConnection(Array.Empty<string>());
-		var session = new AbarimMUD.Console.GameSession(
-			game,
-			new AbarimMUD.Services.AccountService(game, _store),
-			new AbarimMUD.Services.PlayerService(game, _store),
-			connection,
-			_dataDirectory);
+		var session = new AbarimMUD.Console.GameSession(connection);
 		return (session, connection);
 	}
 }

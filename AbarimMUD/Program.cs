@@ -1,4 +1,5 @@
 using AbarimMUD;
+using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Networking;
 using NLog;
@@ -32,7 +33,10 @@ try
 	logger.Info("Players start in room {RoomId} ('{RoomName}').", game.Settings.StartingRoomId, game.GetStartingRoom().Name);
 
 	var store = new GameStore(dataDirectory);
-	var server = new GameServer(game, store);
+	GameContext.Game = game;
+	GameContext.Store = store;
+	GameContext.Sessions = new SessionRegistry();
+	var server = new GameServer();
 
 	using var shutdown = new CancellationTokenSource();
 	System.Console.CancelKeyPress += (_, e) =>

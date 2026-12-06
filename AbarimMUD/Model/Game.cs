@@ -141,6 +141,17 @@ public sealed class Game
 	}
 
 	/// <summary>
+	/// The live instance of <paramref name="player"/>, or <c>null</c> when they are not
+	/// in the world.
+	/// </summary>
+	public PlayerInstance? FindPlayerInstance(Player player)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+
+		return _playerInstances.FirstOrDefault(p => ReferenceEquals(p.Player, player));
+	}
+
+	/// <summary>
 	/// Registers a live player instance so others can see them. Does nothing when the
 	/// player is already in the world.
 	/// </summary>

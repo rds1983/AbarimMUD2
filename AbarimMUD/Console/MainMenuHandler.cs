@@ -1,4 +1,5 @@
 using AbarimMUD.Model;
+using AbarimMUD.Services;
 
 namespace AbarimMUD.Console;
 
@@ -12,9 +13,11 @@ public sealed class MainMenuHandler : Handler
 		Top,
 		SelectPlayer,
 		CreatePlayer,
+		ConfirmReconnect,
 	}
 
 	private Mode _mode = Mode.Top;
+	private Player? _pendingReconnect;
 
 	public MainMenuHandler(GameSession session)
 		: base(session)
@@ -35,6 +38,9 @@ public sealed class MainMenuHandler : Handler
 				break;
 			case Mode.CreatePlayer:
 				ProcessCreatePlayer(input);
+				break;
+			case Mode.ConfirmReconnect:
+				ProcessConfirmReconnect(input);
 				break;
 		}
 	}
@@ -80,7 +86,7 @@ public sealed class MainMenuHandler : Handler
 	{
 		try
 		{
-			var player = Session.Players.CreatePlayer(Session.Account!, name);
+			var player = PlayerService.CreatePlayer(Session.Account!, name);
 			SendLine(Color($"Player '{player.Name}' created with role {player.Role}.", Ansi.Green));
 		}
 		catch (GameActionException ex)
@@ -93,7 +99,7 @@ public sealed class MainMenuHandler : Handler
 
 	private void ShowPlayerList()
 	{
-		var players = Session.Players.GetPlayers(Session.Account!);
+		var players = PlayerService.GetPlayers(Session.Account!);
 		if (players.Count == 0)
 		{
 			SendLine("You have no players yet. Create one first.");
@@ -117,12 +123,12 @@ public sealed class MainMenuHandler : Handler
 			return;
 		}
 
-		var players = Session.Players.GetPlayers(Session.Account!);
+		var players = PlayerService.GetPlayers(Session.Account!);
 		Player? selected = null;
 
 		if (int.TryParse(selection, out var index) && index >= 1 && index <= players.Count)
 			selected = players[index - 1];
-		else if (Session.Game.TryGetPlayer(selection, out var byName)
+		else if (GameContext.Game.TryGetPlayer(selection, out var byName)
 			&& string.Equals(byName.AccountName, Session.Account!.Name, StringComparison.OrdinalIgnoreCase))
 			selected = byName;
 
@@ -133,10 +139,56 @@ public sealed class MainMenuHandler : Handler
 			return;
 		}
 
+		// If the player is already in the game, ask before taking over their session.
+		if (GameContext.Sessions.IsInGame(selected))
+		{
+			_pendingReconnect = selected;
+			_mode = Mode.ConfirmReconnect;
+			SendLine(Color(
+				$"{selected.Name} is already in the game.",
+				Ansi.Yellow));
+			Send("Reconnect and disconnect the existing session? (y/n): ");
+			return;
+		}
+
+		EnterWorld(selected);
+	}
+
+	private void ProcessConfirmReconnect(string input)
+	{
+		switch (input.ToLowerInvariant())
+		{
+			case "y" or "yes":
+				var player = _pendingReconnect!;
+				_pendingReconnect = null;
+
+				var existing = GameContext.Sessions.FindSession(player);
+				if (existing is not null)
+				{
+					Session.Logger.Info(
+						"Player '{Player}' reconnected; disconnecting the previous session.",
+						player.Name);
+					existing.Kick("Your connection was replaced by a new login.");
+				}
+
+				EnterWorld(player);
+				break;
+			case "n" or "no" or "":
+				_pendingReconnect = null;
+				ShowMainMenu();
+				break;
+			default:
+				Send(Color("Please answer y or n: ", Ansi.Red));
+				break;
+		}
+	}
+
+	private void EnterWorld(Player player)
+	{
 		Session.Logger.Info(
 			"Player '{Player}' started by account '{Account}'.",
-			selected.Name,
+			player.Name,
 			Session.Account!.Name);
-		Session.EnterGameplay(selected, returnToMenu: true);
+		Session.EnterGameplay(player, returnToMenu: true);
 	}
 }

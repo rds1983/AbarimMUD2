@@ -28,11 +28,11 @@ public class RoomMobileDisplayTests
 			mobiles);
 
 		game.RespawnAreas();
+		GameContext.Game = game;
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter());
 		var context = new CommandContext(
-			game,
 			new Player { Name = "Hero", AccountName = "acct" },
 			room,
 			string.Empty,

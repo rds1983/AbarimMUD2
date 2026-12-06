@@ -53,7 +53,7 @@ defaults, not to the values in `Settings.json`.
 | --- | --- | --- |
 | `startingRoomId` | integer | Room id where players appear when they enter the world. Must reference an existing room. Required. |
 | `port` | integer | TCP port the server listens on, between 1 and 65535. Defaults to `4000` when omitted. |
-| `defaultPlayer` | string or null | Optional. When set, every connecting client skips the login and main-menu steps and enters the world directly as this player. Must reference an existing player. Leave as `null` or omit it for normal login. |
+| `defaultPlayer` | string or null | Optional. When set, every connecting client skips the login and main-menu steps and enters the world directly as this player. Must reference an existing player. Leave as `null` or omit it for normal login. While the default player is already in the game, new connections fall back to the normal login flow instead of taking it over. |
 
 ### Notes
 
@@ -63,7 +63,27 @@ defaults, not to the values in `Settings.json`.
   Remember to open the port in your firewall for remote players.
 - **`defaultPlayer`** is a convenience for testing or single-player setups. Because it
   bypasses authentication, anyone who can reach the port enters the game as that
-  player — do not combine it with a publicly reachable server.
+  player — do not combine it with a publicly reachable server. Only the first connection
+  takes the default player; while that player is in the game, further connections use the
+  normal login flow.
+
+## Reconnecting
+
+Each player is in the game through at most one connection at a time. If a player logs in
+while they are already in the game, the server says so and asks whether to reconnect:
+
+```
+Aragorn is already in the game.
+Reconnect and disconnect the existing session? (y/n):
+```
+
+- **y** — the existing session is disconnected (it is told the connection was replaced)
+  and the new connection takes over the player, who keeps their current room and state.
+- **n** — nothing changes; the new connection returns to the main menu, and the existing
+  session keeps playing.
+
+The default player is handled differently: a second connection while they are in the game
+simply skips the auto-play shortcut and shows the normal login instead of prompting.
 
 ## Where data lives
 

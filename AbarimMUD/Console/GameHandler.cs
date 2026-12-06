@@ -55,7 +55,6 @@ public sealed class GameHandler : Handler
 	}
 
 	private CommandContext CreateContext(string command, string argument = "") => new(
-		Session.Game,
 		Session.Player!,
 		Session.CurrentRoom,
 		command,

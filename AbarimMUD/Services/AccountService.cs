@@ -3,20 +3,11 @@ using AbarimMUD.Model;
 
 namespace AbarimMUD.Services;
 
-public sealed class AccountService
+public static class AccountService
 {
 	private static readonly object RegistrationSync = new();
 
-	private readonly Game _game;
-	private readonly GameStore _store;
-
-	public AccountService(Game game, GameStore store)
-	{
-		_game = game ?? throw new ArgumentNullException(nameof(game));
-		_store = store ?? throw new ArgumentNullException(nameof(store));
-	}
-
-	public Account Register(string name, string password)
+	public static Account Register(string name, string password)
 	{
 		if (!NameRules.IsValid(name))
 			throw new GameActionException(
@@ -32,24 +23,24 @@ public sealed class AccountService
 		// both pass the existence check for the same name.
 		lock (RegistrationSync)
 		{
-			if (_game.TryGetAccount(trimmed, out _))
+			if (GameContext.Game.TryGetAccount(trimmed, out _))
 				throw new GameActionException($"Account '{trimmed}' already exists.");
 
 			var account = new Account { Name = trimmed };
 			account.SetPassword(password);
 
-			_game.AddAccount(account);
-			_store.SaveAccount(account);
+			GameContext.Game.AddAccount(account);
+			GameContext.Store.SaveAccount(account);
 			return account;
 		}
 	}
 
-	public Account Login(string name, string password)
+	public static Account Login(string name, string password)
 	{
 		if (string.IsNullOrWhiteSpace(name) || string.IsNullOrEmpty(password))
 			throw new GameActionException("Account name and password are required.");
 
-		if (!_game.TryGetAccount(name, out var account) || !account.VerifyPassword(password))
+		if (!GameContext.Game.TryGetAccount(name, out var account) || !account.VerifyPassword(password))
 			throw new GameActionException("Invalid account name or password.");
 
 		return account;

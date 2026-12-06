@@ -1,7 +1,6 @@
 using AbarimMUD.Console.Commands;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
-using AbarimMUD.Services;
 using NLog;
 
 namespace AbarimMUD.Console;
@@ -15,31 +14,17 @@ public sealed class GameSession
 {
 	private Handler? _currentHandler;
 
-	public GameSession(
-		Game game,
-		AccountService accounts,
-		PlayerService players,
-		IClientConnection connection,
-		string dataDirectory)
+	public GameSession(IClientConnection connection)
 	{
-		Game = game ?? throw new ArgumentNullException(nameof(game));
-		Accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
-		Players = players ?? throw new ArgumentNullException(nameof(players));
 		Connection = connection ?? throw new ArgumentNullException(nameof(connection));
-		ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
-		DataDirectory = dataDirectory;
 		Commands = CreateCommands();
 	}
 
-	public Game Game { get; }
+	private static Game Game => GameContext.Game;
 
-	public AccountService Accounts { get; }
-
-	public PlayerService Players { get; }
+	private static SessionRegistry Sessions => GameContext.Sessions;
 
 	public IClientConnection Connection { get; }
-
-	public string DataDirectory { get; }
 
 	public Logger Logger { get; } = LogManager.GetCurrentClassLogger();
 
@@ -93,6 +78,17 @@ public sealed class GameSession
 				return;
 			}
 
+			// If the default player is already in the game, fall back to the normal
+			// login flow instead of taking over their session silently.
+			if (Sessions.IsInGame(player))
+			{
+				Logger.Info(
+					"Default player '{Player}' is already in the game; using normal login.",
+					player.Name);
+				CurrentHandler = new LoginHandler(this);
+				return;
+			}
+
 			Logger.Info("Auto-play default player '{Player}'.", player.Name);
 			SendLine(Color($"Entering the world as {player.Name}.", Ansi.Green));
 			EnterGameplay(player, returnToMenu: false);
@@ -118,12 +114,27 @@ public sealed class GameSession
 		End();
 	}
 
+	/// <summary>
+	/// Ends the session early, telling the client why. Used when a player logs in again
+	/// and takes over this connection.
+	/// </summary>
+	public void Kick(string message)
+	{
+		SendLine(Color(message, Ansi.Red));
+		End();
+	}
+
 	public void EnterGameplay(Player player, bool returnToMenu)
 	{
 		Player = player;
-		CurrentRoom = Game.GetStartingRoom();
+
+		// Resume where the player already is (for example after a reconnect); only a
+		// player entering the world for the first time starts at the starting room.
+		var existing = Game.FindPlayerInstance(player);
+		CurrentRoom = existing?.CurrentRoom ?? Game.GetStartingRoom();
 		Game.AddPlayerInstance(player, CurrentRoom);
-		Log = new PlayerLog(DataDirectory, player.AccountName, player.Name);
+		Sessions.Register(player, this);
+		Log = new PlayerLog(GameContext.Store.DataDirectory, player.AccountName, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
 		CurrentHandler = new GameHandler(this, returnToMenu);
@@ -135,7 +146,15 @@ public sealed class GameSession
 			return;
 
 		if (Player is not null)
-			Game.RemovePlayerInstance(Player);
+		{
+			// Only clean up the world if this session still controls the player. When a
+			// newer session has taken over, the player must stay in the world.
+			if (ReferenceEquals(Sessions.FindSession(Player), this))
+			{
+				Game.RemovePlayerInstance(Player);
+				Sessions.Unregister(Player, this);
+			}
+		}
 
 		Log.WriteOutput($"=== {Player?.Name} left the game ===");
 		Log.Dispose();

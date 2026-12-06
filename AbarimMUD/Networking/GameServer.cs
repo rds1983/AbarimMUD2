@@ -3,9 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using AbarimMUD.Activities;
 using AbarimMUD.Console;
-using AbarimMUD.Data;
 using AbarimMUD.Model;
-using AbarimMUD.Services;
 using NLog;
 
 namespace AbarimMUD.Networking;
@@ -20,8 +18,6 @@ public sealed class GameServer
 {
 	private static readonly TimeSpan Pulse = TimeSpan.FromMilliseconds(250);
 
-	private readonly Game _game;
-	private readonly GameStore _store;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 	private readonly ConcurrentQueue<TcpClient> _newClients = new();
 	private readonly List<GameSession> _sessions = new();
@@ -30,22 +26,22 @@ public sealed class GameServer
 	private Socket? _listener;
 	private volatile bool _stopping;
 
-	public GameServer(Game game, GameStore store)
+	public GameServer()
 	{
-		_game = game ?? throw new ArgumentNullException(nameof(game));
-		_store = store ?? throw new ArgumentNullException(nameof(store));
-		_activities = new ActivityScheduler(game, ex => _logger.Error(ex, "Activity failed."));
+		_activities = new ActivityScheduler(ex => _logger.Error(ex, "Activity failed."));
 	}
+
+	private static Game Game => GameContext.Game;
 
 	/// <summary>Runs the server on the calling thread until <see cref="Stop"/> is called.</summary>
 	public void Run(CancellationToken cancellationToken = default)
 	{
-		var endpoint = new IPEndPoint(IPAddress.Any, _game.Settings.Port);
+		var endpoint = new IPEndPoint(IPAddress.Any, Game.Settings.Port);
 		_listener = new Socket(IPAddress.Any.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 		_listener.Bind(endpoint);
 		_listener.Listen(10);
 		_listener.BeginAccept(EndAccept, _listener);
-		_logger.Info("Listening for connections on port {Port}.", _game.Settings.Port);
+		_logger.Info("Listening for connections on port {Port}.", Game.Settings.Port);
 
 		using var registration = cancellationToken.Register(Stop);
 
@@ -109,12 +105,7 @@ public sealed class GameServer
 
 			var stream = client.GetStream();
 			var connection = new TelnetClient(stream);
-			var session = new GameSession(
-				_game,
-				new AccountService(_game, _store),
-				new PlayerService(_game, _store),
-				connection,
-				_store.DataDirectory);
+			var session = new GameSession(connection);
 
 			client.NoDelay = true;
 			_sessions.Add(session);

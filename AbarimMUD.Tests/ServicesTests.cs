@@ -11,8 +11,6 @@ public sealed class ServicesTests : IDisposable
 
 	private readonly Game _game;
 	private readonly GameStore _store;
-	private readonly AccountService _accounts;
-	private readonly PlayerService _players;
 
 	public ServicesTests()
 	{
@@ -32,8 +30,8 @@ public sealed class ServicesTests : IDisposable
 
 		_game = new Game(world, new GameSettings { StartingRoomId = 1 }, Array.Empty<Account>(), Array.Empty<Player>());
 		_store = new GameStore(_dataDirectory);
-		_accounts = new AccountService(_game, _store);
-		_players = new PlayerService(_game, _store);
+		GameContext.Game = _game;
+		GameContext.Store = _store;
 	}
 
 	public void Dispose()
@@ -45,7 +43,7 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void Register_CreatesAndPersistsAccount()
 	{
-		var account = _accounts.Register("hero", "secret");
+		var account = AccountService.Register("hero", "secret");
 
 		Assert.Equal("hero", account.Name);
 		Assert.True(_game.TryGetAccount("hero", out _));
@@ -62,7 +60,7 @@ public sealed class ServicesTests : IDisposable
 		{
 			try
 			{
-				_accounts.Register("hero", "secret");
+				AccountService.Register("hero", "secret");
 				Interlocked.Increment(ref successes);
 			}
 			catch (GameActionException)
@@ -78,13 +76,13 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public async Task CreatePlayer_ConcurrentSameNameOnlyOneOwner()
 	{
-		var account = _accounts.Register("hero", "secret");
+		var account = AccountService.Register("hero", "secret");
 		var successes = 0;
 		var attempts = Enumerable.Range(0, 16).Select(_ => Task.Run(() =>
 		{
 			try
 			{
-				_players.CreatePlayer(account, "Aragorn");
+				PlayerService.CreatePlayer(account, "Aragorn");
 				Interlocked.Increment(ref successes);
 			}
 			catch (GameActionException)
@@ -102,9 +100,9 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void Register_RejectsDuplicateAccount()
 	{
-		_accounts.Register("hero", "secret");
+		AccountService.Register("hero", "secret");
 
-		Assert.Throws<GameActionException>(() => _accounts.Register("HERO", "other"));
+		Assert.Throws<GameActionException>(() => AccountService.Register("HERO", "other"));
 	}
 
 	[Theory]
@@ -114,15 +112,15 @@ public sealed class ServicesTests : IDisposable
 	[InlineData("  hero  ")]
 	public void Register_RejectsDuplicateAccountCaseInsensitiveAndTrimmed(string duplicate)
 	{
-		_accounts.Register("hero", "secret");
+		AccountService.Register("hero", "secret");
 
-		Assert.Throws<GameActionException>(() => _accounts.Register(duplicate, "other"));
+		Assert.Throws<GameActionException>(() => AccountService.Register(duplicate, "other"));
 	}
 
 	[Fact]
 	public void Register_StoresTrimmedName()
 	{
-		var account = _accounts.Register("  hero  ", "secret");
+		var account = AccountService.Register("  hero  ", "secret");
 
 		Assert.Equal("hero", account.Name);
 	}
@@ -130,31 +128,31 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void CreatePlayer_RejectsDuplicatePlayerCaseInsensitiveAndTrimmed()
 	{
-		var account = _accounts.Register("hero", "secret");
-		_players.CreatePlayer(account, "Aragorn");
+		var account = AccountService.Register("hero", "secret");
+		PlayerService.CreatePlayer(account, "Aragorn");
 
 		foreach (var duplicate in new[] { "aragorn", "ARAGORN", "  Aragorn  " })
-			Assert.Throws<GameActionException>(() => _players.CreatePlayer(account, duplicate));
+			Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, duplicate));
 	}
 
 	[Fact]
 	public void Register_RejectsInvalidName()
 	{
-		Assert.Throws<GameActionException>(() => _accounts.Register("x", "secret"));
+		Assert.Throws<GameActionException>(() => AccountService.Register("x", "secret"));
 	}
 
 	[Fact]
 	public void Register_RejectsShortPassword()
 	{
-		Assert.Throws<GameActionException>(() => _accounts.Register("hero", "ab"));
+		Assert.Throws<GameActionException>(() => AccountService.Register("hero", "ab"));
 	}
 
 	[Fact]
 	public void Login_ReturnsAccountForCorrectCredentials()
 	{
-		_accounts.Register("hero", "secret");
+		AccountService.Register("hero", "secret");
 
-		var account = _accounts.Login("hero", "secret");
+		var account = AccountService.Login("hero", "secret");
 
 		Assert.Equal("hero", account.Name);
 	}
@@ -162,23 +160,23 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void Login_RejectsWrongPassword()
 	{
-		_accounts.Register("hero", "secret");
+		AccountService.Register("hero", "secret");
 
-		Assert.Throws<GameActionException>(() => _accounts.Login("hero", "nope"));
+		Assert.Throws<GameActionException>(() => AccountService.Login("hero", "nope"));
 	}
 
 	[Fact]
 	public void Login_RejectsUnknownAccount()
 	{
-		Assert.Throws<GameActionException>(() => _accounts.Login("ghost", "secret"));
+		Assert.Throws<GameActionException>(() => AccountService.Login("ghost", "secret"));
 	}
 
 	[Fact]
 	public void CreatePlayer_PersistsPlayerAndLogsDirectory()
 	{
-		var account = _accounts.Register("hero", "secret");
+		var account = AccountService.Register("hero", "secret");
 
-		var player = _players.CreatePlayer(account, "Aragorn");
+		var player = PlayerService.CreatePlayer(account, "Aragorn");
 
 		var path = AccountPaths.GetPlayerFilePath(_dataDirectory, "hero", "Aragorn");
 		Assert.True(File.Exists(path));
@@ -190,10 +188,10 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void CreatePlayer_FirstPlayerIsOwner_RestArePlayer()
 	{
-		var account = _accounts.Register("hero", "secret");
+		var account = AccountService.Register("hero", "secret");
 
-		var first = _players.CreatePlayer(account, "First");
-		var second = _players.CreatePlayer(account, "Second");
+		var first = PlayerService.CreatePlayer(account, "First");
+		var second = PlayerService.CreatePlayer(account, "Second");
 
 		Assert.Equal(Role.Owner, first.Role);
 		Assert.Equal(Role.Player, second.Role);
@@ -202,11 +200,11 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void CreatePlayer_FirstPlayerAcrossAccountsIsOwner()
 	{
-		var accountA = _accounts.Register("alpha", "secret");
-		var accountB = _accounts.Register("beta", "secret");
+		var accountA = AccountService.Register("alpha", "secret");
+		var accountB = AccountService.Register("beta", "secret");
 
-		var first = _players.CreatePlayer(accountA, "First");
-		var second = _players.CreatePlayer(accountB, "Second");
+		var first = PlayerService.CreatePlayer(accountA, "First");
+		var second = PlayerService.CreatePlayer(accountB, "Second");
 
 		Assert.Equal(Role.Owner, first.Role);
 		Assert.Equal(Role.Player, second.Role);
@@ -215,30 +213,30 @@ public sealed class ServicesTests : IDisposable
 	[Fact]
 	public void CreatePlayer_RejectsDuplicateName()
 	{
-		var account = _accounts.Register("hero", "secret");
-		_players.CreatePlayer(account, "Aragorn");
+		var account = AccountService.Register("hero", "secret");
+		PlayerService.CreatePlayer(account, "Aragorn");
 
-		Assert.Throws<GameActionException>(() => _players.CreatePlayer(account, "aragorn"));
+		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "aragorn"));
 	}
 
 	[Fact]
 	public void CreatePlayer_RejectsInvalidName()
 	{
-		var account = _accounts.Register("hero", "secret");
+		var account = AccountService.Register("hero", "secret");
 
-		Assert.Throws<GameActionException>(() => _players.CreatePlayer(account, "x"));
+		Assert.Throws<GameActionException>(() => PlayerService.CreatePlayer(account, "x"));
 	}
 
 	[Fact]
 	public void GetPlayers_ReturnsOnlyAccountsPlayersSorted()
 	{
-		var account = _accounts.Register("hero", "secret");
-		var other = _accounts.Register("other", "secret");
-		_players.CreatePlayer(account, "Zed");
-		_players.CreatePlayer(account, "Alice");
-		_players.CreatePlayer(other, "Bob");
+		var account = AccountService.Register("hero", "secret");
+		var other = AccountService.Register("other", "secret");
+		PlayerService.CreatePlayer(account, "Zed");
+		PlayerService.CreatePlayer(account, "Alice");
+		PlayerService.CreatePlayer(other, "Bob");
 
-		var players = _players.GetPlayers(account);
+		var players = PlayerService.GetPlayers(account);
 
 		Assert.Equal(new[] { "Alice", "Zed" }, players.Select(p => p.Name));
 	}

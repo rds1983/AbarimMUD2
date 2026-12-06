@@ -1,4 +1,3 @@
-using AbarimMUD.Model;
 using NLog;
 
 namespace AbarimMUD.Activities;
@@ -10,13 +9,11 @@ namespace AbarimMUD.Activities;
 /// </summary>
 public sealed class RespawnActivity : BaseActivity
 {
-	private readonly Game _game;
 	private readonly Func<DateTime> _clock;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-	public RespawnActivity(Game game, Func<DateTime>? clock = null)
+	public RespawnActivity(Func<DateTime>? clock = null)
 	{
-		_game = game ?? throw new ArgumentNullException(nameof(game));
 		_clock = clock ?? (() => DateTime.UtcNow);
 	}
 
@@ -27,12 +24,12 @@ public sealed class RespawnActivity : BaseActivity
 	{
 		var now = _clock();
 
-		foreach (var area in _game.World.Areas)
+		foreach (var area in GameContext.Game.World.Areas)
 		{
 			if (area.LastRespawn is not null && now - area.LastRespawn.Value < area.RepopPeriod)
 				continue;
 
-			var spawned = _game.RespawnArea(area, now);
+			var spawned = GameContext.Game.RespawnArea(area, now);
 			_logger.Info(
 				"Respawned area '{Area}' ({Spawned} mobile(s) spawned).",
 				area.Name,

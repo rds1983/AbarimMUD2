@@ -36,6 +36,18 @@ q) Log out
 - **Play an existing player** — choose one of your players, then enter the world.
 - **Log out** — go back to the welcome menu.
 
+If the player you choose is already in the game (for example in another window), you are
+asked whether to reconnect:
+
+```
+Aragorn is already in the game.
+Reconnect and disconnect the existing session? (y/n):
+```
+
+Answer **y** to take over — the other connection is disconnected and you continue where
+the player left off. Answer **n** to leave the other session alone and return to the main
+menu.
+
 The first player ever created in the game becomes the **Owner**. Every later player
 starts as a regular **Player**.
 

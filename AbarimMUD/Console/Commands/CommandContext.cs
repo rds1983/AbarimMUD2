@@ -11,7 +11,6 @@ public sealed class CommandContext
 	private readonly IClientConnection _connection;
 
 	public CommandContext(
-		Game game,
 		Player player,
 		Room currentRoom,
 		string command,
@@ -19,7 +18,6 @@ public sealed class CommandContext
 		IClientConnection connection,
 		Action<string> writeLine)
 	{
-		Game = game ?? throw new ArgumentNullException(nameof(game));
 		Player = player ?? throw new ArgumentNullException(nameof(player));
 		CurrentRoom = currentRoom ?? throw new ArgumentNullException(nameof(currentRoom));
 		Command = command ?? throw new ArgumentNullException(nameof(command));
@@ -28,7 +26,7 @@ public sealed class CommandContext
 		WriteLine = writeLine ?? throw new ArgumentNullException(nameof(writeLine));
 	}
 
-	public Game Game { get; }
+	public Game Game => GameContext.Game;
 
 	public Player Player { get; }
 

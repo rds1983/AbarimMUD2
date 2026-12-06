@@ -1,4 +1,5 @@
 using AbarimMUD.Model;
+using AbarimMUD.Services;
 
 namespace AbarimMUD.Console;
 
@@ -103,7 +104,7 @@ public sealed class LoginHandler : Handler
 	{
 		try
 		{
-			var account = Session.Accounts.Login(_pendingName!, password);
+			var account = AccountService.Login(_pendingName!, password);
 			Session.Logger.Info("Account '{Account}' logged in.", account.Name);
 			SendLine(Color($"Welcome back, {account.Name}.", Ansi.Green));
 			EnterMainMenu(account);
@@ -132,7 +133,7 @@ public sealed class LoginHandler : Handler
 	{
 		try
 		{
-			var account = Session.Accounts.Register(_pendingName!, password);
+			var account = AccountService.Register(_pendingName!, password);
 			Session.Logger.Info("Account '{Account}' registered.", account.Name);
 			SendLine(Color($"Account '{account.Name}' created.", Ansi.Green));
 			EnterMainMenu(account);

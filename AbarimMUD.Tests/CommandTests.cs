@@ -51,10 +51,11 @@ public class CommandTests
 			game.RespawnAreas();
 		}
 
+		GameContext.Game = game;
+
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
 		var context = new CommandContext(
-			game,
 			new Player { Name = "Hero", AccountName = "acct" },
 			room ?? world.GetRoom(1),
 			command,

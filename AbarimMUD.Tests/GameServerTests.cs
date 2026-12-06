@@ -51,7 +51,12 @@ public sealed class GameServerTests : IDisposable
 			Array.Empty<Account>(),
 			Array.Empty<Player>());
 
-		_server = new GameServer(_game, new GameStore(_dataDirectory));
+		var store = new GameStore(_dataDirectory);
+		GameContext.Game = _game;
+		GameContext.Store = store;
+		GameContext.Sessions = new AbarimMUD.Console.SessionRegistry();
+
+		_server = new GameServer();
 		_port = port;
 		_serverTask = Task.Run(() => _server.Run(_serverCts.Token));
 	}
@@ -103,8 +108,7 @@ public sealed class GameServerTests : IDisposable
 	public async Task Server_LoginWithCrlfLineEndingsReachesMainMenu()
 	{
 		// Register an account in the same game instance the server uses.
-		new AbarimMUD.Services.AccountService(_game, new GameStore(_dataDirectory))
-			.Register("hero", "secret");
+		AbarimMUD.Services.AccountService.Register("hero", "secret");
 
 		using var client = new TcpClient();
 		await ConnectWithRetryAsync(client, Port);

@@ -33,19 +33,25 @@ public sealed class RespawnActivityTests
 		};
 	}
 
-	private static Game CreateGame(params Area[] areas) => new(
-		new World(areas),
-		new GameSettings { StartingRoomId = areas[0].Rooms[0].Id },
-		Array.Empty<Account>(),
-		Array.Empty<Player>(),
-		new[] { CreateWolf() });
+	private static Game CreateGame(params Area[] areas)
+	{
+		var game = new Game(
+			new World(areas),
+			new GameSettings { StartingRoomId = areas[0].Rooms[0].Id },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[] { CreateWolf() });
+
+		GameContext.Game = game;
+		return game;
+	}
 
 	[Fact]
 	public void Period_IsOneMinute()
 	{
 		var game = CreateGame(CreateArea(1, 5, "grayWolf"));
 
-		Assert.Equal(TimeSpan.FromMinutes(1), new RespawnActivity(game).Period);
+		Assert.Equal(TimeSpan.FromMinutes(1), new RespawnActivity().Period);
 	}
 
 	[Fact]
@@ -53,7 +59,7 @@ public sealed class RespawnActivityTests
 	{
 		var game = CreateGame(CreateArea(1, 5, "grayWolf"));
 		var now = Start;
-		var activity = new RespawnActivity(game, () => now);
+		var activity = new RespawnActivity(() => now);
 
 		activity.Run();
 
@@ -66,7 +72,7 @@ public sealed class RespawnActivityTests
 	{
 		var game = CreateGame(CreateArea(1, 5, "grayWolf"));
 		var now = Start;
-		var activity = new RespawnActivity(game, () => now);
+		var activity = new RespawnActivity(() => now);
 
 		activity.Run();
 		var wolf = Assert.Single(game.MobileInstances);
@@ -83,7 +89,7 @@ public sealed class RespawnActivityTests
 	{
 		var game = CreateGame(CreateArea(1, 5, "grayWolf"));
 		var now = Start;
-		var activity = new RespawnActivity(game, () => now);
+		var activity = new RespawnActivity(() => now);
 
 		activity.Run();
 		game.RemoveMobile(Assert.Single(game.MobileInstances));
@@ -100,7 +106,7 @@ public sealed class RespawnActivityTests
 	{
 		var game = CreateGame(CreateArea(1, 5, "grayWolf"));
 		var now = Start;
-		var activity = new RespawnActivity(game, () => now);
+		var activity = new RespawnActivity(() => now);
 
 		activity.Run();
 		var wolf = Assert.Single(game.MobileInstances);
@@ -118,7 +124,7 @@ public sealed class RespawnActivityTests
 		var slow = CreateArea(51, 20, "grayWolf");
 		var game = CreateGame(fast, slow);
 		var now = Start;
-		var activity = new RespawnActivity(game, () => now);
+		var activity = new RespawnActivity(() => now);
 
 		activity.Run();
 		var fastWolf = game.GetRoomMobiles(fast.Rooms[0]).Single();

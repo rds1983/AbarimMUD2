@@ -1,7 +1,6 @@
 using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
-using AbarimMUD.Services;
 
 namespace AbarimMUD.Tests;
 
@@ -11,15 +10,20 @@ namespace AbarimMUD.Tests;
 /// </summary>
 internal static class SessionRunner
 {
-	public static string Run(Game game, GameStore store, string dataDirectory, string input, bool supportsColor = false)
+	public static string Run(
+		Game game,
+		GameStore store,
+		string dataDirectory,
+		string input,
+		bool supportsColor = false,
+		SessionRegistry? registry = null)
 	{
+		GameContext.Game = game;
+		GameContext.Store = store;
+		GameContext.Sessions = registry ?? new SessionRegistry();
+
 		var connection = new ScriptedConnection(SplitLines(input), supportsColor);
-		var session = new GameSession(
-			game,
-			new AccountService(game, store),
-			new PlayerService(game, store),
-			connection,
-			dataDirectory);
+		var session = new GameSession(connection);
 
 		session.Start();
 
