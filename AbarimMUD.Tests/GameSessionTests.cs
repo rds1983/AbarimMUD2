@@ -11,6 +11,32 @@ public sealed class GameSessionTests : IDisposable
 	private readonly Game _game;
 	private readonly GameStore _store;
 
+	private readonly Item _helm = new()
+	{
+		Id = "ironHelm",
+		ShortName = "an iron helm",
+		Description = "An iron helm.",
+		Keywords = { "helm" },
+		Type = ItemType.EquipmentHead,
+		WornAffects = { [ModifierType.ArmorClass] = 5 },
+	};
+
+	private readonly Item _potion = new()
+	{
+		Id = "healingPotion",
+		ShortName = "a healing potion",
+		Description = "A healing potion.",
+		Keywords = { "potion" },
+		Type = ItemType.Potion,
+	};
+
+	private Inventory CreateStartingInventory()
+	{
+		var inventory = new Inventory();
+		inventory.Add(new ItemInstance(_potion), 2);
+		return inventory;
+	}
+
 	public GameSessionTests()
 	{
 		Directory.CreateDirectory(_dataDirectory);
@@ -55,8 +81,11 @@ public sealed class GameSessionTests : IDisposable
 					HitpointsPerLevel = 12,
 					ManaPerLevel = 0,
 					MovesPerLevel = 8,
+					StartingEquipment = { _helm },
+					StartingInventory = CreateStartingInventory(),
 				},
-			});
+			},
+			items: new[] { _helm, _potion });
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
@@ -134,6 +163,39 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("(+10/min)", text);
 		Assert.Contains("Account", text);
 		Assert.Contains("Name: hero", text);
+	}
+
+	[Fact]
+	public void EquipmentCommand_ListsWornItems()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"equipment\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("Equipment", text);
+		Assert.Contains("head", text);
+		Assert.Contains("an iron helm", text);
+	}
+
+	[Fact]
+	public void InventoryCommand_ListsCarriedItems()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"inv\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("Inventory", text);
+		Assert.Contains("a healing potion", text);
 	}
 
 	[Fact]

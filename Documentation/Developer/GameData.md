@@ -162,7 +162,8 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "hitpointsPerLevel": 12,
   "manaPerLevel": 0,
   "movesPerLevel": 8,
-  "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ]
+  "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ],
+  "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ]
 }
 ```
 
@@ -178,6 +179,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `manaPerLevel` | integer | Mana gained per level. At least 0. |
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |
 | `startingEquipment` | string[] | Item ids a new member of the class is created wearing. Resolved to real items at load; a new player is seeded with these. |
+| `startingInventory` | object[] | Items a new member of the class is created carrying, as `{ "item": id, "quantity": n }` entries. Resolved to real items at load. |
 
 `Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
 up by id (case-insensitive).
@@ -232,6 +234,19 @@ per creature: `EquipmentJsonConverter` writes it as a map of slot name to item i
 example `{ "head": "ironHelm", "weapon": "ironAxe" }`) and reads it back. A new player is
 seeded with their class's `startingEquipment` at creation, and those ids are resolved to
 real items when the game loads.
+
+### Inventory
+
+`Inventory` is what a creature carries. It keeps one `InventoryEntry` (an `ItemInstance`
+and a `Quantity`) per distinct item, so `Add(item, quantity)` (quantity may be negative)
+changes an existing line's quantity instead of adding a duplicate; a line that reaches
+zero is removed. Items are grouped by `ItemInstance.SameAs`, which currently compares
+their definitions (later distinctions such as enchantments will refine it). `GetQuantity`
+reports how many of an item are held, and `Entries` lists every line.
+
+It is persisted per creature as a list of `{ "item": id, "quantity": n }` entries, whose
+ids are resolved to real items on load. A new player is seeded with their class's
+`startingInventory` at creation.
 
 ## Live mobiles
 

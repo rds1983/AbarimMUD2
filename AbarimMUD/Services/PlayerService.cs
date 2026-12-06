@@ -47,6 +47,10 @@ public static class PlayerService
 			foreach (var item in resolved.StartingEquipment)
 				player.Equipment.Equip(new ItemInstance(item));
 
+			// ...and carrying their class's starting inventory.
+			foreach (var entry in resolved.StartingInventory.Entries)
+				player.Inventory.Add(entry.Item, entry.Quantity);
+
 			GameContext.Game.AddPlayer(player);
 			GameContext.Store.SavePlayer(account.Name, player);
 			return player;

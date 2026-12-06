@@ -17,5 +17,6 @@
     "ironVambraces",
     "ironShield",
     "ironSword"
-  ]
+  ],
+  "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ]
 }

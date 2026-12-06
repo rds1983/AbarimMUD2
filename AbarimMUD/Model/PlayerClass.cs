@@ -46,6 +46,13 @@ public sealed class PlayerClass
 	[JsonConverter(typeof(ItemRefListConverter))]
 	public List<Item> StartingEquipment { get; set; } = new();
 
+	/// <summary>
+	/// Items a new member of this class starts carrying. Serialized as item ids; the loader
+	/// resolves the stubs to real items, and a new player is seeded with them on creation.
+	/// </summary>
+	[JsonConverter(typeof(InventoryJsonConverter))]
+	public Inventory StartingInventory { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -95,6 +102,16 @@ public sealed class PlayerClass
 			if (!equippedIds.Add(item.Id))
 				throw new GameDataException(
 					$"Player class '{Id}' lists item '{item.Id}' in its starting equipment more than once.");
+		}
+
+		if (StartingInventory is null)
+			StartingInventory = new();
+
+		foreach (var entry in StartingInventory.Entries)
+		{
+			if (string.IsNullOrWhiteSpace(entry.Item.Definition.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' has a blank starting inventory id.");
 		}
 	}
 }

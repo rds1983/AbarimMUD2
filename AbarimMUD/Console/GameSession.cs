@@ -64,6 +64,8 @@ public sealed class GameSession
 			new RecallCommand(),
 			new LookCommand(),
 			new ScoreCommand(),
+			new EquipmentCommand(),
+			new InventoryCommand(),
 			new NameCommand(),
 			new SayCommand(),
 			new TellCommand(),

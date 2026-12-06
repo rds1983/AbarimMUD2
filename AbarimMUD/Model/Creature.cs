@@ -43,6 +43,10 @@ public abstract class Creature
 	[JsonConverter(typeof(EquipmentJsonConverter))]
 	public Equipment Equipment { get; set; } = new();
 
+	/// <summary>What the creature is carrying.</summary>
+	[JsonConverter(typeof(InventoryJsonConverter))]
+	public Inventory Inventory { get; set; } = new();
+
 	/// <summary>Places the creature in <paramref name="room"/>.</summary>
 	public void MoveTo(Room room)
 	{

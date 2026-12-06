@@ -30,4 +30,16 @@ public sealed class ItemInstance
 	/// ignoring case.
 	/// </summary>
 	public bool MatchesKeyword(string keyword) => Definition.MatchesKeyword(keyword);
+
+	/// <summary>
+	/// True when this instance can be grouped together with <paramref name="other"/> in a
+	/// stack. Instances count as the same item when they share the same definition; later
+	/// distinctions (such as enchantments) will refine this.
+	/// </summary>
+	public bool SameAs(ItemInstance other)
+	{
+		ArgumentNullException.ThrowIfNull(other);
+
+		return string.Equals(Definition.Id, other.Definition.Id, StringComparison.OrdinalIgnoreCase);
+	}
 }

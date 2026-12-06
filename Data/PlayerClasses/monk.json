@@ -15,5 +15,6 @@
     "leatherBoots",
     "leatherGloves",
     "leatherBracers"
-  ]
+  ],
+  "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ]
 }

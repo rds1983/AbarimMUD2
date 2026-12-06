@@ -136,6 +136,16 @@ public sealed class Game
 						$"Player '{player.Name}' wears unknown item '{id}'.");
 				instance.Definition = item;
 			}
+
+			// Resolve the player's carried items to their real definitions.
+			foreach (var entry in player.Inventory.Entries)
+			{
+				var id = entry.Item.Definition.Id;
+				if (!_items.TryGetValue(id, out var item))
+					throw new GameDataException(
+						$"Player '{player.Name}' carries unknown item '{id}'.");
+				entry.Item.Definition = item;
+			}
 		}
 
 		// Room mobile spawns: resolve each slot's mobile.
@@ -161,6 +171,15 @@ public sealed class Game
 					throw new GameDataException(
 						$"Player class '{playerClass.Id}' lists unknown starting item '{id}'.");
 				playerClass.StartingEquipment[i] = item;
+			}
+
+			foreach (var entry in playerClass.StartingInventory.Entries)
+			{
+				var id = entry.Item.Definition.Id;
+				if (!_items.TryGetValue(id, out var item))
+					throw new GameDataException(
+						$"Player class '{playerClass.Id}' lists unknown starting inventory item '{id}'.");
+				entry.Item.Definition = item;
 			}
 		}
 	}
