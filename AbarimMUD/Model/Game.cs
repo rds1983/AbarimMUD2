@@ -251,6 +251,7 @@ public sealed class Game
 		}
 
 		var instance = new PlayerInstance(player, room);
+		instance.RestoreAll();
 		_playerInstances.Add(instance);
 		return instance;
 	}

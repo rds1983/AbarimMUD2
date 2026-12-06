@@ -104,6 +104,38 @@ public class CommandTests
 	}
 
 	[Fact]
+	public void RecallCommand_TeleportsActorToStartingRoom()
+	{
+		var (context, output) = CreateContext(command: "recall");
+		var actor = (PlayerInstance)context.Actor;
+		actor.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		actor.RestoreAll();
+		actor.MoveTo(GameContext.Game.World.GetRoom(2));
+
+		new RecallCommand().Execute(context);
+
+		Assert.Equal(1, context.CurrentRoom.Id);
+		Assert.Equal(65, actor.CurrentMana);
+		Assert.Contains(output, l => l.Contains("The world blurs"));
+	}
+
+	[Fact]
+	public void RecallCommand_NoManaStaysPut()
+	{
+		var (context, output) = CreateContext(command: "recall");
+		var actor = (PlayerInstance)context.Actor;
+		actor.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		actor.RestoreAll();
+		actor.TrySpendMana(80);
+		actor.MoveTo(GameContext.Game.World.GetRoom(2));
+
+		new RecallCommand().Execute(context);
+
+		Assert.Equal(2, context.CurrentRoom.Id);
+		Assert.Contains(output, l => l.Contains("Your power is too spent to be recalled"));
+	}
+
+	[Fact]
 	public void MoveCommand_MovesToExitRoom()
 	{
 		var (context, output) = CreateContext(command: "north");

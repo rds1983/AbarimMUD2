@@ -75,10 +75,10 @@ listed between the description and the exits. Other players in the room are show
 the room's occupants, since you already know you are there. Output is colorized when
 your client supports ANSI colors.
 
-The last line is your **status prompt** — your maximum hit points, mana and movement
-points for your class and level (here `200hp 100ma 150mv ->`). It is drawn after every
-command and after any message that arrives from outside, such as another player
-speaking or a staff notice.
+The last line is your **status prompt** — your current hit points, mana and movement
+points (here `200hp 100ma 150mv ->`). Each starts full and is spent by abilities such as
+`recall`. It is drawn after every command and after any message that arrives from outside,
+such as another player speaking or a staff notice.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 
@@ -91,6 +91,7 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `up` (`u`) | Move up |
 | `down` (`d`) | Move down |
 | `look` (`l`) | Show your current room again |
+| `recall` | Return to where your journey began (costs 35 mana) |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |
 | `say <message>` | Speak to everyone in your room |

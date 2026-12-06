@@ -40,6 +40,39 @@ public sealed class PlayerInstance : Creature
 	public int MaxMoves =>
 		Player.Class.StartingMoves + Player.Class.MovesPerLevel * (Player.Level - 1);
 
+	/// <summary>Current hit points, starting at the maximum.</summary>
+	public int CurrentHitpoints { get; private set; }
+
+	/// <summary>Current mana, starting at the maximum. Spent by abilities such as recall.</summary>
+	public int CurrentMana { get; private set; }
+
+	/// <summary>Current movement points, starting at the maximum.</summary>
+	public int CurrentMoves { get; private set; }
+
+	/// <summary>Fills hit points, mana and moves to their maximum for the player's level.</summary>
+	public void RestoreAll()
+	{
+		CurrentHitpoints = MaxHitpoints;
+		CurrentMana = MaxMana;
+		CurrentMoves = MaxMoves;
+	}
+
+	/// <summary>
+	/// Spends <paramref name="amount"/> mana, returning false and spending nothing when the
+	/// player does not have enough.
+	/// </summary>
+	public bool TrySpendMana(int amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Mana cost must be non-negative.");
+
+		if (CurrentMana < amount)
+			return false;
+
+		CurrentMana -= amount;
+		return true;
+	}
+
 	/// <summary>The text shown for this player in the room view.</summary>
 	public override string GetRoomDescription() => $"{Player.Name} is here.";
 }

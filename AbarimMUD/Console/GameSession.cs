@@ -63,6 +63,7 @@ public sealed class GameSession
 		var commands = new List<BaseCommand>
 		{
 			new MoveCommand(),
+			new RecallCommand(),
 			new LookCommand(),
 			new NameCommand(),
 			new SayCommand(),

@@ -18,9 +18,9 @@ public static class PromptRenderer
 			Paint(value.ToString(), Ansi.Green) + Paint(unit, Ansi.White);
 
 		return string.Join(' ', [
-			Stat(player.MaxHitpoints, "hp"),
-			Stat(player.MaxMana, "ma"),
-			Stat(player.MaxMoves, "mv"),
+			Stat(player.CurrentHitpoints, "hp"),
+			Stat(player.CurrentMana, "ma"),
+			Stat(player.CurrentMoves, "mv"),
 			Paint("->", Ansi.Gray),
 		]);
 	}

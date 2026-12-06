@@ -173,6 +173,46 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Recall_TeleportsToStartingRoomAndSpendsMana()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"east\n" +
+			"recall\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		Assert.Contains("You go east.", output);
+		Assert.Contains("The world blurs, and unseen hands draw you back to where your journey began.", output);
+		// 100 mana minus the 35 mana cost.
+		Assert.Contains("200hp 65ma 150mv ->", output);
+		// After recall the spawn room is shown again, so Meadow appears after Forest.
+		Assert.True(output.LastIndexOf("Meadow") > output.LastIndexOf("Forest"));
+	}
+
+	[Fact]
+	public void Recall_RefusedWithoutEnoughMana()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"east\nrecall\n" +
+			"east\nrecall\n" +
+			"east\nrecall\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		// Two recalls cost 70 mana (100 -> 30); the third cannot be paid.
+		Assert.Contains(
+			"Your power is too spent to be recalled: it costs 35 mana, and you have but 30.",
+			AbarimMUD.Console.Ansi.Strip(output));
+		Assert.Contains("200hp 30ma 150mv ->", output);
+	}
+
+	[Fact]
 	public void Prompt_FollowsExternalMessages()
 	{
 		var (_, first, second) = CreateGameWithTwoPlayers();

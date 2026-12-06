@@ -102,4 +102,33 @@ public class PlayerInstanceTests
 		Assert.Equal("Aragorn", Assert.Single(game.GetRoomPlayers(meadow)).Player.Name);
 		Assert.Equal("Legolas", Assert.Single(game.GetRoomPlayers(forest)).Player.Name);
 	}
+
+	[Fact]
+	public void AddPlayerInstance_FillsCurrentStatsToMax()
+	{
+		var meadow = CreateRoom(1, "Meadow");
+		var game = CreateGame(meadow);
+		var player = CreatePlayer("Aragorn");
+		player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+
+		var instance = game.AddPlayerInstance(player, meadow);
+
+		Assert.Equal(instance.MaxHitpoints, instance.CurrentHitpoints);
+		Assert.Equal(instance.MaxMana, instance.CurrentMana);
+		Assert.Equal(instance.MaxMoves, instance.CurrentMoves);
+	}
+
+	[Fact]
+	public void TrySpendMana_SpendsWhenEnoughElseNothing()
+	{
+		var instance = new PlayerInstance(CreatePlayer("Aragorn"), CreateRoom(1, "Meadow"));
+		instance.Player.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		instance.RestoreAll();
+
+		Assert.True(instance.TrySpendMana(35));
+		Assert.Equal(65, instance.CurrentMana);
+
+		Assert.False(instance.TrySpendMana(100));
+		Assert.Equal(65, instance.CurrentMana);
+	}
 }
