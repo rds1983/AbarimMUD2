@@ -240,7 +240,7 @@ real items when the game loads.
 `Inventory` is what a creature carries. It keeps one `InventoryEntry` (an `ItemInstance`
 and a `Quantity`) per distinct item, so `Add(item, quantity)` (quantity may be negative)
 changes an existing line's quantity instead of adding a duplicate; a line that reaches
-zero is removed. Items are grouped by `ItemInstance.SameAs`, which currently compares
+zero is removed. Items are grouped by `ItemInstance.IsSameAs`, which currently compares
 their definitions (later distinctions such as enchantments will refine it). `GetQuantity`
 reports how many of an item are held, and `Entries` lists every line.
 

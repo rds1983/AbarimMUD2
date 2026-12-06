@@ -17,7 +17,7 @@ public sealed class Inventory
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
-		return _entries.FirstOrDefault(e => e.Item.SameAs(item))?.Quantity ?? 0;
+		return _entries.FirstOrDefault(e => e.Item.IsSameAs(item))?.Quantity ?? 0;
 	}
 
 	/// <summary>
@@ -30,7 +30,7 @@ public sealed class Inventory
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
-		var entry = _entries.Find(e => e.Item.SameAs(item));
+		var entry = _entries.Find(e => e.Item.IsSameAs(item));
 
 		if (entry is null)
 		{

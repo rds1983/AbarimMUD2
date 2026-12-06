@@ -36,7 +36,7 @@ public sealed class ItemInstance
 	/// stack. Instances count as the same item when they share the same definition; later
 	/// distinctions (such as enchantments) will refine this.
 	/// </summary>
-	public bool SameAs(ItemInstance other)
+	public bool IsSameAs(ItemInstance other)
 	{
 		ArgumentNullException.ThrowIfNull(other);
 
