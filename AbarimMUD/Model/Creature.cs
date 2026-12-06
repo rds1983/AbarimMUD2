@@ -2,7 +2,9 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// Something alive in the world — a player or a mobile. A creature owns the room it is in
-/// and can move between rooms, so the same commands can be run for any creature.
+/// and can move between rooms, so the same commands can be run for any creature. It also
+/// owns its hit points, mana and movement points, so the same regeneration rules apply to
+/// every creature.
 /// </summary>
 public abstract class Creature
 {
@@ -48,5 +50,118 @@ public abstract class Creature
 
 		MoveTo(target);
 		return true;
+	}
+
+	/// <summary>
+	/// The creature's natural maximum hit points, independent of equipment or spells.
+	/// Regeneration is a percentage of this value, so later boosts never speed it up.
+	/// </summary>
+	public abstract int NaturalHitpoints { get; }
+
+	/// <summary>The creature's natural maximum mana. See <see cref="NaturalHitpoints"/>.</summary>
+	public abstract int NaturalMana { get; }
+
+	/// <summary>The creature's natural maximum movement points.</summary>
+	public abstract int NaturalMoves { get; }
+
+	/// <summary>
+	/// The effective maximum hit points, currently the natural value. Equipment or spells
+	/// may raise this later, but regeneration still works from the natural value.
+	/// </summary>
+	public virtual int MaxHitpoints => NaturalHitpoints;
+
+	/// <summary>The effective maximum mana, currently the natural value.</summary>
+	public virtual int MaxMana => NaturalMana;
+
+	/// <summary>The effective maximum movement points, currently the natural value.</summary>
+	public virtual int MaxMoves => NaturalMoves;
+
+	/// <summary>Current hit points, starting at the maximum.</summary>
+	public int CurrentHitpoints { get; private set; }
+
+	/// <summary>Current mana, starting at the maximum. Spent by abilities such as recall.</summary>
+	public int CurrentMana { get; private set; }
+
+	/// <summary>Current movement points, starting at the maximum.</summary>
+	public int CurrentMoves { get; private set; }
+
+	/// <summary>
+	/// Fractional hit points regenerated but not yet a whole point, in the range [0, 1).
+	/// </summary>
+	public float CurrentHitpointsFrac { get; private set; }
+
+	/// <summary>Fractional mana regenerated but not yet a whole point, in [0, 1).</summary>
+	public float CurrentManaFrac { get; private set; }
+
+	/// <summary>Fractional movement points regenerated but not yet a whole point, in [0, 1).</summary>
+	public float CurrentMovesFrac { get; private set; }
+
+	public bool IsAlive => CurrentHitpoints > 0;
+
+	/// <summary>Fills hit points, mana and moves to their maximum and clears fractions.</summary>
+	public void RestoreAll()
+	{
+		CurrentHitpoints = MaxHitpoints;
+		CurrentMana = MaxMana;
+		CurrentMoves = MaxMoves;
+		CurrentHitpointsFrac = 0f;
+		CurrentManaFrac = 0f;
+		CurrentMovesFrac = 0f;
+	}
+
+	/// <summary>
+	/// Spends <paramref name="amount"/> mana, returning false and spending nothing when the
+	/// creature does not have enough.
+	/// </summary>
+	public bool TrySpendMana(int amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Mana cost must be non-negative.");
+
+		if (CurrentMana < amount)
+			return false;
+
+		CurrentMana -= amount;
+		return true;
+	}
+
+	/// <summary>
+	/// Regenerates hit points, mana and moves by the given per-second amounts. Each amount
+	/// accumulates as a fraction; once a whole point is reached it is moved into the real
+	/// attribute, up to the effective maximum. A creature at zero hit points stays dead.
+	/// </summary>
+	public void Regenerate(double hitpointsPerSecond, double manaPerSecond, double movesPerSecond)
+	{
+		if (!IsAlive)
+			return;
+
+		(CurrentHitpoints, CurrentHitpointsFrac) =
+			Advance(CurrentHitpoints, CurrentHitpointsFrac, MaxHitpoints, hitpointsPerSecond);
+		(CurrentMana, CurrentManaFrac) =
+			Advance(CurrentMana, CurrentManaFrac, MaxMana, manaPerSecond);
+		(CurrentMoves, CurrentMovesFrac) =
+			Advance(CurrentMoves, CurrentMovesFrac, MaxMoves, movesPerSecond);
+	}
+
+	private static (int Value, float Fraction) Advance(
+		int value,
+		float fraction,
+		int max,
+		double amount)
+	{
+		if (amount <= 0 || value >= max)
+			return (value, value >= max ? 0f : fraction);
+
+		fraction += (float)amount;
+		while (fraction >= 1f && value < max)
+		{
+			value++;
+			fraction -= 1f;
+		}
+
+		if (value >= max)
+			fraction = 0f;
+
+		return (value, fraction);
 	}
 }

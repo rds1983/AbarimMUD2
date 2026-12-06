@@ -147,6 +147,29 @@ public class AccountAndPlayerValidationTests
 		settings.Validate();
 
 		Assert.Equal(GameSettings.DefaultPort, settings.Port);
+		Assert.Equal(
+			GameSettings.DefaultRegenPercentPerMinute,
+			settings.HitpointsRegenPercentPerMinute);
+		Assert.Equal(
+			GameSettings.DefaultRegenPercentPerMinute,
+			settings.ManaRegenPercentPerMinute);
+		Assert.Equal(
+			GameSettings.DefaultRegenPercentPerMinute,
+			settings.MovesRegenPercentPerMinute);
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(101)]
+	public void GameSettings_RejectsInvalidRegenPercent(int percent)
+	{
+		var settings = new GameSettings
+		{
+			StartingRoom = new Room { Id = 1 },
+			HitpointsRegenPercentPerMinute = percent,
+		};
+
+		Assert.Throws<GameDataException>(settings.Validate);
 	}
 
 	[Theory]

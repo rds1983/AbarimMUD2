@@ -238,10 +238,19 @@ movement:
 - `Creature.TryMove(world, direction)` — move through an exit, returning `false` when
   there is no exit that way.
 - `Creature.Name` and `Creature.GetRoomDescription()` — abstract, filled in per subtype.
+- `Creature.NaturalHitpoints` / `NaturalMana` / `NaturalMoves` — the natural maximums,
+  abstract: a player computes them from class and level, a mobile from its definition.
+- `Creature.MaxHitpoints` / `MaxMana` / `MaxMoves` — the effective maximums, defaulting
+  to the natural ones. Equipment and spells may raise them later.
+- `Creature.CurrentHitpoints` / `CurrentMana` / `CurrentMoves` — the current values, each
+  with a fractional remainder `...Frac`. `RestoreAll` fills them to the maximum;
+  `TrySpendMana` spends mana; `Regenerate(hp, mana, moves)` adds the per-second amounts,
+  carrying whole points from the fractions into the attributes up to the maximum.
 
 Because both are creatures, the same in-game commands run for either. `CommandContext`
 targets a `Creature` actor (its `Actor` property) rather than a `Player`, and
 `Game.GetRoomCreatures(room)` returns mobiles and players together for the room view.
+`Game.AllCreatures` yields every player and mobile in the world.
 
 When a creature moves, everyone else in the rooms it leaves and enters is told (for
 example "guard leaves south." and "guard arrives from south."). `CommandContext.TellRoom`
@@ -261,6 +270,15 @@ checked every tick, so activities can be paused and resumed at runtime, and
 the area's `repopPeriodMinutes`; when the period has elapsed it calls
 `Game.RespawnArea`, restoring only mobiles that have been removed, and logs the area
 name and how many mobiles it spawned.
+
+`RegenActivity` runs once a second. For every creature in the world (`Game.AllCreatures`)
+it regenerates a percentage of the creature's *natural* hit points, mana and moves per
+minute, taken from the separate `HitpointsRegenPercentPerMinute`,
+`ManaRegenPercentPerMinute` and `MovesRegenPercentPerMinute` settings (5% by default).
+So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is kept in
+`CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using the
+natural maximum (not an equipment boost) keeps the rate independent of gear. Dead
+creatures are skipped.
 
 ## Exits and directions
 

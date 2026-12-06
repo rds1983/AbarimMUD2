@@ -77,8 +77,10 @@ your client supports ANSI colors.
 
 The last line is your **status prompt** — your current hit points, mana and movement
 points (here `200hp 100ma 150mv ->`). Each starts full and is spent by abilities such as
-`recall`. It is drawn after every command and after any message that arrives from outside,
-such as another player speaking or a staff notice.
+`recall`. The number of each is colored by how full it is: red below 25%, bold red below
+50%, yellow below 75%, and green when it is nearly or completely full. The prompt is drawn
+after every command and after any message that arrives from outside, such as another
+player speaking or a staff notice.
 
 Move by typing a direction. Accepted commands (short forms in brackets):
 

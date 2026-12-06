@@ -7,12 +7,33 @@ public sealed class GameSettings
 {
 	public const int DefaultPort = 4000;
 
+	/// <summary>Default percentage of each attribute regenerated per minute.</summary>
+	public const int DefaultRegenPercentPerMinute = 5;
+
 	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
 	[JsonPropertyName("startingRoomId")]
 	[JsonConverter(typeof(RoomRefConverter))]
 	public Room StartingRoom { get; set; } = new();
 
 	public int Port { get; set; } = DefaultPort;
+
+	/// <summary>
+	/// Percentage of a creature's natural hit points regenerated per minute, 0–100.
+	/// Applied every second as a fraction.
+	/// </summary>
+	public int HitpointsRegenPercentPerMinute { get; set; } = DefaultRegenPercentPerMinute;
+
+	/// <summary>
+	/// Percentage of a creature's natural mana regenerated per minute, 0–100.
+	/// Applied every second as a fraction.
+	/// </summary>
+	public int ManaRegenPercentPerMinute { get; set; } = DefaultRegenPercentPerMinute;
+
+	/// <summary>
+	/// Percentage of a creature's natural movement points regenerated per minute, 0–100.
+	/// Applied every second as a fraction.
+	/// </summary>
+	public int MovesRegenPercentPerMinute { get; set; } = DefaultRegenPercentPerMinute;
 
 	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
@@ -32,7 +53,18 @@ public sealed class GameSettings
 			throw new GameDataException(
 				$"Port must be between 1 and 65535 but was {Port}.");
 
+		ValidateRegenPercent(HitpointsRegenPercentPerMinute, "hit points");
+		ValidateRegenPercent(ManaRegenPercentPerMinute, "mana");
+		ValidateRegenPercent(MovesRegenPercentPerMinute, "moves");
+
 		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
 			DefaultPlayer = null;
+	}
+
+	private static void ValidateRegenPercent(int percent, string attribute)
+	{
+		if (percent is < 0 or > 100)
+			throw new GameDataException(
+				$"{attribute} regen percent per minute must be between 0 and 100 but was {percent}.");
 	}
 }

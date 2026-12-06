@@ -21,7 +21,10 @@ public sealed class GameHandler : Handler
 	public override void Process(string input)
 	{
 		if (input.Length == 0)
+		{
+			Session.Prompt();
 			return;
+		}
 
 		Session.Log?.WriteInput(input);
 

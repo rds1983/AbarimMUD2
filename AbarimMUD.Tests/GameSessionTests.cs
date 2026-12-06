@@ -129,6 +129,23 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Prompt_ShownForEmptyCommand()
+	{
+		var (_, first, _) = CreateGameWithTwoPlayers();
+		var (session, connection) = StartSession();
+		session.EnterGameplay(first, returnToMenu: false);
+
+		var before = connection.Output.Length;
+		session.Process(string.Empty);
+
+		var added = connection.Output[before..];
+		Assert.Contains("->", added);
+		Assert.DoesNotContain("Unknown command", added);
+
+		session.Disconnect();
+	}
+
+	[Fact]
 	public void Prompt_ShowsMaxStatsThatScaleWithLevel()
 	{
 		var player = new Player

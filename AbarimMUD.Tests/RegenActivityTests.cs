@@ -1,0 +1,137 @@
+using AbarimMUD.Activities;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public sealed class RegenActivityTests
+{
+	private static Player CreatePlayerDefinition() => new()
+	{
+		Name = "Aragorn",
+		Account = new Account { Name = "acct" },
+		Class = new PlayerClass
+		{
+			Id = "warrior",
+			StartingHitpoints = 120,
+			StartingMana = 120,
+			StartingMoves = 120,
+		},
+	};
+
+	private static PlayerInstance CreatePlayer(Room room) => new(CreatePlayerDefinition(), room);
+
+	private static Game CreateGame(int hitpointsPercent = 5, int manaPercent = 5, int movesPercent = 5)
+	{
+		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
+		room.AddMobileSpawn("grayWolf");
+
+		var game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					RoomIdRange = new RoomIdRange(1, 50),
+					RepopPeriodMinutes = 5,
+					Rooms = { room },
+				},
+			}),
+			new GameSettings
+			{
+				StartingRoom = new Room { Id = 1 },
+				HitpointsRegenPercentPerMinute = hitpointsPercent,
+				ManaRegenPercentPerMinute = manaPercent,
+				MovesRegenPercentPerMinute = movesPercent,
+			},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[]
+			{
+				new Mobile
+				{
+					Id = "grayWolf",
+					ShortName = "a gray wolf",
+					Description = "A wolf.",
+					Keywords = { "wolf" },
+					Level = 3,
+					Hitpoints = 120,
+					Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+				},
+			});
+
+		game.World.Areas[0].BuildSpawnSlots();
+		game.RespawnAreas();
+
+		GameContext.Game = game;
+		return game;
+	}
+
+	[Fact]
+	public void Period_IsOneSecond()
+	{
+		Assert.Equal(TimeSpan.FromSeconds(1), new RegenActivity().Period);
+	}
+
+	[Fact]
+	public void Regenerate_AccumulatesAFractionBelowOnePoint()
+	{
+		var creature = CreatePlayer(new Room { Id = 1, Name = "Meadow", Description = "A meadow." });
+		creature.RestoreAll();
+		creature.TrySpendMana(10);
+		var before = creature.CurrentMana;
+
+		// 120 max at 5%/min is 0.1 per second.
+		creature.Regenerate(0, 0.1, 0);
+
+		Assert.Equal(before, creature.CurrentMana);
+		Assert.Equal(0.1f, creature.CurrentManaFrac, 3);
+	}
+
+	[Fact]
+	public void Regenerate_MovesWholePointsIntoTheAttribute()
+	{
+		var creature = CreatePlayer(new Room { Id = 1, Name = "Meadow", Description = "A meadow." });
+		creature.RestoreAll();
+		creature.TrySpendMana(50);
+		var before = creature.CurrentMana;
+
+		for (var i = 0; i < 10; i++)
+			creature.Regenerate(0, 0.1, 0);
+
+		Assert.Equal(before + 1, creature.CurrentMana);
+		Assert.Equal(0f, creature.CurrentManaFrac, 3);
+	}
+
+	[Fact]
+	public void Regenerate_DoesNotExceedTheMaximum()
+	{
+		var creature = CreatePlayer(new Room { Id = 1, Name = "Meadow", Description = "A meadow." });
+		creature.RestoreAll();
+
+		creature.Regenerate(1000, 1000, 1000);
+
+		Assert.Equal(creature.MaxHitpoints, creature.CurrentHitpoints);
+		Assert.Equal(creature.MaxMana, creature.CurrentMana);
+		Assert.Equal(creature.MaxMoves, creature.CurrentMoves);
+		Assert.Equal(0f, creature.CurrentManaFrac);
+	}
+
+	[Fact]
+	public void Run_RegeneratesEveryCreatureUsingTheSettings()
+	{
+		var game = CreateGame();
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		player.TrySpendMana(50);
+
+		new RegenActivity().Run();
+
+		// 120 max mana at 5%/min adds 0.1 per second, held as a fraction.
+		Assert.Equal(70, player.CurrentMana);
+		Assert.Equal(0.1f, player.CurrentManaFrac, 3);
+
+		// The mobile was already full, so it stays capped.
+		var wolf = game.MobileInstances.Single();
+		Assert.Equal(wolf.MaxHitpoints, wolf.CurrentHitpoints);
+	}
+}

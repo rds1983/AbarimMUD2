@@ -223,6 +223,13 @@ public sealed class Game
 	}
 
 	/// <summary>
+	/// Every creature currently in the world — mobiles and players together. Used by
+	/// activities such as regeneration that act on all living things alike.
+	/// </summary>
+	public IEnumerable<Creature> AllCreatures =>
+		_mobileInstances.Cast<Creature>().Concat(_playerInstances);
+
+	/// <summary>
 	/// The live instance of <paramref name="player"/>, or <c>null</c> when they are not
 	/// in the world.
 	/// </summary>

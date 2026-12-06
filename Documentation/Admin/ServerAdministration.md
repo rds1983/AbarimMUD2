@@ -29,7 +29,10 @@ changes require a restart.
 {
   "startingRoomId": 1,
   "port": 4000,
-  "defaultPlayer": null
+  "defaultPlayer": null,
+  "hitpointsRegenPercentPerMinute": 5,
+  "manaRegenPercentPerMinute": 5,
+  "movesRegenPercentPerMinute": 5
 }
 ```
 
@@ -54,6 +57,9 @@ defaults, not to the values in `Settings.json`.
 | `startingRoomId` | integer | Room id where players appear when they enter the world. Must reference an existing room. Required. |
 | `port` | integer | TCP port the server listens on, between 1 and 65535. Defaults to `4000` when omitted. |
 | `defaultPlayer` | string or null | Optional. When set, every connecting client skips the login and main-menu steps and enters the world directly as this player. If the named player does not exist, the setting is ignored and clients use the normal login flow. Leave as `null` or omit it for normal login. While the default player is already in the game, new connections fall back to the normal login flow instead of taking it over. |
+| `hitpointsRegenPercentPerMinute` | integer | Percentage of a creature's natural hit points regenerated per minute, 0–100. Defaults to `5` when omitted. Applied every second as a fraction. |
+| `manaRegenPercentPerMinute` | integer | Percentage of a creature's natural mana regenerated per minute, 0–100. Defaults to `5`. |
+| `movesRegenPercentPerMinute` | integer | Percentage of a creature's natural movement points regenerated per minute, 0–100. Defaults to `5`. |
 
 ### Notes
 
@@ -66,6 +72,10 @@ defaults, not to the values in `Settings.json`.
   player — do not combine it with a publicly reachable server. Only the first connection
   takes the default player; while that player is in the game, further connections use the
   normal login flow. If the named player does not exist, the setting is ignored.
+- **Regeneration** percentages are a fraction of each creature's *natural* maximum — the
+  value derived from class and level for players, or the definition's `hitpoints` for
+  mobiles. Boosts from equipment or spells (a later feature) never change the rate.
+  A creature that has been reduced to zero hit points does not regenerate.
 
 ## Reconnecting
 

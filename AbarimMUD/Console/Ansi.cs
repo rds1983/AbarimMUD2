@@ -21,6 +21,7 @@ public static class Ansi
 	public const string Gray = "\u001b[90m";
 
 	public const string BoldCyan = "\u001b[1;36m";
+	public const string BoldRed = "\u001b[1;31m";
 	public const string BoldYellow = "\u001b[1;33m";
 	public const string BoldGreen = "\u001b[1;32m";
 

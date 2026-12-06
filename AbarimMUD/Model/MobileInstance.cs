@@ -11,7 +11,7 @@ public sealed class MobileInstance : Creature
 		: base(currentRoom)
 	{
 		Definition = definition ?? throw new ArgumentNullException(nameof(definition));
-		Hitpoints = definition.Hitpoints;
+		RestoreAll();
 	}
 
 	/// <summary>The mobile definition this instance was spawned from.</summary>
@@ -26,12 +26,16 @@ public sealed class MobileInstance : Creature
 	public override IReadOnlyList<string> Keywords => Definition.Keywords;
 
 	/// <summary>The mobile's description, shown when it is examined.</summary>
-	public override string LookDescription => Definition.Description;
+	public override string? LookDescription => Definition.Description;
 
-	/// <summary>Remaining hit points, starting at the definition's maximum.</summary>
-	public int Hitpoints { get; private set; }
+	/// <summary>Maximum hit points from the definition.</summary>
+	public override int NaturalHitpoints => Definition.Hitpoints;
 
-	public bool IsAlive => Hitpoints > 0;
+	/// <summary>Mobiles have no mana by default.</summary>
+	public override int NaturalMana => 0;
+
+	/// <summary>Mobiles have no movement points by default.</summary>
+	public override int NaturalMoves => 0;
 
 	/// <summary>The text shown for this mobile in the room view.</summary>
 	public override string GetRoomDescription() => Definition.GetRoomDescription();
