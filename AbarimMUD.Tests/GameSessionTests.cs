@@ -372,6 +372,64 @@ public sealed class GameSessionTests : IDisposable
 		session.CurrentHandler = new AbarimMUD.Console.MainMenuHandler(session);
 	}
 
+	[Fact]
+	public void Force_SendsOutputToTheTargetNotTheCaller()
+	{
+		var account = new Account { Name = "acct" };
+		account.SetPassword("secret");
+		var builder = new Player { Name = "Rds", AccountName = account.Name, Role = Role.Builder };
+		var target = new Player { Name = "Aragorn", AccountName = account.Name, Role = Role.Player };
+
+		var world = new World(new[]
+		{
+			new Area
+			{
+				Name = "Area",
+				Description = "Desc",
+				RoomIdRange = new RoomIdRange(1, 10),
+				RepopPeriodMinutes = 5,
+				Rooms =
+				{
+					new Room
+					{
+						Id = 1,
+						Name = "Meadow",
+						Description = "A grassy meadow.",
+						Exits = { [Direction.East] = 2 },
+					},
+					new Room { Id = 2, Name = "Forest", Description = "A dark forest." },
+				},
+			},
+		});
+
+		var game = new Game(
+			world,
+			new GameSettings { StartingRoomId = 1 },
+			new[] { account },
+			new[] { builder, target });
+		GameContext.Game = game;
+		GameContext.Sessions = _registry;
+
+		var (builderSession, builderConn) = StartSession();
+		var (targetSession, targetConn) = StartSession();
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+		targetSession.EnterGameplay(target, returnToMenu: false);
+
+		builderSession.Process("force aragorn east");
+
+		// The target is told it was forced and sees the resulting room.
+		Assert.Contains("Rds forced you to 'east'.", targetConn.Output);
+		Assert.Contains("Forest", targetConn.Output);
+		Assert.Equal(2, targetSession.CurrentRoom!.Id);
+
+		// The caller sees none of the forced command's output.
+		Assert.DoesNotContain("forced you", builderConn.Output);
+		Assert.DoesNotContain("Forest", builderConn.Output);
+
+		builderSession.Disconnect();
+		targetSession.Disconnect();
+	}
+
 	private (Game Game, Player First, Player Second) CreateGameWithTwoPlayers(string? defaultPlayer = null)
 	{
 		var account = new Account { Name = "acct" };

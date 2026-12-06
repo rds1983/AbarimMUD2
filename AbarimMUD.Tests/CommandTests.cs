@@ -337,7 +337,8 @@ public class CommandTests
 		// The guard moved north into the Chamber.
 		var guard = context.Game.GetRoomCreatures(context.Game.World.GetRoom(2)).Single();
 		Assert.Equal("a city guard", guard.Name);
-		Assert.Contains(output, l => l.Contains("You force a city guard to 'n'"));
+		// The caller does not receive the forced command's output.
+		Assert.DoesNotContain(output, l => l.Contains("force"));
 	}
 
 	[Fact]
