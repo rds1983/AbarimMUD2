@@ -2,9 +2,9 @@
   "id": "rogue",
   "name": "Rogue",
   "description": "A quick-handed scoundrel who thrives on stealth, agility and a well-placed strike from the shadows.",
-  "startingHitpoints": 22,
-  "startingMana": 0,
-  "startingMoves": 110,
+  "startingHitpoints": 120,
+  "startingMana": 100,
+  "startingMoves": 200,
   "hitpointsPerLevel": 8,
   "manaPerLevel": 0,
   "movesPerLevel": 12

@@ -49,9 +49,11 @@ public sealed class GameSessionTests : IDisposable
 					Id = "warrior",
 					Name = "Warrior",
 					Description = "A fighter.",
-					StartingHitpoints = 30,
-					StartingMoves = 90,
+					StartingHitpoints = 200,
+					StartingMana = 100,
+					StartingMoves = 150,
 					HitpointsPerLevel = 12,
+					ManaPerLevel = 0,
 					MovesPerLevel = 8,
 				},
 			});
@@ -122,8 +124,8 @@ public sealed class GameSessionTests : IDisposable
 			"quit\n" +
 			"q\nq\n");
 
-		// A level 1 warrior: 30 hp, 0 mana, 90 moves.
-		Assert.Contains("30hp 0ma 90mv ->", output);
+		// A level 1 warrior: 200 hp, 100 mana, 150 moves.
+		Assert.Contains("200hp 100ma 150mv ->", output);
 	}
 
 	[Fact]
@@ -165,9 +167,9 @@ public sealed class GameSessionTests : IDisposable
 			supportsColor: true);
 
 		// The prompt colors each number green and its unit white.
-		Assert.Contains("\u001b[32m30\u001b[0m\u001b[37mhp\u001b[0m", output);
-		Assert.Contains("\u001b[32m0\u001b[0m\u001b[37mma\u001b[0m", output);
-		Assert.Contains("\u001b[32m90\u001b[0m\u001b[37mmv\u001b[0m", output);
+		Assert.Contains("\u001b[32m200\u001b[0m\u001b[37mhp\u001b[0m", output);
+		Assert.Contains("\u001b[32m100\u001b[0m\u001b[37mma\u001b[0m", output);
+		Assert.Contains("\u001b[32m150\u001b[0m\u001b[37mmv\u001b[0m", output);
 	}
 
 	[Fact]

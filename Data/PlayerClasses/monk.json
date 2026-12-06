@@ -2,9 +2,9 @@
   "id": "monk",
   "name": "Monk",
   "description": "A contemplative martial artist whose trained body and focused mind turn empty hands into deadly weapons.",
-  "startingHitpoints": 24,
-  "startingMana": 30,
-  "startingMoves": 100,
+  "startingHitpoints": 130,
+  "startingMana": 120,
+  "startingMoves": 180,
   "hitpointsPerLevel": 8,
   "manaPerLevel": 8,
   "movesPerLevel": 11

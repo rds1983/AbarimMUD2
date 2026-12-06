@@ -8,6 +8,9 @@ namespace AbarimMUD.Model;
 /// </summary>
 public sealed class PlayerClass
 {
+	/// <summary>The least any starting attribute may be.</summary>
+	public const int MinStartingAttribute = 100;
+
 	/// <summary>Symbolic id such as <c>warrior</c>; also used as the file name.</summary>
 	public string Id { get; set; } = string.Empty;
 
@@ -50,14 +53,17 @@ public sealed class PlayerClass
 		if (string.IsNullOrWhiteSpace(Description))
 			throw new GameDataException($"Player class '{Id}' must have a description.");
 
-		if (StartingHitpoints < 1)
-			throw new GameDataException($"Player class '{Id}' must start with at least 1 hitpoint.");
+		if (StartingHitpoints < MinStartingAttribute)
+			throw new GameDataException(
+				$"Player class '{Id}' must start with at least {MinStartingAttribute} hitpoints.");
 
-		if (StartingMana < 0)
-			throw new GameDataException($"Player class '{Id}' starting mana must be non-negative.");
+		if (StartingMana < MinStartingAttribute)
+			throw new GameDataException(
+				$"Player class '{Id}' starting mana must be at least {MinStartingAttribute}.");
 
-		if (StartingMoves < 0)
-			throw new GameDataException($"Player class '{Id}' starting moves must be non-negative.");
+		if (StartingMoves < MinStartingAttribute)
+			throw new GameDataException(
+				$"Player class '{Id}' starting moves must be at least {MinStartingAttribute}.");
 
 		if (HitpointsPerLevel < 0)
 			throw new GameDataException($"Player class '{Id}' hitpoints per level must be non-negative.");

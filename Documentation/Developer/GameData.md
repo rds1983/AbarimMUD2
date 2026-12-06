@@ -155,9 +155,9 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "id": "warrior",
   "name": "Warrior",
   "description": "A disciplined fighter trained in blade and shield.",
-  "startingHitpoints": 30,
-  "startingMana": 0,
-  "startingMoves": 90,
+  "startingHitpoints": 200,
+  "startingMana": 100,
+  "startingMoves": 150,
   "hitpointsPerLevel": 12,
   "manaPerLevel": 0,
   "movesPerLevel": 8
@@ -169,9 +169,9 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `id` | string | Symbolic id, 2–20 letters or digits (for example `warrior`). Unique across all classes. |
 | `name` | string | Display name, for example "Warrior". Required. |
 | `description` | string | Shown when the class is examined. Required. |
-| `startingHitpoints` | integer | Hit points a new member starts with. At least 1. |
-| `startingMana` | integer | Mana a new member starts with. At least 0. |
-| `startingMoves` | integer | Movement points a new member starts with. At least 0. |
+| `startingHitpoints` | integer | Hit points a new member starts with. At least 100. |
+| `startingMana` | integer | Mana a new member starts with. At least 100. |
+| `startingMoves` | integer | Movement points a new member starts with. At least 100. |
 | `hitpointsPerLevel` | integer | Hit points gained per level. At least 0. |
 | `manaPerLevel` | integer | Mana gained per level. At least 0. |
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |

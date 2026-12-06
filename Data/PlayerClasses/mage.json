@@ -2,9 +2,9 @@
   "id": "mage",
   "name": "Mage",
   "description": "A scholar of the arcane who bends fire, frost and lightning to their will, frail of body but mighty in magic.",
-  "startingHitpoints": 16,
-  "startingMana": 70,
-  "startingMoves": 75,
+  "startingHitpoints": 100,
+  "startingMana": 250,
+  "startingMoves": 110,
   "hitpointsPerLevel": 6,
   "manaPerLevel": 18,
   "movesPerLevel": 6

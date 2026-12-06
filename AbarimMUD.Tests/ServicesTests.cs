@@ -16,9 +16,11 @@ public sealed class ServicesTests : IDisposable
 		Id = "warrior",
 		Name = "Warrior",
 		Description = "A fighter.",
-		StartingHitpoints = 30,
-		StartingMoves = 90,
+		StartingHitpoints = 200,
+		StartingMana = 100,
+		StartingMoves = 150,
 		HitpointsPerLevel = 12,
+		ManaPerLevel = 0,
 		MovesPerLevel = 8,
 	};
 

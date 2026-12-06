@@ -27,9 +27,9 @@ public sealed class PlayerClassLoaderTests : IDisposable
 		  "id": "warrior",
 		  "name": "Warrior",
 		  "description": "A disciplined fighter.",
-		  "startingHitpoints": 30,
-		  "startingMana": 0,
-		  "startingMoves": 90,
+		  "startingHitpoints": 200,
+		  "startingMana": 100,
+		  "startingMoves": 150,
 		  "hitpointsPerLevel": 12,
 		  "manaPerLevel": 0,
 		  "movesPerLevel": 8
@@ -45,9 +45,9 @@ public sealed class PlayerClassLoaderTests : IDisposable
 			  "id": "mage",
 			  "name": "Mage",
 			  "description": "A scholar of the arcane.",
-			  "startingHitpoints": 16,
-			  "startingMana": 70,
-			  "startingMoves": 75,
+			  "startingHitpoints": 100,
+			  "startingMana": 250,
+			  "startingMoves": 110,
 			  "hitpointsPerLevel": 6,
 			  "manaPerLevel": 18,
 			  "movesPerLevel": 6
@@ -59,7 +59,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 		Assert.Equal(2, classes.Count);
 		var warrior = Assert.Single(classes, c => c.Id == "warrior");
 		Assert.Equal("Warrior", warrior.Name);
-		Assert.Equal(30, warrior.StartingHitpoints);
+		Assert.Equal(200, warrior.StartingHitpoints);
 		Assert.Equal(12, warrior.HitpointsPerLevel);
 	}
 
@@ -105,5 +105,32 @@ public sealed class PlayerClassLoaderTests : IDisposable
 			""");
 
 		Assert.Throws<GameDataException>(() => new PlayerClassLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Validate_RequiresStartingAttributesAtLeastMin()
+	{
+		var warrior = new PlayerClass
+		{
+			Id = "warrior",
+			Name = "Warrior",
+			Description = "A fighter.",
+			StartingHitpoints = 100,
+			StartingMana = 100,
+			StartingMoves = 100,
+		};
+
+		warrior.Validate();
+
+		warrior.StartingHitpoints = PlayerClass.MinStartingAttribute - 1;
+		Assert.Throws<GameDataException>(warrior.Validate);
+
+		warrior.StartingHitpoints = 100;
+		warrior.StartingMana = PlayerClass.MinStartingAttribute - 1;
+		Assert.Throws<GameDataException>(warrior.Validate);
+
+		warrior.StartingMana = 100;
+		warrior.StartingMoves = PlayerClass.MinStartingAttribute - 1;
+		Assert.Throws<GameDataException>(warrior.Validate);
 	}
 }

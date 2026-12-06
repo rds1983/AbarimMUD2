@@ -2,9 +2,9 @@
   "id": "cleric",
   "name": "Cleric",
   "description": "A devoted servant of the divine, mending wounds and smiting the wicked with holy power.",
-  "startingHitpoints": 25,
-  "startingMana": 40,
-  "startingMoves": 80,
+  "startingHitpoints": 140,
+  "startingMana": 180,
+  "startingMoves": 130,
   "hitpointsPerLevel": 9,
   "manaPerLevel": 12,
   "movesPerLevel": 7
