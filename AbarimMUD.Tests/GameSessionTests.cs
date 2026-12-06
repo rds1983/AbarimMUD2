@@ -153,6 +153,39 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void CommandAliases_ResolveByPrefix()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"sco\n" +       // score
+			"equip\n" +     // equipment
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("Hit points:", text);   // from score
+		Assert.Contains("Equipment", text);      // from equipment
+		Assert.DoesNotContain("Unknown command", text);
+	}
+
+	[Fact]
+	public void AmbiguousCommand_IsReported()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"re\n" +        // recall vs remove
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("is ambiguous", text);
+	}
+
+	[Fact]
 	public void Score_ShowsCharacterSummary()
 	{
 		var output = Run(

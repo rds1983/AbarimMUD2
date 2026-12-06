@@ -82,7 +82,9 @@ points (here `200hp 100ma 150mv ->`). Each starts full and is spent by abilities
 after every command and after any message that arrives from outside, such as another
 player speaking or a staff notice.
 
-Move by typing a direction. Accepted commands (short forms in brackets):
+Move by typing a direction. Accepted commands (short forms in brackets). You can type just the
+start of a command (for example `sco` for `score` or `inv` for `inventory`); if a prefix
+matches more than one command, you are asked which one you meant:
 
 | Command | Effect |
 | --- | --- |

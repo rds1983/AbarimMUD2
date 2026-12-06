@@ -69,7 +69,7 @@ public sealed class ForceCommand : BaseCommand
 		var subWord = (subSpace < 0 ? commandLine : commandLine[..subSpace]).ToLowerInvariant();
 		var subArgument = subSpace < 0 ? string.Empty : commandLine[(subSpace + 1)..].Trim();
 
-		var subCommand = _commands.FirstOrDefault(c => c.Matches(subWord));
+		var subCommand = Console.CommandResolver.Resolve(_commands, subWord).Command;
 		if (subCommand is null)
 		{
 			context.WriteLine(context.Color($"Force {target.Name} to do what? Unknown command '{subWord}'.", Ansi.Red));

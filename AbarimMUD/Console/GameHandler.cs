@@ -32,16 +32,20 @@ public sealed class GameHandler : Handler
 		var word = (spaceIndex < 0 ? input : input[..spaceIndex]).ToLowerInvariant();
 		var argument = spaceIndex < 0 ? string.Empty : input[(spaceIndex + 1)..].Trim();
 
-		var matched = Session.Commands.FirstOrDefault(c => c.Matches(word));
-		if (matched is null)
+		var role = Session.Player?.Role ?? Model.Role.Player;
+		var available = Session.Commands.Where(c => c.IsAvailableTo(role)).ToList();
+		var resolution = CommandResolver.Resolve(available, word);
+
+		if (resolution.IsAmbiguous)
 		{
-			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			var options = string.Join(", ", resolution.Ambiguous.Select(c => c.Names.First()));
+			SendLine(Color($"Which command? '{word}' is ambiguous: {options}.", Ansi.Red));
 			Session.Prompt();
 			return;
 		}
 
-		var role = Session.Player?.Role ?? Model.Role.Player;
-		if (!matched.IsAvailableTo(role))
+		var matched = resolution.Command;
+		if (matched is null)
 		{
 			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
 			Session.Prompt();
