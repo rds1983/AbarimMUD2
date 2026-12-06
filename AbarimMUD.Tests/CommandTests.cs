@@ -9,7 +9,9 @@ public class CommandTests
 	private static (CommandContext Context, List<string> Output) CreateContext(
 		Room? room = null,
 		string command = "",
-		bool supportsColor = false)
+		bool supportsColor = false,
+		string argument = "",
+		params Mobile[] mobiles)
 	{
 		var world = new World(new[]
 		{
@@ -37,7 +39,17 @@ public class CommandTests
 			world,
 			new GameSettings { StartingRoomId = 1 },
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			mobiles);
+
+		if (mobiles.Length > 0)
+		{
+			foreach (var mobile in mobiles)
+				world.GetRoom(1).MobileSpawns.Add(mobile.Id);
+
+			world.Areas[0].BuildSpawnSlots();
+			game.RespawnAreas();
+		}
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
@@ -46,6 +58,7 @@ public class CommandTests
 			new Player { Name = "Hero", AccountName = "acct" },
 			room ?? world.GetRoom(1),
 			command,
+			argument,
 			connection,
 			output.Add);
 
@@ -96,6 +109,40 @@ public class CommandTests
 
 		Assert.Contains("Hall", output);
 		Assert.Contains("A plain hall.", output);
+	}
+
+	[Fact]
+	public void LookCommand_WithMatchingKeyword_ShowsMobileDescription()
+	{
+		var wolf = new Mobile
+		{
+			Id = "grayWolf",
+			ShortName = "a gray wolf",
+			Description = "A lean wolf with gray fur.",
+			Keywords = { "wolf", "gray" },
+			Level = 3,
+			Hitpoints = 25,
+			Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+		};
+
+		var (context, output) = CreateContext(argument: "Gray", mobiles: wolf);
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains("a gray wolf", output);
+		Assert.Contains("A lean wolf with gray fur.", output);
+	}
+
+	[Fact]
+	public void LookCommand_WithUnmatchedKeyword_ReportsNotFound()
+	{
+		var (context, output) = CreateContext(argument: "dragon");
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]

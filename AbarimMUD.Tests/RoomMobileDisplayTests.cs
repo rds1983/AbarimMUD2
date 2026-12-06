@@ -36,6 +36,7 @@ public class RoomMobileDisplayTests
 			new Player { Name = "Hero", AccountName = "acct" },
 			room,
 			string.Empty,
+			string.Empty,
 			connection,
 			output.Add);
 

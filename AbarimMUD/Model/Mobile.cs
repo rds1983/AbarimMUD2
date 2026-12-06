@@ -44,6 +44,15 @@ public sealed class Mobile
 	/// </summary>
 	public List<MobileAttack> Attacks { get; set; } = new();
 
+	/// <summary>
+	/// True when <paramref name="keyword"/> matches one of this mobile's keywords,
+	/// ignoring case.
+	/// </summary>
+	public bool MatchesKeyword(string keyword) =>
+		!string.IsNullOrWhiteSpace(keyword)
+		&& Keywords is not null
+		&& Keywords.Any(k => string.Equals(k, keyword.Trim(), StringComparison.OrdinalIgnoreCase));
+
 	/// <summary>The text shown in the room view for this mobile.</summary>
 	public string GetRoomDescription() =>
 		string.IsNullOrWhiteSpace(LongName)

@@ -25,7 +25,10 @@ public sealed class GameHandler : Handler
 
 		Session.Log?.WriteInput(input);
 
-		var word = input.ToLowerInvariant();
+		var spaceIndex = input.IndexOf(' ');
+		var word = (spaceIndex < 0 ? input : input[..spaceIndex]).ToLowerInvariant();
+		var argument = spaceIndex < 0 ? string.Empty : input[(spaceIndex + 1)..].Trim();
+
 		var matched = Session.Commands.FirstOrDefault(c => c.Matches(word));
 		if (matched is null)
 		{
@@ -46,16 +49,17 @@ public sealed class GameHandler : Handler
 			return;
 		}
 
-		var context = CreateContext(word);
+		var context = CreateContext(word, argument);
 		matched.Execute(context);
 		Session.CurrentRoom = context.CurrentRoom;
 	}
 
-	private CommandContext CreateContext(string command) => new(
+	private CommandContext CreateContext(string command, string argument = "") => new(
 		Session.Game,
 		Session.Player!,
 		Session.CurrentRoom,
 		command,
+		argument,
 		Session.Connection,
 		SendLine);
 }

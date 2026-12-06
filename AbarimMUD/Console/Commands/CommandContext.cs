@@ -15,6 +15,7 @@ public sealed class CommandContext
 		Player player,
 		Room currentRoom,
 		string command,
+		string argument,
 		IClientConnection connection,
 		Action<string> writeLine)
 	{
@@ -22,6 +23,7 @@ public sealed class CommandContext
 		Player = player ?? throw new ArgumentNullException(nameof(player));
 		CurrentRoom = currentRoom ?? throw new ArgumentNullException(nameof(currentRoom));
 		Command = command ?? throw new ArgumentNullException(nameof(command));
+		Argument = argument ?? throw new ArgumentNullException(nameof(argument));
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
 		WriteLine = writeLine ?? throw new ArgumentNullException(nameof(writeLine));
 	}
@@ -32,6 +34,9 @@ public sealed class CommandContext
 
 	/// <summary>The lowercased command word that triggered this command.</summary>
 	public string Command { get; }
+
+	/// <summary>Everything after the command word, trimmed; empty when none was given.</summary>
+	public string Argument { get; }
 
 	/// <summary>The room the player is currently in; movement updates this.</summary>
 	public Room CurrentRoom { get; set; }

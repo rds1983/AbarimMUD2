@@ -66,10 +66,13 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `up` (`u`) | Move up |
 | `down` (`d`) | Move down |
 | `look` (`l`) | Show your current room again |
+| `look <keyword>` (`l <keyword>`) | Examine a mobile present in the room, using one of its keywords |
 | `help` (`h`, `?`) | List the available commands |
 | `quit` (`q`) | Return to the main menu |
 
 If a room has no exit in that direction you are told so, and you stay put. Type
+`look` with no argument to redraw the room, or `look <keyword>` to examine a creature
+or person present, using any of its keywords (for example `look wolf`). Type
 `help` at any time in the game for a reminder of these commands.
 
 When fighting becomes available, see the [combat guide](Combat.md) for how attacks
