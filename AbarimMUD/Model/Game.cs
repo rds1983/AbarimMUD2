@@ -88,12 +88,13 @@ public sealed class Game
 				$"Starting room {settings.StartingRoom.Id} does not exist.");
 		settings.StartingRoom = startingRoom;
 
+		// Default player: a missing one is not fatal — connections simply use normal login.
 		if (settings.DefaultPlayer is not null)
 		{
-			if (!_players.TryGetValue(settings.DefaultPlayer.Name, out var defaultPlayer))
-				throw new GameDataException(
-					$"Default player '{settings.DefaultPlayer.Name}' does not exist.");
-			settings.DefaultPlayer = defaultPlayer;
+			settings.DefaultPlayer = _players.TryGetValue(
+				settings.DefaultPlayer.Name, out var defaultPlayer)
+				? defaultPlayer
+				: null;
 		}
 
 		// Players: owning account and class.

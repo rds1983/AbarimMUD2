@@ -294,7 +294,7 @@ and is used instead. That file is git-ignored for per-machine overrides.
 | --- | --- | --- |
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
 | `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
-| `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. Must reference an existing player. |
+| `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. A name that matches no player is ignored (clients use normal login). |
 
 ## Accounts
 

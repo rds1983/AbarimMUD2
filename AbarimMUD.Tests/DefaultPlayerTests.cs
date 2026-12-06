@@ -96,15 +96,17 @@ public sealed class DefaultPlayerTests : IDisposable
 	}
 
 	[Fact]
-	public void Game_RejectsUnknownDefaultPlayer()
+	public void Game_ClearsUnknownDefaultPlayerWithoutThrowing()
 	{
 		var settings = new GameSettings { StartingRoom = new Room { Id = 1 }, DefaultPlayer = new Player { Name = "ghost" } };
 
-		Assert.Throws<GameDataException>(() => new Game(
+		var game = new Game(
 			CreateWorld(),
 			settings,
 			Array.Empty<Account>(),
-			Array.Empty<Player>()));
+			Array.Empty<Player>());
+
+		Assert.Null(game.Settings.DefaultPlayer);
 	}
 
 	[Fact]

@@ -1,7 +1,6 @@
-using AbarimMUD.Data;
 using AbarimMUD.Model;
 
-namespace AbarimMUD.Serialization;
+namespace AbarimMUD.Data;
 
 public sealed class GameLoader
 {

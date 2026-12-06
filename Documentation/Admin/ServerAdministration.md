@@ -53,7 +53,7 @@ defaults, not to the values in `Settings.json`.
 | --- | --- | --- |
 | `startingRoomId` | integer | Room id where players appear when they enter the world. Must reference an existing room. Required. |
 | `port` | integer | TCP port the server listens on, between 1 and 65535. Defaults to `4000` when omitted. |
-| `defaultPlayer` | string or null | Optional. When set, every connecting client skips the login and main-menu steps and enters the world directly as this player. Must reference an existing player. Leave as `null` or omit it for normal login. While the default player is already in the game, new connections fall back to the normal login flow instead of taking it over. |
+| `defaultPlayer` | string or null | Optional. When set, every connecting client skips the login and main-menu steps and enters the world directly as this player. If the named player does not exist, the setting is ignored and clients use the normal login flow. Leave as `null` or omit it for normal login. While the default player is already in the game, new connections fall back to the normal login flow instead of taking it over. |
 
 ### Notes
 
@@ -65,7 +65,7 @@ defaults, not to the values in `Settings.json`.
   bypasses authentication, anyone who can reach the port enters the game as that
   player — do not combine it with a publicly reachable server. Only the first connection
   takes the default player; while that player is in the game, further connections use the
-  normal login flow.
+  normal login flow. If the named player does not exist, the setting is ignored.
 
 ## Reconnecting
 
@@ -180,5 +180,3 @@ new session, not as both a disconnect and an entry.
   field that is invalid (for example a starting room or exit that points at a missing
   room).
 - **"Port must be between 1 and 65535"** — fix `port` in `Settings.json`.
-- **"Default player '…' does not exist"** — the `defaultPlayer` value in
-  `Settings.json` does not match any player; correct the name or set it to `null`.

@@ -1,7 +1,6 @@
-using AbarimMUD.Data;
 using AbarimMUD.Model;
 
-namespace AbarimMUD.Serialization;
+namespace AbarimMUD.Data;
 
 /// <summary>
 /// Loads player class definitions from <c>Data/PlayerClasses/</c>, one class per JSON file.
