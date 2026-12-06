@@ -34,8 +34,18 @@ public sealed class GameSessionTests : IDisposable
 	{
 		var inventory = new Inventory();
 		inventory.Add(new ItemInstance(_potion), 2);
+		inventory.Add(new ItemInstance(_spareHelm), 1);
 		return inventory;
 	}
+
+	private readonly Item _spareHelm = new()
+	{
+		Id = "leatherCap",
+		ShortName = "a leather cap",
+		Description = "A leather cap.",
+		Keywords = { "cap" },
+		Type = ItemType.EquipmentHead,
+	};
 
 	public GameSessionTests()
 	{
@@ -85,7 +95,7 @@ public sealed class GameSessionTests : IDisposable
 					StartingInventory = CreateStartingInventory(),
 				},
 			},
-			items: new[] { _helm, _potion });
+			items: new[] { _helm, _potion, _spareHelm });
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
@@ -163,6 +173,24 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("(+10/min)", text);
 		Assert.Contains("Account", text);
 		Assert.Contains("Name: hero", text);
+	}
+
+	[Fact]
+	public void Wear_EquipsCarriedItemAndRemove_PutsItBack()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"wear cap\n" +
+			"equipment\n" +
+			"remove cap\n" +
+			"quit\n" +
+			"q\nq\n");
+
+		var text = AbarimMUD.Console.Ansi.Strip(output);
+		Assert.Contains("You wear a leather cap.", text);
+		Assert.Contains("You remove a leather cap.", text);
 	}
 
 	[Fact]

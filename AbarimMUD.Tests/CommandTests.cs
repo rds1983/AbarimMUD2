@@ -171,7 +171,7 @@ public class CommandTests
 			Keywords = { "wolf" },
 			Level = 3,
 			Hitpoints = 25,
-			Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+			Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 		};
 
 		var (playerContext, _) = CreateContext();
@@ -214,7 +214,7 @@ public class CommandTests
 			Keywords = { "wolf", "gray" },
 			Level = 3,
 			Hitpoints = 25,
-			Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+			Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 		};
 
 		var (context, output) = CreateContext(argument: "Gray", mobiles: wolf);
@@ -296,7 +296,7 @@ public class CommandTests
 			Keywords = { "guard", "cityguard", "man" },
 			Level = 2,
 			Hitpoints = 20,
-			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
+			Attacks = { new Attack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
 		};
 
 		var (context, output) = CreateContext(argument: "gua", mobiles: guard);
@@ -352,7 +352,7 @@ public class CommandTests
 		Keywords = { "guard" },
 		Level = 2,
 		Hitpoints = 20,
-		Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
+		Attacks = { new Attack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
 	};
 
 	private static List<BaseCommand> CreateCommands()
@@ -415,7 +415,7 @@ public class CommandTests
 			Keywords = { "horse" },
 			Level = 1,
 			Hitpoints = 10,
-			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
+			Attacks = { new Attack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
 		};
 
 		var (context, output) = CreateContextCore(

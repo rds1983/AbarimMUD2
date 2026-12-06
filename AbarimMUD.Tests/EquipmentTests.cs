@@ -155,7 +155,7 @@ public class EquipmentTests
 				ShortName = "a gray wolf",
 				Description = "A wolf.",
 				Keywords = { "wolf" },
-				Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+				Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 			},
 			CreateRoom());
 

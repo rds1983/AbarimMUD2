@@ -96,6 +96,8 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `score` | Show your character summary: class, level, attributes and regeneration |
 | `equipment` (`eq`) | Show what you are wearing and wielding |
 | `inventory` (`inv`) | Show what you are carrying |
+| `wear <item>` | Wear an item you are carrying |
+| `remove <item>` | Take off an item you are wearing |
 | `recall` | Return to where your journey began (costs 35 mana) |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |

@@ -54,7 +54,7 @@ public class RoomMobileDisplayTests
 		Hitpoints = 25,
 		Attacks =
 		{
-			new MobileAttack
+			new Attack
 			{
 				AttackType = AttackType.Bite,
 				AttackBonus = 2,
@@ -104,7 +104,7 @@ public class RoomMobileDisplayTests
 			Keywords = { "citizen" },
 			Level = 1,
 			Hitpoints = 10,
-			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
 		};
 
 		var room = new Room { Id = 1, Name = "Square", Description = "A square." };

@@ -43,6 +43,20 @@ public sealed class ScoreCommand : BaseCommand
 		WriteAttribute(context, "Moves", "mv",
 			player.CurrentMoves, player.MaxMoves,
 			RegenPerMinute(player.NaturalMoves, settings.MovesRegenPercentPerMinute));
+		context.WriteLine(
+			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");
+		context.WriteLine(
+			$" {context.Color("Damage reduction: ", Ansi.Gray)}{player.CreatureStats.DamageReduction}%");
+
+		foreach (var attack in player.CreatureStats.Attacks)
+		{
+			context.WriteLine(
+				$" {context.Color("Attack: ", Ansi.Gray)}" +
+				$"{attack.AttackType.ToString().ToLowerInvariant()} " +
+				$"{attack.MinimumDamage}-{attack.MaximumDamage}" +
+				$"  {context.Color($"(+{attack.AttackBonus} hit, {attack.Penetration} pen)", Ansi.Green)}");
+		}
+
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Account", Ansi.BoldCyan));

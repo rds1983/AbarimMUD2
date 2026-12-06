@@ -1,0 +1,122 @@
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public class CreatureStatsTests
+{
+	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
+
+	private static Item CreateItem(
+		ItemType type,
+		Dictionary<ModifierType, int>? wornAffects = null) => new()
+	{
+		Id = "item" + type,
+		ShortName = "an item",
+		Description = "An item.",
+		Keywords = { "item" },
+		Type = type,
+		WornAffects = wornAffects ?? new(),
+	};
+
+	private static Player CreateWarrior()
+	{
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Class = new PlayerClass
+			{
+				Id = "warrior",
+				StartingHitpoints = 100,
+				StartingMana = 50,
+				StartingMoves = 60,
+				HitpointsPerLevel = 10,
+				ManaPerLevel = 5,
+				MovesPerLevel = 6,
+			},
+		};
+		player.MoveTo(CreateRoom());
+		return player;
+	}
+
+	[Fact]
+	public void Stats_UseNaturalValuesWithNoEquipment()
+	{
+		var player = CreateWarrior();
+
+		Assert.Equal(100, player.CreatureStats.MaxHitpoints);
+		Assert.Equal(50, player.CreatureStats.MaxMana);
+		Assert.Equal(60, player.CreatureStats.MaxMoves);
+		Assert.Equal(0, player.CreatureStats.ArmorClass);
+		Assert.Empty(player.CreatureStats.Attacks);
+	}
+
+	[Fact]
+	public void Stats_IncludeWornAffects()
+	{
+		var player = CreateWarrior();
+		var helm = new ItemInstance(CreateItem(
+			ItemType.EquipmentHead,
+			wornAffects: new() { [ModifierType.ArmorClass] = 5, [ModifierType.Hitpoints] = 30 }));
+
+		player.Equip(helm);
+
+		Assert.Equal(130, player.CreatureStats.MaxHitpoints);
+		Assert.Equal(5, player.CreatureStats.ArmorClass);
+	}
+
+	[Fact]
+	public void Stats_RecalculateAfterWearingAndRemoving()
+	{
+		var player = CreateWarrior();
+		var helm = new ItemInstance(CreateItem(
+			ItemType.EquipmentHead,
+			wornAffects: new() { [ModifierType.ArmorClass] = 5 }));
+
+		// Read once to populate the cache, then change equipment.
+		Assert.Equal(0, player.CreatureStats.ArmorClass);
+
+		player.Equip(helm);
+		Assert.Equal(5, player.CreatureStats.ArmorClass);
+
+		var removed = player.Remove(ItemType.EquipmentHead);
+		Assert.Same(helm, removed);
+		Assert.Equal(0, player.CreatureStats.ArmorClass);
+	}
+
+	[Fact]
+	public void Stats_RecalculateAfterLevelChange()
+	{
+		var player = CreateWarrior();
+		Assert.Equal(100, player.CreatureStats.MaxHitpoints);
+
+		player.Level = 3;
+
+		Assert.Equal(120, player.CreatureStats.MaxHitpoints);
+	}
+
+	[Fact]
+	public void Stats_BuildAnAttackFromTheWornWeapon()
+	{
+		var player = CreateWarrior();
+		var sword = new Item
+		{
+			Id = "ironSword",
+			ShortName = "an iron sword",
+			Description = "An iron sword.",
+			Keywords = { "sword" },
+			Type = ItemType.EquipmentWeapon,
+			AttackType = AttackType.Slash,
+			DamageRange = new ValueRange(3, 7),
+			WornAffects = { [ModifierType.AttackBonus] = 2, [ModifierType.Damage] = 1 },
+		};
+
+		player.Equip(new ItemInstance(sword));
+
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(AttackType.Slash, attack.AttackType);
+		Assert.Equal(2, attack.AttackBonus);
+		Assert.Equal(3, attack.MinimumDamage);
+		Assert.Equal(8, attack.MaximumDamage);
+	}
+}

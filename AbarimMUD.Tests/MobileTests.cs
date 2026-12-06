@@ -18,7 +18,7 @@ public class MobileTests
 		DamageReduction = 0,
 		Attacks =
 		{
-			new MobileAttack
+			new Attack
 			{
 				AttackType = AttackType.Bite,
 				AttackBonus = 2,
@@ -188,7 +188,7 @@ public class MobileTests
 	public void GroupAttacks_MergesIdenticalAttacksAndSumsCount()
 	{
 		var mobile = CreateValid();
-		mobile.Attacks = new List<MobileAttack>
+		mobile.Attacks = new List<Attack>
 		{
 			new()
 			{
@@ -219,7 +219,7 @@ public class MobileTests
 	public void GroupAttacks_KeepsAttacksThatDifferInAnyField()
 	{
 		var mobile = CreateValid();
-		mobile.Attacks = new List<MobileAttack>
+		mobile.Attacks = new List<Attack>
 		{
 			new()
 			{

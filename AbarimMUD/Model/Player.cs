@@ -26,7 +26,17 @@ public sealed class Player : Creature
 	public Sex Sex { get; set; } = Sex.Male;
 
 	/// <summary>Player level, at least 1.</summary>
-	public int Level { get; set; } = 1;
+	public int Level
+	{
+		get => _level;
+		set
+		{
+			_level = value;
+			InvalidateStats();
+		}
+	}
+
+	private int _level = 1;
 
 	/// <summary>When the player was created, in UTC.</summary>
 	public DateTime CreationDateTime { get; set; }
@@ -39,7 +49,17 @@ public sealed class Player : Creature
 	/// real class and rejects players whose class is missing or unknown.
 	/// </summary>
 	[JsonConverter(typeof(PlayerClassRefConverter))]
-	public PlayerClass Class { get; set; } = new();
+	public PlayerClass Class
+	{
+		get => _class;
+		set
+		{
+			_class = value;
+			InvalidateStats();
+		}
+	}
+
+	private PlayerClass _class = new();
 
 	[JsonIgnore]
 	public Account Account { get; set; } = new();
@@ -82,6 +102,41 @@ public sealed class Player : Creature
 
 	/// <summary>The text shown for this player in the room view.</summary>
 	public override string GetRoomDescription() => $"{Name} is here.";
+
+	protected override CreatureStats CreateStats()
+	{
+		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
+		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
+		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
+		var armorClass = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
+		var damageReduction = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
+
+		return new CreatureStats(
+			NaturalHitpoints + bonusHitpoints,
+			NaturalMana + bonusMana,
+			NaturalMoves + bonusMoves,
+			armorClass,
+			damageReduction,
+			BuildAttacks());
+	}
+
+	/// <summary>Turns the worn weapon into the player's attack, if any.</summary>
+	private IReadOnlyList<Attack> BuildAttacks()
+	{
+		if (Equipment.Weapon?.Definition is not { DamageRange: { } damage, AttackType: { } attackType } weapon)
+			return Array.Empty<Attack>();
+
+		return new[]
+		{
+			new Attack
+			{
+				AttackType = attackType,
+				AttackBonus = weapon.WornAffects.GetValueOrDefault(ModifierType.AttackBonus),
+				MinimumDamage = damage.Min,
+				MaximumDamage = damage.Max + weapon.WornAffects.GetValueOrDefault(ModifierType.Damage),
+			},
+		};
+	}
 
 	public void Validate()
 	{

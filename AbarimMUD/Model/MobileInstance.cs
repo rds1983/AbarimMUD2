@@ -39,4 +39,21 @@ public sealed class MobileInstance : Creature
 
 	/// <summary>The text shown for this mobile in the room view.</summary>
 	public override string GetRoomDescription() => Definition.GetRoomDescription();
+
+	protected override CreatureStats CreateStats()
+	{
+		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
+		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
+		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
+		var armorClassBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
+		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
+
+		return new CreatureStats(
+			NaturalHitpoints + bonusHitpoints,
+			NaturalMana + bonusMana,
+			NaturalMoves + bonusMoves,
+			Definition.ArmorClass + armorClassBonus,
+			Definition.DamageReduction + damageReductionBonus,
+			Definition.Attacks);
+	}
 }

@@ -46,4 +46,11 @@ public sealed class Inventory
 
 	/// <summary>Removes every line from the inventory.</summary>
 	public void Clear() => _entries.Clear();
+
+	/// <summary>
+	/// Finds the carried item whose keywords start with <paramref name="keyword"/>,
+	/// ignoring case, or <c>null</c> when nothing matches.
+	/// </summary>
+	public ItemInstance? Find(string keyword) =>
+		_entries.FirstOrDefault(e => e.Item.MatchesKeyword(keyword))?.Item;
 }

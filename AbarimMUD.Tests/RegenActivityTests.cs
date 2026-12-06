@@ -61,7 +61,7 @@ public sealed class RegenActivityTests
 					Keywords = { "wolf" },
 					Level = 3,
 					Hitpoints = 120,
-					Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+					Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 				},
 			});
 

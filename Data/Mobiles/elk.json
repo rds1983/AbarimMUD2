@@ -5,10 +5,10 @@
   "description": "A towering elk with a shaggy mane and wide, sweeping antlers. It regards you with calm indifference.",
   "keywords": [ "elk", "stag", "animal" ],
   "level": 4,
-  "hitpoints": 35,
-  "armorClass": 10,
+  "hitpoints": 380,
+  "armorClass": 11,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "gore", "attackBonus": 3, "penetration": 5, "minimumDamage": 3, "maximumDamage": 6, "count": 2 }
+    { "attackType": "gore", "attackBonus": 25, "penetration": 5, "minimumDamage": 6, "maximumDamage": 12, "count": 2 }
   ]
 }

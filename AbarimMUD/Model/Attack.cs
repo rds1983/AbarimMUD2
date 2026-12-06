@@ -1,10 +1,10 @@
 namespace AbarimMUD.Model;
 
 /// <summary>
-/// One entry in a mobile's attack list. Identical attacks are stored once, with
-/// <see cref="Count"/> recording how many times the mobile makes that attack.
+/// One attack a creature can make. Identical attacks are stored once, with
+/// <see cref="Count"/> recording how many times the creature makes that attack.
 /// </summary>
-public sealed class MobileAttack
+public sealed class Attack
 {
 	public AttackType AttackType { get; set; }
 
@@ -16,14 +16,14 @@ public sealed class MobileAttack
 
 	public int MaximumDamage { get; set; }
 
-	/// <summary>How many times the mobile makes this exact attack each round.</summary>
+	/// <summary>How many times the creature makes this exact attack each round.</summary>
 	public int Count { get; set; } = 1;
 
 	/// <summary>
 	/// True when every field except <see cref="Count"/> matches, so the two attacks can
 	/// be grouped together.
 	/// </summary>
-	public bool HasSameValues(MobileAttack other) =>
+	public bool HasSameValues(Attack other) =>
 		other is not null &&
 		AttackType == other.AttackType &&
 		AttackBonus == other.AttackBonus &&

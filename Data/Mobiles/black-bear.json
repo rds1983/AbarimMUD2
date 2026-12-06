@@ -5,11 +5,11 @@
   "description": "A hulking black bear with glossy fur and small, clever eyes. It could crush a man with one swipe of its paw.",
   "keywords": [ "bear", "blackbear", "black" ],
   "level": 6,
-  "hitpoints": 60,
-  "armorClass": 12,
+  "hitpoints": 550,
+  "armorClass": 14,
   "damageReduction": 10,
   "attacks": [
-    { "attackType": "claw", "attackBonus": 4, "penetration": 10, "minimumDamage": 4, "maximumDamage": 8, "count": 2 },
-    { "attackType": "bite", "attackBonus": 4, "penetration": 10, "minimumDamage": 6, "maximumDamage": 12, "count": 1 }
+    { "attackType": "claw", "attackBonus": 30, "penetration": 20, "minimumDamage": 10, "maximumDamage": 18, "count": 2 },
+    { "attackType": "bite", "attackBonus": 30, "penetration": 20, "minimumDamage": 12, "maximumDamage": 22, "count": 1 }
   ]
 }

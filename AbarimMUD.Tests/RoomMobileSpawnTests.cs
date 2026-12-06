@@ -69,7 +69,7 @@ public class RoomMobileSpawnTests
 		Keywords = { "wolf" },
 		Level = 3,
 		Hitpoints = 25,
-		Attacks = { new MobileAttack { AttackType = AttackType.Bite, MinimumDamage = 2, MaximumDamage = 5 } },
+		Attacks = { new Attack { AttackType = AttackType.Bite, MinimumDamage = 2, MaximumDamage = 5 } },
 	};
 
 	[Fact]

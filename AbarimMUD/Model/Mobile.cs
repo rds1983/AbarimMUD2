@@ -40,9 +40,9 @@ public sealed class Mobile
 
 	/// <summary>
 	/// Attacks the mobile makes. Identical attacks share one entry whose
-	/// <see cref="MobileAttack.Count"/> records how many times it is made.
+	/// <see cref="Attack.Count"/> records how many times it is made.
 	/// </summary>
-	public List<MobileAttack> Attacks { get; set; } = new();
+	public List<Attack> Attacks { get; set; } = new();
 
 	/// <summary>
 	/// True when <paramref name="keyword"/> is the start of one of this mobile's keywords,
@@ -60,7 +60,7 @@ public sealed class Mobile
 			: LongName;
 
 	/// <summary>
-	/// Merges attacks that match in every field except <see cref="MobileAttack.Count"/>,
+	/// Merges attacks that match in every field except <see cref="Attack.Count"/>,
 	/// summing their counts so each distinct attack appears once.
 	/// </summary>
 	public void GroupAttacks()
@@ -68,7 +68,7 @@ public sealed class Mobile
 		if (Attacks is null)
 			return;
 
-		var grouped = new List<MobileAttack>(Attacks.Count);
+		var grouped = new List<Attack>(Attacks.Count);
 		foreach (var attack in Attacks)
 		{
 			var existing = grouped.Find(g => g.HasSameValues(attack));

@@ -47,6 +47,55 @@ public abstract class Creature
 	[JsonConverter(typeof(InventoryJsonConverter))]
 	public Inventory Inventory { get; set; } = new();
 
+	private CreatureStats? _creatureStats;
+
+	/// <summary>
+	/// The creature's derived combat stats, computed lazily from its base values and worn
+	/// equipment. Call <see cref="InvalidateStats"/> whenever something that affects them
+	/// changes (wearing or removing an item, gaining a level, ...).
+	/// </summary>
+	[JsonIgnore]
+	public CreatureStats CreatureStats
+	{
+		get
+		{
+			_creatureStats ??= CreateStats();
+			return _creatureStats;
+		}
+	}
+
+	/// <summary>Discards the cached stats so the next read recomputes them.</summary>
+	protected void InvalidateStats() => _creatureStats = null;
+
+	/// <summary>Computes this creature's stats from its current state.</summary>
+	protected abstract CreatureStats CreateStats();
+
+	/// <summary>
+	/// Wears <paramref name="item"/> in its slot and invalidates the cached stats.
+	/// </summary>
+	public void Equip(ItemInstance item)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+
+		Equipment.Equip(item);
+		InvalidateStats();
+	}
+
+	/// <summary>
+	/// Removes whatever is worn in <paramref name="slot"/> and invalidates the cached stats.
+	/// Returns the removed item, or <c>null</c> when the slot was empty.
+	/// </summary>
+	public ItemInstance? Remove(ItemType slot)
+	{
+		var removed = Equipment.Get(slot);
+		if (removed is null)
+			return null;
+
+		Equipment.Set(slot, null);
+		InvalidateStats();
+		return removed;
+	}
+
 	/// <summary>Places the creature in <paramref name="room"/>.</summary>
 	public void MoveTo(Room room)
 	{
@@ -83,18 +132,17 @@ public abstract class Creature
 	/// <summary>The creature's natural maximum movement points.</summary>
 	public abstract int NaturalMoves { get; }
 
-	/// <summary>The effective maximum hit points, currently the natural value. Equipment or spells
-	/// may raise this later, but regeneration still works from the natural value.</summary>
+	/// <summary>The effective maximum hit points (natural value plus worn effects).</summary>
 	[JsonIgnore]
-	public virtual int MaxHitpoints => NaturalHitpoints;
+	public int MaxHitpoints => CreatureStats.MaxHitpoints;
 
-	/// <summary>The effective maximum mana, currently the natural value.</summary>
+	/// <summary>The effective maximum mana (natural value plus worn effects).</summary>
 	[JsonIgnore]
-	public virtual int MaxMana => NaturalMana;
+	public int MaxMana => CreatureStats.MaxMana;
 
-	/// <summary>The effective maximum movement points, currently the natural value.</summary>
+	/// <summary>The effective maximum movement points (natural value plus worn effects).</summary>
 	[JsonIgnore]
-	public virtual int MaxMoves => NaturalMoves;
+	public int MaxMoves => CreatureStats.MaxMoves;
 
 	/// <summary>Current hit points, starting at the maximum.</summary>
 	[JsonIgnore]

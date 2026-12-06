@@ -66,6 +66,8 @@ public sealed class GameSession
 			new ScoreCommand(),
 			new EquipmentCommand(),
 			new InventoryCommand(),
+			new WearCommand(),
+			new RemoveCommand(),
 			new NameCommand(),
 			new SayCommand(),
 			new TellCommand(),

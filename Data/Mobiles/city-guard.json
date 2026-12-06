@@ -4,10 +4,10 @@
   "description": "A stern guard of Freeport clad in a dented helm and a blue tabard bearing the city's crest. A sword hangs at his belt.",
   "keywords": [ "guard", "cityguard", "man" ],
   "level": 8,
-  "hitpoints": 70,
-  "armorClass": 18,
-  "damageReduction": 25,
+  "hitpoints": 240,
+  "armorClass": 48,
+  "damageReduction": 20,
   "attacks": [
-    { "attackType": "slash", "attackBonus": 8, "penetration": 15, "minimumDamage": 5, "maximumDamage": 10, "count": 2 }
+    { "attackType": "slash", "attackBonus": 12, "penetration": 12, "minimumDamage": 8, "maximumDamage": 14, "count": 2 }
   ]
 }

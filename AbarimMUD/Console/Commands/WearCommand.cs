@@ -1,0 +1,54 @@
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Console.Commands;
+
+/// <summary>
+/// Wears an item the player is carrying: <c>wear sword</c>. The item moves from the
+/// inventory into the matching equipment slot.
+/// </summary>
+public sealed class WearCommand : BaseCommand
+{
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "wear" };
+
+	public override string Usage => "wear <item>";
+
+	public override string Description => "wear an item you are carrying";
+
+	public override void Execute(CommandContext context)
+	{
+		if (context.Actor is not Player player)
+		{
+			context.WriteLine(context.Color("Only players wear items.", Ansi.Red));
+			return;
+		}
+
+		if (context.Argument.Length == 0)
+		{
+			context.WriteLine(context.Color($"Wear what? Usage: {Usage}.", Ansi.Red));
+			return;
+		}
+
+		var item = player.Inventory.Find(context.Argument);
+		if (item is null)
+		{
+			context.WriteLine(context.Color("You are not carrying that.", Ansi.Red));
+			return;
+		}
+
+		if (!item.Type.IsEquipment())
+		{
+			context.WriteLine(context.Color($"You cannot wear {item.Name}.", Ansi.Red));
+			return;
+		}
+
+		// Move it from the inventory into its slot, replacing whatever was worn there.
+		player.Inventory.Add(item, -1);
+		var replaced = player.Equipment.Get(item.Type);
+		if (replaced is not null)
+			player.Inventory.Add(replaced, 1);
+
+		player.Equip(item);
+
+		context.WriteLine(context.Color($"You wear {item.Name}.", Ansi.Gray));
+	}
+}

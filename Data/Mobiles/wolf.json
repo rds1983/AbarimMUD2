@@ -5,11 +5,11 @@
   "description": "A lean gray wolf with matted fur and yellow eyes. It watches you warily, lips drawn back from long teeth.",
   "keywords": [ "wolf", "gray", "graywolf" ],
   "level": 3,
-  "hitpoints": 25,
-  "armorClass": 9,
+  "hitpoints": 110,
+  "armorClass": 10,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5, "count": 1 },
-    { "attackType": "claw", "attackBonus": 2, "penetration": 5, "minimumDamage": 1, "maximumDamage": 3, "count": 1 }
+    { "attackType": "bite", "attackBonus": 25, "penetration": 10, "minimumDamage": 5, "maximumDamage": 10, "count": 1 },
+    { "attackType": "claw", "attackBonus": 25, "penetration": 10, "minimumDamage": 3, "maximumDamage": 6, "count": 1 }
   ]
 }

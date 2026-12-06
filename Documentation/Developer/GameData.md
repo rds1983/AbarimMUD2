@@ -310,8 +310,11 @@ movement:
 - `Creature.Equipment` — what the creature wears; persisted per creature (see items).
 - `Creature.NaturalHitpoints` / `NaturalMana` / `NaturalMoves` — the natural maximums,
   abstract: a player computes them from class and level, a mobile from its definition.
-- `Creature.MaxHitpoints` / `MaxMana` / `MaxMoves` — the effective maximums, defaulting
-  to the natural ones. Equipment and spells may raise them later.
+- `Creature.CreatureStats` — the derived combat stats (`MaxHitpoints`, `MaxMana`,
+  `MaxMoves`, `ArmorClass`, `DamageReduction`, `Attacks`), computed lazily by an abstract
+  `CreateStats()`. Any change that affects them (`Equip`, `Remove`, a level up, ...) calls
+  `InvalidateStats` so the next read recomputes. `MaxHitpoints`/`MaxMana`/`MaxMoves` read
+  from it.
 - `Creature.CurrentHitpoints` / `CurrentMana` / `CurrentMoves` — the current values, each
   with a fractional remainder `...Frac`. `RestoreAll` fills them to the maximum;
   `TrySpendMana` spends mana; `Regenerate(hp, mana, moves)` adds the per-second amounts,

@@ -24,7 +24,7 @@ public class CreatureTests
 			Keywords = { "wolf" },
 			Level = 3,
 			Hitpoints = 25,
-			Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+			Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 		},
 		room);
 
@@ -140,7 +140,7 @@ public class CreatureTests
 				Keywords = { "guard" },
 				Level = 1,
 				Hitpoints = 10,
-				Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
+				Attacks = { new Attack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
 			},
 			room);
 

@@ -15,7 +15,7 @@ public sealed class RespawnActivityTests
 		Keywords = { "wolf" },
 		Level = 3,
 		Hitpoints = 25,
-		Attacks = { new MobileAttack { AttackType = AttackType.Bite, MinimumDamage = 2, MaximumDamage = 5 } },
+		Attacks = { new Attack { AttackType = AttackType.Bite, MinimumDamage = 2, MaximumDamage = 5 } },
 	};
 
 	private static Area CreateArea(int id, int repopMinutes, params string[] spawns)

@@ -5,10 +5,10 @@
   "description": "A small gray-brown rabbit with twitching nose and long ears. It freezes when it notices you.",
   "keywords": [ "rabbit", "bunny", "hare" ],
   "level": 1,
-  "hitpoints": 5,
+  "hitpoints": 6,
   "armorClass": 6,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "bite", "attackBonus": -2, "penetration": 0, "minimumDamage": 1, "maximumDamage": 1, "count": 1 }
+    { "attackType": "bite", "attackBonus": -2, "penetration": 0, "minimumDamage": 1, "maximumDamage": 2, "count": 1 }
   ]
 }
