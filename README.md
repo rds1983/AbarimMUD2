@@ -23,6 +23,9 @@ dotnet build AbarimMUD.slnx
 dotnet test AbarimMUD.slnx
 ```
 
+CI (`.github/workflows/ci.yml`) builds the solution and runs the tests on every push
+and pull request to `master`.
+
 ## Documentation
 
 - Player guide: `Documentation/Player/`
