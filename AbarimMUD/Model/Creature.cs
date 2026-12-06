@@ -29,9 +29,11 @@ public abstract class Creature
 	public abstract string? LookDescription { get; }
 
 	/// <summary>The room the creature is currently in, or <c>null</c> when it is not in the world.</summary>
+	[JsonIgnore]
 	public Room? CurrentRoom { get; private set; }
 
 	/// <summary>True while the creature is in the world (its <see cref="CurrentRoom"/> is set).</summary>
+	[JsonIgnore]
 	public bool IsInWorld => CurrentRoom is not null;
 
 	/// <summary>The text shown for this creature in the room view.</summary>
@@ -77,38 +79,46 @@ public abstract class Creature
 	/// <summary>The creature's natural maximum movement points.</summary>
 	public abstract int NaturalMoves { get; }
 
-	/// <summary>
-	/// The effective maximum hit points, currently the natural value. Equipment or spells
-	/// may raise this later, but regeneration still works from the natural value.
-	/// </summary>
+	/// <summary>The effective maximum hit points, currently the natural value. Equipment or spells
+	/// may raise this later, but regeneration still works from the natural value.</summary>
+	[JsonIgnore]
 	public virtual int MaxHitpoints => NaturalHitpoints;
 
 	/// <summary>The effective maximum mana, currently the natural value.</summary>
+	[JsonIgnore]
 	public virtual int MaxMana => NaturalMana;
 
 	/// <summary>The effective maximum movement points, currently the natural value.</summary>
+	[JsonIgnore]
 	public virtual int MaxMoves => NaturalMoves;
 
 	/// <summary>Current hit points, starting at the maximum.</summary>
+	[JsonIgnore]
 	public int CurrentHitpoints { get; private set; }
 
 	/// <summary>Current mana, starting at the maximum. Spent by abilities such as recall.</summary>
+	[JsonIgnore]
 	public int CurrentMana { get; private set; }
 
 	/// <summary>Current movement points, starting at the maximum.</summary>
+	[JsonIgnore]
 	public int CurrentMoves { get; private set; }
 
 	/// <summary>
 	/// Fractional hit points regenerated but not yet a whole point, in the range [0, 1).
 	/// </summary>
+	[JsonIgnore]
 	public float CurrentHitpointsFrac { get; private set; }
 
 	/// <summary>Fractional mana regenerated but not yet a whole point, in [0, 1).</summary>
+	[JsonIgnore]
 	public float CurrentManaFrac { get; private set; }
 
 	/// <summary>Fractional movement points regenerated but not yet a whole point, in [0, 1).</summary>
+	[JsonIgnore]
 	public float CurrentMovesFrac { get; private set; }
 
+	[JsonIgnore]
 	public bool IsAlive => CurrentHitpoints > 0;
 
 	/// <summary>Fills hit points, mana and moves to their maximum and clears fractions.</summary>

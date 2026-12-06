@@ -120,6 +120,30 @@ public class EquipmentTests
 	}
 
 	[Fact]
+	public void Player_PersistsOnlyPersistentData()
+	{
+		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		player.Equipment.Head = CreateItem(ItemType.EquipmentHead, "ironHelm");
+		player.MoveTo(CreateRoom());
+		player.RestoreAll();
+
+		var json = GameDataSerializer.SerializePlayer(player);
+
+		// Runtime state must not be written to player.json.
+		foreach (var forbidden in new[]
+		{
+			"currentRoom", "isInWorld", "maxHitpoints", "maxMana", "maxMoves",
+			"currentHitpoints", "currentMana", "currentMoves", "isAlive", "keywords",
+		})
+		{
+			Assert.DoesNotContain(forbidden, json);
+		}
+
+		// Equipment is persisted with camelCase slot names.
+		Assert.Contains("\"head\": \"ironHelm\"", json);
+	}
+
+	[Fact]
 	public void Creature_StartsWithEmptyEquipment()
 	{
 		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };

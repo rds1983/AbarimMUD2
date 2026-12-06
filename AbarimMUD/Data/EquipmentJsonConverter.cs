@@ -31,8 +31,7 @@ public sealed class EquipmentJsonConverter : JsonConverter<Equipment>
 				return equipment;
 
 			var slotName = reader.GetString();
-			if (!Enum.TryParse<ItemType>(slotName, ignoreCase: true, out var slot))
-				throw new JsonException($"Unknown equipment slot '{slotName}'.");
+			var slot = ParseSlot(slotName);
 
 			reader.Read();
 			var id = reader.GetString();
@@ -50,7 +49,40 @@ public sealed class EquipmentJsonConverter : JsonConverter<Equipment>
 	{
 		writer.WriteStartObject();
 		foreach (var (slot, item) in value.Slots)
-			writer.WriteString(slot.ToString(), item.Definition.Id);
+			writer.WriteString(ToSlotName(slot), item.Definition.Id);
 		writer.WriteEndObject();
+	}
+
+	/// <summary>
+	/// The JSON slot name for an equipment <see cref="ItemType"/>, for example
+	/// <c>EquipmentHead</c> becomes <c>head</c>.
+	/// </summary>
+	private static string ToSlotName(ItemType slot)
+	{
+		var name = slot.ToString();
+		const string prefix = "Equipment";
+		if (name.StartsWith(prefix, StringComparison.Ordinal))
+			name = name[prefix.Length..];
+
+		return char.ToLowerInvariant(name[0]) + name[1..];
+	}
+
+	/// <summary>
+	/// Parses a slot name written as either <c>head</c> or <c>EquipmentHead</c>, rejecting
+	/// non-equipment types such as <c>potion</c>.
+	/// </summary>
+	private static ItemType ParseSlot(string? slotName)
+	{
+		if (!string.IsNullOrWhiteSpace(slotName))
+		{
+			var name = slotName.StartsWith("Equipment", StringComparison.OrdinalIgnoreCase)
+				? slotName
+				: "Equipment" + char.ToUpperInvariant(slotName[0]) + slotName[1..];
+
+			if (Enum.TryParse<ItemType>(name, ignoreCase: true, out var slot) && slot.IsEquipment())
+				return slot;
+		}
+
+		throw new JsonException($"Unknown equipment slot '{slotName}'.");
 	}
 }

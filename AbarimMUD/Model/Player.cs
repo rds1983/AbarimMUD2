@@ -53,6 +53,7 @@ public sealed class Player : Creature
 
 	public Role Role { get; set; } = Role.Player;
 
+	[JsonIgnore]
 	public override string? LookDescription => Description;
 
 	/// <summary>Players are matched by the start of their name, ignoring case.</summary>
@@ -61,17 +62,21 @@ public sealed class Player : Creature
 		&& Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>A player is referred to simply by their name.</summary>
+	[JsonIgnore]
 	public override IReadOnlyList<string> Keywords => new[] { Name };
 
 	/// <summary>Natural hit points for the player's class and level.</summary>
+	[JsonIgnore]
 	public override int NaturalHitpoints =>
 		Class.StartingHitpoints + Class.HitpointsPerLevel * (Level - 1);
 
 	/// <summary>Natural mana for the player's class and level.</summary>
+	[JsonIgnore]
 	public override int NaturalMana =>
 		Class.StartingMana + Class.ManaPerLevel * (Level - 1);
 
 	/// <summary>Natural movement points for the player's class and level.</summary>
+	[JsonIgnore]
 	public override int NaturalMoves =>
 		Class.StartingMoves + Class.MovesPerLevel * (Level - 1);
 
