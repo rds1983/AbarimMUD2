@@ -40,6 +40,14 @@ its account and player dictionaries with a lock and hands out read-only snapshot
 produce duplicate names because the name check and insert happen under the same lock
 in `Game`.
 
+## Activities
+
+Alongside the accept loop the server runs background activities (see
+[the game data reference](GameData.md#activities)). `GameServer` takes the list of
+activities (defaulting to `RespawnActivity`) and runs each on its own `Period`, tracking
+`LastRun`. All activities run once at startup and then on schedule; an exception in one
+activity is logged and does not stop the others.
+
 ## Shutdown
 
 `Program` registers a `Ctrl+C` handler that calls `GameServer.Stop`, cancels the accept

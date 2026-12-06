@@ -14,6 +14,35 @@ public sealed class Area
 
 	public List<Room> Rooms { get; set; } = new();
 
+	/// <summary>When this area's mobiles were last respawned, if ever.</summary>
+	public DateTime? LastRespawn { get; set; }
+
+	/// <summary>How often the area resets its mobiles.</summary>
+	public TimeSpan RepopPeriod => TimeSpan.FromMinutes(RepopPeriodMinutes);
+
+	/// <summary>
+	/// One spawn slot per declared mobile spawn in the area, in room and declaration
+	/// order. Slots are created once and keep their live instance until it is removed.
+	/// </summary>
+	public IReadOnlyList<MobileSpawnSlot> SpawnSlots { get; private set; } =
+		Array.Empty<MobileSpawnSlot>();
+
+	/// <summary>
+	/// Builds the spawn slots from the area's declared <see cref="Room.MobileSpawns"/>.
+	/// Call after the rooms are in place; any previously spawned instances are discarded.
+	/// </summary>
+	public void BuildSpawnSlots()
+	{
+		var slots = new List<MobileSpawnSlot>();
+		foreach (var room in Rooms)
+		{
+			foreach (var mobileId in room.MobileSpawns)
+				slots.Add(new MobileSpawnSlot(room, mobileId));
+		}
+
+		SpawnSlots = slots;
+	}
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Name))

@@ -27,6 +27,8 @@ public class RoomMobileDisplayTests
 			Array.Empty<Player>(),
 			mobiles);
 
+		game.RespawnAreas();
+
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter());
 		var context = new CommandContext(

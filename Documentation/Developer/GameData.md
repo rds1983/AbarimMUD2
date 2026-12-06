@@ -62,6 +62,11 @@ may share an id.
 | `exits` | object | Map of direction to destination room id. |
 | `mobileSpawns` | string[] | Symbolic mobile ids that spawn in this room (e.g. `grayWolf`). Optional (default empty). Every id must reference a defined mobile. |
 
+Each listed id spawns one live `MobileInstance` into the room at startup. Listing the
+same id twice spawns two instances. Instances then live in the world during the session
+and may move between rooms along exits, so a mobile's room can differ from where it was
+declared to spawn.
+
 ## Mobile
 
 Each file in `Data/Mobiles/` defines one mobile (a creature or NPC). The file name is
@@ -118,6 +123,38 @@ separately become a single `claw` attack with `"count": 2`.
 
 Attack attribute meanings and how an attack resolves are described in the
 [combat guide](../Player/Combat.md).
+
+## Live mobiles
+
+The JSON under `Data/Mobiles/` defines mobile *types*. Each area keeps a list of
+`MobileSpawnSlot`s, one per id in every room's `mobileSpawns`. A slot holds the live
+`MobileInstance` while that mobile is present; when the mobile is removed (for example
+killed) the slot becomes empty and is refilled by a repop.
+
+`MobileInstance` pairs a definition with the room it currently occupies, so mobiles can
+leave their spawn room and wander:
+
+- `Game.GetRoomMobiles(room)` returns the instances currently in a room.
+- `Game.MobileInstances` returns every instance in the world.
+- `Game.TryMoveMobile(instance, direction)` moves an instance through an exit of its
+  current room and returns `false` (leaving it in place) when there is no exit that way.
+- `Game.RemoveMobile(instance)` takes a mobile out of the world and empties its slot.
+- `Game.RespawnArea(area)` fills only that area's *empty* slots, so mobiles still alive
+  are left alone. `Area.LastRespawn` records when it last ran.
+
+Room display uses the instances, so mobiles are listed wherever they currently are, not
+where they were declared to spawn.
+
+## Activities
+
+Background work runs through `BaseActivity` (in `AbarimMUD.Model.Activities`). An
+activity exposes a `Period`, a nullable `LastRun`, and a `Run()` method; the game server
+runs all activities on their own schedules. New recurring features should be added as
+activities rather than ad-hoc loops.
+
+`RespawnActivity` runs once a minute. For each area it checks `Area.LastRespawn` against
+the area's `repopPeriodMinutes`; when the period has elapsed it calls
+`Game.RespawnArea`, restoring only mobiles that have been removed.
 
 ## Exits and directions
 

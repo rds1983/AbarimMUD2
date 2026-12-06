@@ -40,6 +40,10 @@ public sealed class World
 			}
 		}
 
+		// Rooms are final now, so each area can build its mobile spawn slots.
+		foreach (var area in areaList)
+			area.BuildSpawnSlots();
+
 		Areas = areaList.AsReadOnly();
 		Rooms = new ReadOnlyDictionary<int, Room>(_rooms);
 	}

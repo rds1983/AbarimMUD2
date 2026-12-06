@@ -10,6 +10,7 @@ public sealed class Game
 	private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
+	private readonly List<MobileInstance> _mobileInstances = new();
 
 	public Game(
 		World world,
@@ -100,24 +101,114 @@ public sealed class Game
 	}
 
 	/// <summary>
-	/// Resolves the mobiles that spawn in a room, in the order the room lists them.
+	/// Live mobiles currently in a room, in spawn order.
 	/// </summary>
-	public IReadOnlyList<Mobile> GetRoomMobiles(Room room)
+	public IReadOnlyList<MobileInstance> GetRoomMobiles(Room room)
 	{
 		ArgumentNullException.ThrowIfNull(room);
 
 		lock (_sync)
-		{
-			var result = new List<Mobile>(room.MobileSpawns.Count);
-			foreach (var mobileId in room.MobileSpawns)
-			{
-				if (_mobiles.TryGetValue(mobileId, out var mobile))
-					result.Add(mobile);
-			}
+			return _mobileInstances.Where(m => m.CurrentRoom == room).ToList();
+	}
 
-			return result;
+	/// <summary>
+	/// Every live mobile in the world.
+	/// </summary>
+	public IReadOnlyList<MobileInstance> MobileInstances
+	{
+		get
+		{
+			lock (_sync)
+				return _mobileInstances.ToList();
 		}
 	}
+
+	/// <summary>
+	/// Moves one instance of a mobile through an exit of its current room. Returns false
+	/// when the mobile is not in the world or the room has no exit in that direction.
+	/// </summary>
+	public bool TryMoveMobile(MobileInstance mobile, Direction direction)
+	{
+		ArgumentNullException.ThrowIfNull(mobile);
+
+		lock (_sync)
+		{
+			if (!_mobileInstances.Contains(mobile))
+				return false;
+
+			return mobile.TryMove(World, direction);
+		}
+	}
+
+	/// <summary>
+	/// Fills every empty spawn slot in an area with a fresh instance, leaving slots whose
+	/// mobile is still alive untouched. This is what a repop does: it only restores mobiles
+	/// that were removed (for example killed). <paramref name="now"/> stamps
+	/// <see cref="Area.LastRespawn"/> and defaults to the current UTC time.
+	/// </summary>
+	public IReadOnlyList<MobileInstance> RespawnArea(Area area, DateTime? now = null)
+	{
+		ArgumentNullException.ThrowIfNull(area);
+
+		var spawned = new List<MobileInstance>();
+
+		lock (_sync)
+		{
+			foreach (var slot in area.SpawnSlots)
+			{
+				if (!slot.IsEmpty)
+					continue;
+
+				var instance = new MobileInstance(GetMobileDefinition(slot.MobileId), slot.Room);
+				slot.Instance = instance;
+				_mobileInstances.Add(instance);
+				spawned.Add(instance);
+			}
+
+			area.LastRespawn = now ?? DateTime.UtcNow;
+		}
+
+		return spawned;
+	}
+
+	/// <summary>Fills every empty spawn slot in every area.</summary>
+	public void RespawnAreas(DateTime? now = null)
+	{
+		foreach (var area in World.Areas)
+			RespawnArea(area, now);
+	}
+
+	/// <summary>
+	/// Removes a live mobile from the world (for example when it is killed), emptying the
+	/// slot it occupied so a later repop can restore it. Returns false when the instance is
+	/// not in the world.
+	/// </summary>
+	public bool RemoveMobile(MobileInstance mobile)
+	{
+		ArgumentNullException.ThrowIfNull(mobile);
+
+		lock (_sync)
+		{
+			if (!_mobileInstances.Remove(mobile))
+				return false;
+
+			foreach (var area in World.Areas)
+			{
+				foreach (var slot in area.SpawnSlots)
+				{
+					if (ReferenceEquals(slot.Instance, mobile))
+						slot.Instance = null;
+				}
+			}
+
+			return true;
+		}
+	}
+
+	private Mobile GetMobileDefinition(string id) =>
+		_mobiles.TryGetValue(id, out var mobile)
+			? mobile
+			: throw new GameDataException($"Unknown mobile '{id}'.");
 
 	public World World { get; }
 
