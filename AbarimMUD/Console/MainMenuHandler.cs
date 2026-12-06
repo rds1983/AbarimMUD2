@@ -110,7 +110,12 @@ public sealed class MainMenuHandler : Handler
 		_mode = Mode.SelectPlayer;
 		SendLine("Your players:");
 		for (var i = 0; i < players.Count; i++)
-			SendLine($"  {i + 1}) {Color(players[i].Name, Ansi.BoldYellow)} ({players[i].Role})");
+		{
+			var inGame = GameContext.Sessions.IsInGame(players[i])
+				? Color(" (in game)", Ansi.Yellow)
+				: string.Empty;
+			SendLine($"  {i + 1}) {Color(players[i].Name, Ansi.BoldYellow)} ({players[i].Role}){inGame}");
+		}
 
 		Send("Choose a player (blank to go back): ");
 	}

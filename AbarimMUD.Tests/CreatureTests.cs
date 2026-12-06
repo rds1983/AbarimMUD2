@@ -106,4 +106,66 @@ public class CreatureTests
 		Assert.Equal("Aragorn", CreatePlayer(room).Name);
 		Assert.Equal("a gray wolf", CreateWolf(room).Name);
 	}
+
+	[Fact]
+	public void MatchesKeyword_DiffersPerSubtype()
+	{
+		var room = CreateRoom(1, "Meadow");
+		Creature player = CreatePlayer(room);
+		Creature wolf = CreateWolf(room);
+
+		Assert.True(player.MatchesKeyword("aragorn"));
+		Assert.True(player.MatchesKeyword("  ARAGORN  "));
+		Assert.False(player.MatchesKeyword("wolf"));
+
+		Assert.True(wolf.MatchesKeyword("wolf"));
+		Assert.False(wolf.MatchesKeyword("aragorn"));
+		Assert.False(wolf.MatchesKeyword(""));
+	}
+
+	[Fact]
+	public void MatchesKeyword_AcceptsAPrefix()
+	{
+		var room = CreateRoom(1, "Meadow");
+		Creature guard = new MobileInstance(
+			new Mobile
+			{
+				Id = "guard",
+				ShortName = "a city guard",
+				Description = "A guard.",
+				Keywords = { "guard" },
+				Level = 1,
+				Hitpoints = 10,
+				Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
+			},
+			room);
+
+		Assert.True(guard.MatchesKeyword("g"));
+		Assert.True(guard.MatchesKeyword("gu"));
+		Assert.True(guard.MatchesKeyword("gua"));
+		Assert.True(guard.MatchesKeyword("guard"));
+		Assert.False(guard.MatchesKeyword("uard"));
+
+		Creature player = new PlayerInstance(
+			new Player { Name = "Aragorn", AccountName = "acct" },
+			room);
+
+		Assert.True(player.MatchesKeyword("ar"));
+		Assert.True(player.MatchesKeyword("arag"));
+		Assert.False(player.MatchesKeyword("ragorn"));
+	}
+
+	[Fact]
+	public void LookDescription_IsThePlayersOrMobilesDescription()
+	{
+		var room = CreateRoom(1, "Meadow");
+		var described = new PlayerInstance(
+			new Player { Name = "Aragorn", AccountName = "acct", Description = "A ranger." },
+			room);
+		var bare = CreatePlayer(room);
+
+		Assert.Equal("A ranger.", described.LookDescription);
+		Assert.Null(bare.LookDescription);
+		Assert.Equal("A wolf.", CreateWolf(room).LookDescription);
+	}
 }

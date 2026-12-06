@@ -13,6 +13,24 @@ public class CommandTests
 		string argument = "",
 		params Mobile[] mobiles)
 	{
+		return CreateContextCore(room, command, supportsColor, argument, mobiles, Array.Empty<Player>());
+	}
+
+	private static Account CreateAccount(string name)
+	{
+		var account = new Account { Name = name };
+		account.SetPassword("secret");
+		return account;
+	}
+
+	private static (CommandContext Context, List<string> Output) CreateContextCore(
+		Room? room,
+		string command,
+		bool supportsColor,
+		string argument,
+		Mobile[] mobiles,
+		Player[] players)
+	{
 		var world = new World(new[]
 		{
 			new Area
@@ -35,11 +53,15 @@ public class CommandTests
 			},
 		});
 
+		var accounts = players.Length > 0
+			? new[] { CreateAccount("acct") }
+			: Array.Empty<Account>();
+
 		var game = new Game(
 			world,
 			new GameSettings { StartingRoomId = 1 },
-			Array.Empty<Account>(),
-			Array.Empty<Player>(),
+			accounts,
+			players,
 			mobiles);
 
 		if (mobiles.Length > 0)
@@ -50,6 +72,9 @@ public class CommandTests
 			world.Areas[0].BuildSpawnSlots();
 			game.RespawnAreas();
 		}
+
+		foreach (var player in players)
+			game.AddPlayerInstance(player, room ?? world.GetRoom(1));
 
 		GameContext.Game = game;
 
@@ -178,6 +203,40 @@ public class CommandTests
 		command.Execute(context);
 
 		Assert.Contains(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void LookCommand_WithPlayerName_ShowsPlayerDescription()
+	{
+		var other = new Player
+		{
+			Name = "Aragorn",
+			AccountName = "acct",
+			Description = "A tall ranger with a weather-beaten cloak.",
+		};
+
+		var (context, output) = CreateContextCore(
+			null, "", false, "aragorn", Array.Empty<Mobile>(), new[] { other });
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains("Aragorn", output);
+		Assert.Contains("A tall ranger with a weather-beaten cloak.", output);
+	}
+
+	[Fact]
+	public void LookCommand_WithPlayerWithoutDescription_ShowsFallback()
+	{
+		var other = new Player { Name = "Aragorn", AccountName = "acct" };
+
+		var (context, output) = CreateContextCore(
+			null, "", false, "Aragorn", Array.Empty<Mobile>(), new[] { other });
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("nothing special about Aragorn", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]

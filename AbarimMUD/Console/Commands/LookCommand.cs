@@ -1,3 +1,5 @@
+using AbarimMUD.Model;
+
 namespace AbarimMUD.Console.Commands;
 
 public sealed class LookCommand : BaseCommand
@@ -6,7 +8,7 @@ public sealed class LookCommand : BaseCommand
 
 	public override string Usage => "look (l) [keyword]";
 
-	public override string Description => "describe your current room, or a mobile you name";
+	public override string Description => "describe your current room, or a creature you name";
 
 	public override void Execute(CommandContext context)
 	{
@@ -16,19 +18,23 @@ public sealed class LookCommand : BaseCommand
 			return;
 		}
 
-		var mobile = context.Game
-			.GetRoomMobiles(context.CurrentRoom)
-			.FirstOrDefault(m => m.Definition.MatchesKeyword(context.Argument));
+		var creature = context.Game
+			.GetRoomCreatures(context.CurrentRoom)
+			.Where(c => !ReferenceEquals(c, context.Actor))
+			.FirstOrDefault(c => c.MatchesKeyword(context.Argument));
 
-		if (mobile is null)
+		if (creature is null)
 		{
 			context.WriteLine(context.Color("You do not see that here.", Ansi.Red));
 			return;
 		}
 
 		context.WriteLine(string.Empty);
-		context.WriteLine(context.Color(mobile.Definition.ShortName, Ansi.BoldYellow));
-		context.WriteLine(mobile.Definition.Description);
+		context.WriteLine(context.Color(creature.Name, Ansi.BoldYellow));
+		context.WriteLine(
+			string.IsNullOrWhiteSpace(creature.LookDescription)
+				? $"You see nothing special about {creature.Name}."
+				: creature.LookDescription);
 		context.WriteLine(string.Empty);
 	}
 }

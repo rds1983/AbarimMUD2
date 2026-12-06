@@ -19,6 +19,12 @@ public sealed class MobileInstance : Creature
 
 	public override string Name => Definition.ShortName;
 
+	/// <summary>Mobiles are matched by their definition's keywords.</summary>
+	public override bool MatchesKeyword(string keyword) => Definition.MatchesKeyword(keyword);
+
+	/// <summary>The mobile's description, shown when it is examined.</summary>
+	public override string LookDescription => Definition.Description;
+
 	/// <summary>Remaining hit points, starting at the definition's maximum.</summary>
 	public int Hitpoints { get; private set; }
 

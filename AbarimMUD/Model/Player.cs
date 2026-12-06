@@ -7,6 +7,9 @@ public sealed class Player
 {
 	public string Name { get; set; } = string.Empty;
 
+	/// <summary>Optional description shown when another player examines this one.</summary>
+	public string? Description { get; set; }
+
 	[JsonIgnore]
 	public string AccountName { get; set; } = string.Empty;
 

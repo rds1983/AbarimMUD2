@@ -33,7 +33,8 @@ q) Log out
 
 - **Create a new player** — pick a player name (2–20 letters or digits). Player names
   are unique across the whole game.
-- **Play an existing player** — choose one of your players, then enter the world.
+- **Play an existing player** — choose one of your players, then enter the world. The
+  list marks any player who is already in the game with a yellow `(in game)`.
 - **Log out** — go back to the welcome menu.
 
 If the player you choose is already in the game (for example in another window), you are
@@ -79,13 +80,14 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `up` (`u`) | Move up |
 | `down` (`d`) | Move down |
 | `look` (`l`) | Show your current room again |
-| `look <keyword>` (`l <keyword>`) | Examine a mobile present in the room, using one of its keywords |
+| `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `help` (`h`, `?`) | List the available commands |
 | `quit` (`q`) | Return to the main menu |
 
 If a room has no exit in that direction you are told so, and you stay put. Type
 `look` with no argument to redraw the room, or `look <keyword>` to examine a creature
-or person present, using any of its keywords (for example `look wolf`). Type
+or person present (for example `look wolf`). You only need the start of a keyword, so
+`look gua` and even `look g` will find a guard. Type
 `help` at any time in the game for a reminder of these commands.
 
 When fighting becomes available, see the [combat guide](Combat.md) for how attacks

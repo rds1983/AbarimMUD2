@@ -284,6 +284,7 @@ Data/Accounts/a/admin/hero/logs/
 | --- | --- | --- |
 | `name` | string | Unique player name (case-insensitive). |
 | `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
+| `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that

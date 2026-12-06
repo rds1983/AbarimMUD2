@@ -14,6 +14,12 @@ public abstract class Creature
 	/// <summary>A short name used in messages and lookups.</summary>
 	public abstract string Name { get; }
 
+	/// <summary>True when <paramref name="keyword"/> refers to this creature.</summary>
+	public abstract bool MatchesKeyword(string keyword);
+
+	/// <summary>Description shown when the creature is examined; may be empty.</summary>
+	public abstract string? LookDescription { get; }
+
 	/// <summary>The room the creature is currently in.</summary>
 	public Room CurrentRoom { get; private set; }
 

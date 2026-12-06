@@ -17,6 +17,14 @@ public sealed class PlayerInstance : Creature
 
 	public override string Name => Player.Name;
 
+	/// <summary>Players are matched by the start of their name, ignoring case.</summary>
+	public override bool MatchesKeyword(string keyword) =>
+		!string.IsNullOrWhiteSpace(keyword)
+		&& Player.Name.StartsWith(keyword.Trim(), StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>The player's description, shown when they are examined.</summary>
+	public override string? LookDescription => Player.Description;
+
 	/// <summary>The text shown for this player in the room view.</summary>
 	public override string GetRoomDescription() => $"{Player.Name} is here.";
 }

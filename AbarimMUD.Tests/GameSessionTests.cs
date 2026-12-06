@@ -266,6 +266,28 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void PlayerList_MarksPlayersAlreadyInGame()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		var (secondSession, secondConn) = StartSession();
+		EnterMainMenu(secondSession);
+		secondSession.Process("1");   // Play an existing player -> player list
+
+		var output = secondConn.Output;
+		var aragornLine = output.Split('\n').Single(l => l.Contains("Aragorn"));
+		var legolasLine = output.Split('\n').Single(l => l.Contains("Legolas"));
+
+		Assert.Contains("in game", aragornLine);   // Aragorn is playing
+		Assert.DoesNotContain("in game", legolasLine);   // Legolas is not
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
 	public void DecliningReconnect_LeavesExistingSessionUntouched()
 	{
 		var (game, first, _) = CreateGameWithTwoPlayers();

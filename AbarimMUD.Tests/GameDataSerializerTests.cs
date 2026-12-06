@@ -129,4 +129,31 @@ public class GameDataSerializerTests
 		Assert.Equal(expected.Count, actual.Count);
 		Assert.Equal(expected, actual);
 	}
+
+	[Fact]
+	public void PlayerDescription_RoundTrips()
+	{
+		var original = new Player
+		{
+			Name = "Aragorn",
+			Role = Role.Player,
+			Description = "A tall ranger with a weather-beaten cloak.",
+		};
+
+		var roundTripped = GameDataSerializer.DeserializePlayer(
+			GameDataSerializer.SerializePlayer(original));
+
+		Assert.Equal("A tall ranger with a weather-beaten cloak.", roundTripped.Description);
+	}
+
+	[Fact]
+	public void PlayerDescription_IsOptional()
+	{
+		var original = new Player { Name = "Aragorn", Role = Role.Player };
+
+		var roundTripped = GameDataSerializer.DeserializePlayer(
+			GameDataSerializer.SerializePlayer(original));
+
+		Assert.Null(roundTripped.Description);
+	}
 }
