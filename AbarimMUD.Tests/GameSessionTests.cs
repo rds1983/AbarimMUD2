@@ -422,7 +422,8 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Forest", targetConn.Output);
 		Assert.Equal(2, targetSession.CurrentRoom!.Id);
 
-		// The caller sees none of the forced command's output.
+		// The caller is told what happened, but does not see the forced command's output.
+		Assert.Contains("You forced Aragorn to do 'east'.", builderConn.Output);
 		Assert.DoesNotContain("forced you", builderConn.Output);
 		Assert.DoesNotContain("Forest", builderConn.Output);
 

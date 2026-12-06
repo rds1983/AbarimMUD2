@@ -54,9 +54,7 @@ public class CommandTests
 			},
 		});
 
-		var accounts = players.Length > 0
-			? new[] { CreateAccount("acct") }
-			: Array.Empty<Account>();
+		var accounts = new[] { CreateAccount("acct") };
 
 		var game = new Game(
 			world,
@@ -81,7 +79,7 @@ public class CommandTests
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
-		var actor = new PlayerInstance(
+		var actor = game.AddPlayerInstance(
 			new Player { Name = "Hero", AccountName = "acct", Role = callerRole },
 			room ?? world.GetRoom(1));
 		var context = new CommandContext(
@@ -108,12 +106,13 @@ public class CommandTests
 	[Fact]
 	public void MoveCommand_MovesToExitRoom()
 	{
-		var (context, _) = CreateContext(command: "north");
+		var (context, output) = CreateContext(command: "north");
 		var command = new MoveCommand();
 
 		command.Execute(context);
 
 		Assert.Equal(2, context.CurrentRoom.Id);
+		Assert.Contains(output, l => l.Contains("You go north."));
 	}
 
 	[Fact]
@@ -193,6 +192,7 @@ public class CommandTests
 
 		Assert.Contains("a gray wolf", output);
 		Assert.Contains("A lean wolf with gray fur.", output);
+		Assert.Contains(output, l => l.Contains("You look at a gray wolf."));
 	}
 
 	[Fact]
@@ -238,6 +238,19 @@ public class CommandTests
 		command.Execute(context);
 
 		Assert.Contains(output, l => l.Contains("nothing special about Aragorn", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void LookCommand_CanLookAtYourself()
+	{
+		var (context, output) = CreateContextCore(
+			null, "", false, "hero", Array.Empty<Mobile>(), Array.Empty<Player>());
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("Hero"));
+		Assert.DoesNotContain(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]
@@ -337,8 +350,51 @@ public class CommandTests
 		// The guard moved north into the Chamber.
 		var guard = context.Game.GetRoomCreatures(context.Game.World.GetRoom(2)).Single();
 		Assert.Equal("a city guard", guard.Name);
-		// The caller does not receive the forced command's output.
-		Assert.DoesNotContain(output, l => l.Contains("force"));
+		// The caller is told what happened, but not the forced command's own output.
+		Assert.Contains(output, l => l.Contains("You forced a city guard to do 'n'"));
+		Assert.DoesNotContain(output, l => l.Contains("Chamber"));
+	}
+
+	[Fact]
+	public void ForceCommand_CannotForceYourself()
+	{
+		var (context, output) = CreateContextCore(
+			null, "force", false, "hero n", Array.Empty<Mobile>(), Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("You cannot force yourself", StringComparison.OrdinalIgnoreCase));
+		// The caller stayed in the Hall.
+		Assert.Equal(1, context.CurrentRoom.Id);
+	}
+
+	[Fact]
+	public void ForceCommand_PrefixMatchingAnotherCreatureIsNotSelfForce()
+	{
+		// Hero's name also starts with "h"; forcing "horse" must target the horse, not fail
+		// as a self-force just because "h" is a prefix of Hero's name.
+		var horse = new Mobile
+		{
+			Id = "horse",
+			ShortName = "a horse",
+			Description = "A horse.",
+			Keywords = { "horse" },
+			Level = 1,
+			Hitpoints = 10,
+			Attacks = { new MobileAttack { AttackType = AttackType.Hit, MaximumDamage = 2 } },
+		};
+
+		var (context, output) = CreateContextCore(
+			null, "force", false, "h n", new[] { horse }, Array.Empty<Player>(),
+			callerRole: Role.Builder);
+		var command = new ForceCommand(CreateCommands());
+
+		command.Execute(context);
+
+		Assert.Contains(output, l => l.Contains("You forced a horse to do 'n'"));
+		Assert.DoesNotContain(output, l => l.Contains("force yourself", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]
@@ -353,7 +409,9 @@ public class CommandTests
 
 		Assert.Contains(output, l => l.Contains("not powerful enough"));
 		// The guard did not move.
-		Assert.Single(context.Game.GetRoomCreatures(context.Game.World.GetRoom(1)));
+		Assert.Contains(
+			context.Game.GetRoomCreatures(context.Game.World.GetRoom(1)),
+			c => c.Name == "a city guard");
 	}
 
 	[Fact]

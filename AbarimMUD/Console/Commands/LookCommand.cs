@@ -14,6 +14,7 @@ public sealed class LookCommand : BaseCommand
 	{
 		if (context.Argument.Length == 0)
 		{
+			context.WriteLine(context.Color("You look around.", Ansi.Gray));
 			RoomRenderer.Show(context);
 			return;
 		}
@@ -26,6 +27,7 @@ public sealed class LookCommand : BaseCommand
 			return;
 		}
 
+		context.WriteLine(context.Color($"You look at {creature.Name}.", Ansi.Gray));
 		context.WriteLine(string.Empty);
 		context.WriteLine(context.Color(creature.Name, Ansi.BoldYellow));
 		context.WriteLine(

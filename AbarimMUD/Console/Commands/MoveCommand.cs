@@ -21,6 +21,7 @@ public sealed class MoveCommand : BaseCommand
 		try
 		{
 			context.CurrentRoom = Movement.Move(context.Game.World, context.CurrentRoom, direction);
+			context.WriteLine(context.Color($"You go {direction.ToString().ToLowerInvariant()}.", Ansi.Gray));
 			RoomRenderer.Show(context);
 		}
 		catch (GameActionException ex)

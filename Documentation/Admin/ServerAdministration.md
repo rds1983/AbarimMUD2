@@ -154,7 +154,7 @@ else (they do not appear in an ordinary player's `help`, and typing them is reje
 
 | Command | Minimum role | Effect |
 | --- | --- | --- |
-| `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. The command's output goes to the target rather than to you; a player target is also told that you forced them. Refused when the target outranks you. |
+| `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. You are told "You forced ... to do ...", while the command's own output goes to the target (a player target is also told that you forced them). Refused when the target is you or outranks you. |
 
 ## Troubleshooting
 

@@ -50,12 +50,12 @@ public sealed class CommandContext
 	public Action<string> WriteLine { get; }
 
 	/// <summary>
-	/// Finds the creature in the room matching <paramref name="keyword"/>, excluding the
-	/// actor, or <c>null</c> when nothing matches.
+	/// Finds a creature in the current room matching <paramref name="keyword"/>, or
+	/// <c>null</c> when nothing matches. May return the actor itself; callers that must
+	/// exclude it should check for that.
 	/// </summary>
 	public Creature? FindCreature(string keyword) =>
 		Game.GetRoomCreatures(CurrentRoom)
-			.Where(c => !ReferenceEquals(c, Actor))
 			.FirstOrDefault(c => c.MatchesKeyword(keyword));
 
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>

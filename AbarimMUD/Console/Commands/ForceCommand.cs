@@ -51,6 +51,12 @@ public sealed class ForceCommand : BaseCommand
 			return;
 		}
 
+		if (ReferenceEquals(target, context.Actor))
+		{
+			context.WriteLine(context.Color("You cannot force yourself.", Ansi.Red));
+			return;
+		}
+
 		// A target that outranks the caller cannot be forced.
 		var targetRole = (target as PlayerInstance)?.Player.Role ?? Role.Player;
 		if (targetRole > callerRole)
@@ -86,6 +92,7 @@ public sealed class ForceCommand : BaseCommand
 		}
 
 		targetWrite($"{context.Actor.Name} forced you to '{commandLine}'.");
+		context.WriteLine(context.Color($"You forced {target.Name} to do '{commandLine}'.", Ansi.Gray));
 
 		var forced = new CommandContext(
 			target,
