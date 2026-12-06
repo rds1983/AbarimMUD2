@@ -54,7 +54,6 @@ public sealed class GameServerTests : IDisposable
 		var store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = store;
-		GameContext.Sessions = new AbarimMUD.Console.SessionRegistry();
 
 		_server = new GameServer();
 		_port = port;

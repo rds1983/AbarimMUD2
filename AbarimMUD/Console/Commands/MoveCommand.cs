@@ -18,10 +18,20 @@ public sealed class MoveCommand : BaseCommand
 		if (!DirectionParser.TryParse(context.Command, out var direction))
 			return;
 
+		var actor = context.Actor;
+		var from = context.CurrentRoom;
+		var outward = direction.ToString().ToLowerInvariant();
+		var inward = Movement.Opposite(direction).ToString().ToLowerInvariant();
+
 		try
 		{
-			context.CurrentRoom = Movement.Move(context.Game.World, context.CurrentRoom, direction);
-			context.WriteLine(context.Color($"You go {direction.ToString().ToLowerInvariant()}.", Ansi.Gray));
+			var to = Movement.Move(context.Game.World, from, direction);
+
+			context.TellRoom(from, $"{actor.Name} leaves {outward}.", actor);
+			context.CurrentRoom = to;
+			context.TellRoom(to, $"{actor.Name} arrives from {inward}.", actor);
+
+			context.WriteLine(context.Color($"You go {outward}.", Ansi.Gray));
 			RoomRenderer.Show(context);
 		}
 		catch (GameActionException ex)

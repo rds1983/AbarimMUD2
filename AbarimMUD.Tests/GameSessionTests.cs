@@ -10,7 +10,6 @@ public sealed class GameSessionTests : IDisposable
 
 	private readonly Game _game;
 	private readonly GameStore _store;
-	private readonly AbarimMUD.Console.SessionRegistry _registry = new();
 
 	public GameSessionTests()
 	{
@@ -42,7 +41,6 @@ public sealed class GameSessionTests : IDisposable
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;
-		GameContext.Sessions = _registry;
 	}
 
 	public void Dispose()
@@ -228,6 +226,64 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Moving_AnnouncesLeavesAndArrivesToTheRoom()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		secondSession.EnterGameplay(second, returnToMenu: false);
+
+		// Aragorn (first) walks east into the Forest; Legolas (second) stays in the Meadow.
+		firstSession.Process("east");
+
+		// Legolas sees Aragorn leave to the east.
+		Assert.Contains("Aragorn leaves east.", secondConn.Output);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
+	public void Moving_DoesNotAnnounceLeavingToTheMover()
+	{
+		var (game, first, _) = CreateGameWithTwoPlayers();
+		var (firstSession, firstConn) = StartSession();
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		firstSession.Process("east");
+
+		Assert.DoesNotContain("Aragorn leaves", firstConn.Output);
+		Assert.Contains("You go east.", firstConn.Output);
+
+		firstSession.Disconnect();
+	}
+
+	[Fact]
+	public void Moving_AnnouncesArrivalToTheDestinationRoom()
+	{
+		var (game, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		var (secondSession, secondConn) = StartSession();
+
+		firstSession.EnterGameplay(first, returnToMenu: false);
+
+		// Move Legolas into the Forest first, then have Aragorn arrive there.
+		secondSession.EnterGameplay(second, returnToMenu: false);
+		secondSession.Process("east");
+
+		var before = secondConn.Output.Length;
+		firstSession.Process("east");
+
+		var arrival = secondConn.Output[before..];
+		Assert.Contains("Aragorn arrives from west.", arrival);
+
+		secondSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
 	public void Start_FallsBackToLoginWhenDefaultPlayerAlreadyInGame()
 	{
 		var (game, first, _) = CreateGameWithTwoPlayers(defaultPlayer: "Aragorn");
@@ -301,7 +357,7 @@ public sealed class GameSessionTests : IDisposable
 		secondSession.Process("n");
 
 		Assert.True(firstSession.IsActive);
-		Assert.Same(firstSession, _registry.FindSession(first));
+		Assert.Same(firstSession, first.Session);
 		Assert.Contains("== Main menu", secondConn.Output);
 		Assert.DoesNotContain("Your connection was replaced", firstConn.Output);
 
@@ -327,7 +383,7 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Your connection was replaced", firstConn.Output);
 
 		// The new session now controls the player and is in the world.
-		Assert.Same(secondSession, _registry.FindSession(first));
+		Assert.Same(secondSession, first.Session);
 		Assert.Contains("Meadow", secondConn.Output);
 
 		// The replaced session's cleanup must not remove the player from the world.
@@ -408,7 +464,6 @@ public sealed class GameSessionTests : IDisposable
 			new[] { account },
 			new[] { builder, target });
 		GameContext.Game = game;
-		GameContext.Sessions = _registry;
 
 		var (builderSession, builderConn) = StartSession();
 		var (targetSession, targetConn) = StartSession();

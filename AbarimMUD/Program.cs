@@ -1,5 +1,4 @@
 using AbarimMUD;
-using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Networking;
 using NLog;
@@ -35,7 +34,6 @@ try
 	var store = new GameStore(dataDirectory);
 	GameContext.Game = game;
 	GameContext.Store = store;
-	GameContext.Sessions = new SessionRegistry();
 	var server = new GameServer();
 
 	using var shutdown = new CancellationTokenSource();

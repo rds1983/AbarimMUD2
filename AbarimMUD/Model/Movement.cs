@@ -13,4 +13,16 @@ public static class Movement
 
 		return world.GetRoom(targetRoomId);
 	}
+
+	/// <summary>The direction opposite to <paramref name="direction"/>.</summary>
+	public static Direction Opposite(Direction direction) => direction switch
+	{
+		Direction.North => Direction.South,
+		Direction.South => Direction.North,
+		Direction.East => Direction.West,
+		Direction.West => Direction.East,
+		Direction.Up => Direction.Down,
+		Direction.Down => Direction.Up,
+		_ => throw new ArgumentOutOfRangeException(nameof(direction)),
+	};
 }

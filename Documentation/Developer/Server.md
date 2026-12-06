@@ -53,14 +53,13 @@ is asynchronous.** `GameStore` file writes happen on the pulse thread as part of
 
 ## Game context
 
-The game has a few process-wide singletons: the loaded `Game`, its `GameStore`, and the
-`SessionRegistry`. They are held by the static `GameContext` (`AbarimMUD/GameContext.cs`),
-which exposes each as a settable property:
+The game has a few process-wide singletons: the loaded `Game` and its `GameStore`. They
+are held by the static `GameContext` (`AbarimMUD/GameContext.cs`), which exposes each as a
+settable property:
 
 ```csharp
 GameContext.Game = game;
 GameContext.Store = store;
-GameContext.Sessions = new SessionRegistry();
 ```
 
 `Program` sets them once at startup; every other type reads them from `GameContext`
@@ -79,15 +78,15 @@ machines, following the reference engine's approach.
 
 ## Relogin and session ownership
 
-A player is in the game through exactly one session. `SessionRegistry` (held by
-`GameContext`) maps each in-game player's name to the session that controls them; it is
-keyed by name, like every other lookup in the engine.
+A player is in the game through at most one session, recorded directly on
+`Player.Session` (which is `null` while offline). Because a player points at its own
+session, no separate registry or lookup is needed.
 
-- `EnterGameplay` registers the session; `EndGameplay` unregisters it — but only if this
-  session still owns the player, so a replaced session's cleanup never removes the player
-  who now belongs to a newer session.
-- If the default player is already in the game (checked in `Start`), a new connection
-  skips the auto-play shortcut and shows the normal login.
+- `EnterGameplay` sets `Player.Session`; `EndGameplay` clears it — but only if this session
+  still owns the player, so a replaced session's cleanup never removes the player who now
+  belongs to a newer session.
+- If the default player is already in the game (`Player.Session` is not `null`, checked in
+  `Start`), a new connection skips the auto-play shortcut and shows the normal login.
 - When a player who is already in the game is chosen from the main menu,
   `MainMenuHandler` asks for confirmation. On **y** it calls `Kick` on the old session
   (which sends a message and ends it) and the new session takes over; on **n** nothing

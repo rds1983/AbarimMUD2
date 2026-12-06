@@ -58,6 +58,24 @@ public sealed class CommandContext
 		Game.GetRoomCreatures(CurrentRoom)
 			.FirstOrDefault(c => c.MatchesKeyword(keyword));
 
+	/// <summary>
+	/// Sends <paramref name="line"/> to every other player in <paramref name="room"/>,
+	/// excluding <paramref name="except"/>. Creatures without a session (mobiles) are
+	/// skipped.
+	/// </summary>
+	public void TellRoom(Room room, string line, Creature except)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		foreach (var creature in Game.GetRoomCreatures(room))
+		{
+			if (ReferenceEquals(creature, except))
+				continue;
+			if (creature is PlayerInstance player)
+				player.Player.Session?.SendLine(line);
+		}
+	}
+
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>
 	public string Color(string text, string color) =>
 		_connection.SupportsColor ? Ansi.Wrap(text, color) : text;

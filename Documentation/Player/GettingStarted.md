@@ -85,7 +85,10 @@ Move by typing a direction. Accepted commands (short forms in brackets):
 | `help` (`h`, `?`) | List the available commands |
 | `quit` (`q`) | Return to the main menu |
 
-If a room has no exit in that direction you are told so, and you stay put. Type
+If a room has no exit in that direction you are told so, and you stay put. When you move,
+everyone else in the room you leave sees "*name* leaves *direction*.", and everyone in the
+room you enter sees "*name* arrives from *direction*." — and you see the same for others
+who come and go. Type
 `look` with no argument to redraw the room, or `look <keyword>` to examine a creature
 or person present (for example `look wolf`). You only need the start of a keyword, so
 `look gua` and even `look g` will find a guard. Use `name <keyword>` (for example

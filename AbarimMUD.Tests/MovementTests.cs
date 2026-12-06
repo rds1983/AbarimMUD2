@@ -45,4 +45,16 @@ public class MovementTests
 
 		Assert.Throws<GameActionException>(() => Movement.Move(world, hall, Direction.South));
 	}
+
+	[Theory]
+	[InlineData(Direction.North, Direction.South)]
+	[InlineData(Direction.South, Direction.North)]
+	[InlineData(Direction.East, Direction.West)]
+	[InlineData(Direction.West, Direction.East)]
+	[InlineData(Direction.Up, Direction.Down)]
+	[InlineData(Direction.Down, Direction.Up)]
+	public void Opposite_ReturnsTheReverseDirection(Direction direction, Direction expected)
+	{
+		Assert.Equal(expected, Movement.Opposite(direction));
+	}
 }

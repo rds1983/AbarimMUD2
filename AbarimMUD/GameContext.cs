@@ -1,4 +1,3 @@
-using AbarimMUD.Console;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
 
@@ -13,7 +12,6 @@ public static class GameContext
 {
 	private static Game? _game;
 	private static GameStore? _store;
-	private static SessionRegistry? _sessions;
 
 	/// <summary>The loaded game. Set this before creating anything that uses the game.</summary>
 	public static Game Game
@@ -29,13 +27,5 @@ public static class GameContext
 		get => _store ?? throw new InvalidOperationException(
 			"GameContext.Store has not been set.");
 		set => _store = value ?? throw new ArgumentNullException(nameof(value));
-	}
-
-	/// <summary>Which session currently controls each player who is in the game.</summary>
-	public static SessionRegistry Sessions
-	{
-		get => _sessions ?? throw new InvalidOperationException(
-			"GameContext.Sessions has not been set.");
-		set => _sessions = value ?? throw new ArgumentNullException(nameof(value));
 	}
 }

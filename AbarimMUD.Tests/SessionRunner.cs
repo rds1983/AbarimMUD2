@@ -15,12 +15,10 @@ internal static class SessionRunner
 		GameStore store,
 		string dataDirectory,
 		string input,
-		bool supportsColor = false,
-		SessionRegistry? registry = null)
+		bool supportsColor = false)
 	{
 		GameContext.Game = game;
 		GameContext.Store = store;
-		GameContext.Sessions = registry ?? new SessionRegistry();
 
 		var connection = new ScriptedConnection(SplitLines(input), supportsColor);
 		var session = new GameSession(connection);

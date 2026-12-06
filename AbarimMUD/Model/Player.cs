@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AbarimMUD.Console;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -12,6 +13,13 @@ public sealed class Player
 
 	[JsonIgnore]
 	public string AccountName { get; set; } = string.Empty;
+
+	/// <summary>
+	/// The session controlling this player while they are in the game, or <c>null</c> when
+	/// they are offline.
+	/// </summary>
+	[JsonIgnore]
+	public GameSession? Session { get; set; }
 
 	public Role Role { get; set; } = Role.Player;
 

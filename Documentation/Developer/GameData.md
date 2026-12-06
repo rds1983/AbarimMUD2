@@ -158,7 +158,9 @@ the connected ones:
 
 A `GameSession` calls these from `EnterGameplay` (after choosing a room), from `MoveTo`
 on every move, and from `EndGameplay` on logout, so the room view lists everyone present
-except the viewer.
+except the viewer. While a player is in the game, `Player.Session` points at the
+`GameSession` controlling them (it is `null` when offline), so the session can be reached
+directly without a lookup.
 
 ## Creatures
 
@@ -175,6 +177,10 @@ movement:
 Because both are creatures, the same in-game commands run for either. `CommandContext`
 targets a `Creature` actor (its `Actor` property) rather than a `Player`, and
 `Game.GetRoomCreatures(room)` returns mobiles and players together for the room view.
+
+When a creature moves, everyone else in the rooms it leaves and enters is told (for
+example "guard leaves south." and "guard arrives from south."). `CommandContext.TellRoom`
+delivers such messages to the other players present, skipping the mover.
 
 ## Activities
 

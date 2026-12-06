@@ -22,8 +22,6 @@ public sealed class GameSession
 
 	private static Game Game => GameContext.Game;
 
-	private static SessionRegistry Sessions => GameContext.Sessions;
-
 	public IClientConnection Connection { get; }
 
 	public Logger Logger { get; } = LogManager.GetCurrentClassLogger();
@@ -85,7 +83,7 @@ public sealed class GameSession
 
 			// If the default player is already in the game, fall back to the normal
 			// login flow instead of taking over their session silently.
-			if (Sessions.IsInGame(player))
+			if (player.Session is not null)
 			{
 				Logger.Info(
 					"Default player '{Player}' is already in the game; using normal login.",
@@ -136,7 +134,7 @@ public sealed class GameSession
 		var existing = Game.FindPlayerInstance(player);
 		var room = existing?.CurrentRoom ?? Game.GetStartingRoom();
 		PlayerInstance = Game.AddPlayerInstance(player, room);
-		Sessions.Register(player, this);
+		player.Session = this;
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.AccountName, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
@@ -153,10 +151,10 @@ public sealed class GameSession
 		{
 			// Only clean up the world if this session still controls the player. When a
 			// newer session has taken over, the player must stay in the world.
-			if (ReferenceEquals(Sessions.FindSession(player), this))
+			if (ReferenceEquals(player.Session, this))
 			{
 				Game.RemovePlayerInstance(player);
-				Sessions.Unregister(player, this);
+				player.Session = null;
 			}
 		}
 

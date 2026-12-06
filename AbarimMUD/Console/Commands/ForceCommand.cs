@@ -77,18 +77,14 @@ public sealed class ForceCommand : BaseCommand
 		}
 
 		// Output of the forced command goes to the target, not the caller. A mobile has no
-		// connection, so its output is discarded.
+		// session, so its output is discarded.
 		var targetConnection = context.Connection;
 		Action<string> targetWrite = _ => { };
 
-		if (target is PlayerInstance targetPlayer)
+		if ((target as PlayerInstance)?.Player.Session is { } session)
 		{
-			var session = GameContext.Sessions.FindSession(targetPlayer.Player);
-			if (session is not null)
-			{
-				targetConnection = session.Connection;
-				targetWrite = session.SendLine;
-			}
+			targetConnection = session.Connection;
+			targetWrite = session.SendLine;
 		}
 
 		targetWrite($"{context.Actor.Name} forced you to '{commandLine}'.");
