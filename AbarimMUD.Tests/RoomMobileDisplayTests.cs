@@ -32,9 +32,9 @@ public class RoomMobileDisplayTests
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter());
+		var actor = game.AddPlayerInstance(new Player { Name = "Hero", AccountName = "acct" }, room);
 		var context = new CommandContext(
-			new Player { Name = "Hero", AccountName = "acct" },
-			room,
+			actor,
 			string.Empty,
 			string.Empty,
 			connection,
@@ -140,7 +140,6 @@ public class RoomMobileDisplayTests
 		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
 
 		var (context, output) = CreateContext(room);
-		context.Game.AddPlayerInstance(context.Player, room);
 		context.Game.AddPlayerInstance(new Player { Name = "Aragorn", AccountName = "acct" }, room);
 
 		RoomRenderer.Show(context);

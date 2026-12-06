@@ -32,9 +32,13 @@ public sealed class GameSession
 
 	public Account? Account { get; set; }
 
-	public Player? Player { get; set; }
+	/// <summary>The player's live creature in the world, or <c>null</c> when not playing.</summary>
+	public PlayerInstance? PlayerInstance { get; private set; }
 
-	public Room CurrentRoom { get; set; } = null!;
+	public Player? Player => PlayerInstance?.Player;
+
+	/// <summary>The room the player is in, or <c>null</c> when not playing.</summary>
+	public Room? CurrentRoom => PlayerInstance?.CurrentRoom;
 
 	public PlayerLog? Log { get; set; }
 
@@ -126,13 +130,11 @@ public sealed class GameSession
 
 	public void EnterGameplay(Player player, bool returnToMenu)
 	{
-		Player = player;
-
 		// Resume where the player already is (for example after a reconnect); only a
 		// player entering the world for the first time starts at the starting room.
 		var existing = Game.FindPlayerInstance(player);
-		CurrentRoom = existing?.CurrentRoom ?? Game.GetStartingRoom();
-		Game.AddPlayerInstance(player, CurrentRoom);
+		var room = existing?.CurrentRoom ?? Game.GetStartingRoom();
+		PlayerInstance = Game.AddPlayerInstance(player, room);
 		Sessions.Register(player, this);
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.AccountName, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
@@ -145,35 +147,22 @@ public sealed class GameSession
 		if (Log is null)
 			return;
 
-		if (Player is not null)
+		var player = Player;
+		if (player is not null)
 		{
 			// Only clean up the world if this session still controls the player. When a
 			// newer session has taken over, the player must stay in the world.
-			if (ReferenceEquals(Sessions.FindSession(Player), this))
+			if (ReferenceEquals(Sessions.FindSession(player), this))
 			{
-				Game.RemovePlayerInstance(Player);
-				Sessions.Unregister(Player, this);
+				Game.RemovePlayerInstance(player);
+				Sessions.Unregister(player, this);
 			}
 		}
 
-		Log.WriteOutput($"=== {Player?.Name} left the game ===");
+		Log.WriteOutput($"=== {player?.Name} left the game ===");
 		Log.Dispose();
 		Log = null;
-		Player = null;
-	}
-
-	/// <summary>
-	/// Moves the current player to <paramref name="room"/>, keeping the live world state
-	/// in sync so other players see them there.
-	/// </summary>
-	public void MoveTo(Room room)
-	{
-		ArgumentNullException.ThrowIfNull(room);
-
-		CurrentRoom = room;
-
-		if (Player is not null)
-			Game.AddPlayerInstance(Player, room);
+		PlayerInstance = null;
 	}
 
 	public void End() => IsActive = false;

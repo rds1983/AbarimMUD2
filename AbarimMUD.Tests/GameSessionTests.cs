@@ -334,7 +334,7 @@ public sealed class GameSessionTests : IDisposable
 		secondSession.Process("y");
 
 		// The new session resumes in the Forest, not back at the starting Meadow.
-		Assert.Equal(2, secondSession.CurrentRoom.Id);
+		Assert.Equal(2, secondSession.CurrentRoom!.Id);
 		Assert.Equal(2, game.FindPlayerInstance(first)!.CurrentRoom.Id);
 		Assert.Contains("Forest", secondConn.Output);
 		Assert.DoesNotContain("Meadow", secondConn.Output);

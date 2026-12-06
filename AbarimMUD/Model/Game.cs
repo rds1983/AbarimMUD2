@@ -109,6 +109,20 @@ public sealed class Game
 	}
 
 	/// <summary>
+	/// Every living creature currently in a room — mobiles first, then players — in the
+	/// order they should be shown.
+	/// </summary>
+	public IReadOnlyList<Creature> GetRoomCreatures(Room room)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		var creatures = new List<Creature>();
+		creatures.AddRange(_mobileInstances.Where(m => m.CurrentRoom == room));
+		creatures.AddRange(_playerInstances.Where(p => p.CurrentRoom == room));
+		return creatures;
+	}
+
+	/// <summary>
 	/// Every live mobile in the world.
 	/// </summary>
 	public IReadOnlyList<MobileInstance> MobileInstances

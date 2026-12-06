@@ -4,22 +4,21 @@ using AbarimMUD.Networking;
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// State and helpers shared by in-game commands while a player is in the world.
+/// State and helpers shared by in-game commands while a creature is in the world. The
+/// same commands run for a player or a mobile; only the actor and its output differ.
 /// </summary>
 public sealed class CommandContext
 {
 	private readonly IClientConnection _connection;
 
 	public CommandContext(
-		Player player,
-		Room currentRoom,
+		Creature actor,
 		string command,
 		string argument,
 		IClientConnection connection,
 		Action<string> writeLine)
 	{
-		Player = player ?? throw new ArgumentNullException(nameof(player));
-		CurrentRoom = currentRoom ?? throw new ArgumentNullException(nameof(currentRoom));
+		Actor = actor ?? throw new ArgumentNullException(nameof(actor));
 		Command = command ?? throw new ArgumentNullException(nameof(command));
 		Argument = argument ?? throw new ArgumentNullException(nameof(argument));
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
@@ -28,7 +27,8 @@ public sealed class CommandContext
 
 	public Game Game => GameContext.Game;
 
-	public Player Player { get; }
+	/// <summary>The creature running the command.</summary>
+	public Creature Actor { get; }
 
 	/// <summary>The lowercased command word that triggered this command.</summary>
 	public string Command { get; }
@@ -36,10 +36,14 @@ public sealed class CommandContext
 	/// <summary>Everything after the command word, trimmed; empty when none was given.</summary>
 	public string Argument { get; }
 
-	/// <summary>The room the player is currently in; movement updates this.</summary>
-	public Room CurrentRoom { get; set; }
+	/// <summary>The actor's current room; movement updates this.</summary>
+	public Room CurrentRoom
+	{
+		get => Actor.CurrentRoom;
+		set => Actor.MoveTo(value);
+	}
 
-	/// <summary>Writes a single line to the player.</summary>
+	/// <summary>Writes a single line to the creature.</summary>
 	public Action<string> WriteLine { get; }
 
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>

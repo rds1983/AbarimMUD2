@@ -160,6 +160,22 @@ A `GameSession` calls these from `EnterGameplay` (after choosing a room), from `
 on every move, and from `EndGameplay` on logout, so the room view lists everyone present
 except the viewer.
 
+## Creatures
+
+`PlayerInstance` and `MobileInstance` both derive from `Creature` (in
+`AbarimMUD/Model/Creature.cs`). The base owns the room a living thing occupies and its
+movement:
+
+- `Creature.CurrentRoom` — the room it is in.
+- `Creature.MoveTo(room)` — place it in a room.
+- `Creature.TryMove(world, direction)` — move through an exit, returning `false` when
+  there is no exit that way.
+- `Creature.Name` and `Creature.GetRoomDescription()` — abstract, filled in per subtype.
+
+Because both are creatures, the same in-game commands run for either. `CommandContext`
+targets a `Creature` actor (its `Actor` property) rather than a `Player`, and
+`Game.GetRoomCreatures(room)` returns mobiles and players together for the room view.
+
 ## Activities
 
 Background work runs through `BaseActivity` (in `AbarimMUD/Activities`, namespace

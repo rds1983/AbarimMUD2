@@ -1,3 +1,5 @@
+using AbarimMUD.Model;
+
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
@@ -15,18 +17,17 @@ public static class RoomRenderer
 		context.WriteLine(room.Description);
 		context.WriteLine(string.Empty);
 
-		var mobiles = context.Game.GetRoomMobiles(room);
-		foreach (var mobile in mobiles)
-			context.WriteLine(context.Color(mobile.GetRoomDescription(), Ansi.Yellow));
-
-		var otherPlayers = context.Game
-			.GetRoomPlayers(room)
-			.Where(p => !ReferenceEquals(p.Player, context.Player))
+		var creatures = context.Game
+			.GetRoomCreatures(room)
+			.Where(c => !ReferenceEquals(c, context.Actor))
 			.ToList();
-		foreach (var player in otherPlayers)
-			context.WriteLine(context.Color(player.GetRoomDescription(), Ansi.BoldYellow));
+		foreach (var creature in creatures)
+		{
+			var color = creature is PlayerInstance ? Ansi.BoldYellow : Ansi.Yellow;
+			context.WriteLine(context.Color(creature.GetRoomDescription(), color));
+		}
 
-		if (mobiles.Count > 0 || otherPlayers.Count > 0)
+		if (creatures.Count > 0)
 			context.WriteLine(string.Empty);
 
 		var exitNames = room.Exits.Keys

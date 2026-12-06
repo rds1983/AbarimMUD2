@@ -55,9 +55,11 @@ public class CommandTests
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
-		var context = new CommandContext(
+		var actor = new PlayerInstance(
 			new Player { Name = "Hero", AccountName = "acct" },
-			room ?? world.GetRoom(1),
+			room ?? world.GetRoom(1));
+		var context = new CommandContext(
+			actor,
 			command,
 			argument,
 			connection,
@@ -98,6 +100,38 @@ public class CommandTests
 
 		Assert.Equal(1, context.CurrentRoom.Id);
 		Assert.Contains(output, l => l.Contains("can't go south", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void MoveCommand_RunsForAMobileActor()
+	{
+		// The same command runs for a mobile as for a player: CommandContext is actor-neutral.
+		var wolf = new Mobile
+		{
+			Id = "grayWolf",
+			ShortName = "a gray wolf",
+			Description = "A wolf.",
+			Keywords = { "wolf" },
+			Level = 3,
+			Hitpoints = 25,
+			Attacks = { new MobileAttack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
+		};
+
+		var (playerContext, _) = CreateContext();
+		var origin = playerContext.CurrentRoom;
+		var actor = new MobileInstance(wolf, origin);
+		var output = new List<string>();
+		var context = new CommandContext(
+			actor,
+			"north",
+			string.Empty,
+			new TextConnection(new StringReader(""), new StringWriter()),
+			output.Add);
+
+		new MoveCommand().Execute(context);
+
+		Assert.Equal(2, context.CurrentRoom.Id);
+		Assert.Same(actor, context.Actor);
 	}
 
 	[Fact]

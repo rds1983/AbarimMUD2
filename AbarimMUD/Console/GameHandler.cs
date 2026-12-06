@@ -51,12 +51,10 @@ public sealed class GameHandler : Handler
 
 		var context = CreateContext(word, argument);
 		matched.Execute(context);
-		Session.MoveTo(context.CurrentRoom);
 	}
 
 	private CommandContext CreateContext(string command, string argument = "") => new(
-		Session.Player!,
-		Session.CurrentRoom,
+		Session.PlayerInstance!,
 		command,
 		argument,
 		Session.Connection,
