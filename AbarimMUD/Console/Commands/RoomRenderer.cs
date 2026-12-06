@@ -5,33 +5,33 @@ namespace AbarimMUD.Console.Commands;
 /// </summary>
 public static class RoomRenderer
 {
-	public static async Task ShowAsync(CommandContext context)
+	public static void Show(CommandContext context)
 	{
 		var room = context.CurrentRoom;
 
-		await context.WriteLineAsync(string.Empty);
-		await context.WriteLineAsync(context.Color(room.Name, Ansi.BoldCyan));
-		await context.WriteLineAsync(string.Empty);
-		await context.WriteLineAsync(room.Description);
-		await context.WriteLineAsync(string.Empty);
+		context.WriteLine(string.Empty);
+		context.WriteLine(context.Color(room.Name, Ansi.BoldCyan));
+		context.WriteLine(string.Empty);
+		context.WriteLine(room.Description);
+		context.WriteLine(string.Empty);
 
 		var mobiles = context.Game.GetRoomMobiles(room);
 		foreach (var mobile in mobiles)
-			await context.WriteLineAsync(context.Color(mobile.GetRoomDescription(), Ansi.Yellow));
+			context.WriteLine(context.Color(mobile.GetRoomDescription(), Ansi.Yellow));
 
 		if (mobiles.Count > 0)
-			await context.WriteLineAsync(string.Empty);
+			context.WriteLine(string.Empty);
 
 		var exitNames = room.Exits.Keys
 			.OrderBy(d => d)
 			.Select(d => d.ToString().ToLowerInvariant())
 			.ToList();
 
-		await context.WriteLineAsync(
+		context.WriteLine(
 			exitNames.Count == 0
 				? context.Color("Exits: none.", Ansi.Gray)
 				: context.Color($"Exits: {string.Join(", ", exitNames)}.", Ansi.BoldGreen));
 
-		await context.WriteLineAsync(string.Empty);
+		context.WriteLine(string.Empty);
 	}
 }

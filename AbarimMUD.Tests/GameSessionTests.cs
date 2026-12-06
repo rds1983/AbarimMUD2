@@ -58,6 +58,7 @@ public sealed class GameSessionTests : IDisposable
 			new AccountService(_game, _store),
 			new PlayerService(_game, _store),
 			new TextConnection(new StringReader(input), writer, supportsColor),
+			new GameLoop(_game),
 			_dataDirectory);
 
 		await session.RunAsync();

@@ -1,6 +1,7 @@
+using AbarimMUD.Model;
 using NLog;
 
-namespace AbarimMUD.Model.Activities;
+namespace AbarimMUD.Activities;
 
 /// <summary>
 /// Restores the mobiles of every area whose repop period has elapsed. Only areas that are

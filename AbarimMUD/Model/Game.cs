@@ -6,7 +6,6 @@ namespace AbarimMUD.Model;
 
 public sealed class Game
 {
-	private readonly object _sync = new();
 	private readonly Dictionary<string, Account> _accounts = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Player> _players = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
@@ -84,9 +83,8 @@ public sealed class Game
 	{
 		get
 		{
-			lock (_sync)
-				return new ReadOnlyDictionary<string, Mobile>(
-					new Dictionary<string, Mobile>(_mobiles, StringComparer.OrdinalIgnoreCase));
+			return new ReadOnlyDictionary<string, Mobile>(
+				new Dictionary<string, Mobile>(_mobiles, StringComparer.OrdinalIgnoreCase));
 		}
 	}
 
@@ -96,8 +94,7 @@ public sealed class Game
 		if (string.IsNullOrWhiteSpace(id))
 			return false;
 
-		lock (_sync)
-			return _mobiles.TryGetValue(id.Trim(), out mobile);
+		return _mobiles.TryGetValue(id.Trim(), out mobile);
 	}
 
 	/// <summary>
@@ -107,8 +104,7 @@ public sealed class Game
 	{
 		ArgumentNullException.ThrowIfNull(room);
 
-		lock (_sync)
-			return _mobileInstances.Where(m => m.CurrentRoom == room).ToList();
+		return _mobileInstances.Where(m => m.CurrentRoom == room).ToList();
 	}
 
 	/// <summary>
@@ -118,8 +114,7 @@ public sealed class Game
 	{
 		get
 		{
-			lock (_sync)
-				return _mobileInstances.ToList();
+			return _mobileInstances.ToList();
 		}
 	}
 
@@ -131,13 +126,10 @@ public sealed class Game
 	{
 		ArgumentNullException.ThrowIfNull(mobile);
 
-		lock (_sync)
-		{
-			if (!_mobileInstances.Contains(mobile))
-				return false;
+		if (!_mobileInstances.Contains(mobile))
+			return false;
 
-			return mobile.TryMove(World, direction);
-		}
+		return mobile.TryMove(World, direction);
 	}
 
 	/// <summary>
@@ -152,21 +144,18 @@ public sealed class Game
 
 		var spawned = new List<MobileInstance>();
 
-		lock (_sync)
+		foreach (var slot in area.SpawnSlots)
 		{
-			foreach (var slot in area.SpawnSlots)
-			{
-				if (!slot.IsEmpty)
-					continue;
+			if (!slot.IsEmpty)
+				continue;
 
-				var instance = new MobileInstance(GetMobileDefinition(slot.MobileId), slot.Room);
-				slot.Instance = instance;
-				_mobileInstances.Add(instance);
-				spawned.Add(instance);
-			}
-
-			area.LastRespawn = now ?? DateTime.UtcNow;
+			var instance = new MobileInstance(GetMobileDefinition(slot.MobileId), slot.Room);
+			slot.Instance = instance;
+			_mobileInstances.Add(instance);
+			spawned.Add(instance);
 		}
+
+		area.LastRespawn = now ?? DateTime.UtcNow;
 
 		return spawned;
 	}
@@ -187,22 +176,19 @@ public sealed class Game
 	{
 		ArgumentNullException.ThrowIfNull(mobile);
 
-		lock (_sync)
+		if (!_mobileInstances.Remove(mobile))
+			return false;
+
+		foreach (var area in World.Areas)
 		{
-			if (!_mobileInstances.Remove(mobile))
-				return false;
-
-			foreach (var area in World.Areas)
+			foreach (var slot in area.SpawnSlots)
 			{
-				foreach (var slot in area.SpawnSlots)
-				{
-					if (ReferenceEquals(slot.Instance, mobile))
-						slot.Instance = null;
-				}
+				if (ReferenceEquals(slot.Instance, mobile))
+					slot.Instance = null;
 			}
-
-			return true;
 		}
+
+		return true;
 	}
 
 	private Mobile GetMobileDefinition(string id) =>
@@ -218,9 +204,8 @@ public sealed class Game
 	{
 		get
 		{
-			lock (_sync)
-				return new ReadOnlyDictionary<string, Account>(
-					new Dictionary<string, Account>(_accounts, StringComparer.OrdinalIgnoreCase));
+			return new ReadOnlyDictionary<string, Account>(
+				new Dictionary<string, Account>(_accounts, StringComparer.OrdinalIgnoreCase));
 		}
 	}
 
@@ -228,9 +213,8 @@ public sealed class Game
 	{
 		get
 		{
-			lock (_sync)
-				return new ReadOnlyDictionary<string, Player>(
-					new Dictionary<string, Player>(_players, StringComparer.OrdinalIgnoreCase));
+			return new ReadOnlyDictionary<string, Player>(
+				new Dictionary<string, Player>(_players, StringComparer.OrdinalIgnoreCase));
 		}
 	}
 
@@ -242,8 +226,7 @@ public sealed class Game
 		if (string.IsNullOrWhiteSpace(name))
 			return false;
 
-		lock (_sync)
-			return _accounts.TryGetValue(name.Trim(), out account);
+		return _accounts.TryGetValue(name.Trim(), out account);
 	}
 
 	public bool TryGetPlayer(string name, [NotNullWhen(true)] out Player? player)
@@ -252,34 +235,27 @@ public sealed class Game
 		if (string.IsNullOrWhiteSpace(name))
 			return false;
 
-		lock (_sync)
-			return _players.TryGetValue(name.Trim(), out player);
+		return _players.TryGetValue(name.Trim(), out player);
 	}
 
 	public IReadOnlyList<Player> GetPlayers(Account account)
 	{
 		ArgumentNullException.ThrowIfNull(account);
 
-		lock (_sync)
-		{
-			return _players.Values
-				.Where(p => string.Equals(p.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
-				.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-				.ToList();
-		}
+		return _players.Values
+			.Where(p => string.Equals(p.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
+			.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+			.ToList();
 	}
 
 	public Account GetAccount(Player player)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		lock (_sync)
-		{
-			return _accounts.TryGetValue(player.AccountName, out var account)
-				? account
-				: throw new GameDataException(
-					$"Player '{player.Name}' links to unknown account '{player.AccountName}'.");
-		}
+		return _accounts.TryGetValue(player.AccountName, out var account)
+			? account
+			: throw new GameDataException(
+				$"Player '{player.Name}' links to unknown account '{player.AccountName}'.");
 	}
 
 	internal void AddAccount(Account account)
@@ -287,11 +263,8 @@ public sealed class Game
 		ArgumentNullException.ThrowIfNull(account);
 		account.Validate();
 
-		lock (_sync)
-		{
-			if (!_accounts.TryAdd(account.Name, account))
-				throw new GameActionException($"Account '{account.Name}' already exists.");
-		}
+		if (!_accounts.TryAdd(account.Name, account))
+			throw new GameActionException($"Account '{account.Name}' already exists.");
 	}
 
 	internal void AddPlayer(Player player)
@@ -299,18 +272,15 @@ public sealed class Game
 		ArgumentNullException.ThrowIfNull(player);
 		player.Validate();
 
-		lock (_sync)
-		{
-			EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
+		EnsureAccountExists(player.AccountName, $"Player '{player.Name}'");
 
-			if (_players.ContainsKey(player.Name))
-				throw new GameActionException($"A player named '{player.Name}' already exists.");
+		if (_players.ContainsKey(player.Name))
+			throw new GameActionException($"A player named '{player.Name}' already exists.");
 
-			// The first player ever created owns the game.
-			player.Role = _players.Count == 0 ? Role.Owner : Role.Player;
+		// The first player ever created owns the game.
+		player.Role = _players.Count == 0 ? Role.Owner : Role.Player;
 
-			_players.Add(player.Name, player);
-		}
+		_players.Add(player.Name, player);
 	}
 
 	private void EnsureAccountExists(string accountName, string subject)

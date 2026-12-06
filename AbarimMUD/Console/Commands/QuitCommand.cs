@@ -10,5 +10,7 @@ public sealed class QuitCommand : BaseCommand
 
 	public override bool IsTerminating => true;
 
-	public override Task ExecuteAsync(CommandContext context) => Task.CompletedTask;
+	public override void Execute(CommandContext context)
+	{
+	}
 }

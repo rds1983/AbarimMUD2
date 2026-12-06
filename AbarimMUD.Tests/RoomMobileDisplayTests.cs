@@ -37,7 +37,7 @@ public class RoomMobileDisplayTests
 			room,
 			string.Empty,
 			connection,
-			line => { output.Add(line); return Task.CompletedTask; });
+			output.Add);
 
 		return (context, output);
 	}
@@ -64,20 +64,20 @@ public class RoomMobileDisplayTests
 	};
 
 	[Fact]
-	public async Task Room_ShowsMobileLongName()
+	public void Room_ShowsMobileLongName()
 	{
 		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
 		room.MobileSpawns.Add("grayWolf");
 
 		var (context, output) = CreateContext(room, CreateWolf());
 
-		await RoomRenderer.ShowAsync(context);
+		RoomRenderer.Show(context);
 
 		Assert.Contains("a gray wolf growls at you.", output);
 	}
 
 	[Fact]
-	public async Task Room_ShowsMobileFallbackWhenNoLongName()
+	public void Room_ShowsMobileFallbackWhenNoLongName()
 	{
 		var wolf = CreateWolf();
 		wolf.LongName = null;
@@ -87,13 +87,13 @@ public class RoomMobileDisplayTests
 
 		var (context, output) = CreateContext(room, wolf);
 
-		await RoomRenderer.ShowAsync(context);
+		RoomRenderer.Show(context);
 
 		Assert.Contains("a gray wolf is standing here.", output);
 	}
 
 	[Fact]
-	public async Task Room_ShowsMultipleMobilesInOrder()
+	public void Room_ShowsMultipleMobilesInOrder()
 	{
 		var citizen = new Mobile
 		{
@@ -112,7 +112,7 @@ public class RoomMobileDisplayTests
 
 		var (context, output) = CreateContext(room, citizen, CreateWolf());
 
-		await RoomRenderer.ShowAsync(context);
+		RoomRenderer.Show(context);
 
 		var citizenIndex = output.IndexOf("a citizen is standing here.");
 		var wolfIndex = output.IndexOf("a gray wolf growls at you.");
@@ -121,13 +121,13 @@ public class RoomMobileDisplayTests
 	}
 
 	[Fact]
-	public async Task Room_WithNoMobilesShowsNoExtraLines()
+	public void Room_WithNoMobilesShowsNoExtraLines()
 	{
 		var room = new Room { Id = 1, Name = "Empty", Description = "An empty room." };
 
 		var (context, output) = CreateContext(room);
 
-		await RoomRenderer.ShowAsync(context);
+		RoomRenderer.Show(context);
 
 		Assert.Contains("Empty", output);
 		Assert.Contains("Exits: none.", output);

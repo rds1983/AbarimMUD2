@@ -13,7 +13,7 @@ public sealed class MoveCommand : BaseCommand
 
 	public override string Description => "move in that direction";
 
-	public override async Task ExecuteAsync(CommandContext context)
+	public override void Execute(CommandContext context)
 	{
 		if (!DirectionParser.TryParse(context.Command, out var direction))
 			return;
@@ -21,11 +21,11 @@ public sealed class MoveCommand : BaseCommand
 		try
 		{
 			context.CurrentRoom = Movement.Move(context.Game.World, context.CurrentRoom, direction);
-			await RoomRenderer.ShowAsync(context);
+			RoomRenderer.Show(context);
 		}
 		catch (GameActionException ex)
 		{
-			await context.WriteLineAsync(context.Color(ex.Message, Ansi.Red));
+			context.WriteLine(context.Color(ex.Message, Ansi.Red));
 		}
 	}
 }

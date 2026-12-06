@@ -147,14 +147,17 @@ where they were declared to spawn.
 
 ## Activities
 
-Background work runs through `BaseActivity` (in `AbarimMUD.Model.Activities`). An
-activity exposes a `Period`, a nullable `LastRun`, and a `Run()` method; the game server
-runs all activities on their own schedules. New recurring features should be added as
-activities rather than ad-hoc loops.
+Background work runs through `BaseActivity` (in `AbarimMUD/Activities`, namespace
+`AbarimMUD.Activities`). An activity exposes a `Period`, a nullable `LastRun`, an
+`Enabled` flag (default `true`) and a `Run()` method. The `GameLoop` owns the activity
+set (created from the `Game`) and pumps them: they run on the single game thread, one at
+a time, alongside player commands. A disabled activity is skipped. New recurring
+features are added to `GameLoop.CreateDefaultActivities`.
 
 `RespawnActivity` runs once a minute. For each area it checks `Area.LastRespawn` against
 the area's `repopPeriodMinutes`; when the period has elapsed it calls
-`Game.RespawnArea`, restoring only mobiles that have been removed.
+`Game.RespawnArea`, restoring only mobiles that have been removed, and logs the area
+name and how many mobiles it spawned.
 
 ## Exits and directions
 

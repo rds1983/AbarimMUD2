@@ -8,6 +8,6 @@ public sealed class LookCommand : BaseCommand
 
 	public override string Description => "describe your current room again";
 
-	public override Task ExecuteAsync(CommandContext context) =>
-		RoomRenderer.ShowAsync(context);
+	public override void Execute(CommandContext context) =>
+		RoomRenderer.Show(context);
 }

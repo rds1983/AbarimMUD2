@@ -47,7 +47,7 @@ public class CommandTests
 			room ?? world.GetRoom(1),
 			command,
 			connection,
-			line => { output.Add(line); return Task.CompletedTask; });
+			output.Add);
 
 		return (context, output);
 	}
@@ -64,42 +64,42 @@ public class CommandTests
 	}
 
 	[Fact]
-	public async Task MoveCommand_MovesToExitRoom()
+	public void MoveCommand_MovesToExitRoom()
 	{
 		var (context, _) = CreateContext(command: "north");
 		var command = new MoveCommand();
 
-		await command.ExecuteAsync(context);
+		command.Execute(context);
 
 		Assert.Equal(2, context.CurrentRoom.Id);
 	}
 
 	[Fact]
-	public async Task MoveCommand_NoExitStaysPut()
+	public void MoveCommand_NoExitStaysPut()
 	{
 		var (context, output) = CreateContext(command: "south");
 		var command = new MoveCommand();
 
-		await command.ExecuteAsync(context);
+		command.Execute(context);
 
 		Assert.Equal(1, context.CurrentRoom.Id);
 		Assert.Contains(output, l => l.Contains("can't go south", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]
-	public async Task LookCommand_RendersCurrentRoom()
+	public void LookCommand_RendersCurrentRoom()
 	{
 		var (context, output) = CreateContext();
 		var command = new LookCommand();
 
-		await command.ExecuteAsync(context);
+		command.Execute(context);
 
 		Assert.Contains("Hall", output);
 		Assert.Contains("A plain hall.", output);
 	}
 
 	[Fact]
-	public async Task HelpCommand_ListsAllCommands()
+	public void HelpCommand_ListsAllCommands()
 	{
 		var commands = new List<BaseCommand>
 		{
@@ -110,7 +110,7 @@ public class CommandTests
 		commands.Add(new HelpCommand(commands));
 
 		var (context, output) = CreateContext();
-		await commands.OfType<HelpCommand>().Single().ExecuteAsync(context);
+		commands.OfType<HelpCommand>().Single().Execute(context);
 
 		var text = string.Join("\n", output);
 		Assert.Contains("Available commands:", text);

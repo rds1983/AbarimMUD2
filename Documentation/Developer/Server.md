@@ -34,19 +34,30 @@ send input line by line.
 
 ## Concurrency
 
-Every client runs on its own task. Shared mutable state lives in `Game`, which guards
-its account and player dictionaries with a lock and hands out read-only snapshots.
-`GameStore` writes JSON files, so two clients registering at the same moment cannot
-produce duplicate names because the name check and insert happen under the same lock
-in `Game`.
+Game logic runs on a single thread — the `GameLoop`. It owns one `BlockingCollection`
+queue and executes work items one at a time, in order, with plain synchronous method
+calls. Because only that thread ever touches `Game`, its state needs no locks.
+
+Socket I/O stays off the game loop, on the thread pool:
+
+- A session reads lines with `IClientConnection.ReadLineAsync` on the pool.
+- Each in-game command is handed to the loop via `GameLoop.InvokeAsync` and runs there
+  (`BaseCommand.Execute`), then the session continues reading.
+- Output is queued to a per-session ordered channel and written asynchronously, so
+  writes never block the loop and never interleave on the stream.
+
+The split is therefore: **all shared game state is single-threaded; only send/receive
+of player data is asynchronous.**
+
+`GameStore` file writes happen on the loop (as part of `Register` / `CreatePlayer`).
 
 ## Activities
 
-Alongside the accept loop the server runs background activities (see
-[the game data reference](GameData.md#activities)). `GameServer` takes the list of
-activities (defaulting to `RespawnActivity`) and runs each on its own `Period`, tracking
-`LastRun`. All activities run once at startup and then on schedule; an exception in one
-activity is logged and does not stop the others.
+The `GameLoop` also pumps activities (see
+[the game data reference](GameData.md#activities)). When its queue is idle the loop
+sleeps until either work arrives or the next activity is due, then runs due activities
+inline before returning to the queue. An activity with `Enabled = false` is never run.
+An exception in one activity is logged and does not stop the others.
 
 ## Shutdown
 

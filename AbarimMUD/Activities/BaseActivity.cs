@@ -1,12 +1,12 @@
-namespace AbarimMUD.Model.Activities;
+namespace AbarimMUD.Activities;
 
 /// <summary>
-/// A recurring background job run by the game server. Each activity runs once every
+/// A recurring background job run by the game loop. Each activity runs once every
 /// <see cref="Period"/>; <see cref="LastRun"/> records the last time it ran.
 /// </summary>
 public abstract class BaseActivity
 {
-	/// <summary>Whether the server should run this activity. Disabled activities are skipped.</summary>
+	/// <summary>Whether the loop should run this activity. Disabled activities are skipped.</summary>
 	public bool Enabled { get; set; } = true;
 
 	/// <summary>How often the activity runs.</summary>

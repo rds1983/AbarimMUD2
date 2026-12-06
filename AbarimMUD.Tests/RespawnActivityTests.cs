@@ -1,5 +1,5 @@
 using AbarimMUD.Model;
-using AbarimMUD.Model.Activities;
+using AbarimMUD.Activities;
 
 namespace AbarimMUD.Tests;
 

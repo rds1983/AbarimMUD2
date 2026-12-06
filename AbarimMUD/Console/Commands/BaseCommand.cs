@@ -27,5 +27,5 @@ public abstract class BaseCommand
 	public virtual bool IsTerminating => false;
 
 	/// <summary>Executes the command.</summary>
-	public abstract Task ExecuteAsync(CommandContext context);
+	public abstract void Execute(CommandContext context);
 }

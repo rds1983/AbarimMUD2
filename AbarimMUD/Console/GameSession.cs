@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using AbarimMUD.Console.Commands;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
@@ -6,30 +7,39 @@ using NLog;
 
 namespace AbarimMUD.Console;
 
+/// <summary>
+/// One player's connection. Socket reads and writes stay on the thread pool; every piece of
+/// game logic that touches game state is handed to <see cref="GameLoop"/> and runs on the
+/// single game thread. A command is read, queued to the loop, processed there with plain
+/// method calls, and its output is queued to a single ordered writer.
+/// </summary>
 public sealed class GameSession
 {
 	private readonly Game _game;
 	private readonly AccountService _accounts;
 	private readonly PlayerService _players;
 	private readonly IClientConnection _connection;
+	private readonly GameLoop _loop;
 	private readonly string _dataDirectory;
 	private readonly Logger _logger = LogManager.GetCurrentClassLogger();
-
 	private readonly IReadOnlyList<BaseCommand> _commands;
+	private readonly Channel<string> _output = Channel.CreateUnbounded<string>();
 
-	private PlayerLog? _activeLog;
+	private volatile PlayerLog? _activeLog;
 
 	public GameSession(
 		Game game,
 		AccountService accounts,
 		PlayerService players,
 		IClientConnection connection,
+		GameLoop loop,
 		string dataDirectory)
 	{
 		_game = game ?? throw new ArgumentNullException(nameof(game));
 		_accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
 		_players = players ?? throw new ArgumentNullException(nameof(players));
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
+		_loop = loop ?? throw new ArgumentNullException(nameof(loop));
 		ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
 		_dataDirectory = dataDirectory;
 		_commands = CreateCommands();
@@ -52,19 +62,29 @@ public sealed class GameSession
 
 	public async Task RunAsync(CancellationToken cancellationToken = default)
 	{
-		if (_game.Settings.DefaultPlayer is not null)
-		{
-			await PlayDefaultPlayerAsync(cancellationToken);
-			return;
-		}
+		var writerTask = WriteOutputAsync(cancellationToken);
 
-		while (!cancellationToken.IsCancellationRequested)
+		try
 		{
-			var account = await ShowWelcomeMenuAsync(cancellationToken);
-			if (account is null)
+			if (_game.Settings.DefaultPlayer is not null)
+			{
+				await PlayDefaultPlayerAsync(cancellationToken);
 				return;
+			}
 
-			await RunAccountMenuAsync(account, cancellationToken);
+			while (!cancellationToken.IsCancellationRequested)
+			{
+				var account = await ShowWelcomeMenuAsync(cancellationToken);
+				if (account is null)
+					return;
+
+				await RunAccountMenuAsync(account, cancellationToken);
+			}
+		}
+		finally
+		{
+			_output.Writer.TryComplete();
+			await writerTask;
 		}
 	}
 
@@ -133,7 +153,8 @@ public sealed class GameSession
 
 		try
 		{
-			var account = _accounts.Register(name, password);
+			var account = await _loop.InvokeAsync(
+				() => _accounts.Register(name, password), cancellationToken);
 			await WriteAsync(Color($"Account '{account.Name}' created.", Ansi.Green), cancellationToken);
 			_logger.Info("Account '{Account}' registered.", account.Name);
 			return account;
@@ -155,7 +176,8 @@ public sealed class GameSession
 
 		try
 		{
-			var account = _accounts.Login(name, password);
+			var account = await _loop.InvokeAsync(
+				() => _accounts.Login(name, password), cancellationToken);
 			_logger.Info("Account '{Account}' logged in.", account.Name);
 			await WriteAsync(Color($"Welcome back, {account.Name}.", Ansi.Green), cancellationToken);
 			return account;
@@ -206,7 +228,8 @@ public sealed class GameSession
 
 		try
 		{
-			var player = _players.CreatePlayer(account, name);
+			var player = await _loop.InvokeAsync(
+				() => _players.CreatePlayer(account, name), cancellationToken);
 			await WriteAsync(
 				Color($"Player '{player.Name}' created with role {player.Role}.", Ansi.Green),
 				cancellationToken);
@@ -219,7 +242,8 @@ public sealed class GameSession
 
 	private async Task PlayExistingPlayerAsync(Account account, CancellationToken cancellationToken)
 	{
-		var players = _players.GetPlayers(account);
+		var players = await _loop.InvokeAsync(
+			() => _players.GetPlayers(account), cancellationToken);
 		if (players.Count == 0)
 		{
 			await WriteAsync("You have no players yet. Create one first.", cancellationToken);
@@ -244,11 +268,18 @@ public sealed class GameSession
 		{
 			selected = players[index - 1];
 		}
-		else if (!_game.TryGetPlayer(selection, out selected)
-				 || !string.Equals(selected.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
+		else
 		{
-			await WriteAsync(Color("No such player.", Ansi.Red), cancellationToken);
-			return;
+			selected = await _loop.InvokeAsync(
+				() => _game.TryGetPlayer(selection, out var p) ? p : null,
+				cancellationToken);
+
+			if (selected is null
+				|| !string.Equals(selected.AccountName, account.Name, StringComparison.OrdinalIgnoreCase))
+			{
+				await WriteAsync(Color("No such player.", Ansi.Red), cancellationToken);
+				return;
+			}
 		}
 
 		_logger.Info("Player '{Player}' started by account '{Account}'.", selected.Name, account.Name);
@@ -260,24 +291,28 @@ public sealed class GameSession
 		CancellationToken cancellationToken,
 		bool returnToMenu = true)
 	{
-		_activeLog = new PlayerLog(_dataDirectory, player.AccountName, player.Name);
-		_activeLog.WriteOutput($"=== {player.Name} entered the game ===");
+		// The player's current room is only ever read or written on the game loop.
+		var room = _game.GetStartingRoom();
+
+		CommandContext CreateContext(string commandWord) => new(
+			_game,
+			player,
+			room,
+			commandWord,
+			_connection,
+			line => Write(line));
+
+		await _loop.InvokeAsync(() =>
+		{
+			_activeLog = new PlayerLog(_dataDirectory, player.AccountName, player.Name);
+			_activeLog.WriteOutput($"=== {player.Name} entered the game ===");
+
+			RoomRenderer.Show(CreateContext(string.Empty));
+		}, cancellationToken);
 
 		try
 		{
-			var room = _game.GetStartingRoom();
-
-			CommandContext CreateContext(string commandWord) => new(
-				_game,
-				player,
-				room,
-				commandWord,
-				_connection,
-				line => WriteAsync(line, cancellationToken));
-
-			await RoomRenderer.ShowAsync(CreateContext(string.Empty));
-
-			while (true)
+			while (!cancellationToken.IsCancellationRequested)
 			{
 				var command = await ReadCommandAsync(cancellationToken);
 				if (command is null)
@@ -303,16 +338,36 @@ public sealed class GameSession
 					return;
 				}
 
-				var context = CreateContext(command);
-				await matched.ExecuteAsync(context);
-				room = context.CurrentRoom;
+				// Hand the command to the game loop and wait for it to be processed.
+				await _loop.InvokeAsync(() =>
+				{
+					var context = CreateContext(command);
+					matched.Execute(context);
+					room = context.CurrentRoom;
+				}, cancellationToken);
 			}
 		}
 		finally
 		{
-			_activeLog.WriteOutput($"=== {player.Name} left the game ===");
-			_activeLog.Dispose();
-			_activeLog = null;
+			try
+			{
+				await _loop.InvokeAsync(() =>
+				{
+					var log = _activeLog;
+					_activeLog = null;
+					if (log is not null)
+					{
+						log.WriteOutput($"=== {player.Name} left the game ===");
+						log.Dispose();
+					}
+				});
+			}
+			catch (InvalidOperationException)
+			{
+				// The loop already stopped; the log is flushed on dispose at process exit.
+				_activeLog?.Dispose();
+				_activeLog = null;
+			}
 		}
 	}
 
@@ -330,10 +385,31 @@ public sealed class GameSession
 		return line?.Trim().ToLowerInvariant();
 	}
 
-	private Task WriteAsync(string text, CancellationToken cancellationToken)
+	/// <summary>Queues a line to the single ordered writer.</summary>
+	private void Write(string text)
 	{
 		_activeLog?.WriteOutput(Ansi.Strip(text));
-		return _connection.WriteLineAsync(text, cancellationToken);
+		_output.Writer.TryWrite(text);
+	}
+
+	/// <summary>Queues a line and yields; ordering is preserved by the single writer.</summary>
+	private ValueTask WriteAsync(string text, CancellationToken cancellationToken)
+	{
+		_activeLog?.WriteOutput(Ansi.Strip(text));
+		return _output.Writer.WriteAsync(text, cancellationToken);
+	}
+
+	private async Task WriteOutputAsync(CancellationToken cancellationToken)
+	{
+		try
+		{
+			await foreach (var line in _output.Reader.ReadAllAsync(cancellationToken))
+				await _connection.WriteLineAsync(line, cancellationToken);
+		}
+		catch (OperationCanceledException)
+		{
+			// Shutting down.
+		}
 	}
 
 	private string Color(string text, string color) =>

@@ -15,17 +15,14 @@ public sealed class HelpCommand : BaseCommand
 
 	public override string Description => "show this list of commands";
 
-	public override async Task ExecuteAsync(CommandContext context)
+	public override void Execute(CommandContext context)
 	{
-		await context.WriteLineAsync(string.Empty);
-		await context.WriteLineAsync(context.Color("Available commands:", Ansi.BoldCyan));
+		context.WriteLine(string.Empty);
+		context.WriteLine(context.Color("Available commands:", Ansi.BoldCyan));
 
 		foreach (var command in _allCommands.OrderBy(c => c.Usage, StringComparer.Ordinal))
-		{
-			await context.WriteLineAsync(
-				$"  {command.Usage,-44}- {command.Description}");
-		}
+			context.WriteLine($"  {command.Usage,-44}- {command.Description}");
 
-		await context.WriteLineAsync(string.Empty);
+		context.WriteLine(string.Empty);
 	}
 }

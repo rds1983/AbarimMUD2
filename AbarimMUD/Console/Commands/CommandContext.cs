@@ -16,14 +16,14 @@ public sealed class CommandContext
 		Room currentRoom,
 		string command,
 		IClientConnection connection,
-		Func<string, Task> writeLineAsync)
+		Action<string> writeLine)
 	{
 		Game = game ?? throw new ArgumentNullException(nameof(game));
 		Player = player ?? throw new ArgumentNullException(nameof(player));
 		CurrentRoom = currentRoom ?? throw new ArgumentNullException(nameof(currentRoom));
 		Command = command ?? throw new ArgumentNullException(nameof(command));
 		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
-		WriteLineAsync = writeLineAsync ?? throw new ArgumentNullException(nameof(writeLineAsync));
+		WriteLine = writeLine ?? throw new ArgumentNullException(nameof(writeLine));
 	}
 
 	public Game Game { get; }
@@ -36,8 +36,8 @@ public sealed class CommandContext
 	/// <summary>The room the player is currently in; movement updates this.</summary>
 	public Room CurrentRoom { get; set; }
 
-	/// <summary>Writes a single line to the player, applying logging and stripping.</summary>
-	public Func<string, Task> WriteLineAsync { get; }
+	/// <summary>Writes a single line to the player.</summary>
+	public Action<string> WriteLine { get; }
 
 	/// <summary>Wraps text in an ANSI color when the client supports it.</summary>
 	public string Color(string text, string color) =>
