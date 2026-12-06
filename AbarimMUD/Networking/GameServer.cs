@@ -100,12 +100,13 @@ public sealed class GameServer
 	{
 		while (_newClients.TryDequeue(out var client))
 		{
-			var endpoint = client.Client.RemoteEndPoint?.ToString() ?? "unknown";
-			_logger.Info("Client connected from {Endpoint}.", endpoint);
+			var endpoint = client.Client.RemoteEndPoint as IPEndPoint;
+			var address = endpoint?.Address.ToString() ?? "unknown";
+			_logger.Info("Client connected from {Endpoint}.", client.Client.RemoteEndPoint);
 
 			var stream = client.GetStream();
 			var connection = new TelnetClient(stream);
-			var session = new GameSession(connection);
+			var session = new GameSession(connection, address);
 
 			client.NoDelay = true;
 			_sessions.Add(session);
@@ -117,6 +118,10 @@ public sealed class GameServer
 	{
 		foreach (var session in _sessions)
 		{
+			// A dropped connection ends the session; treat it as a lost link.
+			if (session.IsActive && !session.Connection.IsConnected)
+				session.Disconnect("lost link");
+
 			if (!session.IsActive)
 				continue;
 

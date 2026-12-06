@@ -156,6 +156,22 @@ else (they do not appear in an ordinary player's `help`, and typing them is reje
 | --- | --- | --- |
 | `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. You are told "You forced ... to do ...", while the command's own output goes to the target (a player target is also told that you forced them). Refused when the target is you or outranks you. |
 
+### Connection notifications
+
+While you are in the game as a builder or higher, you are told whenever another player
+enters, leaves, reconnects, or loses their link, including their IP address:
+
+```
+Aragorn has entered the game from 203.0.113.7.
+Aragorn has left the game from 203.0.113.7.
+Aragorn has lost link from 203.0.113.7.
+Aragorn has reconnected from 203.0.113.7.
+```
+
+Ordinary players do not receive these messages. A player reconnecting through the
+takeover flow (see [Reconnecting](#reconnecting)) is reported as "reconnected" by their
+new session, not as both a disconnect and an entry.
+
 ## Troubleshooting
 
 - **"Data directory does not exist"** — the path passed on the command line is wrong

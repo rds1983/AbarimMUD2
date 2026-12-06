@@ -14,15 +14,19 @@ public sealed class GameSession
 {
 	private Handler? _currentHandler;
 
-	public GameSession(IClientConnection connection)
+	public GameSession(IClientConnection connection, string remoteAddress = "unknown")
 	{
 		Connection = connection ?? throw new ArgumentNullException(nameof(connection));
+		RemoteAddress = string.IsNullOrWhiteSpace(remoteAddress) ? "unknown" : remoteAddress;
 		Commands = CreateCommands();
 	}
 
 	private static Game Game => GameContext.Game;
 
 	public IClientConnection Connection { get; }
+
+	/// <summary>The client's IP address, for staff notifications.</summary>
+	public string RemoteAddress { get; }
 
 	public Logger Logger { get; } = LogManager.GetCurrentClassLogger();
 
@@ -114,9 +118,9 @@ public sealed class GameSession
 	}
 
 	/// <summary>Called when the connection drops, so the player is logged out cleanly.</summary>
-	public void Disconnect()
+	public void Disconnect(string reason = "lost link")
 	{
-		EndGameplay();
+		EndGameplay(reason);
 		End();
 	}
 
@@ -141,10 +145,14 @@ public sealed class GameSession
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.AccountName, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
+		NotifyStaff(existing is not null
+			? $"{player.Name} has reconnected from {RemoteAddress}."
+			: $"{player.Name} has entered the game from {RemoteAddress}.");
+
 		CurrentHandler = new GameHandler(this, returnToMenu);
 	}
 
-	public void EndGameplay()
+	public void EndGameplay(string reason = "left the game")
 	{
 		if (Log is null)
 			return;
@@ -158,6 +166,7 @@ public sealed class GameSession
 			{
 				Game.RemovePlayerInstance(player);
 				player.Session = null;
+				NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.");
 			}
 		}
 
@@ -165,6 +174,24 @@ public sealed class GameSession
 		Log.Dispose();
 		Log = null;
 		PlayerInstance = null;
+	}
+
+	/// <summary>
+	/// Sends <paramref name="message"/> to every builder or higher who is in the game,
+	/// excluding the player this session controls.
+	/// </summary>
+	private void NotifyStaff(string message)
+	{
+		var self = PlayerInstance;
+		foreach (var instance in Game.PlayerInstances)
+		{
+			if (ReferenceEquals(instance, self))
+				continue;
+			if (instance.Player.Role < Role.Builder)
+				continue;
+
+			instance.Player.Session?.SendLine(message);
+		}
 	}
 
 	public void End() => IsActive = false;

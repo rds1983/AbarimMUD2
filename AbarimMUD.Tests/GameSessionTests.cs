@@ -532,6 +532,129 @@ public sealed class GameSessionTests : IDisposable
 		return (session, connection);
 	}
 
+	private (AbarimMUD.Console.GameSession Session, ScriptedConnection Connection) StartSession(string address)
+	{
+		var connection = new ScriptedConnection(Array.Empty<string>());
+		var session = new AbarimMUD.Console.GameSession(connection, address);
+		return (session, connection);
+	}
+
+	private Game CreateGameWithBuilderAndPlayer(out Player builder, out Player plain)
+	{
+		var account = new Account { Name = "acct" };
+		account.SetPassword("secret");
+		builder = new Player { Name = "Rds", AccountName = account.Name, Role = Role.Builder };
+		plain = new Player { Name = "Aragorn", AccountName = account.Name, Role = Role.Player };
+
+		var world = new World(new[]
+		{
+			new Area
+			{
+				Name = "Area",
+				Description = "Desc",
+				RoomIdRange = new RoomIdRange(1, 10),
+				RepopPeriodMinutes = 5,
+				Rooms = { new Room { Id = 1, Name = "Meadow", Description = "A grassy meadow." } },
+			},
+		});
+
+		var game = new Game(
+			world,
+			new GameSettings { StartingRoomId = 1 },
+			new[] { account },
+			new[] { builder, plain });
+
+		GameContext.Game = game;
+		return game;
+	}
+
+	[Fact]
+	public void EnterGameplay_NotifiesStaffWithIpAddress()
+	{
+		var game = CreateGameWithBuilderAndPlayer(out var builder, out var plain);
+		var (builderSession, builderConn) = StartSession("10.0.0.1");
+		var (plainSession, _) = StartSession("1.2.3.4");
+
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+		plainSession.EnterGameplay(plain, returnToMenu: false);
+
+		Assert.Contains("Aragorn has entered the game from 1.2.3.4.", builderConn.Output);
+
+		builderSession.Disconnect();
+		plainSession.Disconnect();
+	}
+
+	[Fact]
+	public void EnterGameplay_DoesNotNotifyOrdinaryPlayers()
+	{
+		var game = CreateGameWithBuilderAndPlayer(out var builder, out var plain);
+		var (builderSession, _) = StartSession("10.0.0.1");
+		var (plainSession, plainConn) = StartSession("1.2.3.4");
+
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+		plainSession.EnterGameplay(plain, returnToMenu: false);
+
+		Assert.DoesNotContain("has entered the game", plainConn.Output);
+
+		builderSession.Disconnect();
+		plainSession.Disconnect();
+	}
+
+	[Fact]
+	public void EndGameplay_NotifiesStaffOfLogoutWithIpAddress()
+	{
+		var game = CreateGameWithBuilderAndPlayer(out var builder, out var plain);
+		var (builderSession, builderConn) = StartSession("10.0.0.1");
+		var (plainSession, _) = StartSession("1.2.3.4");
+
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+		plainSession.EnterGameplay(plain, returnToMenu: false);
+		plainSession.Disconnect("left the game");
+
+		Assert.Contains("Aragorn has left the game from 1.2.3.4.", builderConn.Output);
+
+		builderSession.Disconnect();
+	}
+
+	[Fact]
+	public void Disconnect_NotifiesStaffOfLostLink()
+	{
+		var game = CreateGameWithBuilderAndPlayer(out var builder, out var plain);
+		var (builderSession, builderConn) = StartSession("10.0.0.1");
+		var (plainSession, _) = StartSession("1.2.3.4");
+
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+		plainSession.EnterGameplay(plain, returnToMenu: false);
+		plainSession.Disconnect("lost link");
+
+		Assert.Contains("Aragorn has lost link from 1.2.3.4.", builderConn.Output);
+
+		builderSession.Disconnect();
+	}
+
+	[Fact]
+	public void EnterGameplay_NotifiesStaffOfReconnect()
+	{
+		var game = CreateGameWithBuilderAndPlayer(out var builder, out var plain);
+		var (builderSession, builderConn) = StartSession("10.0.0.1");
+
+		builderSession.EnterGameplay(builder, returnToMenu: false);
+
+		// First connection: "entered the game"; second: "reconnected".
+		var (first, _) = StartSession("1.2.3.4");
+		first.EnterGameplay(plain, returnToMenu: false);
+		first.Kick("replaced");
+
+		var (second, _) = StartSession("5.6.7.8");
+		second.EnterGameplay(plain, returnToMenu: false);
+
+		Assert.Contains("Aragorn has reconnected from 5.6.7.8.", builderConn.Output);
+
+		second.Disconnect();
+		first.Disconnect();
+		builderSession.Disconnect();
+	}
+
 	[Fact]
 	public void Say_ReachesEveryoneInTheRoomButNotTheSpeaker()
 	{
