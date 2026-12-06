@@ -51,6 +51,10 @@ public static class PlayerService
 			foreach (var entry in resolved.StartingInventory.Entries)
 				player.Inventory.Add(entry.Item, entry.Quantity);
 
+			// ...and trained in their class's starting skills (at level 1).
+			foreach (var skill in resolved.StartingSkills)
+				player.Skills.Add(new PlayerSkill(skill, 1));
+
 			GameContext.Game.AddPlayer(player);
 			GameContext.Store.SavePlayer(account.Name, player);
 			return player;

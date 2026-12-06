@@ -30,6 +30,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/Mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/PlayerClasses/*.json` | One file per player class |
 | `Data/Items/*.json` | One file per item, named after its id (for example `shortSword.json`) |
+| `Data/Skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -163,7 +164,8 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "manaPerLevel": 0,
   "movesPerLevel": 8,
   "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ],
-  "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ]
+  "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
+  "startingSkills": [ "melee" ]
 }
 ```
 
@@ -180,9 +182,35 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |
 | `startingEquipment` | string[] | Item ids a new member of the class is created wearing. Resolved to real items at load; a new player is seeded with these. |
 | `startingInventory` | object[] | Items a new member of the class is created carrying, as `{ "item": id, "quantity": n }` entries. Resolved to real items at load. |
+| `startingSkills` | string[] | Skill ids a new member of the class starts trained in at level 1. Resolved to real skills at load. |
 
 `Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
 up by id (case-insensitive).
+
+## Skill
+
+Each file in `Data/Skills/` defines one skill. The file name must match the id (for example
+`melee.json`). A skill has an `id`, `name`, `description` and an ordered array of `levels`;
+each `SkillLevel` holds `modifiers` — a map from `ModifierType` to integer that the skill
+grants once that level is reached. Modifiers from all reached levels stack.
+
+```json
+{
+  "id": "melee",
+  "name": "Melee",
+  "description": "Training in hand-to-hand combat.",
+  "levels": [
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } }
+  ]
+}
+```
+
+A player trains skills in `Player.Skills` (a list of `PlayerSkill`, each a skill and the
+level reached). `CreatureStats.SumSkillModifiers` sums a modifier across all reached levels;
+`Player.CreateStats` adds those to its equipment-derived stats. Adding, removing or changing
+a skill's level invalidates the cached stats. A class's `startingSkills` seed a new player
+at level 1. `Game.Skills`/`Game.TryGetSkill(id)` expose the loaded skills.
 
 ## Item
 

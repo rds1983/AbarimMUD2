@@ -1,0 +1,173 @@
+using AbarimMUD.Data;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public sealed class SkillTests
+{
+	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
+
+	private static Skill Melee()
+	{
+		var skill = new Skill
+		{
+			Id = "melee",
+			Name = "Melee",
+			Description = "Melee training.",
+		};
+
+		for (var i = 1; i <= 10; i++)
+		{
+			var level = new SkillLevel
+			{
+				Modifiers =
+				{
+					[ModifierType.WeaponAttackBonus] = 15,
+					[ModifierType.ArmorClass] = 1,
+				},
+			};
+			if (i == 1 || i == 8)
+				level.Modifiers[ModifierType.WeaponAttacksCount] = 1;
+
+			skill.Levels.Add(level);
+		}
+
+		return skill;
+	}
+
+	private static Player CreateWarrior(params Skill[] skills)
+	{
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Class = new PlayerClass
+			{
+				Id = "warrior",
+				StartingHitpoints = 100,
+				StartingMana = 50,
+				StartingMoves = 60,
+			},
+		};
+		player.MoveTo(CreateRoom());
+
+		foreach (var skill in skills)
+			player.Skills.Add(new PlayerSkill(skill, 1));
+
+		return player;
+	}
+
+	[Fact]
+	public void Skill_Validates()
+	{
+		Melee().Validate();
+	}
+
+	[Fact]
+	public void Skill_RejectsMissingLevels()
+	{
+		var skill = new Skill { Id = "melee", Name = "Melee", Description = "Desc." };
+
+		Assert.Throws<GameDataException>(skill.Validate);
+	}
+
+	[Fact]
+	public void Skill_RejectsZeroModifier()
+	{
+		var skill = Melee();
+		skill.Levels[0].Modifiers[ModifierType.ArmorClass] = 0;
+
+		Assert.Throws<GameDataException>(skill.Validate);
+	}
+
+	[Fact]
+	public void SkillLevel_ContributesModifiersToStats()
+	{
+		var player = CreateWarrior(Melee());
+		var sword = new Item
+		{
+			Id = "ironSword",
+			ShortName = "an iron sword",
+			Description = "An iron sword.",
+			Keywords = { "sword" },
+			Type = ItemType.EquipmentWeapon,
+			AttackType = AttackType.Slash,
+			DamageRange = new ValueRange(4, 6),
+		};
+		player.Equip(new ItemInstance(sword));
+
+		// Level 1 melee: +1 armor class, +15 weapon attack bonus, +1 weapon attack.
+		Assert.Equal(1, player.CreatureStats.ArmorClass);
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(15, attack.AttackBonus);
+		Assert.Equal(2, attack.Count);
+	}
+
+	[Fact]
+	public void SkillLevels_StackUpToTrainedLevel()
+	{
+		var skill = Melee();
+		var player = CreateWarrior();
+		player.Skills.Add(new PlayerSkill(skill, 8));
+
+		// Eight levels: +8 AC, +8 weapon attacks (level 1 and 8).
+		var sword = new Item
+		{
+			Id = "ironAxe",
+			ShortName = "an iron axe",
+			Description = "An iron axe.",
+			Keywords = { "axe" },
+			Type = ItemType.EquipmentWeapon,
+			AttackType = AttackType.Slash,
+			DamageRange = new ValueRange(5, 7),
+		};
+		player.Equip(new ItemInstance(sword));
+
+		Assert.Equal(8, player.CreatureStats.ArmorClass);
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(3, attack.Count);   // base 1 + level 1 + level 8
+	}
+
+	[Fact]
+	public void ChangingSkillLevel_InvalidatesStats()
+	{
+		var skill = Melee();
+		var player = CreateWarrior();
+		var trained = new PlayerSkill(skill, 1);
+		player.Skills.Add(trained);
+		Assert.Equal(1, player.CreatureStats.ArmorClass);
+
+		// Raising the level on the existing entry must refresh the cached stats.
+		trained.Level = 5;
+
+		Assert.Equal(5, player.CreatureStats.ArmorClass);
+	}
+
+	[Fact]
+	public void RemovingSkill_InvalidatesStats()
+	{
+		var skill = Melee();
+		var player = CreateWarrior();
+		var trained = new PlayerSkill(skill, 1);
+		player.Skills.Add(trained);
+		Assert.Equal(1, player.CreatureStats.ArmorClass);
+
+		player.Skills.Remove(trained);
+
+		Assert.Equal(0, player.CreatureStats.ArmorClass);
+	}
+
+	[Fact]
+	public void Skills_RecalculateAfterLevelChange()
+	{
+		var skill = Melee();
+		var player = CreateWarrior();
+		player.Skills.Add(new PlayerSkill(skill, 1));
+		Assert.Equal(1, player.CreatureStats.ArmorClass);
+
+		player.Skills[0].Level = 3;
+		player.Level = 2;   // any invalidation trigger
+
+		Assert.Equal(3, player.CreatureStats.ArmorClass);
+	}
+}

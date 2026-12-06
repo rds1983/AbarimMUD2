@@ -54,6 +54,10 @@ public static class GameDataSerializer
 
 	public static string SerializeItem(Item item) => Serialize(item);
 
+	public static Skill DeserializeSkill(string json) => Deserialize<Skill>(json, "Skill");
+
+	public static string SerializeSkill(Skill skill) => Serialize(skill);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

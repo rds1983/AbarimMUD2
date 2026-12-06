@@ -53,6 +53,13 @@ public sealed class PlayerClass
 	[JsonConverter(typeof(InventoryJsonConverter))]
 	public Inventory StartingInventory { get; set; } = new();
 
+	/// <summary>
+	/// Skills a new member of this class starts trained in. Serialized as skill ids; the
+	/// loader resolves the stubs, and a new player receives them at level 1.
+	/// </summary>
+	[JsonConverter(typeof(SkillRefListConverter))]
+	public List<Skill> StartingSkills { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -112,6 +119,21 @@ public sealed class PlayerClass
 			if (string.IsNullOrWhiteSpace(entry.Item.Definition.Id))
 				throw new GameDataException(
 					$"Player class '{Id}' has a blank starting inventory id.");
+		}
+
+		if (StartingSkills is null)
+			StartingSkills = new();
+
+		var skillIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var skill in StartingSkills)
+		{
+			if (skill is null || string.IsNullOrWhiteSpace(skill.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' has a blank starting skill id.");
+
+			if (!skillIds.Add(skill.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' lists skill '{skill.Id}' in its starting skills more than once.");
 		}
 	}
 }

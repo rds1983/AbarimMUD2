@@ -52,4 +52,24 @@ public sealed class CreatureStats
 
 		return total;
 	}
+
+	/// <summary>
+	/// Sums the modifiers of <paramref name="modifier"/> granted by <paramref name="skills"/>
+	/// up to each skill's trained level.
+	/// </summary>
+	public static int SumSkillModifiers(IEnumerable<PlayerSkill> skills, ModifierType modifier)
+	{
+		ArgumentNullException.ThrowIfNull(skills);
+
+		var total = 0;
+		foreach (var playerSkill in skills)
+		{
+			var levels = playerSkill.Skill.Levels;
+			var reached = Math.Clamp(playerSkill.Level, 0, levels.Count);
+			for (var i = 0; i < reached; i++)
+				total += levels[i].Modifiers.GetValueOrDefault(modifier);
+		}
+
+		return total;
+	}
 }

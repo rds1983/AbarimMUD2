@@ -98,6 +98,37 @@ public class CreatureStatsTests
 	}
 
 	[Fact]
+	public void Unarmed_PlayerHasOneAttackForOneToFourDamage()
+	{
+		var player = CreateWarrior();
+
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(AttackType.Punch, attack.AttackType);
+		Assert.Equal(1, attack.MinimumDamage);
+		Assert.Equal(4, attack.MaximumDamage);
+		Assert.Equal(1, attack.Count);
+	}
+
+	[Fact]
+	public void AttacksCount_RaisesTheNumberOfAttacks()
+	{
+		var player = CreateWarrior();
+		var ring = new ItemInstance(new Item
+		{
+			Id = "ring",
+			ShortName = "a ring",
+			Description = "A ring.",
+			Keywords = { "ring" },
+			Type = ItemType.EquipmentFinger,
+			WornAffects = { [ModifierType.AttacksCount] = 2 },
+		});
+
+		player.Equip(ring);
+
+		Assert.Equal(3, Assert.Single(player.CreatureStats.Attacks).Count);
+	}
+
+	[Fact]
 	public void Stats_BuildAnAttackFromTheWornWeapon()
 	{
 		var player = CreateWarrior();

@@ -18,5 +18,6 @@
     "ironShield",
     "ironSword"
   ],
-  "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ]
+  "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
+  "startingSkills": [ "melee" ]
 }

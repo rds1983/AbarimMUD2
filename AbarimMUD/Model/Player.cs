@@ -14,6 +14,7 @@ public sealed class Player : Creature
 	public Player()
 		: base(null)
 	{
+		_skills = new SkillCollection(InvalidateStats);
 	}
 
 	/// <summary>The player's name. Also their <see cref="Creature.Name"/>.</summary>
@@ -61,6 +62,25 @@ public sealed class Player : Creature
 
 	private PlayerClass _class = new();
 
+	/// <summary>
+	/// The skills the player has trained and their levels in them. A new player starts with
+	/// their class's starting skills at level 1. Changes invalidate the cached stats.
+	/// </summary>
+	public SkillCollection Skills
+	{
+		get => _skills;
+		set
+		{
+			_skills = value ?? new SkillCollection();
+			_skills.OnChanged(InvalidateStats);
+			foreach (var skill in _skills)
+				skill.Changed = InvalidateStats;
+			InvalidateStats();
+		}
+	}
+
+	private SkillCollection _skills;
+
 	[JsonIgnore]
 	public Account Account { get; set; } = new();
 
@@ -105,11 +125,11 @@ public sealed class Player : Creature
 
 	protected override CreatureStats CreateStats()
 	{
-		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
-		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
-		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
-		var armorClass = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
-		var damageReduction = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
+		var bonusHitpoints = Total(ModifierType.Hitpoints);
+		var bonusMana = Total(ModifierType.Mana);
+		var bonusMoves = Total(ModifierType.Moves);
+		var armorClass = Total(ModifierType.ArmorClass);
+		var damageReduction = Total(ModifierType.DamageReduction);
 
 		return new CreatureStats(
 			NaturalHitpoints + bonusHitpoints,
@@ -120,14 +140,19 @@ public sealed class Player : Creature
 			BuildAttacks());
 	}
 
+	/// <summary>Sum of a modifier across worn equipment and trained skills.</summary>
+	private int Total(ModifierType modifier) =>
+		CreatureStats.SumWornAffects(Equipment, modifier)
+		+ CreatureStats.SumSkillModifiers(Skills, modifier);
+
 	/// <summary>Turns the worn weapon (or bare hands) into the player's attack.</summary>
 	private IReadOnlyList<Attack> BuildAttacks()
 	{
-		// SumWornAffects already includes the weapon itself. Generic AttackBonus/Damage/
-		// AttacksCount apply always; Weapon* apply only when armed, MartialArts* only unarmed.
-		var genericBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.AttackBonus);
-		var genericDamage = CreatureStats.SumWornAffects(Equipment, ModifierType.Damage);
-		var genericExtraAttacks = CreatureStats.SumWornAffects(Equipment, ModifierType.AttacksCount);
+		// Generic AttackBonus/Damage/AttacksCount apply always; Weapon* apply only when
+		// armed, MartialArts* only unarmed. Both worn gear and skills contribute.
+		var genericBonus = Total(ModifierType.AttackBonus);
+		var genericDamage = Total(ModifierType.Damage);
+		var genericExtraAttacks = Total(ModifierType.AttacksCount);
 		var weapon = Equipment.Weapon?.Definition;
 
 		Attack attack;
@@ -136,30 +161,23 @@ public sealed class Player : Creature
 			attack = new Attack
 			{
 				AttackType = attackType,
-				AttackBonus = genericBonus
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponAttackBonus),
-				MinimumDamage = damage.Min + genericDamage
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponDamage),
-				MaximumDamage = damage.Max + genericDamage
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponDamage),
-				Count = 1 + genericExtraAttacks
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.WeaponAttacksCount),
+				AttackBonus = genericBonus + Total(ModifierType.WeaponAttackBonus),
+				MinimumDamage = damage.Min + genericDamage + Total(ModifierType.WeaponDamage),
+				MaximumDamage = damage.Max + genericDamage + Total(ModifierType.WeaponDamage),
+				Count = 1 + genericExtraAttacks + Total(ModifierType.WeaponAttacksCount),
 			};
 		}
 		else
 		{
-			// Unarmed: a basic martial-arts strike, improved by martial-arts modifiers.
+			// Unarmed: a basic martial-arts strike (1 attack, 1-4 damage), improved by
+			// martial-arts modifiers and generic AttacksCount.
 			attack = new Attack
 			{
 				AttackType = AttackType.Punch,
-				AttackBonus = genericBonus
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsAttackBonus),
-				MinimumDamage = 1 + genericDamage
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsDamage),
-				MaximumDamage = 2 + genericDamage
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsDamage),
-				Count = 1 + genericExtraAttacks
-					+ CreatureStats.SumWornAffects(Equipment, ModifierType.MartialArtsAttacksCount),
+				AttackBonus = genericBonus + Total(ModifierType.MartialArtsAttackBonus),
+				MinimumDamage = 1 + genericDamage + Total(ModifierType.MartialArtsDamage),
+				MaximumDamage = 4 + genericDamage + Total(ModifierType.MartialArtsDamage),
+				Count = 1 + genericExtraAttacks + Total(ModifierType.MartialArtsAttacksCount),
 			};
 		}
 

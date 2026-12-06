@@ -11,6 +11,7 @@ public sealed class Game
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, Skill> _skills = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -21,7 +22,8 @@ public sealed class Game
 		IEnumerable<Player> players,
 		IEnumerable<Mobile>? mobiles = null,
 		IEnumerable<PlayerClass>? playerClasses = null,
-		IEnumerable<Item>? items = null)
+		IEnumerable<Item>? items = null,
+		IEnumerable<Skill>? skills = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -81,6 +83,16 @@ public sealed class Game
 			if (!_items.TryAdd(item.Id, item))
 				throw new GameDataException(
 					$"Item id '{item.Id}' is defined more than once.");
+		}
+
+		foreach (var skill in skills ?? Array.Empty<Skill>())
+		{
+			ArgumentNullException.ThrowIfNull(skill);
+			skill.Validate();
+
+			if (!_skills.TryAdd(skill.Id, skill))
+				throw new GameDataException(
+					$"Skill id '{skill.Id}' is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -146,6 +158,15 @@ public sealed class Game
 						$"Player '{player.Name}' carries unknown item '{id}'.");
 				entry.Item.Definition = item;
 			}
+
+			foreach (var playerSkill in player.Skills)
+			{
+				var id = playerSkill.Skill.Id;
+				if (!_skills.TryGetValue(id, out var skill))
+					throw new GameDataException(
+						$"Player '{player.Name}' has unknown skill '{id}'.");
+				playerSkill.Skill = skill;
+			}
 		}
 
 		// Room mobile spawns: resolve each slot's mobile.
@@ -180,6 +201,15 @@ public sealed class Game
 					throw new GameDataException(
 						$"Player class '{playerClass.Id}' lists unknown starting inventory item '{id}'.");
 				entry.Item.Definition = item;
+			}
+
+			for (var i = 0; i < playerClass.StartingSkills.Count; i++)
+			{
+				var id = playerClass.StartingSkills[i].Id;
+				if (!_skills.TryGetValue(id, out var skill))
+					throw new GameDataException(
+						$"Player class '{playerClass.Id}' lists unknown starting skill '{id}'.");
+				playerClass.StartingSkills[i] = skill;
 			}
 		}
 	}
@@ -218,6 +248,24 @@ public sealed class Game
 			return false;
 
 		return _items.TryGetValue(id.Trim(), out item);
+	}
+
+	public IReadOnlyDictionary<string, Skill> Skills
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, Skill>(
+				new Dictionary<string, Skill>(_skills, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetSkill(string id, [NotNullWhen(true)] out Skill? skill)
+	{
+		skill = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _skills.TryGetValue(id.Trim(), out skill);
 	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles
