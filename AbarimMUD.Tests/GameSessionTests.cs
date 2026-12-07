@@ -225,8 +225,8 @@ public sealed class GameSessionTests : IDisposable
 			"q\nq\n");
 
 		var text = AbarimMUD.Console.Ansi.Strip(output);
-		Assert.Contains("You wear a leather cap.", text);
-		Assert.Contains("You remove a leather cap.", text);
+		Assert.Contains("You place a leather cap on your head.", text);
+		Assert.Contains("You take off a leather cap.", text);
 	}
 
 	[Fact]

@@ -49,6 +49,6 @@ public sealed class WearCommand : BaseCommand
 
 		player.Equip(item);
 
-		context.WriteLine(context.Color($"You wear {item.Name}.", Ansi.Gray));
+		context.WriteLine(context.Color(EquipmentWording.Wear(item.Type, item.Name), Ansi.Gray));
 	}
 }

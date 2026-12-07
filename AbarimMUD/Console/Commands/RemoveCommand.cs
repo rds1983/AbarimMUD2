@@ -38,7 +38,7 @@ public sealed class RemoveCommand : BaseCommand
 		player.Remove(worn.Type);
 		player.Inventory.Add(worn, 1);
 
-		context.WriteLine(context.Color($"You remove {worn.Name}.", Ansi.Gray));
+		context.WriteLine(context.Color(EquipmentWording.Remove(worn.Type, worn.Name), Ansi.Gray));
 	}
 
 	private static ItemInstance? FindWorn(Player player, string keyword)
