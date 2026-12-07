@@ -14,7 +14,7 @@ public sealed class WearCommand : BaseCommand
 
 	public override string Description => "wear an item you are carrying";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{

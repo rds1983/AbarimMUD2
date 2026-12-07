@@ -24,7 +24,7 @@ public sealed class ForceCommand : BaseCommand
 
 	public override Role MinRole => Role.Builder;
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var callerRole = (context.Actor as Player)?.Role ?? Role.Player;
 
@@ -91,6 +91,8 @@ public sealed class ForceCommand : BaseCommand
 		targetWrite($"{context.Actor.Name} forced you to '{commandLine}'.");
 		context.WriteLine(context.Color($"You forced {target.Name} to do '{commandLine}'.", Ansi.Gray));
 
+		// The forced command is its own batch for the target: it prompts the target's session
+		// itself. A mobile has no session, so its output is discarded.
 		var forced = new CommandContext(
 			target,
 			subWord,
@@ -98,8 +100,5 @@ public sealed class ForceCommand : BaseCommand
 			targetConnection,
 			targetWrite);
 		subCommand.Execute(forced);
-
-		// The forced command is its own batch for the target, so it ends with a prompt.
-		targetSession?.Prompt();
 	}
 }

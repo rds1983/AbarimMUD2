@@ -10,7 +10,7 @@ public sealed class LookCommand : BaseCommand
 
 	public override string Description => "describe your current room, or a creature you name";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Argument.Length == 0)
 		{

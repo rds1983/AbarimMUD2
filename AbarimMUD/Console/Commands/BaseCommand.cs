@@ -51,6 +51,28 @@ public abstract class BaseCommand
 	/// </summary>
 	public virtual bool IsTerminating => false;
 
-	/// <summary>Executes the command.</summary>
-	public abstract void Execute(CommandContext context);
+	/// <summary>
+	/// Runs the command and then applies the command lag it asked for and draws the status
+	/// prompt for the actor's session — the same handling whether the command was typed, used
+	/// automatically by the fight skill, or forced. Commands implement
+	/// <see cref="InternalExecute"/>.
+	/// </summary>
+	public void Execute(CommandContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+
+		InternalExecute(context);
+
+		// A mobile has no session, so it is neither delayed nor prompted.
+		if (context.Actor is not Player { Session: { } session })
+			return;
+
+		if (context.CommandLag > TimeSpan.Zero)
+			session.DelayCommands(context.CommandLag);
+
+		session.Prompt();
+	}
+
+	/// <summary>Executes the command's own logic.</summary>
+	protected abstract void InternalExecute(CommandContext context);
 }

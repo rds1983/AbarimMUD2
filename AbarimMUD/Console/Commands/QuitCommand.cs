@@ -13,7 +13,7 @@ public sealed class QuitCommand : BaseCommand
 
 	public override bool IsTerminating => true;
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 	}
 }

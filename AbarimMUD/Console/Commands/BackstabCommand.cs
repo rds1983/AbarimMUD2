@@ -16,7 +16,7 @@ public sealed class BackstabCommand : BaseCommand
 
 	public override string Description => "stab an unaware opponent from behind";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var ability = context.EnsurePhysical("backstab");
 		if (ability is null)

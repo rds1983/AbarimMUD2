@@ -37,6 +37,11 @@ attack roll and, on a hit, deals its power in weapon blows.
 Monks learn Deathtouch. It works like a backstab but always makes a single attempt and
 requires empty hands: `deathtouch <target>`.
 
+Strike is the monk's counterpart to Circle Stab: `strike <target>` is a bare-handed fight
+skill that makes a normal attack roll and, on a hit, lands a single precise strike for the
+ability's power. It costs nothing to use, though Deathtouch training adds 1 power at
+levels 1, 3 and 5.
+
 ## What an attack is
 
 Every attack has four offensive values:

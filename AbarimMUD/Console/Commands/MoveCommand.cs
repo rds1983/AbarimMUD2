@@ -13,7 +13,7 @@ public sealed class MoveCommand : BaseCommand
 
 	public override string Description => "move in that direction";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor.IsFighting)
 		{

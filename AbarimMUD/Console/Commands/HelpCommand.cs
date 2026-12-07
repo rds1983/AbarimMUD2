@@ -17,7 +17,7 @@ public sealed class HelpCommand : BaseCommand
 
 	public override string Description => "show this list of commands";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var role = (context.Actor as Player)?.Role ?? Role.Player;
 

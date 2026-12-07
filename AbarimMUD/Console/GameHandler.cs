@@ -77,9 +77,6 @@ public sealed class GameHandler : Handler
 
 		var context = CreateContext(word, argument);
 		matched.Execute(context);
-		if (context.CommandLag > TimeSpan.Zero)
-			Session.DelayCommands(context.CommandLag);
-		Session.Prompt();
 	}
 
 	private CommandContext CreateContext(string command, string argument = "") => new(

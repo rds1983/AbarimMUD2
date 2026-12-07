@@ -40,10 +40,6 @@ public static class AbilityHelper
 		return damage;
 	}
 
-	/// <summary>A standard strike: a random amount between the ability power and power + 4.</summary>
-	public static int Strike(Player player, Creature target, int power) =>
-		Random.Shared.Next(power, power + 5);
-
 	/// <summary>True when the player wields a weapon that can stab.</summary>
 	public static bool HasStabWeapon(Player player) =>
 		player.Equipment.Weapon?.Definition is { } weapon
@@ -106,28 +102,10 @@ public static class AbilityHelper
 		if (!CheckTarget(context, player, ability, target))
 			return false;
 
-		Run(context, player, ability, power, target, damageRoller, checks ?? new[] { 100 });
-
-		if (ability.CommandLagInMs > 0)
-			context.DelayNextCommands(ability.CommandLagInMs);
-
-		return true;
-	}
-
-	/// <summary>Runs the ability against a chosen target (used by the fight skill too).</summary>
-	public static void Run(
-		CommandContext context,
-		Player player,
-		Ability ability,
-		int power,
-		Creature target,
-		Func<Player, Creature, int, int> damageRoller,
-		int[] checks)
-	{
 		var fight = player.ActiveFight ?? context.Game.StartFight(player, target);
 		var attack = player.CreatureStats.Attacks.FirstOrDefault();
 
-		foreach (var chance in checks)
+		foreach (var chance in checks ?? new[] { 100 })
 		{
 			if (!player.IsAlive || !target.IsAlive)
 				break;
@@ -160,6 +138,11 @@ public static class AbilityHelper
 
 		if (fight.IsOver)
 			context.Game.EndFight(fight);
+
+		if (ability.CommandLagInMs > 0)
+			context.DelayNextCommands(ability.CommandLagInMs);
+
+		return true;
 	}
 
 	private static bool TryResolveTarget(

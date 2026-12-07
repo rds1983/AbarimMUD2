@@ -14,7 +14,7 @@ public sealed class RemoveCommand : BaseCommand
 
 	public override string Description => "take off an item you are wearing";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{

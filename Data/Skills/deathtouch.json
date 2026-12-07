@@ -4,10 +4,10 @@
   "description": "The monk's art of ending a life with a single, focused strike.",
   "class": "monk",
   "levels": [
+    { "abilities": { "deathtouch": 2, "strike": 1 } },
     { "abilities": { "deathtouch": 2 } },
+    { "abilities": { "deathtouch": 2, "strike": 1 } },
     { "abilities": { "deathtouch": 2 } },
-    { "abilities": { "deathtouch": 2 } },
-    { "abilities": { "deathtouch": 2 } },
-    { "abilities": { "deathtouch": 2 } }
+    { "abilities": { "deathtouch": 2, "strike": 1 } }
   ]
 }

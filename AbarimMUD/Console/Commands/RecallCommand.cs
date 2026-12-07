@@ -17,7 +17,7 @@ public sealed class RecallCommand : BaseCommand
 
 	public override string Description => $"return to where your journey began ({ManaCost} mana)";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{

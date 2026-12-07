@@ -15,7 +15,7 @@ public sealed class FightSkillCommand : BaseCommand
 
 	public override string Description => "choose the ability used automatically in fights";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{

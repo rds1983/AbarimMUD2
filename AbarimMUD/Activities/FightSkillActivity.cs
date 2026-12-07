@@ -18,6 +18,7 @@ public sealed class FightSkillActivity : BaseActivity
 		{
 			["kick"] = new KickCommand(),
 			["circlestab"] = new CircleStabCommand(),
+			["strike"] = new StrikeCommand(),
 		};
 
 	public override TimeSpan Period => TimeSpan.FromSeconds(1);
@@ -71,9 +72,5 @@ public sealed class FightSkillActivity : BaseActivity
 
 		var context = new CommandContext(player, command.Names.First(), string.Empty, connection, writeLine);
 		command.Execute(context);
-
-		// Nothing else dispatches this command, so start its lag here.
-		if (session is not null && context.CommandLag > TimeSpan.Zero)
-			session.DelayCommands(context.CommandLag);
 	}
 }

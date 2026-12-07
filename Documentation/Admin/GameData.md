@@ -433,10 +433,13 @@ directly without a lookup.
 (`CurrentHitpoints`, `CurrentMana`, `CurrentMoves`). `Game.AddPlayerInstance` fills the
 current values to their maximum via `RestoreAll`; abilities spend them, for example
 `TrySpendMana`. `GameSession.Prompt` renders the current values as the status line
-(`PromptRenderer`) and is called after each command batch, on entering the world, and
-after external messages (`GameSession.SendExternal`) so the prompt always ends a batch of
-output. The prompt has no trailing newline; the next `Send`/`SendLine` starts a fresh line
-first.
+(`PromptRenderer`) and is called on entering the world and after external messages
+(`GameSession.SendExternal`) so the prompt always ends a batch of output. Commands do not
+prompt themselves: `BaseCommand.Execute` runs the command's `InternalExecute`, then applies
+the command lag the command asked for (`context.DelayNextCommands`) and draws the prompt for
+the actor's session, so a command behaves the same whether it was typed, used automatically
+by the fight skill, or forced. The prompt has no trailing newline; the next
+`Send`/`SendLine` starts a fresh line first.
 
 ## Creatures
 

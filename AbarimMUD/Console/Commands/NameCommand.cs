@@ -8,7 +8,7 @@ public sealed class NameCommand : BaseCommand
 
 	public override string Description => "list the keywords of a creature you name";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Argument.Length == 0)
 		{

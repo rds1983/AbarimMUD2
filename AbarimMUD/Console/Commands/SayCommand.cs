@@ -12,7 +12,7 @@ public sealed class SayCommand : BaseCommand
 
 	public override string Description => "speak to everyone in the room";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Argument.Length == 0)
 		{

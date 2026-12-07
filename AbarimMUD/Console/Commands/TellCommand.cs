@@ -13,7 +13,7 @@ public sealed class TellCommand : BaseCommand
 
 	public override string Description => "send a private message to a player";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var spaceIndex = context.Argument.IndexOf(' ');
 		if (spaceIndex <= 0 || spaceIndex == context.Argument.Length - 1)

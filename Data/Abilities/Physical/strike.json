@@ -1,0 +1,16 @@
+{
+  "id": "strike",
+  "name": "Strike",
+  "description": "A single, precisely aimed strike that lands where a foe's guard is open.",
+  "type": "physical",
+  "flags": "offensive, fightSkill",
+  "manaCost": 0,
+  "mvCost": 0,
+  "commandLagInMs": 3000,
+  "missToUser": "[white]You aim a precise strike at[/white] [yellow]{target.Name}[/yellow][white], but it slips aside.[/white]",
+  "missToRoom": "[white]{user.Name} aims a precise strike at[/white] [yellow]{target.Name}[/yellow][white], but it slips aside.[/white]",
+  "hitToUser": "[white]Your strike lands on[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name}'s strike lands on[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]Your strike finds its mark, and[/white] [yellow]{target.Name}[/yellow] [white]drops.[/white]",
+  "killToRoom": "[white]{user.Name}'s strike finds its mark, and[/white] [yellow]{target.Name}[/yellow] [white]drops.[/white]"
+}

@@ -16,7 +16,7 @@ public sealed class ConsiderCommand : BaseCommand
 
 	public override string Description => "estimate your chances against a creature present";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Argument.Length == 0)
 		{

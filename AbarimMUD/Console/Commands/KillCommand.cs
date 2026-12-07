@@ -17,7 +17,7 @@ public sealed class KillCommand : BaseCommand
 
 	public override string Description => "attack a creature present";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Argument.Length == 0)
 		{
@@ -63,7 +63,8 @@ public sealed class KillCommand : BaseCommand
 		var events = new List<FightEvent>();
 		fight.RunOpeningRound(context.Actor, target, events.Add);
 
-		// The player running the command is prompted by the game loop, so don't prompt again.
+		// BaseCommand.Execute prompts the player who ran the command after it returns, so don't
+		// prompt them again here; everyone else in the room is prompted by this delivery.
 		var actorSession = (context.Actor as Player)?.Session;
 		FightNotifier.Deliver(fight, events, actorSession);
 

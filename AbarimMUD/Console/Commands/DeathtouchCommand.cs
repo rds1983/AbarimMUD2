@@ -15,7 +15,7 @@ public sealed class DeathtouchCommand : BaseCommand
 
 	public override string Description => "strike a foe's life thread bare-handed";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var ability = context.EnsurePhysical("deathtouch");
 		if (ability is null)

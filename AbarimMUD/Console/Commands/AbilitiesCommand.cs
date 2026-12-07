@@ -11,7 +11,7 @@ public sealed class AbilitiesCommand : BaseCommand
 
 	public override string Description => "show the abilities you know and their power";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{

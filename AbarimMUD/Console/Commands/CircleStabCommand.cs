@@ -15,7 +15,7 @@ public sealed class CircleStabCommand : BaseCommand
 
 	public override string Description => "stab an opponent from a circling stance";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		var ability = context.EnsurePhysical("circlestab");
 		if (ability is null)

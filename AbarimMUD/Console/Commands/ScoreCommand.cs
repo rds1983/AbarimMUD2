@@ -14,7 +14,7 @@ public sealed class ScoreCommand : BaseCommand
 
 	public override string Description => "show your character summary";
 
-	public override void Execute(CommandContext context)
+	protected override void InternalExecute(CommandContext context)
 	{
 		if (context.Actor is not Player player)
 		{
