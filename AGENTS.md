@@ -45,6 +45,12 @@ dotnet run --project AbarimMUD   # run the engine
 - **New game content goes in `Data/`** as JSON, following the existing file shapes and
   naming conventions in that tree.
 - **Every behavior change gets tests.** Add or update xUnit tests in `AbarimMUD.Tests/`.
+- **Never add tests that may fail because of randomness.** Seed the random source (or
+  inject a fixed `Random`) and assert deterministic outcomes; a test must not pass or fail
+  based on dice rolls.
+- **Never add tests that require `Data/` to hold specific values.** The shipped game data is
+  expected to change; test loaders and behavior with self-contained temporary data instead.
+  If you find a test that does either of these, remove it.
 - **Use NLog for logging.** No `Console.WriteLine` debugging left behind.
 - **Keep README and docs in sync** with any structural changes. When a change affects
   how the game is run, configured, or administered, update the matching doc under
