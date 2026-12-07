@@ -1,0 +1,16 @@
+{
+  "id": "deathtouch",
+  "name": "Deathtouch",
+  "description": "A single, utterly focused strike that seeks a foe's life thread.",
+  "type": "physical",
+  "flags": "offensive, targetFullHp, notFighting",
+  "manaCost": 0,
+  "mvCost": 20,
+  "commandLagInMs": 3000,
+  "missToUser": "[white]You reach for[/white] [yellow]{target.Name}[/yellow][white]'s life thread, but it slips away.[/white]",
+  "missToRoom": "[white]{user.Name} reaches for[/white] [yellow]{target.Name}[/yellow][white]'s life thread, but it slips away.[/white]",
+  "hitToUser": "[white]Your fingertips brush[/white] [yellow]{target.Name}[/yellow][white]'s life thread for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name}'s fingertips brush[/white] [yellow]{target.Name}[/yellow][white]'s life thread for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]You take hold of[/white] [yellow]{target.Name}[/yellow][white]'s life thread and snap it.[/white]",
+  "killToRoom": "[white]{user.Name} takes hold of[/white] [yellow]{target.Name}[/yellow][white]'s life thread and snaps it.[/white]"
+}

@@ -28,7 +28,7 @@ public sealed class CircleStabCommandTests
 			Name = "Circle Stab",
 			Description = "A circle stab.",
 			Type = AbilityType.Physical,
-			Flags = AbilityFlags.Offensive | AbilityFlags.FightSkill | AbilityFlags.Stab,
+			Flags = AbilityFlags.Offensive | AbilityFlags.FightSkill,
 			MvCost = 8,
 			CommandLagInMs = 2000,
 			MissToUser = "You miss.",
@@ -142,13 +142,11 @@ public sealed class CircleStabCommandTests
 		var game = CreateGame();
 		var player = AddPlayer(game);
 		player.Equip(new ItemInstance(CreateWeapon(ItemFlags.Stab)));
-		var session = new GameSession(
-			new TextConnection(new StringReader(""), new StringWriter()));
-		player.Session = session;
+		var context = CreateContext(player, "guard");
 
-		new CircleStabCommand().Execute(CreateContext(player, "guard"));
+		new CircleStabCommand().Execute(context);
 
-		Assert.True(session.IsCommandLagActive);
+		Assert.Equal(TimeSpan.FromSeconds(2), context.CommandLag);
 	}
 
 	[Fact]

@@ -83,8 +83,7 @@ public sealed class Ability
 			throw new GameDataException($"Ability '{Id}' has an unknown type '{Type}'.");
 
 		if ((Flags & ~(AbilityFlags.Offensive | AbilityFlags.FightSkill
-				| AbilityFlags.TargetFullHp | AbilityFlags.NotFighting
-				| AbilityFlags.Stab)) != 0)
+				| AbilityFlags.TargetFullHp | AbilityFlags.NotFighting)) != 0)
 			throw new GameDataException($"Ability '{Id}' has unknown flags '{Flags}'.");
 
 		if (Class is not null && string.IsNullOrWhiteSpace(Class.Id))

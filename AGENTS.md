@@ -59,6 +59,9 @@ dotnet run --project AbarimMUD   # run the engine
   value on demand and cache it, clearing the cache when its inputs change (as
   `CreatureStats` and `Player.KnownAbilities` do). Never recompute a costly calculation
   eagerly or repeatedly when it could be done lazily.
+- **Do not add enums, flags or options unless they are asked for.** Do not invent flags,
+  settings or configurable switches to model behavior; put the required logic where it is
+  used. Only add one when the user explicitly requests it.
 - **Do not check CI.** After pushing, do not poll GitHub Actions or otherwise inspect the CI
   status; if the build fails, the user will say so.
 - **Use NLog for logging.** No `Console.WriteLine` debugging left behind.

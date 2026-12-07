@@ -17,7 +17,4 @@ public enum AbilityFlags
 
 	/// <summary>The ability only works on a target that is not fighting.</summary>
 	NotFighting = 8,
-
-	/// <summary>The ability strikes with the wielder's stab-capable weapon, dealing power blows.</summary>
-	Stab = 16,
 }

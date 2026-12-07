@@ -3,11 +3,12 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Combat;
 
 /// <summary>
-/// Uses the backstab ability: with a stab weapon, makes up to the player's backstab count
-/// attempts at decreasing chances (95%, 75%, ...). Each successful attempt makes a normal hit
-/// roll; on a hit it deals the ability's power in weapon blows.
+/// Uses a stab ability that makes a series of attempts: makes up to <paramref name="attempts"/>
+/// attempts at decreasing chances (95%, 75%, ...). Each attempt makes a normal hit roll; on a
+/// hit it deals the ability's power in blows of the player's current (weapon or unarmed)
+/// attack. <paramref name="canUse"/> decides whether the player may use the ability at all.
 /// </summary>
-public static class BackstabUse
+public static class StabVolleyUse
 {
 	private const int InitialChance = 95;
 	private const int ChanceStep = 20;
@@ -18,17 +19,19 @@ public static class BackstabUse
 		Creature target,
 		Ability ability,
 		int power,
-		Action<string>? writeUser)
+		int attempts,
+		Action<string>? writeUser,
+		Func<Player, bool>? canUse = null)
 	{
 		ArgumentNullException.ThrowIfNull(game);
 		ArgumentNullException.ThrowIfNull(player);
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (!StabBlows.HasStabWeapon(player))
+		canUse ??= StabBlows.HasStabWeapon;
+		if (!canUse(player))
 			return null;
 
-		var attempts = player.CreatureStats.BackstabCount;
 		if (attempts <= 0 || power <= 0 || !OffensiveAbilityUse.CanAfford(player, ability))
 			return null;
 

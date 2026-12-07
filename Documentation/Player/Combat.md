@@ -34,6 +34,9 @@ likely. Each attempt makes a normal attack roll; on a hit it deals several weapo
 Circle Stab is a rogue fight skill for stab weapons: `circlestab <target>` makes a normal
 attack roll and, on a hit, deals its power in weapon blows.
 
+Monks learn Deathtouch. It works like a backstab but always makes a single attempt and
+requires empty hands: `deathtouch <target>`.
+
 ## What an attack is
 
 Every attack has four offensive values:

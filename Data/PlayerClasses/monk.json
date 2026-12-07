@@ -19,6 +19,6 @@
     "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
-  "startingSkills": [ "martialArts", "constitution" ],
+  "startingSkills": [ "martialArts", "constitution", "deathtouch" ],
   "primeModifiers": { "damageReduction": 2, "martialArtsDamage": 2 }
 }

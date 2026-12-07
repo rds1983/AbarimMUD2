@@ -1,14 +1,25 @@
+using AbarimMUD.Console.Commands;
 using AbarimMUD.Model;
+using AbarimMUD.Networking;
 
 namespace AbarimMUD.Combat;
 
 /// <summary>
-/// Uses each fighting player's chosen fight skill once per round, provided it is an offensive
-/// fight-skill ability, the player knows it and can pay its costs, and their session is not
-/// currently holding commands behind a lag.
+/// Uses each fighting player's chosen fight skill once per round. The skill runs through the
+/// same <see cref="OffensiveAbilityCommand"/> as typing the command would, so its rules live in
+/// one place, provided the player knows it, can pay its costs and is not on command lag.
 /// </summary>
 public static class FightSkillUser
 {
+	private static readonly Dictionary<string, OffensiveAbilityCommand> Commands =
+		new(StringComparer.OrdinalIgnoreCase)
+		{
+			["kick"] = new KickCommand(),
+			["backstab"] = new BackstabCommand(),
+			["circlestab"] = new CircleStabCommand(),
+			["deathtouch"] = new DeathtouchCommand(),
+		};
+
 	public static void Use(Game game, Fight fight)
 	{
 		ArgumentNullException.ThrowIfNull(game);
@@ -23,15 +34,8 @@ public static class FightSkillUser
 		}
 	}
 
-	/// <summary>
-	/// Uses <paramref name="player"/>'s fight skill once, if it is available. Returns true when
-	/// the ability was used. <paramref name="writeUser"/> is forwarded to the ability messages.
-	/// </summary>
-	public static bool TryUseFor(
-		Game game,
-		Fight fight,
-		Player player,
-		Action<string>? writeUser = null)
+	/// <summary>Uses <paramref name="player"/>'s fight skill once, if it is available.</summary>
+	public static bool TryUseFor(Game game, Fight fight, Player player)
 	{
 		ArgumentNullException.ThrowIfNull(game);
 		ArgumentNullException.ThrowIfNull(fight);
@@ -49,6 +53,13 @@ public static class FightSkillUser
 		if (player.Session is { IsCommandLagActive: true })
 			return false;
 
+		if (!Commands.TryGetValue(ability.Id, out var command))
+			return false;
+
+		if (!OffensiveAbilityUse.TryGetPower(player, ability, out var power)
+			|| !OffensiveAbilityUse.CanAfford(player, ability))
+			return false;
+
 		var target = fight.OpponentsOf(player)
 			.FirstOrDefault(creature => creature.IsAlive
 				&& creature.IsInWorld
@@ -56,6 +67,19 @@ public static class FightSkillUser
 		if (target is null)
 			return false;
 
-		return OffensiveAbilityUse.Use(game, player, target, ability, writeUser) is not null;
+		var session = player.Session;
+		Action<string> writeLine = session is null ? (_ => { }) : session.SendLine;
+		var connection = session?.Connection
+			?? new TextConnection(new StringReader(string.Empty), new StringWriter());
+
+		var context = new CommandContext(
+			player, command.Names.First(), target.Name, connection, writeLine);
+		command.UseOn(context, player, target, ability, power);
+
+		// No game-loop dispatch runs for a fight skill, so start the command lag here.
+		if (session is not null && context.CommandLag > TimeSpan.Zero)
+			session.DelayCommands(context.CommandLag);
+
+		return true;
 	}
 }

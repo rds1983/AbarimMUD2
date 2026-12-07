@@ -3,10 +3,9 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Combat;
 
 /// <summary>
-/// The shared implementation of using an offensive ability: checks the player knows it and
-/// can pay its costs, spends them, resolves the strike, starts the ability's command lag, and
-/// sends the ability's messages to the user and the room. Used by both the ability command
-/// and automatic fight skills.
+/// The shared implementation of using an offensive ability: checks the player knows it, can
+/// pay its costs and may target the foe, spends them, resolves the strike, starts the command
+/// lag, and sends the ability's messages. Used by the ability commands and fight skills.
 /// </summary>
 public static class OffensiveAbilityUse
 {
@@ -41,16 +40,16 @@ public static class OffensiveAbilityUse
 	}
 
 	/// <summary>
-	/// Uses <paramref name="ability"/> on <paramref name="target"/>, starting or joining a
-	/// fight when needed. Returns the fight, or <c>null</c> when the ability could not be used.
-	/// When <paramref name="writeUser"/> is given, the user's lines go there (no prompt); when
-	/// it is null they go to the player's session.
+	/// The standard offensive strike: spends the costs, starts the ability's command lag, then
+	/// makes one hit roll that, on a hit, deals between the ability's power and power + 4 (cut
+	/// by the target's damage reduction). Used by commands whose ability works this way.
 	/// </summary>
-	public static Fight? Use(
+	public static Fight? Strike(
 		Game game,
 		Player player,
 		Creature target,
 		Ability ability,
+		int power,
 		Action<string>? writeUser)
 	{
 		ArgumentNullException.ThrowIfNull(game);
@@ -58,18 +57,10 @@ public static class OffensiveAbilityUse
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (!TryGetPower(player, ability, out var power)
-			|| !CanAfford(player, ability)
-			|| !CanTarget(ability, target))
-			return null;
-
-		if ((ability.Flags & AbilityFlags.Stab) != 0)
-			return StabStrikeUse.Use(game, player, target, ability, power, writeUser);
-
-		var fight = player.ActiveFight ?? game.StartFight(player, target);
-
 		player.TrySpendMana(ability.ManaCost);
 		player.TrySpendMoves(ability.MvCost);
+
+		var fight = player.ActiveFight ?? game.StartFight(player, target);
 
 		var attackType = Enum.TryParse<AttackType>(ability.Id, ignoreCase: true, out var parsed)
 			? parsed
@@ -78,42 +69,30 @@ public static class OffensiveAbilityUse
 		var events = new List<FightEvent>();
 		fight.RunAbilityStrike(player, target, power, power + 4, attackType, events.Add);
 
-		if (ability.CommandLagInMs > 0)
-			player.Session?.DelayCommands(TimeSpan.FromMilliseconds(ability.CommandLagInMs));
+		if (events.Count > 0)
+		{
+			var killed = events.Any(e =>
+				e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, target));
+			var missed = events.Any(e => e.Kind == FightEventKind.Miss);
+			var damage = events.FirstOrDefault(e => e.Kind == FightEventKind.Hit).Damage;
 
-		SendEvents(game, player, target, ability, events, writeUser);
+			var outcome = killed
+				? AbilityOutcome.Kill
+				: missed
+					? AbilityOutcome.Miss
+					: AbilityOutcome.Hit;
+
+			var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
+			SendMessages(game, player, target, ability, outcome, damage, writeUser, burials);
+		}
+
 		return fight;
-	}
-
-	private static void SendEvents(
-		Game game,
-		Player player,
-		Creature target,
-		Ability ability,
-		List<FightEvent> events,
-		Action<string>? writeUser)
-	{
-		if (events.Count == 0)
-			return;
-
-		var killed = events.Any(e =>
-			e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, target));
-		var missed = events.Any(e => e.Kind == FightEventKind.Miss);
-		var damage = events.FirstOrDefault(e => e.Kind == FightEventKind.Hit).Damage;
-
-		var outcome = killed
-			? AbilityOutcome.Kill
-			: missed
-				? AbilityOutcome.Miss
-				: AbilityOutcome.Hit;
-
-		var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
-		SendMessages(game, player, target, ability, outcome, damage, writeUser, burials);
 	}
 
 	/// <summary>
 	/// Sends the ability's user and room messages for <paramref name="outcome"/>, plus any
-	/// burial lines, applying rich-text formatting per recipient.
+	/// burial lines, applying rich-text formatting per recipient. When <paramref name="writeUser"/>
+	/// is given the user's lines go there; otherwise they go to the player's session.
 	/// </summary>
 	public static void SendMessages(
 		Game game,
