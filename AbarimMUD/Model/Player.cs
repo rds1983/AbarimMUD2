@@ -125,11 +125,18 @@ public sealed class Player : Creature
 
 	protected override CreatureStats CreateStats()
 	{
+		var settings = GameContext.Game.Settings;
 		var bonusHitpoints = Total(ModifierType.Hitpoints);
 		var bonusMana = Total(ModifierType.Mana);
 		var bonusMoves = Total(ModifierType.Moves);
 		var armorClass = Total(ModifierType.ArmorClass);
 		var damageReduction = Total(ModifierType.DamageReduction);
+		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
+			+ Total(ModifierType.HitpointsRegenPercent);
+		var manaRegenPercent = settings.ManaRegenPercentPerMinute
+			+ Total(ModifierType.ManaRegenPercent);
+		var movesRegenPercent = settings.MovesRegenPercentPerMinute
+			+ Total(ModifierType.MovesRegenPercent);
 
 		return new CreatureStats(
 			NaturalHitpoints + bonusHitpoints,
@@ -137,6 +144,9 @@ public sealed class Player : Creature
 			NaturalMoves + bonusMoves,
 			armorClass,
 			damageReduction,
+			hitpointsRegenPercent,
+			manaRegenPercent,
+			movesRegenPercent,
 			BuildAttacks());
 	}
 

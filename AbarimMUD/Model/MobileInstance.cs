@@ -52,11 +52,18 @@ public sealed class MobileInstance : Creature
 
 	protected override CreatureStats CreateStats()
 	{
+		var settings = GameContext.Game.Settings;
 		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
 		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
 		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
 		var armorClassBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
 		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
+		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenPercent);
+		var manaRegenPercent = settings.ManaRegenPercentPerMinute
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenPercent);
+		var movesRegenPercent = settings.MovesRegenPercentPerMinute
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenPercent);
 
 		return new CreatureStats(
 			NaturalHitpoints + bonusHitpoints,
@@ -64,6 +71,9 @@ public sealed class MobileInstance : Creature
 			NaturalMoves + bonusMoves,
 			Definition.ArmorClass + armorClassBonus,
 			Definition.DamageReduction + damageReductionBonus,
+			hitpointsRegenPercent,
+			manaRegenPercent,
+			movesRegenPercent,
 			Definition.Attacks);
 	}
 }

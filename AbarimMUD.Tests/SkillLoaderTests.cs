@@ -30,6 +30,7 @@ public sealed class SkillLoaderTests : IDisposable
 			  "id": "melee",
 			  "name": "Melee",
 			  "description": "Melee training.",
+			  "class": "warrior",
 			  "levels": [
 			    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
 			    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } }
@@ -69,6 +70,7 @@ public sealed class SkillLoaderTests : IDisposable
 			  "id": "melee",
 			  "name": "Melee",
 			  "description": "Melee training.",
+			  "class": "warrior",
 			  "levels": [ { "modifiers": { "armorClass": 1 } } ]
 			}
 			""");

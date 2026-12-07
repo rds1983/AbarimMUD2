@@ -36,15 +36,16 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));
 		// Regeneration is faster out of combat; show the rate that currently applies.
 		var regenMultiplier = Regeneration.Multiplier(player, settings);
+		var stats = player.CreatureStats;
 		WriteAttribute(context, "Hit points", "hp",
 			player.CurrentHitpoints, player.MaxHitpoints,
-			Regeneration.PerMinute(player.NaturalHitpoints, settings.HitpointsRegenPercentPerMinute, regenMultiplier));
+			Regeneration.PerMinute(player.NaturalHitpoints, stats.HitpointsRegenPercent, regenMultiplier));
 		WriteAttribute(context, "Mana", "ma",
 			player.CurrentMana, player.MaxMana,
-			Regeneration.PerMinute(player.NaturalMana, settings.ManaRegenPercentPerMinute, regenMultiplier));
+			Regeneration.PerMinute(player.NaturalMana, stats.ManaRegenPercent, regenMultiplier));
 		WriteAttribute(context, "Moves", "mv",
 			player.CurrentMoves, player.MaxMoves,
-			Regeneration.PerMinute(player.NaturalMoves, settings.MovesRegenPercentPerMinute, regenMultiplier));
+			Regeneration.PerMinute(player.NaturalMoves, stats.MovesRegenPercent, regenMultiplier));
 		context.WriteLine(
 			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");
 		context.WriteLine(

@@ -1,0 +1,18 @@
+{
+  "id": "strength",
+  "name": "Strength",
+  "description": "Raw physical power. Odd ranks sharpen the accuracy of your blows; even ranks make every hit land harder.",
+  "class": "warrior",
+  "levels": [
+    { "modifiers": { "attackBonus": 10 } },
+    { "modifiers": { "damage": 1 } },
+    { "modifiers": { "attackBonus": 10 } },
+    { "modifiers": { "damage": 1 } },
+    { "modifiers": { "attackBonus": 10 } },
+    { "modifiers": { "damage": 1 } },
+    { "modifiers": { "attackBonus": 10 } },
+    { "modifiers": { "damage": 1 } },
+    { "modifiers": { "attackBonus": 10 } },
+    { "modifiers": { "damage": 1 } }
+  ]
+}

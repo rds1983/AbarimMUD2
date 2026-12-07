@@ -1,0 +1,18 @@
+{
+  "id": "dexterity",
+  "name": "Dexterity",
+  "description": "Agility and footwork. Odd ranks improve your armor class and movement; even ranks quicken how fast you recover movement.",
+  "class": "rogue",
+  "levels": [
+    { "modifiers": { "armorClass": 4, "moves": 10 } },
+    { "modifiers": { "movesRegenPercent": 1 } },
+    { "modifiers": { "armorClass": 4, "moves": 10 } },
+    { "modifiers": { "movesRegenPercent": 1 } },
+    { "modifiers": { "armorClass": 4, "moves": 10 } },
+    { "modifiers": { "movesRegenPercent": 1 } },
+    { "modifiers": { "armorClass": 4, "moves": 10 } },
+    { "modifiers": { "movesRegenPercent": 1 } },
+    { "modifiers": { "armorClass": 4, "moves": 10 } },
+    { "modifiers": { "movesRegenPercent": 1 } }
+  ]
+}

@@ -20,5 +20,5 @@
     "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
-  "startingSkills": [ "melee" ]
+  "startingSkills": [ "melee", "dexterity" ]
 }

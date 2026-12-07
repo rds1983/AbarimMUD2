@@ -38,4 +38,13 @@ public enum ModifierType
 
 	/// <summary>Extra unarmed attacks per round (only while unarmed).</summary>
 	MartialArtsAttacksCount,
+
+	/// <summary>Extra percentage of natural hit points regenerated per minute.</summary>
+	HitpointsRegenPercent,
+
+	/// <summary>Extra percentage of natural mana regenerated per minute.</summary>
+	ManaRegenPercent,
+
+	/// <summary>Extra percentage of natural movement points regenerated per minute.</summary>
+	MovesRegenPercent,
 }

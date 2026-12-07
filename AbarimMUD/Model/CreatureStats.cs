@@ -13,6 +13,9 @@ public sealed class CreatureStats
 		int maxMoves,
 		int armorClass,
 		int damageReduction,
+		int hitpointsRegenPercent,
+		int manaRegenPercent,
+		int movesRegenPercent,
 		IReadOnlyList<Attack> attacks)
 	{
 		ArgumentNullException.ThrowIfNull(attacks);
@@ -22,6 +25,9 @@ public sealed class CreatureStats
 		MaxMoves = maxMoves;
 		ArmorClass = armorClass;
 		DamageReduction = damageReduction;
+		HitpointsRegenPercent = hitpointsRegenPercent;
+		ManaRegenPercent = manaRegenPercent;
+		MovesRegenPercent = movesRegenPercent;
 		Attacks = attacks;
 	}
 
@@ -35,6 +41,15 @@ public sealed class CreatureStats
 
 	/// <summary>Percentage of incoming damage the creature shrugs off, 0–100.</summary>
 	public int DamageReduction { get; }
+
+	/// <summary>Total percentage of natural hit points regenerated per minute.</summary>
+	public int HitpointsRegenPercent { get; }
+
+	/// <summary>Total percentage of natural mana regenerated per minute.</summary>
+	public int ManaRegenPercent { get; }
+
+	/// <summary>Total percentage of natural movement points regenerated per minute.</summary>
+	public int MovesRegenPercent { get; }
 
 	public IReadOnlyList<Attack> Attacks { get; }
 

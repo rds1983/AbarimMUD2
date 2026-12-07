@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -18,6 +19,13 @@ public sealed class Skill
 	public string Description { get; set; } = string.Empty;
 
 	/// <summary>
+	/// The player class this skill belongs to. Serialized as just its id; the loader resolves
+	/// the stub to the real class.
+	/// </summary>
+	[JsonConverter(typeof(PlayerClassRefConverter))]
+	public PlayerClass Class { get; set; } = new();
+
+	/// <summary>
 	/// The skill's levels, one per level of training. Level 1 is the first entry.
 	/// </summary>
 	public List<SkillLevel> Levels { get; set; } = new();
@@ -36,6 +44,9 @@ public sealed class Skill
 
 		if (string.IsNullOrWhiteSpace(Description))
 			throw new GameDataException($"Skill '{Id}' must have a description.");
+
+		if (Class is null || string.IsNullOrWhiteSpace(Class.Id))
+			throw new GameDataException($"Skill '{Id}' must belong to a player class.");
 
 		if (Levels is null || Levels.Count == 0)
 			throw new GameDataException($"Skill '{Id}' must have at least one level.");

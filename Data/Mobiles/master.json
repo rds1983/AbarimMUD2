@@ -10,6 +10,6 @@
   "armorClass": 60,
   "damageReduction": 60,
   "attacks": [
-    { "attackType": "hit", "attackBonus": 200, "penetration": 30, "minimumDamage": 20, "maximumDamage": 35, "count": 8 }
+    { "attackType": "hit", "attackBonus": 200, "penetration": 30, "minimumDamage": 60, "maximumDamage": 120, "count": 8 }
   ]
 }

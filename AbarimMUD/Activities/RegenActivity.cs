@@ -4,10 +4,11 @@ namespace AbarimMUD.Activities;
 
 /// <summary>
 /// Regenerates every creature in the world once a second. Each creature recovers a
-/// percentage of its <em>natural</em> hit points, mana and moves per minute (separate
-/// settings per attribute), applied as a fraction each second, so equipment or spell
-/// boosts never change how fast it recovers. A creature that is not fighting regenerates
-/// faster by <see cref="GameSettings.PeaceRegenMultiplier"/>.
+/// percentage of its <em>natural</em> hit points, mana and moves per minute, applied as a
+/// fraction each second, so equipment or spell boosts never change how fast it recovers.
+/// The per-minute percentages (configured base plus skill and gear modifiers) live in
+/// <see cref="CreatureStats"/>. A creature that is not fighting regenerates faster by
+/// <see cref="GameSettings.PeaceRegenMultiplier"/>.
 /// </summary>
 public sealed class RegenActivity : BaseActivity
 {
@@ -22,11 +23,12 @@ public sealed class RegenActivity : BaseActivity
 		foreach (var creature in game.AllCreatures)
 		{
 			var multiplier = Regeneration.Multiplier(creature, settings);
+			var stats = creature.CreatureStats;
 
 			creature.Regenerate(
-				Regeneration.PerSecond(creature.NaturalHitpoints, settings.HitpointsRegenPercentPerMinute, multiplier),
-				Regeneration.PerSecond(creature.NaturalMana, settings.ManaRegenPercentPerMinute, multiplier),
-				Regeneration.PerSecond(creature.NaturalMoves, settings.MovesRegenPercentPerMinute, multiplier));
+				Regeneration.PerSecond(creature.NaturalHitpoints, stats.HitpointsRegenPercent, multiplier),
+				Regeneration.PerSecond(creature.NaturalMana, stats.ManaRegenPercent, multiplier),
+				Regeneration.PerSecond(creature.NaturalMoves, stats.MovesRegenPercent, multiplier));
 		}
 	}
 }

@@ -35,6 +35,7 @@ public sealed class SkillTests
 			Id = "melee",
 			Name = "Melee",
 			Description = "Melee training.",
+			Class = new PlayerClass { Id = "warrior" },
 		};
 
 		for (var i = 1; i <= 10; i++)

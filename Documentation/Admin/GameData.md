@@ -201,7 +201,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "movesPerLevel": 8,
   "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
-  "startingSkills": [ "melee" ]
+  "startingSkills": [ "melee", "strength", "constitution" ]
 }
 ```
 
@@ -226,15 +226,18 @@ up by id (case-insensitive).
 ## Skill
 
 Each file in `Data/Skills/` defines one skill. The file name must match the id (for example
-`melee.json`). A skill has an `id`, `name`, `description` and an ordered array of `levels`;
-each `SkillLevel` holds `modifiers` — a map from `ModifierType` to integer that the skill
-grants once that level is reached. Modifiers from all reached levels stack.
+`melee.json`). A skill has an `id`, `name`, `description`, a `class` (the id of the player
+class it belongs to) and an ordered array of `levels`; each `SkillLevel` holds `modifiers` —
+a map from `ModifierType` to integer that the skill grants once that level is reached.
+Modifiers from all reached levels stack. The loader resolves `class` to the canonical
+player class and refuses an unknown id.
 
 ```json
 {
   "id": "melee",
   "name": "Melee",
   "description": "Training in hand-to-hand combat.",
+  "class": "warrior",
   "levels": [
     { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
     { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } }
@@ -413,14 +416,17 @@ name and how many mobiles it spawned.
 
 `RegenActivity` runs once a second. For every creature in the world (`Game.AllCreatures`)
 it regenerates a percentage of the creature's *natural* hit points, mana and moves per
-minute, taken from the separate `HitpointsRegenPercentPerMinute`,
-`ManaRegenPercentPerMinute` and `MovesRegenPercentPerMinute` settings (5% by default).
-So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is kept in
-`CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using the
-natural maximum (not an equipment boost) keeps the rate independent of gear. A creature
-that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1` disables
-the bonus). Dead creatures still regenerate, so a defeated player recovers over time; a dead
-mobile has already been removed from the world, so it is not in this loop.
+minute. That percentage is the configured base (`HitpointsRegenPercentPerMinute`,
+`ManaRegenPercentPerMinute` and `MovesRegenPercentPerMinute`, 5% by default) plus any
+`hitpointsRegenPercent`, `manaRegenPercent` or `movesRegenPercent` modifiers from skills and
+gear; `Player` and `MobileInstance` fold these into
+`CreatureStats.HitpointsRegenPercent`/`ManaRegenPercent`/`MovesRegenPercent`, so callers
+just apply the rate. So 100 natural hit points at 5%/min recovers 5/60 each second; the
+fraction is kept in `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it
+reaches 1. Using the natural maximum (not an equipment boost) keeps the rate independent of
+gear. A creature that is not fighting regenerates faster by `PeaceRegenMultiplier` (default
+2; `1` disables the bonus). Dead creatures still regenerate, so a defeated player recovers
+over time; a dead mobile has already been removed from the world, so it is not in this loop.
 
 `FightActivity` runs once a second and advances every active fight. Each fight waits
 `FightRoundSeconds` (default 3) after its last round, then runs a round in three phases: the

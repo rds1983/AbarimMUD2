@@ -220,6 +220,20 @@ public sealed class Game
 				playerClass.StartingSkills[i] = skill;
 			}
 		}
+
+		// Skills: resolve the player class each belongs to.
+		foreach (var skill in _skills.Values)
+		{
+			var classId = skill.Class.Id;
+			if (string.IsNullOrWhiteSpace(classId))
+				throw new GameDataException($"Skill '{skill.Id}' must belong to a player class.");
+
+			if (!_playerClasses.TryGetValue(classId, out var skillClass))
+				throw new GameDataException(
+					$"Skill '{skill.Id}' references unknown class '{classId}'.");
+
+			skill.Class = skillClass;
+		}
 	}
 
 	public IReadOnlyDictionary<string, PlayerClass> PlayerClasses

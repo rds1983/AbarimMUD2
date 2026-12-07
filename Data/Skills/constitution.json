@@ -1,0 +1,18 @@
+{
+  "id": "constitution",
+  "name": "Constitution",
+  "description": "Hardy health and stamina. Odd ranks add to your hit points; even ranks quicken how fast you recover them.",
+  "class": "warrior",
+  "levels": [
+    { "modifiers": { "hitpoints": 20 } },
+    { "modifiers": { "hitpointsRegenPercent": 1 } },
+    { "modifiers": { "hitpoints": 20 } },
+    { "modifiers": { "hitpointsRegenPercent": 1 } },
+    { "modifiers": { "hitpoints": 20 } },
+    { "modifiers": { "hitpointsRegenPercent": 1 } },
+    { "modifiers": { "hitpoints": 20 } },
+    { "modifiers": { "hitpointsRegenPercent": 1 } },
+    { "modifiers": { "hitpoints": 20 } },
+    { "modifiers": { "hitpointsRegenPercent": 1 } }
+  ]
+}
