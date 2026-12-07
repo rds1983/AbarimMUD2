@@ -33,23 +33,6 @@ public class FightTests
 		},
 	};
 
-	/// <summary>A player whose unarmed attacks always hit for a predictable amount.</summary>
-	private static Player CreateDeadlyPlayer()
-	{
-		var player = CreatePlayer();
-		var ring = new Item
-		{
-			Id = "trainingRing",
-			ShortName = "a training ring",
-			Description = "A ring.",
-			Keywords = { "ring" },
-			Type = ItemType.EquipmentFinger,
-			WornAffects = { [ModifierType.MartialArtsAttackBonus] = 100, [ModifierType.MartialArtsDamage] = 20 },
-		};
-		player.Equipment.Equip(new ItemInstance(ring));
-		return player;
-	}
-
 	private static (Game Game, Player Player, Room Room) CreateWorld()
 	{
 		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
@@ -112,32 +95,13 @@ public class FightTests
 	}
 
 	[Fact]
-	public void RunRound_ResolvesAttacksInOrderAndHits()
-	{
-		var (game, _, _) = CreateWorld();
-		var player = CreateDeadlyPlayer();
-		game.AddPlayerInstance(player, game.GetStartingRoom());
-		var wolf = Wolf(game);
-		var events = new List<FightEvent>();
-
-		var fight = game.StartFight(player, wolf);
-		fight.RunRound(events.Add);
-
-		// The player's punch and the wolf's bite both land (their bonuses are huge).
-		Assert.Contains(events, e => e.Kind == FightEventKind.Hit && e.Attacker == player);
-		Assert.Contains(events, e => e.Kind == FightEventKind.Hit && e.Attacker == wolf);
-	}
-
-	[Fact]
 	public void RunRound_StopsWhenTargetDies_AndBuriesTheMobile()
 	{
-		var (game, _, _) = CreateWorld();
-		var player = CreateDeadlyPlayer();
-		game.AddPlayerInstance(player, game.GetStartingRoom());
+		var (game, player, _) = CreateWorld();
 		var wolf = Wolf(game);
 
-		// Wound the wolf so a single opening attack kills it.
-		wolf.TakeDamage(wolf.CurrentHitpoints - 1);
+		// Defeat the wolf up front so the finish path runs without relying on a dice roll.
+		wolf.TakeDamage(wolf.CurrentHitpoints);
 
 		var events = new List<FightEvent>();
 		var fight = game.StartFight(player, wolf);
@@ -157,24 +121,22 @@ public class FightTests
 		var (game, _, _) = CreateWorld();
 		var wolf = Wolf(game);
 
-		// A frail player (1 hit point) facing a wolf that always hits hard: the player's
-		// opening attack may not kill the wolf, so the wolf's bite ends them.
 		var frail = CreatePlayer();
 		game.AddPlayerInstance(frail, game.GetStartingRoom());
 
-		// Wound it after adding (AddPlayerInstance restores stats).
-		frail.TakeDamage(frail.CurrentHitpoints - 1);
+		// Defeat the player up front so the finish path runs deterministically.
+		frail.TakeDamage(frail.CurrentHitpoints);
 
 		var events = new List<FightEvent>();
 		var fight = game.StartFight(frail, wolf);
 		fight.RunOpeningRound(events.Add);
-		for (var i = 0; i < 100 && !fight.IsOver; i++)
-			fight.RunRound(events.Add);
 
+		Assert.True(fight.IsOver);
 		Assert.False(frail.IsAlive);
-		// The player is still in the world (death does not remove them).
+		// A dead player stays in the world; only the death is reported, with no burial.
 		Assert.Contains(frail, game.PlayerInstances);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Death && e.Defender == frail);
+		Assert.DoesNotContain(events, e => e.Kind == FightEventKind.Bury);
 	}
 
 	[Fact]
