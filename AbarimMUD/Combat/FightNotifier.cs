@@ -36,8 +36,11 @@ public static class FightNotifier
 				.Select(e => FightRenderer.Render(e, recipient, session.Connection.SupportsColor))
 				.ToList();
 
+			// A blank line separates this round's messages from the prompt that follows.
+			if (lines.Count > 0)
+				lines.Add(string.Empty);
+
 			session.SendExternalBatch(lines);
-			session.SendLine(string.Empty);
 		}
 	}
 }

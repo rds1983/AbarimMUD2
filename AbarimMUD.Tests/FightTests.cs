@@ -95,6 +95,20 @@ public class FightTests
 	}
 
 	[Fact]
+	public void MovingToAnotherRoom_EndsTheFight()
+	{
+		var (game, player, _) = CreateWorld();
+		var wolf = Wolf(game);
+		game.StartFight(player, wolf);
+
+		player.MoveTo(new Room { Id = 2, Name = "Forest", Description = "A forest." });
+
+		Assert.Empty(game.Fights);
+		Assert.False(player.IsFighting);
+		Assert.False(wolf.IsFighting);
+	}
+
+	[Fact]
 	public void RunRound_StopsWhenTargetDies_AndBuriesTheMobile()
 	{
 		var (game, player, _) = CreateWorld();

@@ -103,6 +103,7 @@ matches more than one command, you are asked which one you meant. Some commands 
 | `remove <item>` | Take off an item you are wearing |
 | `recall` | Return to where your journey began (costs 35 mana) |
 | `kill <target>` | Attack a creature present; you cannot move while fighting |
+| `consider <target>` | Estimate how likely you are to win a fight against a creature present |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |
 | `say <message>` | Speak to everyone in your room |

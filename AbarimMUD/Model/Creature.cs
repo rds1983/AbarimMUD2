@@ -105,10 +105,21 @@ public abstract class Creature
 		return removed;
 	}
 
-	/// <summary>Places the creature in <paramref name="room"/>.</summary>
+	/// <summary>
+	/// Places the creature in <paramref name="room"/>. Leaving a room ends any fight the
+	/// creature is in — a creature cannot keep pummelling someone from another room.
+	/// </summary>
 	public void MoveTo(Room room)
 	{
-		CurrentRoom = room ?? throw new ArgumentNullException(nameof(room));
+		ArgumentNullException.ThrowIfNull(room);
+
+		if (ReferenceEquals(CurrentRoom, room))
+			return;
+
+		CurrentRoom = room;
+
+		if (ActiveFight is { } fight)
+			GameContext.Game.EndFight(fight);
 	}
 
 	/// <summary>Takes the creature out of the world (for example on logout).</summary>

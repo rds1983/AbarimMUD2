@@ -391,8 +391,10 @@ attacks. See Fighting below.
 A fight (`Fight`) is started by the attacker's `kill <target>` command, which makes the
 attacker's first attack and registers the fight with `Game.StartFight`. `Game.Fights` holds
 the active fights; `Creature.ActiveFight`/`Creature.IsFighting` mark the participants (and a
-fighting creature cannot move). Attacking another player is refused unless
-`GameSettings.EnablePlayerKilling` is on; by default `kill` only targets mobiles.
+fighting creature cannot move). Moving to another room — for example by `recall` — ends the
+fight, since `Creature.MoveTo` stops any active fight when the room changes. Attacking
+another player is refused unless `GameSettings.EnablePlayerKilling` is on; by default `kill`
+only targets mobiles.
 
 Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
 less misses, 190 or more hits, otherwise `dice + attack bonus - 100` vs armor class), then a
@@ -407,6 +409,12 @@ its maximum hit points; `look` shows it.
 A fight is over once either creature has no hit points left. A dead mobile is removed from
 the world (an area repop restores it) and buried; a dead player simply ends the fight. Fights
 whose participants are dead or have left the world are stopped by `FightActivity`.
+
+`CombatEstimator` predicts a fight without running it: it plays many duels with the same
+rules as `Fight` (seeded, so a given match-up is stable) and returns a `CombatEstimate` with
+the fraction the attacker wins, the average share of its hit points it has left afterwards,
+and whether each side can hurt the other. The `consider` command renders that as a
+plain-language verdict — a win that costs most of your health reads as a hard fight.
 
 ## Exits and directions
 

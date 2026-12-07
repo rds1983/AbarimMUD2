@@ -137,6 +137,25 @@ public class CommandTests
 	}
 
 	[Fact]
+	public void RecallCommand_EndsAFight()
+	{
+		var guard = CreateGuard();
+		var (context, _) = CreateContext(command: "recall", mobiles: guard);
+		var actor = (Player)context.Actor;
+		actor.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		actor.RestoreAll();
+		actor.MoveTo(GameContext.Game.World.GetRoom(2));
+		var wolf = context.Game.MobileInstances.Single();
+		context.Game.StartFight(actor, wolf);
+
+		new RecallCommand().Execute(context);
+
+		Assert.Equal(1, context.CurrentRoom.Id);
+		Assert.Empty(context.Game.Fights);
+		Assert.False(actor.IsFighting);
+	}
+
+	[Fact]
 	public void MoveCommand_MovesToExitRoom()
 	{
 		var (context, output) = CreateContext(command: "north");
@@ -614,5 +633,98 @@ public class CommandTests
 		var actor = (Player)context.Actor;
 		actor.Class = new PlayerClass { StartingHitpoints = 100, StartingMana = 10, StartingMoves = 10 };
 		actor.RestoreAll();
+	}
+
+	[Fact]
+	public void ConsiderCommand_WithoutArgument_AsksWhatToConsider()
+	{
+		var (context, output) = CreateContext();
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("Consider what?", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void ConsiderCommand_UnknownTarget_ReportsNotFound()
+	{
+		var (context, output) = CreateContext(argument: "dragon");
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("do not see that here", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void ConsiderCommand_ConsidersItself()
+	{
+		var (context, output) = CreateContext(argument: "hero");
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("consider yourself", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void ConsiderCommand_RefusesADeadTarget()
+	{
+		var (context, output) = CreateContext(argument: "guard", mobiles: CreateGuard());
+		var guard = context.Game.MobileInstances.Single();
+		guard.TakeDamage(guard.CurrentHitpoints);
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("dead already", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Fact]
+	public void ConsiderCommand_ReportsAVerdictWithoutPercentages()
+	{
+		var (context, output) = CreateContext(argument: "guard", mobiles: CreateGuard());
+		GiveActorHitpoints(context);
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("size up a city guard", StringComparison.OrdinalIgnoreCase));
+		Assert.DoesNotContain(output, l => l.Contains('%'));
+	}
+
+	[Fact]
+	public void ConsiderCommand_ReportsWhenYouCannotHarmTheTarget()
+	{
+		var golem = new Mobile
+		{
+			Id = "golem",
+			ShortName = "a stone golem",
+			Description = "A golem.",
+			Keywords = { "golem" },
+			Level = 1,
+			Hitpoints = 50,
+			DamageReduction = 100,
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 3 } },
+		};
+
+		var (context, output) = CreateContext(argument: "golem", mobiles: golem);
+		GiveActorHitpoints(context);
+
+		new ConsiderCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("cannot harm it", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[Theory]
+	[InlineData(1.0, 0.90, "You would win easily")]
+	[InlineData(1.0, 0.50, "You would win, but it would be a hard fight")]
+	[InlineData(1.0, 0.10, "You would win, but only just")]
+	[InlineData(0.80, 0.90, "You would probably win")]
+	[InlineData(0.50, 0.90, "It is too close to call")]
+	[InlineData(0.30, 0.00, "You would likely lose")]
+	[InlineData(0.20, 0.00, "You would be in grave danger")]
+	[InlineData(0.05, 0.00, "You would be slaughtered")]
+	public void ConsiderCommand_VerdictReflectsChanceAndCost(double winChance, double health, string expected)
+	{
+		var (text, _) = ConsiderCommand.Verdict(winChance, health);
+
+		Assert.Equal(expected, text);
 	}
 }

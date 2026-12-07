@@ -3,7 +3,9 @@
 This guide explains how an attack is resolved: whether it hits, and how much damage it
 does. Use `kill <target>` to start a fight; the fight then runs round by round until one
 side is dead. Attacking another player only works on servers that have player killing
-enabled — by default `kill` targets mobiles.
+enabled — by default `kill` targets mobiles. You cannot move while fighting, but `recall`
+will pull you away and end the fight. Use `consider <target>` to estimate your odds before
+committing to a fight.
 
 ## What an attack is
 
