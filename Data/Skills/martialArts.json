@@ -1,0 +1,18 @@
+{
+  "id": "martialArts",
+  "name": "Martial Arts",
+  "description": "Disciplined training of bare-handed strikes, turning the body itself into a weapon.",
+  "class": "monk",
+  "levels": [
+    { "modifiers": { "martialArtsAttackBonus": 15, "martialArtsMinimumDamage": 2, "martialArtsMaximumDamage": 10 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "damageReduction": 1 } },
+    { "modifiers": { "martialArtsAttackBonus": 15 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "damageReduction": 1 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "martialArtsMinimumDamage": 2, "martialArtsMaximumDamage": 14 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "damageReduction": 1 } },
+    { "modifiers": { "martialArtsAttackBonus": 15 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "damageReduction": 1 } },
+    { "modifiers": { "martialArtsAttackBonus": 15 } },
+    { "modifiers": { "martialArtsAttackBonus": 15, "martialArtsMinimumDamage": 3, "martialArtsMaximumDamage": 18, "damageReduction": 1 } }
+  ]
+}
