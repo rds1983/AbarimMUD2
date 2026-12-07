@@ -130,6 +130,9 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 		var events = new List<FightEvent>();
 		fight.RunAbilityStrike(player, target, power, power + 4, attackType, events.Add);
 
+		// Hold the user's next commands for the ability's cooldown; they are queued.
+		context.DelayNextCommands(ability.CommandLagInMs);
+
 		if (events.Count > 0)
 		{
 			var killed = events.Any(e =>
@@ -143,13 +146,31 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 					? (ability.MissToUser, ability.MissToRoom)
 					: (ability.HitToUser, ability.HitToRoom);
 
+			var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
+
 			var userText = AbilityMessageTemplate.Render(userMessage, player, target, damage);
 			if (userText.Length > 0)
 				context.WriteLine(userText);
+			foreach (var burial in burials)
+				context.WriteLine(FightRenderer.Render(burial, player, context.Connection.SupportsColor));
 
 			var roomText = AbilityMessageTemplate.Render(roomMessage, player, target, damage);
-			if (roomText.Length > 0)
-				context.TellRoom(context.CurrentRoom, player, _ => roomText);
+			foreach (var creature in context.Game.GetRoomCreatures(context.CurrentRoom))
+			{
+				if (ReferenceEquals(creature, player))
+					continue;
+				if (creature is not Player viewer || viewer.Session is not { } session)
+					continue;
+
+				var lines = new List<string>();
+				if (roomText.Length > 0)
+					lines.Add(roomText);
+				lines.AddRange(burials.Select(burial =>
+					FightRenderer.Render(burial, viewer, session.Connection.SupportsColor)));
+
+				if (lines.Count > 0)
+					session.SendExternalBatch(lines);
+			}
 		}
 
 		if (fight.IsOver)

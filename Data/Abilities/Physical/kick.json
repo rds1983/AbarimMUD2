@@ -6,6 +6,7 @@
   "flags": "offensive",
   "manaCost": 0,
   "mvCost": 0,
+  "commandLagInMs": 3000,
   "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
   "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
   "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",

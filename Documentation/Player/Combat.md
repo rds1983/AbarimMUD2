@@ -20,6 +20,9 @@ bonus of your first attack). On a hit it deals a random amount between its power
 power + 4, cut by the target's damage reduction. These rules apply to every offensive
 physical ability.
 
+Using an ability briefly holds your next commands. Anything you type meanwhile is not
+dropped — it is queued and runs in order once the lag ends.
+
 ## What an attack is
 
 Every attack has four offensive values:

@@ -45,6 +45,12 @@ public sealed class Ability
 	/// <summary>Movement points spent to use the ability.</summary>
 	public int MvCost { get; set; }
 
+	/// <summary>
+	/// How long the user's next commands are held after using this ability, in milliseconds.
+	/// Held commands are queued and run in order once the lag ends.
+	/// </summary>
+	public int CommandLagInMs { get; set; }
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -81,6 +87,9 @@ public sealed class Ability
 
 		if (MvCost < 0)
 			throw new GameDataException($"Ability '{Id}' movement cost must be non-negative.");
+
+		if (CommandLagInMs < 0)
+			throw new GameDataException($"Ability '{Id}' command lag must be non-negative.");
 	}
 
 	private void RequireMessage(string field, string? value)

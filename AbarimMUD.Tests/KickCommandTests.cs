@@ -34,6 +34,7 @@ public sealed class KickCommandTests
 			HitToRoom = "{user.Name} hits for {damage}.",
 			KillToUser = "You kill {target.Name}.",
 			KillToRoom = "{user.Name} kills {target.Name}.",
+			CommandLagInMs = 3000,
 		};
 
 		var melee = new Skill
@@ -130,13 +131,15 @@ public sealed class KickCommandTests
 		var game = CreateGame();
 		var player = AddPlayer(game);
 		var guard = game.MobileInstances.Single();
+		var context = CreateContext(player, "guard");
 
-		new KickCommand().Execute(CreateContext(player, "guard"));
+		new KickCommand().Execute(context);
 
 		Assert.True(player.IsFighting);
 		var fight = Assert.Single(game.Fights);
 		Assert.Contains(player, fight.AttackerSide);
 		Assert.Contains(guard, fight.DefenderSide);
+		Assert.Equal(TimeSpan.FromSeconds(3), context.CommandLag);
 	}
 
 	[Fact]

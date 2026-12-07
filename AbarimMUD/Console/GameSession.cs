@@ -14,6 +14,7 @@ public sealed class GameSession
 {
 	private Handler? _currentHandler;
 	private bool _promptPending;
+	private readonly CommandLagQueue _commandLag = new();
 
 	public GameSession(IClientConnection connection, string remoteAddress = "unknown")
 	{
@@ -119,7 +120,30 @@ public sealed class GameSession
 		if (!IsActive)
 			return;
 
-		CurrentHandler?.Process(line.Trim());
+		var trimmed = line.Trim();
+		if (trimmed.Length == 0)
+		{
+			if (!_commandLag.IsLocked)
+				CurrentHandler?.Process(string.Empty);
+			return;
+		}
+
+		_commandLag.Submit(trimmed, command => CurrentHandler?.Process(command));
+	}
+
+	/// <summary>
+	/// Holds this session's commands for <paramref name="lag"/>; input arriving in the meantime
+	/// is queued and runs once the lag ends.
+	/// </summary>
+	public void DelayCommands(TimeSpan lag) => _commandLag.Delay(lag);
+
+	/// <summary>Runs queued commands whose lag has expired. Called every server pulse.</summary>
+	public void Tick()
+	{
+		if (!IsActive)
+			return;
+
+		_commandLag.RunPending(command => CurrentHandler?.Process(command));
 	}
 
 	/// <summary>Called when the connection drops, so the player is logged out cleanly.</summary>
@@ -163,6 +187,8 @@ public sealed class GameSession
 
 	public void EndGameplay(string reason = "left the game")
 	{
+		_commandLag.Clear();
+
 		if (Log is null)
 			return;
 
@@ -246,7 +272,11 @@ public sealed class GameSession
 		_promptPending = true;
 	}
 
-	public void End() => IsActive = false;
+	public void End()
+	{
+		_commandLag.Clear();
+		IsActive = false;
+	}
 
 	public void Send(string text)
 	{

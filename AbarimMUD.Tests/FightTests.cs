@@ -159,6 +159,21 @@ public class FightTests
 	}
 
 	[Fact]
+	public void DeathHandler_RemovesTheMobileAndReportsItsBurial()
+	{
+		var (game, player, _) = CreateWorld();
+		var wolf = Wolf(game);
+		wolf.TakeDamage(wolf.CurrentHitpoints);
+
+		var events = new List<FightEvent>();
+		DeathHandler.Process(wolf, player, events.Add);
+
+		Assert.Empty(game.MobileInstances);
+		Assert.Contains(events, e => e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, wolf));
+		Assert.Contains(events, e => e.Kind == FightEventKind.Bury && ReferenceEquals(e.Defender, wolf));
+	}
+
+	[Fact]
 	public void FightActivity_AdvancesFightsAfterTheInterval()
 	{
 		var (game, player, _) = CreateWorld();

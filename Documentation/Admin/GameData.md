@@ -280,6 +280,7 @@ its id (for example `kick.json`).
   "flags": "offensive",
   "manaCost": 0,
   "mvCost": 0,
+  "commandLagInMs": 3000,
   "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
   "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
   "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",
@@ -301,6 +302,7 @@ its id (for example `kick.json`).
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
+| `commandLagInMs` | integer | How long the user's next commands are held after using the ability, in milliseconds. Commands entered meanwhile are queued and run in order. At least 0. Defaults to 0. |
 
 Combat messages are templates. These tokens are replaced (case-insensitively):
 `{user.Name}` / `{target.Name}` (creature name), `{user.pronoun}` / `{target.pronoun}`

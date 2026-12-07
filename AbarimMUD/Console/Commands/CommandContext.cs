@@ -50,6 +50,24 @@ public sealed class CommandContext
 	public Action<string> WriteLine { get; }
 
 	/// <summary>
+	/// How long the session should hold the next commands after this one finishes. A command
+	/// sets it (for example an ability's cooldown or terrain-based movement lag) and the
+	/// dispatcher starts the lag after the command returns.
+	/// </summary>
+	public TimeSpan CommandLag { get; private set; }
+
+	/// <summary>Asks the dispatcher to hold the next commands for <paramref name="lag"/>.</summary>
+	public void DelayNextCommands(TimeSpan lag)
+	{
+		if (lag > CommandLag)
+			CommandLag = lag;
+	}
+
+	/// <summary>Asks the dispatcher to hold the next commands for <paramref name="milliseconds"/>.</summary>
+	public void DelayNextCommands(int milliseconds) =>
+		DelayNextCommands(TimeSpan.FromMilliseconds(milliseconds));
+
+	/// <summary>
 	/// Finds a creature in the current room matching <paramref name="keyword"/>, or
 	/// <c>null</c> when nothing matches. May return the actor itself; callers that must
 	/// exclude it should check for that.

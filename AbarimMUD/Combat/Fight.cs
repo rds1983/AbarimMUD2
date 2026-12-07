@@ -307,16 +307,7 @@ public sealed class Fight
 				?? Members.FirstOrDefault(m => !ReferenceEquals(m, creature) && m.IsAlive)
 				?? creature;
 
-			onEvent(new FightEvent(FightEventKind.Death, killer, creature, default, 0));
-
-			if (creature is MobileInstance mobile)
-			{
-				GameContext.Game.RemoveMobile(mobile);
-				onEvent(new FightEvent(FightEventKind.Bury, killer, creature, default, 0));
-			}
-
-			Remove(creature);
-			creature.ActiveFight = null;
+			DeathHandler.Process(creature, killer, onEvent);
 		}
 	}
 

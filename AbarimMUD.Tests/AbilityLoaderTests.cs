@@ -110,6 +110,7 @@ public sealed class AbilityLoaderTests : IDisposable
 			  "description": "A kick.",
 			  "type": "physical",
 			  "flags": "offensive",
+			  "commandLagInMs": 3000,
 			  "missToUser": "You miss {target.Name}.",
 			  "missToRoom": "{user.Name} misses {target.Name}.",
 			  "hitToUser": "You hit {target.Name} for {damage}.",
@@ -122,6 +123,7 @@ public sealed class AbilityLoaderTests : IDisposable
 		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
 
 		Assert.Equal(AbilityFlags.Offensive, ability.Flags);
+		Assert.Equal(3000, ability.CommandLagInMs);
 	}
 
 	[Fact]
@@ -149,6 +151,21 @@ public sealed class AbilityLoaderTests : IDisposable
 			Description = "A kick.",
 			Type = AbilityType.Physical,
 			Flags = AbilityFlags.Offensive,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
+	public void Ability_RejectsNegativeCommandLag()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			CommandLagInMs = -1,
 		};
 
 		Assert.Throws<GameDataException>(ability.Validate);

@@ -133,6 +133,9 @@ public sealed class GameServer
 
 				session.Process(line);
 			}
+
+			// Run commands that were queued behind a command lag once it has expired.
+			session.Tick();
 		}
 	}
 
