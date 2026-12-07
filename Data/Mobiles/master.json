@@ -1,0 +1,15 @@
+{
+  "id": "master",
+  "shortName": "a master",
+  "longName": "a master of many trades watches you.",
+  "description": "A commanding figure who has mastered a hundred crafts and weathered a thousand fights. Whether serving as guildmaster, shopkeeper or smith, they carry themselves with the calm of someone who has nothing left to prove - and who is utterly beyond a novice's reach.",
+  "keywords": [ "master", "guildmaster", "shopkeeper", "smith", "merchant", "keeper", "elder" ],
+  "sex": "male",
+  "level": 100,
+  "hitpoints": 8000,
+  "armorClass": 60,
+  "damageReduction": 60,
+  "attacks": [
+    { "attackType": "hit", "attackBonus": 200, "penetration": 30, "minimumDamage": 20, "maximumDamage": 35, "count": 8 }
+  ]
+}
