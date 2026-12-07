@@ -1,0 +1,8 @@
+{
+  "id": "cloakOfTheRookie",
+  "shortName": "a cloak of the rookie",
+  "description": "A plain travelling cloak, still smelling of the training yard. It marks the wearer as a newcomer — but a determined one.",
+  "keywords": [ "cloak", "rookie", "cloakoftherookie" ],
+  "type": "equipmentCloak",
+  "wornAffects": { "attackBonus": 10 }
+}

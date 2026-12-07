@@ -1,0 +1,8 @@
+{
+  "id": "greenLantern",
+  "shortName": "a green lantern",
+  "description": "A brass lantern whose glass burns with a steady green flame. Its light picks out every opening, sharpening your aim.",
+  "keywords": [ "lantern", "greenlantern", "light" ],
+  "type": "equipmentLight",
+  "wornAffects": { "attackBonus": 10 }
+}

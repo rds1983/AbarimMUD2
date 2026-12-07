@@ -8,6 +8,6 @@
   "armorClass": 48,
   "damageReduction": 20,
   "attacks": [
-    { "attackType": "slash", "attackBonus": 12, "penetration": 12, "minimumDamage": 8, "maximumDamage": 14, "count": 2 }
+    { "attackType": "slash", "attackBonus": 42, "penetration": 12, "minimumDamage": 8, "maximumDamage": 14, "count": 2 }
   ]
 }

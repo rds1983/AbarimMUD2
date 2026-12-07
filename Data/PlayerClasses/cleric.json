@@ -16,7 +16,9 @@
     "ironGauntlets",
     "ironVambraces",
     "ironShield",
-    "ironMace"
+    "ironMace",
+    "greenLantern",
+    "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 5 } ],
   "startingSkills": [ "melee" ]

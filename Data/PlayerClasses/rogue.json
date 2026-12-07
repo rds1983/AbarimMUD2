@@ -15,7 +15,9 @@
     "leatherBoots",
     "leatherGloves",
     "leatherBracers",
-    "ironDagger"
+    "ironDagger",
+    "greenLantern",
+    "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
   "startingSkills": [ "melee" ]

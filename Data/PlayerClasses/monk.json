@@ -14,7 +14,9 @@
     "leatherLeggings",
     "leatherBoots",
     "leatherGloves",
-    "leatherBracers"
+    "leatherBracers",
+    "greenLantern",
+    "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
   "startingSkills": [ "melee" ]
