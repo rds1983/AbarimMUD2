@@ -71,6 +71,7 @@ public sealed class GameSession
 			new LookCommand(),
 			new ScoreCommand(),
 			new SkillsCommand(),
+			new AbilitiesCommand(),
 			new EquipmentCommand(),
 			new InventoryCommand(),
 			new WearCommand(),
