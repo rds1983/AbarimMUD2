@@ -7,10 +7,10 @@
   "manaCost": 0,
   "mvCost": 0,
   "commandLagInMs": 3000,
-  "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
-  "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
-  "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",
-  "hitToRoom": "{user.Name}'s boot slams into {target.Name} for {damage} damage.",
-  "killToUser": "Your boot catches {target.Name} square in the chest, and {target.pronoun} drops dead.",
-  "killToRoom": "{user.Name}'s boot catches {target.Name} square in the chest, and {target.pronoun} drops dead."
+  "missToUser": "[white]You lash out with a boot, but[/white] [yellow]{target.Name}[/yellow] [white]slips aside.[/white]",
+  "missToRoom": "[white]{user.Name} lashes out with a boot, but[/white] [yellow]{target.Name}[/yellow] [white]slips aside.[/white]",
+  "hitToUser": "[white]Your boot slams into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name}'s boot slams into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]Your boot catches[/white] [yellow]{target.Name}[/yellow] [white]square in the chest, and {target.pronoun} drops dead.[/white]",
+  "killToRoom": "[white]{user.Name}'s boot catches[/white] [yellow]{target.Name}[/yellow] [white]square in the chest, and {target.pronoun} drops dead.[/white]"
 }

@@ -148,13 +148,14 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 
 			var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
 
-			var userText = AbilityMessageTemplate.Render(userMessage, player, target, damage);
+			var userText = RichText.Render(
+				AbilityMessageTemplate.Render(userMessage, player, target, damage),
+				context.Connection.SupportsColor);
 			if (userText.Length > 0)
 				context.WriteLine(userText);
 			foreach (var burial in burials)
 				context.WriteLine(FightRenderer.Render(burial, player, context.Connection.SupportsColor));
 
-			var roomText = AbilityMessageTemplate.Render(roomMessage, player, target, damage);
 			foreach (var creature in context.Game.GetRoomCreatures(context.CurrentRoom))
 			{
 				if (ReferenceEquals(creature, player))
@@ -163,6 +164,9 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 					continue;
 
 				var lines = new List<string>();
+				var roomText = RichText.Render(
+					AbilityMessageTemplate.Render(roomMessage, player, target, damage),
+					session.Connection.SupportsColor);
 				if (roomText.Length > 0)
 					lines.Add(roomText);
 				lines.AddRange(burials.Select(burial =>

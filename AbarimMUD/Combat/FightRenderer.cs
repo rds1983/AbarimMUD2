@@ -5,7 +5,8 @@ namespace AbarimMUD.Combat;
 /// <summary>
 /// Renders <see cref="FightEvent"/>s into colourised text from a particular viewer's point
 /// of view: the attacker reads "you slash", the victim reads "{name} slashes you", and any
-/// other creature present reads the third-person "{name} slashes {target}".
+/// other creature present reads the third-person "{name} slashes {target}". The message is
+/// white; only the target's name and the damage are coloured.
 /// </summary>
 public static class FightRenderer
 {
@@ -14,6 +15,7 @@ public static class FightRenderer
 		ArgumentNullException.ThrowIfNull(viewer);
 
 		string Paint(string text, string color) => supportsColor ? Console.Ansi.Wrap(text, color) : text;
+		string Plain(string text) => Paint(text, Console.Ansi.White);
 
 		var isAttacker = ReferenceEquals(viewer, fightEvent.Attacker);
 		var isDefender = ReferenceEquals(viewer, fightEvent.Defender);
@@ -21,36 +23,40 @@ public static class FightRenderer
 		var defender = fightEvent.Defender.Name;
 		var verb = fightEvent.AttackType.ToString().ToLowerInvariant();
 		var verbThird = ThirdPerson(verb);
+		var defenderName = Paint(defender, Console.Ansi.Yellow);
+		var damage = Paint(
+			fightEvent.Damage.ToString(),
+			isAttacker ? Console.Ansi.BoldGreen : Console.Ansi.Red);
 
 		switch (fightEvent.Kind)
 		{
 			case FightEventKind.Miss:
 				return isAttacker
-					? $"You miss {Paint(defender, Console.Ansi.Yellow)}."
+					? Plain("You miss ") + defenderName + Plain(".")
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} misses you."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} misses {Paint(defender, Console.Ansi.Yellow)}.";
+						? Plain($"{attacker} misses you.")
+						: Plain($"{attacker} misses ") + defenderName + Plain(".");
 
 			case FightEventKind.Hit:
 				return isAttacker
-					? $"You {Paint(verb, Console.Ansi.Gray)} {Paint(defender, Console.Ansi.Yellow)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldGreen)} damage."
+					? Plain($"You {verb} ") + defenderName + Plain(" for ") + damage + Plain(" damage.")
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} {Paint(verbThird, Console.Ansi.Gray)} you for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldRed)} damage."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} {Paint(verbThird, Console.Ansi.Gray)} {Paint(defender, Console.Ansi.Yellow)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.Red)} damage.";
+						? Plain($"{attacker} {verbThird} you for ") + damage + Plain(" damage.")
+						: Plain($"{attacker} {verbThird} ") + defenderName + Plain(" for ") + damage + Plain(" damage.");
 
 			case FightEventKind.Death:
 				return isDefender
-					? Paint($"You are dead! {attacker} has slain you.", Console.Ansi.BoldRed)
+					? Plain($"You are dead! {attacker} has slain you.")
 					: isAttacker
-						? Paint($"You have slain {defender}!", Console.Ansi.BoldGreen)
-						: Paint($"{defender} is dead, slain by {attacker}.", Console.Ansi.Red);
+						? Plain("You have slain ") + defenderName + Plain("!")
+						: defenderName + Plain($" is dead, slain by {attacker}.");
 
 			case FightEventKind.Bury:
 				return isAttacker
-					? Paint($"You bury the corpse of {defender}.", Console.Ansi.Gray)
+					? Plain("You bury the corpse of ") + defenderName + Plain(".")
 					: isDefender
-						? Paint($"{attacker} buries your corpse.", Console.Ansi.Gray)
-						: Paint($"{attacker} buries the corpse of {defender}.", Console.Ansi.Gray);
+						? Plain($"{attacker} buries your corpse.")
+						: Plain($"{attacker} buries the corpse of ") + defenderName + Plain(".");
 
 			default:
 				return string.Empty;

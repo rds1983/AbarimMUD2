@@ -281,12 +281,12 @@ its id (for example `kick.json`).
   "manaCost": 0,
   "mvCost": 0,
   "commandLagInMs": 3000,
-  "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
-  "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
-  "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",
-  "hitToRoom": "{user.Name}'s boot slams into {target.Name} for {damage} damage.",
-  "killToUser": "Your boot catches {target.Name} square in the chest, and {target.pronoun} drops dead.",
-  "killToRoom": "{user.Name}'s boot catches {target.Name} square in the chest, and {target.pronoun} drops dead."
+  "missToUser": "[white]You lash out with a boot, but[/white] [yellow]{target.Name}[/yellow] [white]slips aside.[/white]",
+  "missToRoom": "[white]{user.Name} lashes out with a boot, but[/white] [yellow]{target.Name}[/yellow] [white]slips aside.[/white]",
+  "hitToUser": "[white]Your boot slams into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name}'s boot slams into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]Your boot catches[/white] [yellow]{target.Name}[/yellow] [white]square in the chest, and {target.pronoun} drops dead.[/white]",
+  "killToRoom": "[white]{user.Name}'s boot catches[/white] [yellow]{target.Name}[/yellow] [white]square in the chest, and {target.pronoun} drops dead.[/white]"
 }
 ```
 
@@ -308,6 +308,11 @@ Combat messages are templates. These tokens are replaced (case-insensitively):
 `{user.Name}` / `{target.Name}` (creature name), `{user.pronoun}` / `{target.pronoun}`
 (him, her, it), `{user.possessive}` / `{target.possessive}` (his, her, its), and `{damage}`
 (the damage dealt; 0 on a miss).
+
+Messages also support a small rich-text markup, `[style]...[/style]`. Styles are `red`,
+`green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `gray`, `bold`, `boldred`,
+`boldgreen`, `boldyellow` and `boldcyan`. Tags may nest; clients without colour get them
+stripped.
 
 `Game.Abilities` returns the loaded abilities and `Game.TryGetAbility(id)` looks one up by
 id (case-insensitive). Abilities are learned through skill levels (see [Skill](#skill)),
