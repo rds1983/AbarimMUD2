@@ -244,6 +244,9 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Equipment", text);
 		Assert.Contains("head", text);
 		Assert.Contains("an iron helm", text);
+		// Unworn slots are still listed, marked empty.
+		Assert.Contains("weapon", text);
+		Assert.Contains("(empty)", text);
 	}
 
 	[Fact]

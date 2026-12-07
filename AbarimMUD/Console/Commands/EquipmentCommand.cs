@@ -3,7 +3,7 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// Lists everything the player is wearing and wielding, one line per occupied slot:
+/// Lists every equipment slot, showing the item worn there or <c>(empty)</c> when unused:
 /// <c>equipment</c> (or <c>eq</c>).
 /// </summary>
 public sealed class EquipmentCommand : BaseCommand
@@ -25,20 +25,18 @@ public sealed class EquipmentCommand : BaseCommand
 		context.WriteLine(string.Empty);
 		context.WriteLine(context.Color("Equipment", Ansi.BoldCyan));
 
-		var slots = player.Equipment.Slots
-			.OrderBy(s => s.Key)
+		var slots = Enum.GetValues<ItemType>()
+			.Where(slot => slot.IsEquipment())
 			.ToList();
-		if (slots.Count == 0)
+
+		foreach (var slot in slots)
 		{
-			context.WriteLine(context.Color(" You are wearing nothing.", Ansi.Gray));
-		}
-		else
-		{
-			foreach (var (slot, item) in slots)
-			{
-				context.WriteLine(
-					$" {context.Color($"{SlotName(slot),-9}", Ansi.Gray)} {context.Color(item.Name, Ansi.BoldYellow)}");
-			}
+			var item = player.Equipment.Get(slot);
+			var value = item is null
+				? context.Color("(empty)", Ansi.Gray)
+				: context.Color(item.Name, Ansi.BoldYellow);
+
+			context.WriteLine($" {context.Color($"{SlotName(slot),-9}", Ansi.Gray)} {value}");
 		}
 
 		context.WriteLine(string.Empty);
