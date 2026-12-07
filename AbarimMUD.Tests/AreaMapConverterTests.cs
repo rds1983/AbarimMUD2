@@ -45,7 +45,6 @@ public class AreaMapConverterTests
 		var one = map.Rooms.Single(r => r.Id == 1);
 		var portalId = one.Connections[MMBDirection.West].RoomId;
 		var portal = map.Rooms.Single(r => r.Id == portalId);
-		Assert.Equal("To Eldwood #500", portal.Name);
 		Assert.Equal(AreaMapConverter.PortalColor, portal.Color);
 	}
 

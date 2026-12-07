@@ -51,6 +51,10 @@ dotnet run --project AbarimMUD   # run the engine
 - **Never add tests that require `Data/` to hold specific values.** The shipped game data is
   expected to change; test loaders and behavior with self-contained temporary data instead.
   If you find a test that does either of these, remove it.
+- **Never add tests that assert exact user-facing output text.** Do not match rendered
+  messages, room descriptions, prompts, menus or logs against literal strings (for example
+  "You strap an iron shield to your arm."); assert observable state instead. If you find
+  such a test, remove it.
 - **Do not check CI.** After pushing, do not poll GitHub Actions or otherwise inspect the CI
   status; if the build fails, the user will say so.
 - **Use NLog for logging.** No `Console.WriteLine` debugging left behind.

@@ -171,28 +171,4 @@ public class CreatureTests
 		Assert.Equal("A wolf.", CreateWolf(room).LookDescription);
 	}
 
-	[Theory]
-	[InlineData(1.00, "in excellent condition")]
-	[InlineData(0.80, "scratched")]
-	[InlineData(0.60, "wounded")]
-	[InlineData(0.30, "badly wounded")]
-	[InlineData(0.05, "near death")]
-	public void HealthDescription_ReflectsCurrentHitpoints(double fraction, string expected)
-	{
-		var wolf = CreateWolf(CreateRoom(1, "Meadow"));
-		wolf.RestoreAll();
-		wolf.TakeDamage((int)(wolf.CurrentHitpoints * (1 - fraction)));
-
-		Assert.Equal(expected, wolf.HealthDescription);
-	}
-
-	[Fact]
-	public void HealthDescription_DeadWhenOutOfHitpoints()
-	{
-		var wolf = CreateWolf(CreateRoom(1, "Meadow"));
-		wolf.RestoreAll();
-		wolf.TakeDamage(wolf.CurrentHitpoints);
-
-		Assert.Equal("dead", wolf.HealthDescription);
-	}
 }

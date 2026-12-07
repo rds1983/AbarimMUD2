@@ -51,14 +51,6 @@ public class PlayerTests
 	}
 
 	[Fact]
-	public void GetRoomDescription_UsesNameAndIsHere()
-	{
-		var player = CreatePlayer("Aragorn");
-
-		Assert.Equal("Aragorn is here.", player.GetRoomDescription());
-	}
-
-	[Fact]
 	public void AddPlayerInstance_TracksPlayerInRoom()
 	{
 		var meadow = CreateRoom(1, "Meadow");

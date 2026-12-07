@@ -35,30 +35,6 @@ public class MobileTests
 		CreateValid().Validate();
 	}
 
-	[Fact]
-	public void GetRoomDescription_UsesLongNameWhenPresent()
-	{
-		Assert.Equal("a gray wolf growls at you.", CreateValid().GetRoomDescription());
-	}
-
-	[Fact]
-	public void GetRoomDescription_FallsBackToShortName()
-	{
-		var mobile = CreateValid();
-		mobile.LongName = null;
-
-		Assert.Equal("a gray wolf is standing here.", mobile.GetRoomDescription());
-	}
-
-	[Fact]
-	public void GetRoomDescription_TreatsBlankLongNameAsAbsent()
-	{
-		var mobile = CreateValid();
-		mobile.LongName = "   ";
-
-		Assert.Equal("a gray wolf is standing here.", mobile.GetRoomDescription());
-	}
-
 	[Theory]
 	[InlineData("")]
 	[InlineData("walrus rider")]   // space is not allowed in ids
