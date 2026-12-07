@@ -410,7 +410,9 @@ its maximum hit points; `look` shows it.
 
 A fight is over once a side has no living member left in the world. A defeated mobile is
 removed from the world (an area repop restores it) and buried; a defeated player stays in the
-world but is out of the fight. `FightActivity` ends fights whose sides have collapsed.
+world but is out of the fight. `FightActivity` ends fights whose sides have collapsed. In the
+room view a fighting creature is shown as "X is fighting Y" (listing its living opponents)
+instead of its usual idle description.
 
 `CombatEstimator` predicts a fight without running it: it plays many duels with the same
 rules as `Fight` (seeded, so a given match-up is stable) and returns a `CombatEstimate` with

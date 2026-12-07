@@ -44,6 +44,17 @@ public sealed class Fight
 	public bool Contains(Creature creature) =>
 		_attackerSide.Contains(creature) || _defenderSide.Contains(creature);
 
+	/// <summary>The side opposing <paramref name="creature"/>, or empty when it is not fighting.</summary>
+	public IReadOnlyList<Creature> OpponentsOf(Creature creature)
+	{
+		if (_attackerSide.Contains(creature))
+			return _defenderSide;
+		if (_defenderSide.Contains(creature))
+			return _attackerSide;
+
+		return Array.Empty<Creature>();
+	}
+
 	/// <summary>
 	/// Adds <paramref name="creature"/> to the side opposing <paramref name="knownFoe"/>, so
 	/// attacking a fighter makes you their enemy. Returns false when the creature is already
@@ -72,14 +83,17 @@ public sealed class Fight
 		_attackerSide.Remove(creature) | _defenderSide.Remove(creature);
 
 	/// <summary>
-	/// Resolves the initiating strike: <paramref name="attacker"/> makes all of its attacks
-	/// against <paramref name="target"/>, then any resulting deaths are reported.
+	/// Resolves the initiating strike: <paramref name="attacker"/> makes a single attack (its
+	/// first) against <paramref name="target"/>, whether it started the fight or joined one.
 	/// </summary>
 	public void RunOpeningRound(Creature attacker, Creature target, Action<FightEvent> onEvent)
 	{
 		ArgumentNullException.ThrowIfNull(onEvent);
 
-		AttackCreature(attacker, target, onEvent);
+		var attack = attacker.CreatureStats.Attacks.FirstOrDefault();
+		if (attack is not null && attacker.IsAlive && target.IsAlive)
+			ResolveAttack(attacker, target, attack, onEvent);
+
 		ReportDeaths(onEvent);
 	}
 
@@ -119,24 +133,6 @@ public sealed class Fight
 
 					ResolveAttack(creature, target, attack, onEvent);
 				}
-			}
-		}
-	}
-
-	/// <summary>Makes all of <paramref name="attacker"/>'s attacks against one target.</summary>
-	private void AttackCreature(Creature attacker, Creature target, Action<FightEvent> onEvent)
-	{
-		if (!attacker.IsAlive || !target.IsAlive)
-			return;
-
-		foreach (var attack in attacker.CreatureStats.Attacks)
-		{
-			for (var i = 0; i < attack.Count; i++)
-			{
-				if (!attacker.IsAlive || !target.IsAlive)
-					return;
-
-				ResolveAttack(attacker, target, attack, onEvent);
 			}
 		}
 	}

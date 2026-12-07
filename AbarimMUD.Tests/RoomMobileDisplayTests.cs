@@ -147,4 +147,23 @@ public class RoomMobileDisplayTests
 		Assert.Contains("Aragorn is here.", output);
 		Assert.DoesNotContain("Hero is here.", output);
 	}
+
+	[Fact]
+	public void Room_ShowsFightingCreaturesInsteadOfTheirIdleDescription()
+	{
+		var room = new Room { Id = 1, Name = "Glade", Description = "A glade." };
+		room.AddMobileSpawn("grayWolf");
+
+		var (context, output) = CreateContext(room, CreateWolf());
+		var hero = (Player)context.Actor;
+		hero.Class = new PlayerClass { StartingHitpoints = 50 };
+		hero.RestoreAll();
+		var wolf = context.Game.MobileInstances.Single();
+		context.Game.StartFight(hero, wolf);
+
+		RoomRenderer.Show(context);
+
+		Assert.Contains("a gray wolf is fighting Hero.", output);
+		Assert.DoesNotContain("a gray wolf growls at you.", output);
+	}
 }

@@ -24,7 +24,7 @@ public static class RoomRenderer
 		foreach (var creature in creatures)
 		{
 			var color = creature is Player ? Ansi.BoldYellow : Ansi.Yellow;
-			context.WriteLine(context.Color(creature.GetRoomDescription(), color));
+			context.WriteLine(context.Color(Describe(creature), color));
 		}
 
 		if (creatures.Count > 0)
@@ -42,4 +42,32 @@ public static class RoomRenderer
 
 		context.WriteLine(string.Empty);
 	}
+
+	/// <summary>
+	/// How a creature appears in the room: while fighting it is shown as "X is fighting Y",
+	/// otherwise its usual idle description.
+	/// </summary>
+	private static string Describe(Creature creature)
+	{
+		if (creature.ActiveFight is { } fight)
+		{
+			var opponents = fight.OpponentsOf(creature)
+				.Where(opponent => opponent.IsAlive)
+				.Select(opponent => opponent.Name)
+				.ToList();
+
+			if (opponents.Count > 0)
+				return $"{creature.Name} is fighting {JoinNames(opponents)}.";
+		}
+
+		return creature.GetRoomDescription();
+	}
+
+	/// <summary>Joins names as "a", "a and b", or "a, b and c".</summary>
+	private static string JoinNames(IReadOnlyList<string> names) => names.Count switch
+	{
+		1 => names[0],
+		2 => $"{names[0]} and {names[1]}",
+		_ => $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}",
+	};
 }
