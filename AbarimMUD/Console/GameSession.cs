@@ -65,6 +65,7 @@ public sealed class GameSession
 			new KillCommand(),
 			new KickCommand(),
 			new BackstabCommand(),
+			new CircleStabCommand(),
 			new FightSkillCommand(),
 			new ConsiderCommand(),
 			new RecallCommand(),

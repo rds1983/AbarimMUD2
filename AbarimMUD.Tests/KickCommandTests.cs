@@ -265,6 +265,31 @@ public sealed class KickCommandTests
 	}
 
 	[Fact]
+	public void Kick_RefusesAPrimeAbilityOfAnotherClass()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		game.Abilities["kick"].Class = new PlayerClass { Id = "mage" };
+
+		new KickCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.False(player.IsFighting);
+		Assert.Empty(game.Fights);
+	}
+
+	[Fact]
+	public void Kick_AllowsAPrimeAbilityOfThePlayersClass()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		game.Abilities["kick"].Class = player.Class;
+
+		new KickCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.True(player.IsFighting);
+	}
+
+	[Fact]
 	public void Kick_WithoutTargetWhenNotFightingStartsNothing()
 	{
 		var game = CreateGame();

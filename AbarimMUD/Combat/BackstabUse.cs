@@ -25,8 +25,7 @@ public static class BackstabUse
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (player.Equipment.Weapon?.Definition is not { } weapon
-			|| (weapon.Flags & ItemFlags.Stab) == 0)
+		if (!StabBlows.HasStabWeapon(player))
 			return null;
 
 		var attempts = player.CreatureStats.BackstabCount;
@@ -58,14 +57,7 @@ public static class BackstabUse
 				continue;
 			}
 
-			var damage = 0;
-			for (var blow = 0; blow < power; blow++)
-			{
-				var baseDamage = Random.Shared.Next(attack.MinimumDamage, attack.MaximumDamage + 1);
-				var reduction = Math.Max(0, target.CreatureStats.DamageReduction - attack.Penetration);
-				damage += (int)Math.Round(
-					baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
-			}
+			var damage = StabBlows.Calculate(attack, target, power);
 
 			target.TakeDamage(damage);
 			var killed = !target.IsAlive;

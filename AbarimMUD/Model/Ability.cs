@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -23,6 +24,18 @@ public sealed class Ability
 
 	/// <summary>Flags describing what the ability does.</summary>
 	public AbilityFlags Flags { get; set; }
+
+	/// <summary>
+	/// The player class this ability belongs to, if any. When set the ability is a "prime"
+	/// ability and only that class may use it. Serialized as just the class id; the loader
+	/// resolves the stub to the real class.
+	/// </summary>
+	[JsonConverter(typeof(PlayerClassRefConverter))]
+	public PlayerClass? Class { get; set; }
+
+	/// <summary>True when this ability is restricted to a single player class.</summary>
+	[JsonIgnore]
+	public bool IsPrime => Class is not null && !string.IsNullOrWhiteSpace(Class.Id);
 
 	/// <summary>Ability-specific combat messages, all using the template tokens described on
 	/// <see cref="AbilityMessageTemplate"/>. Each event has a version shown to the user and one
@@ -70,8 +83,12 @@ public sealed class Ability
 			throw new GameDataException($"Ability '{Id}' has an unknown type '{Type}'.");
 
 		if ((Flags & ~(AbilityFlags.Offensive | AbilityFlags.FightSkill
-				| AbilityFlags.TargetFullHp | AbilityFlags.NotFighting)) != 0)
+				| AbilityFlags.TargetFullHp | AbilityFlags.NotFighting
+				| AbilityFlags.Stab)) != 0)
 			throw new GameDataException($"Ability '{Id}' has unknown flags '{Flags}'.");
+
+		if (Class is not null && string.IsNullOrWhiteSpace(Class.Id))
+			throw new GameDataException($"Ability '{Id}' has a blank class id.");
 
 		if ((Flags & AbilityFlags.Offensive) != 0)
 		{

@@ -1,0 +1,17 @@
+{
+  "id": "circlestab",
+  "name": "Circle Stab",
+  "description": "A whirling series of quick stabs that finds every gap in a foe's guard.",
+  "type": "physical",
+  "class": "rogue",
+  "flags": "offensive, fightSkill, stab",
+  "manaCost": 0,
+  "mvCost": 8,
+  "commandLagInMs": 2000,
+  "missToUser": "[white]You spin and thrust, but[/white] [yellow]{target.Name}[/yellow] [white]slips out of reach.[/white]",
+  "missToRoom": "[white]{user.Name} spins and thrusts, but[/white] [yellow]{target.Name}[/yellow] [white]slips out of reach.[/white]",
+  "hitToUser": "[white]You bury your blade in[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name} buries a blade in[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]A final twist of the blade and[/white] [yellow]{target.Name}[/yellow] [white]goes limp.[/white]",
+  "killToRoom": "[white]A final twist of[/white] [yellow]{user.Name}[/yellow][white]'s blade and[/white] [yellow]{target.Name}[/yellow] [white]goes limp.[/white]"
+}

@@ -258,6 +258,22 @@ public sealed class Game
 			}
 		}
 
+		// Abilities: resolve the player class each prime ability is restricted to.
+		foreach (var ability in _abilities.Values)
+		{
+			if (ability.Class is not { } abilityClass || string.IsNullOrWhiteSpace(abilityClass.Id))
+			{
+				ability.Class = null;
+				continue;
+			}
+
+			if (!_playerClasses.TryGetValue(abilityClass.Id, out var resolved))
+				throw new GameDataException(
+					$"Ability '{ability.Id}' references unknown class '{abilityClass.Id}'.");
+
+			ability.Class = resolved;
+		}
+
 		// Skills: resolve the player class each belongs to and the abilities they grant.
 		foreach (var skill in _skills.Values)
 		{

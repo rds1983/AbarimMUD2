@@ -31,6 +31,9 @@ Rogues learn Backstab. With a stab-capable weapon (such as a dagger), `backstab 
 makes up to your backstab count attempts — the first at 95% and each later one 20% less
 likely. Each attempt makes a normal attack roll; on a hit it deals several weapon blows.
 
+Circle Stab is a rogue fight skill for stab weapons: `circlestab <target>` makes a normal
+attack roll and, on a hit, deals its power in weapon blows.
+
 ## What an attack is
 
 Every attack has four offensive values:

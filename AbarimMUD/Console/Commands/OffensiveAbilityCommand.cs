@@ -37,7 +37,7 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 
 		if (!OffensiveAbilityUse.TryGetPower(player, ability, out var power))
 		{
-			context.WriteLine(context.Color("You do not know that ability.", Ansi.Red));
+			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
 			return;
 		}
 

@@ -17,6 +17,10 @@ public static class OffensiveAbilityUse
 		if (ability.Type != AbilityType.Physical || (ability.Flags & AbilityFlags.Offensive) == 0)
 			return false;
 
+		// A prime ability may only be used by the class it belongs to.
+		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
+			return false;
+
 		return player.KnownAbilities.TryGetValue(ability, out power);
 	}
 
@@ -58,6 +62,9 @@ public static class OffensiveAbilityUse
 			|| !CanAfford(player, ability)
 			|| !CanTarget(ability, target))
 			return null;
+
+		if ((ability.Flags & AbilityFlags.Stab) != 0)
+			return StabStrikeUse.Use(game, player, target, ability, power, writeUser);
 
 		var fight = player.ActiveFight ?? game.StartFight(player, target);
 
