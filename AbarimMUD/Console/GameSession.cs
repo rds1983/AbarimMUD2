@@ -164,7 +164,7 @@ public sealed class GameSession
 		var player = Player;
 		if (player is not null && ReferenceEquals(player.Session, this))
 		{
-			NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.");
+			Game.NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.", Player);
 			player.Session = null;
 		}
 
@@ -201,9 +201,9 @@ public sealed class GameSession
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.Account.Name, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");
 
-		NotifyStaff(existing is not null
+		Game.NotifyStaff(existing is not null
 			? $"{player.Name} has reconnected from {RemoteAddress}."
-			: $"{player.Name} has entered the game from {RemoteAddress}.");
+			: $"{player.Name} has entered the game from {RemoteAddress}.", Player);
 
 		CurrentHandler = new GameHandler(this, returnToMenu);
 		Prompt();
@@ -225,7 +225,7 @@ public sealed class GameSession
 			{
 				Game.RemovePlayerInstance(player);
 				player.Session = null;
-				NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.");
+				Game.NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.", Player);
 			}
 		}
 
@@ -233,24 +233,6 @@ public sealed class GameSession
 		Log.Dispose();
 		Log = null;
 		Player = null;
-	}
-
-	/// <summary>
-	/// Sends <paramref name="message"/> to every builder or higher who is in the game,
-	/// excluding the player this session controls.
-	/// </summary>
-	private void NotifyStaff(string message)
-	{
-		var self = Player;
-		foreach (var instance in Game.PlayerInstances)
-		{
-			if (ReferenceEquals(instance, self))
-				continue;
-			if (instance.Role < Role.Builder)
-				continue;
-
-			instance.Session?.SendExternal(message);
-		}
 	}
 
 	/// <summary>

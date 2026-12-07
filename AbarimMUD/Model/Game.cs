@@ -491,6 +491,26 @@ public sealed class Game
 	}
 
 	/// <summary>
+	/// Sends <paramref name="message"/> to every builder or higher who is in the game,
+	/// excluding <paramref name="except"/> (for example the player it is about).
+	/// </summary>
+	public void NotifyStaff(string message, Player? except = null)
+	{
+		ArgumentNullException.ThrowIfNull(message);
+
+		foreach (var staff in _playerInstances)
+		{
+			if (ReferenceEquals(staff, except))
+				continue;
+
+			if (staff.Role < Role.Builder)
+				continue;
+
+			staff.Session?.SendExternal(message);
+		}
+	}
+
+	/// <summary>
 	/// Removes a live player from the world (for example when they log out). Returns false
 	/// when the player was not in the world.
 	/// </summary>

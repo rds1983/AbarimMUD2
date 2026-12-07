@@ -17,6 +17,9 @@ public static class DeathHandler
 
 		onEvent(new FightEvent(FightEventKind.Death, killer, victim, default, 0));
 
+		if (victim is Player player)
+			ReportPlayerDeath(player, killer);
+
 		if (victim is MobileInstance mobile)
 		{
 			GameContext.Game.RemoveMobile(mobile);
@@ -27,5 +30,16 @@ public static class DeathHandler
 
 		victim.ActiveFight?.Remove(victim);
 		victim.ActiveFight = null;
+	}
+
+	/// <summary>Reports a player's death to every builder, admin and owner in the game.</summary>
+	private static void ReportPlayerDeath(Player player, Creature killer)
+	{
+		var location = player.CurrentRoom?.Name ?? "an unknown place";
+		var slayer = ReferenceEquals(killer, player) ? "unknown causes" : killer.Name;
+		var message =
+			$"{player.Name} (level {player.Level} {player.Class.Name}) was slain by {slayer} in {location}.";
+
+		GameContext.Game.NotifyStaff(message, player);
 	}
 }

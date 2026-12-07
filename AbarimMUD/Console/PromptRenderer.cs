@@ -37,8 +37,8 @@ public static class PromptRenderer
 		return fraction switch
 		{
 			< 0.25 => Ansi.Red,
-			< 0.50 => Ansi.BoldRed,
-			< 0.75 => Ansi.Yellow,
+			< 0.50 => Ansi.Yellow,
+			< 0.75 => Ansi.BoldYellow,
 			_ => Ansi.Green,
 		};
 	}

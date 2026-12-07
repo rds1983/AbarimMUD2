@@ -80,15 +80,13 @@ public sealed class MapExporterCacheTests : IDisposable
 	{
 		var exporter = new MapExporter(DataDirectory, OutputDirectory);
 		exporter.ExportAll();
-		var pngWrite = File.GetLastWriteTimeUtc(PngFile);
 
 		// Make the area newer than the cached timestamp.
 		File.SetLastWriteTimeUtc(AreaFile, DateTime.UtcNow.AddMinutes(1));
 
-		exporter.ExportAll();
+		var written = exporter.ExportAll();
 
-		Assert.True(File.GetLastWriteTimeUtc(PngFile) >= pngWrite);
-		Assert.True(File.GetLastWriteTimeUtc(CacheFile) > pngWrite);
+		Assert.Single(written);
 	}
 
 	[Fact]
