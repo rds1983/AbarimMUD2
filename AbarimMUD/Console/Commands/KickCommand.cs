@@ -3,20 +3,19 @@ using AbarimMUD.Model;
 
 namespace AbarimMUD.Console.Commands;
 
-/// <summary>
-/// Uses the <c>kick</c> ability: <c>kick [target]</c> — a standard offensive strike.
-/// </summary>
-public sealed class KickCommand : OffensiveAbilityCommand
+/// <summary>Uses the <c>kick</c> ability: <c>kick [target]</c>.</summary>
+public sealed class KickCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "kick" };
 
-	protected override string AbilityId => "kick";
+	public override string Usage => "kick [target]";
 
-	protected override Fight? UseAbility(
-		CommandContext context,
-		Player player,
-		Creature target,
-		Ability ability,
-		int power) =>
-		OffensiveAbilityUse.Strike(context.Game, player, target, ability, power, context.WriteLine);
+	public override string Description => "kick an opponent";
+
+	public override void Execute(CommandContext context)
+	{
+		var ability = context.EnsurePhysical("kick");
+		if (ability is not null)
+			context.UseAbility(ability, context.Argument, AbilityHelper.Strike);
+	}
 }

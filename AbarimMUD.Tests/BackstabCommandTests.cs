@@ -143,7 +143,8 @@ public sealed class BackstabCommandTests
 
 		Assert.True(player.IsFighting);
 		Assert.Single(game.Fights);
-		Assert.Equal(movesBefore - 20, player.CurrentMoves);
+		// The cost is paid once per attempt, and this rogue gets two backstab attempts.
+		Assert.Equal(movesBefore - (20 * player.CreatureStats.BackstabCount), player.CurrentMoves);
 	}
 
 	[Fact]

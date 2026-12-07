@@ -1,0 +1,305 @@
+using AbarimMUD.Combat;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Console.Commands;
+
+/// <summary>How an ability turned out, used to pick the ability's message.</summary>
+public enum AbilityOutcome
+{
+	Miss,
+	Hit,
+	Kill,
+}
+
+/// <summary>
+/// Runs abilities. A command only does the checks specific to its ability and supplies how much
+/// damage a hit deals; <see cref="UseAbility"/> handles the target, costs, ability checks, the
+/// hit roll, damage, deaths and messages. The fight skill runs the same command, so a player's
+/// automatic ability behaves exactly like typing it.
+/// </summary>
+public static class AbilityHelper
+{
+	/// <summary>Damage of <paramref name="power"/> weapon blows (used by stab-like abilities).</summary>
+	public static int WeaponBlows(Player player, Creature target, int power)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+		ArgumentNullException.ThrowIfNull(target);
+
+		var attack = player.CreatureStats.Attacks.FirstOrDefault();
+		if (attack is null)
+			return 0;
+
+		var reduction = Math.Max(0, target.CreatureStats.DamageReduction - attack.Penetration);
+		var damage = 0;
+		for (var i = 0; i < power; i++)
+		{
+			var baseDamage = Random.Shared.Next(attack.MinimumDamage, attack.MaximumDamage + 1);
+			damage += (int)Math.Round(baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
+		}
+
+		return damage;
+	}
+
+	/// <summary>A standard strike: a random amount between the ability power and power + 4.</summary>
+	public static int Strike(Player player, Creature target, int power) =>
+		Random.Shared.Next(power, power + 5);
+
+	/// <summary>True when the player wields a weapon that can stab.</summary>
+	public static bool HasStabWeapon(Player player) =>
+		player.Equipment.Weapon?.Definition is { } weapon
+		&& (weapon.Flags & ItemFlags.Stab) != 0;
+
+	/// <summary>
+	/// The ability with the given id, or <c>null</c> when the player does not know it.
+	/// </summary>
+	public static Ability? EnsurePhysical(this CommandContext context, string name)
+	{
+		if (!context.Game.TryGetAbility(name, out var ability)
+			|| ability.Type != AbilityType.Physical
+			|| context.Actor is not Player player
+			|| !player.KnownAbilities.ContainsKey(ability))
+		{
+			context.WriteLine(context.Color($"You don't know how to {name}.", Ansi.Red));
+			return null;
+		}
+
+		return ability;
+	}
+
+	/// <summary>
+	/// Uses <paramref name="ability"/> on a target and reports the result. Returns false when the
+	/// ability could not be used. <paramref name="checks"/> gives the success chance of each
+	/// attempt (one attempt by default); <paramref name="damageRoller"/> says how much a hit deals.
+	/// </summary>
+	public static bool UseAbility(
+		this CommandContext context,
+		Ability ability,
+		string targetName,
+		Func<Player, Creature, int, int> damageRoller,
+		int[]? checks = null)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ability);
+
+		if (context.Actor is not Player player || !player.IsAlive)
+		{
+			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
+			return false;
+		}
+
+		if (!player.KnownAbilities.TryGetValue(ability, out var power))
+		{
+			context.WriteLine(context.Color("You don't know that ability.", Ansi.Red));
+			return false;
+		}
+
+		// A prime ability belongs to one class only.
+		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
+		{
+			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
+			return false;
+		}
+
+		if (!TryResolveTarget(context, player, ability, targetName, out var target))
+			return false;
+
+		if (!CheckTarget(context, player, ability, target))
+			return false;
+
+		Run(context, player, ability, power, target, damageRoller, checks ?? new[] { 100 });
+
+		if (ability.CommandLagInMs > 0)
+			context.DelayNextCommands(ability.CommandLagInMs);
+
+		return true;
+	}
+
+	/// <summary>Runs the ability against a chosen target (used by the fight skill too).</summary>
+	public static void Run(
+		CommandContext context,
+		Player player,
+		Ability ability,
+		int power,
+		Creature target,
+		Func<Player, Creature, int, int> damageRoller,
+		int[] checks)
+	{
+		var fight = player.ActiveFight ?? context.Game.StartFight(player, target);
+		var attack = player.CreatureStats.Attacks.FirstOrDefault();
+
+		foreach (var chance in checks)
+		{
+			if (!player.IsAlive || !target.IsAlive)
+				break;
+
+			player.TrySpendMana(ability.ManaCost);
+			player.TrySpendMoves(ability.MvCost);
+
+			if ((chance < 100 && Random.Shared.Next(100) >= chance)
+				|| attack is null
+				|| !Fight.RollsHit(attack, target.CreatureStats.ArmorClass))
+			{
+				SendMessages(context, player, ability, target, AbilityOutcome.Miss, 0);
+				continue;
+			}
+
+			var damage = damageRoller(player, target, power);
+			target.TakeDamage(damage);
+			var killed = !target.IsAlive;
+
+			if (!killed)
+			{
+				SendMessages(context, player, ability, target, AbilityOutcome.Hit, damage);
+				continue;
+			}
+
+			var events = new List<FightEvent>();
+			DeathHandler.Process(target, player, events.Add);
+			SendMessages(context, player, ability, target, AbilityOutcome.Kill, damage, events);
+		}
+
+		if (fight.IsOver)
+			context.Game.EndFight(fight);
+	}
+
+	private static bool TryResolveTarget(
+		CommandContext context,
+		Player player,
+		Ability ability,
+		string targetName,
+		out Creature target)
+	{
+		if (targetName.Length == 0)
+		{
+			var opponent = player.ActiveFight is { } fight
+				? fight.OpponentsOf(player).FirstOrDefault(c => c.IsAlive && c.IsInWorld)
+				: null;
+
+			if (opponent is null)
+			{
+				context.WriteLine(context.Color($"{ability.Name} who?", Ansi.Red));
+				target = null!;
+				return false;
+			}
+
+			target = opponent;
+			return true;
+		}
+
+		var candidate = context.FindCreature(targetName);
+		if (candidate is null)
+		{
+			context.WriteLine(context.Color($"There is no '{targetName}' here.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		if (ReferenceEquals(candidate, player))
+		{
+			context.WriteLine(context.Color("You cannot attack yourself.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		if (!candidate.IsAlive)
+		{
+			context.WriteLine(context.Color($"{candidate.Name} is dead already.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		if (candidate is Player && !context.Game.Settings.EnablePlayerKilling)
+		{
+			context.WriteLine(context.Color("You cannot attack other players.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		target = candidate;
+		return true;
+	}
+
+	private static bool CheckTarget(
+		CommandContext context,
+		Player player,
+		Ability ability,
+		Creature target)
+	{
+		if ((ability.Flags & AbilityFlags.TargetFullHp) != 0
+			&& target.CurrentHitpoints < target.MaxHitpoints)
+		{
+			context.WriteLine(context.Color($"{target.Name} is not at full health.", Ansi.Red));
+			return false;
+		}
+
+		if ((ability.Flags & AbilityFlags.NotFighting) != 0 && target.IsFighting)
+		{
+			context.WriteLine(context.Color($"{target.Name} is already fighting.", Ansi.Red));
+			return false;
+		}
+
+		if (player.CurrentMoves < ability.MvCost)
+		{
+			context.WriteLine(context.Color("Not enough moves.", Ansi.Red));
+			return false;
+		}
+
+		if (player.CurrentMana < ability.ManaCost)
+		{
+			context.WriteLine(context.Color("Not enough mana.", Ansi.Red));
+			return false;
+		}
+
+		return true;
+	}
+
+	private static void SendMessages(
+		CommandContext context,
+		Player player,
+		Ability ability,
+		Creature target,
+		AbilityOutcome outcome,
+		int damage,
+		IReadOnlyList<FightEvent>? events = null)
+	{
+		var (userMessage, roomMessage) = outcome switch
+		{
+			AbilityOutcome.Kill => (ability.KillToUser, ability.KillToRoom),
+			AbilityOutcome.Miss => (ability.MissToUser, ability.MissToRoom),
+			_ => (ability.HitToUser, ability.HitToRoom),
+		};
+
+		var burials = (events ?? Array.Empty<FightEvent>())
+			.Where(e => e.Kind == FightEventKind.Bury)
+			.ToList();
+
+		var userText = RichText.Render(
+			AbilityMessageTemplate.Render(userMessage, player, target, damage),
+			context.Connection.SupportsColor);
+		if (userText.Length > 0)
+			context.WriteLine(userText);
+		foreach (var burial in burials)
+			context.WriteLine(FightRenderer.Render(burial, player, context.Connection.SupportsColor));
+
+		if (player.CurrentRoom is not { } room)
+			return;
+
+		foreach (var viewer in context.Game.GetRoomCreatures(room).OfType<Player>())
+		{
+			if (ReferenceEquals(viewer, player) || viewer.Session is not { } session)
+				continue;
+
+			var lines = new List<string>();
+			var roomText = RichText.Render(
+				AbilityMessageTemplate.Render(roomMessage, player, target, damage),
+				session.Connection.SupportsColor);
+			if (roomText.Length > 0)
+				lines.Add(roomText);
+			lines.AddRange(burials.Select(burial =>
+				FightRenderer.Render(burial, viewer, session.Connection.SupportsColor)));
+
+			if (lines.Count > 0)
+				session.SendExternalBatch(lines);
+		}
+	}
+}

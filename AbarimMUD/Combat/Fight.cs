@@ -99,36 +99,6 @@ public sealed class Fight
 	}
 
 	/// <summary>
-	/// Resolves an ability strike: the usual hit roll using the attacker's first attack, then
-	/// damage between <paramref name="minimumDamage"/> and <paramref name="maximumDamage"/>
-	/// (cut by the target's damage reduction). Any deaths are reported. Returns after one
-	/// strike, whether it hit or missed.
-	/// </summary>
-	public void RunAbilityStrike(
-		Creature attacker,
-		Creature target,
-		int minimumDamage,
-		int maximumDamage,
-		AttackType attackType,
-		Action<FightEvent> onEvent)
-	{
-		ArgumentNullException.ThrowIfNull(attacker);
-		ArgumentNullException.ThrowIfNull(target);
-		ArgumentNullException.ThrowIfNull(onEvent);
-
-		if (minimumDamage < 0)
-			throw new ArgumentOutOfRangeException(nameof(minimumDamage));
-		if (maximumDamage < minimumDamage)
-			throw new ArgumentOutOfRangeException(nameof(maximumDamage));
-
-		var attack = attacker.CreatureStats.Attacks.FirstOrDefault();
-		if (attack is not null && attacker.IsAlive && target.IsAlive)
-			ResolveAbilityDamage(attacker, target, attack, minimumDamage, maximumDamage, attackType, onEvent);
-
-		ReportDeaths(onEvent);
-	}
-
-	/// <summary>
 	/// Runs one round in three phases: the attacker side's opening attacks (one each), then
 	/// all of the defender side's attacks, then the attacker side's remaining attacks.
 	/// </summary>
@@ -257,35 +227,6 @@ public sealed class Fight
 
 		defender.TakeDamage(damage);
 		onEvent(new FightEvent(FightEventKind.Hit, attacker, defender, attack.AttackType, damage));
-
-		if (!defender.IsAlive)
-			_killers[defender] = attacker;
-	}
-
-	private void ResolveAbilityDamage(
-		Creature attacker,
-		Creature defender,
-		Attack hitSource,
-		int minimumDamage,
-		int maximumDamage,
-		AttackType attackType,
-		Action<FightEvent> onEvent)
-	{
-		if (!attacker.IsAlive || !defender.IsAlive)
-			return;
-
-		if (!RollsHit(hitSource, defender.CreatureStats.ArmorClass))
-		{
-			onEvent(new FightEvent(FightEventKind.Miss, attacker, defender, attackType, 0));
-			return;
-		}
-
-		var baseDamage = Random.Shared.Next(minimumDamage, maximumDamage + 1);
-		var reduction = Math.Max(0, defender.CreatureStats.DamageReduction);
-		var damage = (int)Math.Round(baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
-
-		defender.TakeDamage(damage);
-		onEvent(new FightEvent(FightEventKind.Hit, attacker, defender, attackType, damage));
 
 		if (!defender.IsAlive)
 			_killers[defender] = attacker;

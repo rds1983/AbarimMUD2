@@ -7,33 +7,26 @@ namespace AbarimMUD.Console.Commands;
 /// Uses the <c>deathtouch</c> ability: <c>deathtouch [target]</c>. Like backstab but made
 /// bare-handed, and always a single attempt.
 /// </summary>
-public sealed class DeathtouchCommand : OffensiveAbilityCommand
+public sealed class DeathtouchCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "deathtouch" };
 
-	protected override string AbilityId => "deathtouch";
+	public override string Usage => "deathtouch [target]";
 
-	protected override Fight? UseAbility(
-		CommandContext context,
-		Player player,
-		Creature target,
-		Ability ability,
-		int power)
+	public override string Description => "strike a foe's life thread bare-handed";
+
+	public override void Execute(CommandContext context)
 	{
-		if (player.Equipment.Weapon is not null)
+		var ability = context.EnsurePhysical("deathtouch");
+		if (ability is null)
+			return;
+
+		if (context.Actor is Player { Equipment.Weapon: not null })
 		{
 			context.WriteLine(context.Color("Deathtouch requires empty hands.", Ansi.Red));
-			return null;
+			return;
 		}
 
-		return StabVolleyUse.Use(
-			context.Game,
-			player,
-			target,
-			ability,
-			power,
-			attempts: 1,
-			context.WriteLine,
-			canUse: p => p.Equipment.Weapon is null);
+		context.UseAbility(ability, context.Argument, AbilityHelper.WeaponBlows);
 	}
 }

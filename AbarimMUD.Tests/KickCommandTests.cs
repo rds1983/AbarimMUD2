@@ -249,16 +249,16 @@ public sealed class KickCommandTests
 	}
 
 	[Fact]
-	public void FightSkillUser_SpendsTheCostsAndStrikes()
+	public void FightSkillActivity_SpendsTheCostsAndStrikes()
 	{
 		var game = CreateGame(mvCost: 5);
 		var player = AddPlayer(game);
 		var guard = game.MobileInstances.Single();
-		var fight = game.StartFight(player, guard);
+		game.StartFight(player, guard);
 		player.FightSkill = game.Abilities["kick"];
 		var movesBefore = player.CurrentMoves;
 
-		FightSkillUser.Use(game, fight);
+		new FightSkillActivity().Run();
 
 		Assert.Equal(movesBefore - 5, player.CurrentMoves);
 		Assert.True(guard.CurrentHitpoints <= guard.MaxHitpoints);

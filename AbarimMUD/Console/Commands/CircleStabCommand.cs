@@ -5,28 +5,32 @@ namespace AbarimMUD.Console.Commands;
 
 /// <summary>
 /// Uses the <c>circlestab</c> ability: <c>circlestab [target]</c>. Requires a stab-capable
-/// weapon and deals the ability's power in a single volley of weapon blows.
+/// weapon; deals the ability's power in a volley of weapon blows.
 /// </summary>
-public sealed class CircleStabCommand : OffensiveAbilityCommand
+public sealed class CircleStabCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "circlestab" };
 
-	protected override string AbilityId => "circlestab";
+	public override string Usage => "circlestab [target]";
 
-	protected override Fight? UseAbility(
-		CommandContext context,
-		Player player,
-		Creature target,
-		Ability ability,
-		int power)
+	public override string Description => "stab an opponent from a circling stance";
+
+	public override void Execute(CommandContext context)
 	{
-		if (!StabBlows.HasStabWeapon(player))
+		var ability = context.EnsurePhysical("circlestab");
+		if (ability is null)
+			return;
+
+		if (context.Actor is not Player player)
+			return;
+
+		if (!AbilityHelper.HasStabWeapon(player))
 		{
 			context.WriteLine(context.Color("You need a weapon that can stab.", Ansi.Red));
-			return null;
+			return;
 		}
 
-		return StabVolleyUse.Use(
-			context.Game, player, target, ability, power, attempts: 1, context.WriteLine);
+		context.UseAbility(ability, context.Argument, AbilityHelper.WeaponBlows);
 	}
 }
+

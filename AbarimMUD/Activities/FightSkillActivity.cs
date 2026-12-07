@@ -1,14 +1,25 @@
 using AbarimMUD.Combat;
+using AbarimMUD.Console.Commands;
+using AbarimMUD.Model;
+using AbarimMUD.Networking;
 
 namespace AbarimMUD.Activities;
 
 /// <summary>
-/// Uses each fighting player's chosen fight skill once a second. A fight skill fires only when
-/// the player is not on command lag, knows the ability and can pay its costs; using it starts
-/// the ability's own command lag, which spaces the next use out.
+/// Uses each fighting player's chosen fight skill once a second. The skill runs its normal
+/// command, so its rules live in one place; it fires only when the player is not on command lag
+/// and can pay its costs, and using it starts the command's own lag.
 /// </summary>
 public sealed class FightSkillActivity : BaseActivity
 {
+	// Only abilities with the fightSkill flag belong here.
+	private static readonly Dictionary<string, BaseCommand> Commands =
+		new(StringComparer.OrdinalIgnoreCase)
+		{
+			["kick"] = new KickCommand(),
+			["circlestab"] = new CircleStabCommand(),
+		};
+
 	public override TimeSpan Period => TimeSpan.FromSeconds(1);
 
 	public override void Run()
@@ -20,7 +31,49 @@ public sealed class FightSkillActivity : BaseActivity
 			if (fight.IsOver)
 				continue;
 
-			FightSkillUser.Use(game, fight);
+			foreach (var player in fight.Members.OfType<Player>().ToList())
+			{
+				UseFightSkill(player, fight);
+
+				if (fight.IsOver)
+					break;
+			}
 		}
+	}
+
+	private static void UseFightSkill(Player player, Fight fight)
+	{
+		if (!player.IsAlive || !player.IsInWorld)
+			return;
+
+		if (player.FightSkill is not { } ability
+			|| (ability.Flags & AbilityFlags.FightSkill) == 0)
+			return;
+
+		if (player.Session is { IsCommandLagActive: true })
+			return;
+
+		if (!Commands.TryGetValue(ability.Id, out var command))
+			return;
+
+		if (!player.KnownAbilities.ContainsKey(ability)
+			|| player.CurrentMana < ability.ManaCost
+			|| player.CurrentMoves < ability.MvCost)
+			return;
+
+		if (!fight.OpponentsOf(player).Any(creature => creature.IsAlive && creature.IsInWorld))
+			return;
+
+		var session = player.Session;
+		Action<string> writeLine = session is null ? (_ => { }) : session.SendLine;
+		var connection = session?.Connection
+			?? new TextConnection(new StringReader(string.Empty), new StringWriter());
+
+		var context = new CommandContext(player, command.Names.First(), string.Empty, connection, writeLine);
+		command.Execute(context);
+
+		// Nothing else dispatches this command, so start its lag here.
+		if (session is not null && context.CommandLag > TimeSpan.Zero)
+			session.DelayCommands(context.CommandLag);
 	}
 }

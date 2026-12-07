@@ -53,9 +53,9 @@ public sealed class FightSkillCommand : BaseCommand
 			return;
 		}
 
-		if (!OffensiveAbilityUse.TryGetPower(player, ability, out _))
+		if (!player.KnownAbilities.ContainsKey(ability))
 		{
-			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
+			context.WriteLine(context.Color("You don't know that ability.", Ansi.Red));
 			return;
 		}
 
