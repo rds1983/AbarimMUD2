@@ -277,6 +277,7 @@ its id (for example `kick.json`).
   "name": "Kick",
   "description": "A quick kick.",
   "type": "physical",
+  "flags": "offensive",
   "manaCost": 0,
   "mvCost": 0
 }
@@ -288,6 +289,7 @@ its id (for example `kick.json`).
 | `name` | string | Display name, for example "Kick". Required. |
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
+| `flags` | string | Comma-separated ability flags. Currently only `offensive` (the ability attacks a target). Optional, defaults to no flags. |
 | `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
 

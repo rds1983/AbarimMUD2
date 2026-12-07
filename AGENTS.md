@@ -55,6 +55,10 @@ dotnet run --project AbarimMUD   # run the engine
   messages, room descriptions, prompts, menus or logs against literal strings (for example
   "You strap an iron shield to your arm."); assert observable state instead. If you find
   such a test, remove it.
+- **Do not recompute expensive values on every access; cache and invalidate.** Derive a
+  value on demand and cache it, clearing the cache when its inputs change (as
+  `CreatureStats` and `Player.KnownAbilities` do). Never recompute a costly calculation
+  eagerly or repeatedly when it could be done lazily.
 - **Do not check CI.** After pushing, do not poll GitHub Actions or otherwise inspect the CI
   status; if the build fails, the user will say so.
 - **Use NLog for logging.** No `Console.WriteLine` debugging left behind.

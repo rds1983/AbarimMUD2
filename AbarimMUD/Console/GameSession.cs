@@ -62,6 +62,7 @@ public sealed class GameSession
 		{
 			new MoveCommand(),
 			new KillCommand(),
+			new KickCommand(),
 			new ConsiderCommand(),
 			new RecallCommand(),
 			new LookCommand(),

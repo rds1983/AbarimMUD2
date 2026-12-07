@@ -8,6 +8,18 @@ player only works on servers that have player killing enabled — by default `ki
 mobiles. You cannot move while fighting, but `recall` will pull you away and drop you from
 the fight. Use `consider <target>` to estimate your odds before committing to a fight.
 
+## Abilities
+
+Some abilities are offensive physical techniques granted by skills. `kick` is one: melee
+training grants it and adds 2 power per level, and that power is how much damage the kick
+does. Use it with `kick <target>` to start a fight, or just `kick` while already fighting
+to strike your current opponent.
+
+An offensive ability uses the same hit-or-miss roll as a normal attack (with the attack
+bonus of your first attack). On a hit it deals a random amount between its power and
+power + 4, cut by the target's damage reduction. These rules apply to every offensive
+physical ability.
+
 ## What an attack is
 
 Every attack has four offensive values:

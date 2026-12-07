@@ -267,6 +267,22 @@ public abstract class Creature
 	}
 
 	/// <summary>
+	/// Spends <paramref name="amount"/> movement points, returning false and spending nothing
+	/// when the creature does not have enough.
+	/// </summary>
+	public bool TrySpendMoves(int amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Movement cost must be non-negative.");
+
+		if (CurrentMoves < amount)
+			return false;
+
+		CurrentMoves -= amount;
+		return true;
+	}
+
+	/// <summary>
 	/// Regenerates hit points, mana and moves by the given per-second amounts. Each amount
 	/// accumulates as a fraction; once a whole point is reached it is moved into the real
 	/// attribute, up to the effective maximum. A creature at zero hit points still regenerates

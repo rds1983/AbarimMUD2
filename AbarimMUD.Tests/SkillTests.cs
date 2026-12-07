@@ -201,6 +201,34 @@ public sealed class SkillTests
 	}
 
 	[Fact]
+	public void KnownAbilities_RefreshWhenSkillsChange()
+	{
+		var kick = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+		};
+
+		var skill = Melee();
+		foreach (var level in skill.Levels)
+			level.Abilities[kick] = 2;
+
+		var player = CreateWarrior();
+		Assert.Empty(player.KnownAbilities);
+
+		player.Skills.Add(new PlayerSkill(skill, 2));
+		Assert.Equal(4, player.KnownAbilities[kick]);
+
+		player.Skills[0].Level = 4;
+		Assert.Equal(8, player.KnownAbilities[kick]);
+
+		player.Skills.Clear();
+		Assert.Empty(player.KnownAbilities);
+	}
+
+	[Fact]
 	public void Skills_RecalculateAfterLevelChange()
 	{
 		var skill = Melee();

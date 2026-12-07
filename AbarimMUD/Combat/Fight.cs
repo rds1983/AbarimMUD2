@@ -99,6 +99,36 @@ public sealed class Fight
 	}
 
 	/// <summary>
+	/// Resolves an ability strike: the usual hit roll using the attacker's first attack, then
+	/// damage between <paramref name="minimumDamage"/> and <paramref name="maximumDamage"/>
+	/// (cut by the target's damage reduction). Any deaths are reported. Returns after one
+	/// strike, whether it hit or missed.
+	/// </summary>
+	public void RunAbilityStrike(
+		Creature attacker,
+		Creature target,
+		int minimumDamage,
+		int maximumDamage,
+		AttackType attackType,
+		Action<FightEvent> onEvent)
+	{
+		ArgumentNullException.ThrowIfNull(attacker);
+		ArgumentNullException.ThrowIfNull(target);
+		ArgumentNullException.ThrowIfNull(onEvent);
+
+		if (minimumDamage < 0)
+			throw new ArgumentOutOfRangeException(nameof(minimumDamage));
+		if (maximumDamage < minimumDamage)
+			throw new ArgumentOutOfRangeException(nameof(maximumDamage));
+
+		var attack = attacker.CreatureStats.Attacks.FirstOrDefault();
+		if (attack is not null && attacker.IsAlive && target.IsAlive)
+			ResolveAbilityDamage(attacker, target, attack, minimumDamage, maximumDamage, attackType, onEvent);
+
+		ReportDeaths(onEvent);
+	}
+
+	/// <summary>
 	/// Runs one round in three phases: the attacker side's opening attacks (one each), then
 	/// all of the defender side's attacks, then the attacker side's remaining attacks.
 	/// </summary>
@@ -232,6 +262,35 @@ public sealed class Fight
 			_killers[defender] = attacker;
 	}
 
+	private void ResolveAbilityDamage(
+		Creature attacker,
+		Creature defender,
+		Attack hitSource,
+		int minimumDamage,
+		int maximumDamage,
+		AttackType attackType,
+		Action<FightEvent> onEvent)
+	{
+		if (!attacker.IsAlive || !defender.IsAlive)
+			return;
+
+		if (!RollsHit(hitSource, defender.CreatureStats.ArmorClass))
+		{
+			onEvent(new FightEvent(FightEventKind.Miss, attacker, defender, attackType, 0));
+			return;
+		}
+
+		var baseDamage = Random.Shared.Next(minimumDamage, maximumDamage + 1);
+		var reduction = Math.Max(0, defender.CreatureStats.DamageReduction);
+		var damage = (int)Math.Round(baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
+
+		defender.TakeDamage(damage);
+		onEvent(new FightEvent(FightEventKind.Hit, attacker, defender, attackType, damage));
+
+		if (!defender.IsAlive)
+			_killers[defender] = attacker;
+	}
+
 	/// <summary>
 	/// Reports every creature that has died since the last report: emits its death, and for a
 	/// mobile removes it from the world and emits the burial. The dead creature leaves the
@@ -271,7 +330,7 @@ public sealed class Fight
 	/// The hit roll from the combat rules: 1d200, with 10 or less always missing, 190 or more
 	/// always hitting, and otherwise <c>dice + bonus - 100</c> compared against armor class.
 	/// </summary>
-	private static bool RollsHit(Attack attack, int armorClass)
+	public static bool RollsHit(Attack attack, int armorClass)
 	{
 		var dice = Random.Shared.Next(1, 201);
 

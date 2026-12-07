@@ -3,6 +3,7 @@
   "name": "Kick",
   "description": "A swift, forceful kick that strikes an opponent.",
   "type": "physical",
+  "flags": "offensive",
   "manaCost": 0,
   "mvCost": 0
 }

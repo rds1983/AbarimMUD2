@@ -100,6 +100,39 @@ public sealed class AbilityLoaderTests : IDisposable
 		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
 	}
 
+	[Fact]
+	public void Load_ReadsAbilityFlags()
+	{
+		WriteAbility("Physical", "kick.json", """
+			{
+			  "id": "kick",
+			  "name": "Kick",
+			  "description": "A kick.",
+			  "type": "physical",
+			  "flags": "offensive"
+			}
+			""");
+
+		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
+
+		Assert.Equal(AbilityFlags.Offensive, ability.Flags);
+	}
+
+	[Fact]
+	public void Ability_RejectsUnknownFlags()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			Flags = (AbilityFlags)8,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
 	[Theory]
 	[InlineData(-1, 0)]
 	[InlineData(0, -1)]

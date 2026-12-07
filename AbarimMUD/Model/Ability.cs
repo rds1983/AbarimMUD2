@@ -21,6 +21,9 @@ public sealed class Ability
 	/// <summary>Whether this is a physical technique or a spell.</summary>
 	public AbilityType Type { get; set; }
 
+	/// <summary>Flags describing what the ability does.</summary>
+	public AbilityFlags Flags { get; set; }
+
 	/// <summary>Mana spent to use the ability.</summary>
 	public int ManaCost { get; set; }
 
@@ -44,6 +47,9 @@ public sealed class Ability
 
 		if (!Enum.IsDefined(Type))
 			throw new GameDataException($"Ability '{Id}' has an unknown type '{Type}'.");
+
+		if ((Flags & ~AbilityFlags.Offensive) != 0)
+			throw new GameDataException($"Ability '{Id}' has unknown flags '{Flags}'.");
 
 		if (ManaCost < 0)
 			throw new GameDataException($"Ability '{Id}' mana cost must be non-negative.");

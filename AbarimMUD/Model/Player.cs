@@ -14,7 +14,7 @@ public sealed class Player : Creature
 	public Player()
 		: base(null)
 	{
-		_skills = new SkillCollection(InvalidateStats);
+		_skills = new SkillCollection(InvalidateSkillDerived);
 	}
 
 	/// <summary>The player's name. Also their <see cref="Creature.Name"/>.</summary>
@@ -72,43 +72,53 @@ public sealed class Player : Creature
 		set
 		{
 			_skills = value ?? new SkillCollection();
-			_skills.OnChanged(InvalidateStats);
+			_skills.OnChanged(InvalidateSkillDerived);
 			foreach (var skill in _skills)
-				skill.Changed = InvalidateStats;
-			InvalidateStats();
+				skill.Changed = InvalidateSkillDerived;
+			InvalidateSkillDerived();
 		}
 	}
 
 	private SkillCollection _skills;
 
+	/// <summary>Discards cached values derived from the player's skills.</summary>
+	private void InvalidateSkillDerived()
+	{
+		InvalidateStats();
+		_knownAbilities = null;
+	}
+
+	private Dictionary<Ability, int>? _knownAbilities;
+
 	/// <summary>
 	/// Abilities granted by the player's trained skills, with their power summed across all
 	/// reached levels. What a power means depends on the ability (for example kick damage).
+	/// Computed on demand and cached until a skill changes.
 	/// </summary>
 	[JsonIgnore]
-	public IReadOnlyDictionary<Ability, int> KnownAbilities
-	{
-		get
-		{
-			var result = new Dictionary<Ability, int>();
-			foreach (var playerSkill in Skills)
-			{
-				var levels = playerSkill.Skill.Levels;
-				var reached = Math.Clamp(playerSkill.Level, 0, levels.Count);
-				for (var i = 0; i < reached; i++)
-				{
-					foreach (var (ability, power) in levels[i].Abilities)
-					{
-						if (ability is null)
-							continue;
+	public IReadOnlyDictionary<Ability, int> KnownAbilities =>
+		_knownAbilities ??= BuildKnownAbilities();
 
-						result[ability] = result.GetValueOrDefault(ability) + power;
-					}
+	private Dictionary<Ability, int> BuildKnownAbilities()
+	{
+		var result = new Dictionary<Ability, int>();
+		foreach (var playerSkill in Skills)
+		{
+			var levels = playerSkill.Skill.Levels;
+			var reached = Math.Clamp(playerSkill.Level, 0, levels.Count);
+			for (var i = 0; i < reached; i++)
+			{
+				foreach (var (ability, power) in levels[i].Abilities)
+				{
+					if (ability is null)
+						continue;
+
+					result[ability] = result.GetValueOrDefault(ability) + power;
 				}
 			}
-
-			return result;
 		}
+
+		return result;
 	}
 
 	[JsonIgnore]
