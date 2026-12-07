@@ -74,11 +74,11 @@ public static class OffensiveAbilityUse
 		if (ability.CommandLagInMs > 0)
 			player.Session?.DelayCommands(TimeSpan.FromMilliseconds(ability.CommandLagInMs));
 
-		SendMessages(game, player, target, ability, events, writeUser);
+		SendEvents(game, player, target, ability, events, writeUser);
 		return fight;
 	}
 
-	private static void SendMessages(
+	private static void SendEvents(
 		Game game,
 		Player player,
 		Creature target,
@@ -94,13 +94,43 @@ public static class OffensiveAbilityUse
 		var missed = events.Any(e => e.Kind == FightEventKind.Miss);
 		var damage = events.FirstOrDefault(e => e.Kind == FightEventKind.Hit).Damage;
 
-		var (userMessage, roomMessage) = killed
-			? (ability.KillToUser, ability.KillToRoom)
+		var outcome = killed
+			? AbilityOutcome.Kill
 			: missed
-				? (ability.MissToUser, ability.MissToRoom)
-				: (ability.HitToUser, ability.HitToRoom);
+				? AbilityOutcome.Miss
+				: AbilityOutcome.Hit;
 
 		var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
+		SendMessages(game, player, target, ability, outcome, damage, writeUser, burials);
+	}
+
+	/// <summary>
+	/// Sends the ability's user and room messages for <paramref name="outcome"/>, plus any
+	/// burial lines, applying rich-text formatting per recipient.
+	/// </summary>
+	public static void SendMessages(
+		Game game,
+		Player player,
+		Creature target,
+		Ability ability,
+		AbilityOutcome outcome,
+		int damage,
+		Action<string>? writeUser,
+		IReadOnlyList<FightEvent>? burials = null)
+	{
+		ArgumentNullException.ThrowIfNull(game);
+		ArgumentNullException.ThrowIfNull(player);
+		ArgumentNullException.ThrowIfNull(target);
+		ArgumentNullException.ThrowIfNull(ability);
+
+		var (userMessage, roomMessage) = outcome switch
+		{
+			AbilityOutcome.Kill => (ability.KillToUser, ability.KillToRoom),
+			AbilityOutcome.Miss => (ability.MissToUser, ability.MissToRoom),
+			_ => (ability.HitToUser, ability.HitToRoom),
+		};
+
+		var burialLines = burials ?? Array.Empty<FightEvent>();
 		var supportsColor = player.Session?.Connection.SupportsColor ?? false;
 
 		var userLines = new List<string>();
@@ -109,7 +139,7 @@ public static class OffensiveAbilityUse
 			supportsColor);
 		if (userText.Length > 0)
 			userLines.Add(userText);
-		userLines.AddRange(burials.Select(burial =>
+		userLines.AddRange(burialLines.Select(burial =>
 			FightRenderer.Render(burial, player, supportsColor)));
 
 		if (writeUser is not null)
@@ -138,7 +168,7 @@ public static class OffensiveAbilityUse
 				session.Connection.SupportsColor);
 			if (roomText.Length > 0)
 				lines.Add(roomText);
-			lines.AddRange(burials.Select(burial =>
+			lines.AddRange(burialLines.Select(burial =>
 				FightRenderer.Render(burial, viewer, session.Connection.SupportsColor)));
 
 			if (lines.Count > 0)

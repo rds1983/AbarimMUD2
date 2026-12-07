@@ -229,6 +229,62 @@ public sealed class SkillTests
 	}
 
 	[Fact]
+	public void SkillModifiers_RaiseBackstabCount()
+	{
+		var skill = new Skill
+		{
+			Id = "backstab",
+			Name = "Backstab",
+			Description = "Backstab training.",
+			Class = new PlayerClass { Id = "rogue" },
+			Levels =
+			{
+				new SkillLevel { Modifiers = { [ModifierType.BackstabCount] = 1 } },
+				new SkillLevel(),
+				new SkillLevel { Modifiers = { [ModifierType.BackstabCount] = 1 } },
+			},
+		};
+
+		var player = CreateWarrior();
+		player.Skills.Add(new PlayerSkill(skill, 3));
+
+		Assert.Equal(2, player.CreatureStats.BackstabCount);
+	}
+
+	[Fact]
+	public void PrimeAbilities_AddPowerToKnownAbilities()
+	{
+		var backstab = new Ability
+		{
+			Id = "backstab",
+			Name = "Backstab",
+			Description = "A backstab.",
+			Type = AbilityType.Physical,
+		};
+		var skill = new Skill
+		{
+			Id = "backstab",
+			Name = "Backstab",
+			Description = "Backstab training.",
+			Class = new PlayerClass { Id = "rogue" },
+			Levels =
+			{
+				new SkillLevel { Abilities = { [backstab] = 2 } },
+			},
+		};
+
+		var player = CreateWarrior();
+		player.Class = new PlayerClass
+		{
+			Id = "rogue",
+			PrimeAbilities = { [backstab] = 1 },
+		};
+		player.Skills.Add(new PlayerSkill(skill, 1));
+
+		Assert.Equal(3, player.KnownAbilities[backstab]);
+	}
+
+	[Fact]
 	public void Skills_RecalculateAfterLevelChange()
 	{
 		var skill = Melee();

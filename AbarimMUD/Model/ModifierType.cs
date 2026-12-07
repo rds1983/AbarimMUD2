@@ -62,4 +62,7 @@ public enum ModifierType
 
 	/// <summary>Percentage increase to healing from healing spells.</summary>
 	HealBonus,
+
+	/// <summary>Extra backstab attacks per round.</summary>
+	BackstabCount,
 }

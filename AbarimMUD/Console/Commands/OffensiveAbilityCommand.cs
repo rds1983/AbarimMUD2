@@ -35,7 +35,7 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			return;
 		}
 
-		if (!OffensiveAbilityUse.TryGetPower(player, ability, out _))
+		if (!OffensiveAbilityUse.TryGetPower(player, ability, out var power))
 		{
 			context.WriteLine(context.Color("You do not know that ability.", Ansi.Red));
 			return;
@@ -119,6 +119,9 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			return;
 		}
 
+		if (!ValidateUse(context, player, target, ability, power))
+			return;
+
 		if (player.CurrentMana < ability.ManaCost)
 		{
 			context.WriteLine(context.Color("You do not have enough mana.", Ansi.Red));
@@ -131,7 +134,7 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			return;
 		}
 
-		var usedFight = OffensiveAbilityUse.Use(context.Game, player, target, ability, context.WriteLine);
+		var usedFight = UseAbility(context, player, target, ability, power);
 		if (usedFight is null)
 			return;
 
@@ -139,4 +142,21 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 		if (usedFight.IsOver)
 			context.Game.EndFight(usedFight);
 	}
+
+	/// <summary>Lets a derived command reject the use before costs are checked.</summary>
+	protected virtual bool ValidateUse(
+		CommandContext context,
+		Player player,
+		Creature target,
+		Ability ability,
+		int power) => true;
+
+	/// <summary>Performs the ability. Derived commands can replace the default strike.</summary>
+	protected virtual Fight? UseAbility(
+		CommandContext context,
+		Player player,
+		Creature target,
+		Ability ability,
+		int power) =>
+		OffensiveAbilityUse.Use(context.Game, player, target, ability, context.WriteLine);
 }

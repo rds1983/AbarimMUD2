@@ -58,6 +58,7 @@ public sealed class MobileInstance : Creature
 		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
 		var armorClassBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
 		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
+		var backstabCount = CreatureStats.SumWornAffects(Equipment, ModifierType.BackstabCount);
 		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
 			+ CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenPercent);
 		var manaRegenPercent = settings.ManaRegenPercentPerMinute
@@ -74,6 +75,7 @@ public sealed class MobileInstance : Creature
 			NaturalMoves + bonusMoves,
 			Definition.ArmorClass + armorClassBonus,
 			Definition.DamageReduction + damageReductionBonus,
+			backstabCount,
 			hitpointsRegenPercent,
 			manaRegenPercent,
 			movesRegenPercent,

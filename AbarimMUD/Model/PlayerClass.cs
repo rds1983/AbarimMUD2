@@ -66,6 +66,13 @@ public sealed class PlayerClass
 	/// </summary>
 	public Dictionary<ModifierType, int> PrimeModifiers { get; set; } = new();
 
+	/// <summary>
+	/// Abilities every member of this class always knows, each with a flat power bonus.
+	/// Serialized as a map from ability id to power.
+	/// </summary>
+	[JsonConverter(typeof(AbilityPowerMapConverter))]
+	public Dictionary<Ability, int> PrimeAbilities { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -154,6 +161,20 @@ public sealed class PlayerClass
 			if (value == 0)
 				throw new GameDataException(
 					$"Player class '{Id}' prime modifier '{modifier}' must not be zero.");
+		}
+
+		if (PrimeAbilities is null)
+			PrimeAbilities = new();
+
+		foreach (var (ability, power) in PrimeAbilities)
+		{
+			if (ability is null || string.IsNullOrWhiteSpace(ability.Id))
+				throw new GameDataException(
+					$"Player class '{Id}' has a blank prime ability id.");
+
+			if (power == 0)
+				throw new GameDataException(
+					$"Player class '{Id}' prime ability '{ability.Id}' must not be zero.");
 		}
 	}
 }

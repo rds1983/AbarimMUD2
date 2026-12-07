@@ -27,6 +27,10 @@ Use `fightskill <ability>` to have a fight-skill ability (such as `kick`) used
 automatically each fight round while you are not on command lag and can pay its costs.
 `fightskill off` clears it, and `score` shows the current choice.
 
+Rogues learn Backstab. With a stab-capable weapon (such as a dagger), `backstab <target>`
+makes up to your backstab count attempts — the first at 95% and each later one 20% less
+likely. Each attempt makes a normal attack roll; on a hit it deals several weapon blows.
+
 ## What an attack is
 
 Every attack has four offensive values:

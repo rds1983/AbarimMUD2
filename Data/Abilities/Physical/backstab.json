@@ -1,0 +1,16 @@
+{
+  "id": "backstab",
+  "name": "Backstab",
+  "description": "A precise strike driven into an unaware foe's vitals.",
+  "type": "physical",
+  "flags": "offensive, targetFullHp, notFighting",
+  "manaCost": 0,
+  "mvCost": 20,
+  "commandLagInMs": 2000,
+  "missToUser": "[white]You slip behind[/white] [yellow]{target.Name}[/yellow] [white]and lunge, but miss.[/white]",
+  "missToRoom": "[white]{user.Name} slips behind[/white] [yellow]{target.Name}[/yellow] [white]and misses.[/white]",
+  "hitToUser": "[white]You drive your blade into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name} drives a blade into[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]Your blade finds a gap and[/white] [yellow]{target.Name}[/yellow] [white]collapses.[/white]",
+  "killToRoom": "[white]{user.Name}'s blade finds a gap and[/white] [yellow]{target.Name}[/yellow] [white]collapses.[/white]"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "backstab",
+  "name": "Backstab",
+  "description": "The art of striking from the shadows, driving a blade deep into a distracted foe.",
+  "class": "rogue",
+  "levels": [
+    { "modifiers": { "backstabCount": 1 }, "abilities": { "backstab": 2 } },
+    { "abilities": { "backstab": 2 } },
+    { "modifiers": { "backstabCount": 1 }, "abilities": { "backstab": 2 } },
+    { "abilities": { "backstab": 2 } },
+    { "abilities": { "backstab": 2 } }
+  ]
+}

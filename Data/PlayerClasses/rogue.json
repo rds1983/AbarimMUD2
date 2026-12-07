@@ -20,6 +20,7 @@
     "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
-  "startingSkills": [ "melee", "dexterity" ],
-  "primeModifiers": { "damage": 1 }
+  "startingSkills": [ "melee", "dexterity", "backstab" ],
+  "primeModifiers": { "damage": 1 },
+  "primeAbilities": { "backstab": 1 }
 }

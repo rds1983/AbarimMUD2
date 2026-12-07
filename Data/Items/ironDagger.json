@@ -6,5 +6,6 @@
   "type": "equipmentWeapon",
   "attackType": "stab",
   "damageRange": "2-4",
+  "flags": "stab",
   "wornAffects": { "attackBonus": 30 }
 }

@@ -240,6 +240,22 @@ public sealed class Game
 						$"Player class '{playerClass.Id}' lists unknown starting skill '{id}'.");
 				playerClass.StartingSkills[i] = skill;
 			}
+
+			if (playerClass.PrimeAbilities.Count > 0)
+			{
+				var primeAbilities = new Dictionary<Ability, int>();
+				foreach (var (abilityStub, power) in playerClass.PrimeAbilities)
+				{
+					var id = abilityStub.Id;
+					if (!_abilities.TryGetValue(id, out var ability))
+						throw new GameDataException(
+							$"Player class '{playerClass.Id}' lists unknown prime ability '{id}'.");
+
+					primeAbilities[ability] = power;
+				}
+
+				playerClass.PrimeAbilities = primeAbilities;
+			}
 		}
 
 		// Skills: resolve the player class each belongs to and the abilities they grant.

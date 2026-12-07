@@ -14,7 +14,7 @@ public sealed class Player : Creature
 	public Player()
 		: base(null)
 	{
-		_skills = new SkillCollection(InvalidateSkillDerived);
+		_skills = new SkillCollection(InvalidateDerived);
 	}
 
 	/// <summary>The player's name. Also their <see cref="Creature.Name"/>.</summary>
@@ -56,7 +56,7 @@ public sealed class Player : Creature
 		set
 		{
 			_class = value;
-			InvalidateStats();
+			InvalidateDerived();
 		}
 	}
 
@@ -72,10 +72,10 @@ public sealed class Player : Creature
 		set
 		{
 			_skills = value ?? new SkillCollection();
-			_skills.OnChanged(InvalidateSkillDerived);
+			_skills.OnChanged(InvalidateDerived);
 			foreach (var skill in _skills)
-				skill.Changed = InvalidateSkillDerived;
-			InvalidateSkillDerived();
+				skill.Changed = InvalidateDerived;
+			InvalidateDerived();
 		}
 	}
 
@@ -88,8 +88,8 @@ public sealed class Player : Creature
 	[JsonConverter(typeof(AbilityRefConverter))]
 	public Ability? FightSkill { get; set; }
 
-	/// <summary>Discards cached values derived from the player's skills.</summary>
-	private void InvalidateSkillDerived()
+	/// <summary>Discards cached values derived from the player's class and skills.</summary>
+	private void InvalidateDerived()
 	{
 		InvalidateStats();
 		_knownAbilities = null;
@@ -98,9 +98,9 @@ public sealed class Player : Creature
 	private Dictionary<Ability, int>? _knownAbilities;
 
 	/// <summary>
-	/// Abilities granted by the player's trained skills, with their power summed across all
-	/// reached levels. What a power means depends on the ability (for example kick damage).
-	/// Computed on demand and cached until a skill changes.
+	/// Abilities the player knows — from class prime abilities and trained skills — with their
+	/// power summed. What a power means depends on the ability (for example kick damage).
+	/// Computed on demand and cached until the class or a skill changes.
 	/// </summary>
 	[JsonIgnore]
 	public IReadOnlyDictionary<Ability, int> KnownAbilities =>
@@ -109,6 +109,14 @@ public sealed class Player : Creature
 	private Dictionary<Ability, int> BuildKnownAbilities()
 	{
 		var result = new Dictionary<Ability, int>();
+		foreach (var (ability, power) in Class.PrimeAbilities)
+		{
+			if (ability is null)
+				continue;
+
+			result[ability] = result.GetValueOrDefault(ability) + power;
+		}
+
 		foreach (var playerSkill in Skills)
 		{
 			var levels = playerSkill.Skill.Levels;
@@ -178,6 +186,7 @@ public sealed class Player : Creature
 		var bonusMoves = Total(ModifierType.Moves);
 		var armorClass = Total(ModifierType.ArmorClass);
 		var damageReduction = Total(ModifierType.DamageReduction);
+		var backstabCount = Total(ModifierType.BackstabCount);
 		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
 			+ Total(ModifierType.HitpointsRegenPercent);
 		var manaRegenPercent = settings.ManaRegenPercentPerMinute
@@ -194,6 +203,7 @@ public sealed class Player : Creature
 			NaturalMoves + bonusMoves,
 			armorClass,
 			damageReduction,
+			backstabCount,
 			hitpointsRegenPercent,
 			manaRegenPercent,
 			movesRegenPercent,

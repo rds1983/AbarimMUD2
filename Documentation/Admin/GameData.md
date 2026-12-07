@@ -223,9 +223,11 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `startingInventory` | object[] | Items a new member of the class is created carrying, as `{ "item": id, "quantity": n }` entries. Resolved to real items at load. |
 | `startingSkills` | string[] | Skill ids a new member of the class starts trained in at level 1. Resolved to real skills at load. |
 | `primeModifiers` | object | Flat `ModifierType` bonuses every member of the class always has, on top of equipment and skills. Optional, defaults to empty. |
+| `primeAbilities` | object | Abilities every member of the class always knows, as a map from ability id to power. Their power adds to any power the ability gains from skills. Optional, defaults to empty. |
 
 `Player.CreateStats` adds these prime modifiers (alongside worn and skill modifiers) to
-every derived stat. `Game.PlayerClasses` returns the loaded classes and
+every derived stat. `Player.KnownAbilities` combines prime abilities with the abilities
+granted by trained skills. `Game.PlayerClasses` returns the loaded classes and
 `Game.TryGetPlayerClass(id)` looks one up by id (case-insensitive).
 
 ## Skill
@@ -347,7 +349,7 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
 | `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
-| `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed). Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
+| `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount`, `backstabCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed); `hitpointsRegenPercent`, `manaRegenPercent`, `movesRegenPercent`, `hitpointsRegenAbsolute`, `manaRegenAbsolute`, `movesRegenAbsolute`, `spellBonus`, `healBonus`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
 
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
 returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).
