@@ -3,131 +3,145 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Combat;
 
 /// <summary>
-/// A fight between two creatures. It resolves in rounds: the attacker's first attack, then
-/// all of the target's attacks, then the attacker's remaining attacks. The fight is over as
-/// soon as either creature runs out of hit points. Combat is reported as a stream of
+/// A fight between two groups of creatures. Each round, every living member of one side
+/// attacks the other side, and the fight is over as soon as a side has no living member in
+/// the world. A creature joins an existing fight by attacking one of its members: it takes
+/// the side opposing the creature it attacked. Combat is reported as a stream of
 /// <see cref="FightEvent"/>s which each recipient renders for itself.
 /// </summary>
 public sealed class Fight
 {
+	private readonly List<Creature> _attackerSide = new();
+	private readonly List<Creature> _defenderSide = new();
+	private readonly Dictionary<Creature, Creature> _killers = new();
+	private readonly HashSet<Creature> _reportedDeaths = new();
+
 	public Fight(Creature attacker, Creature target)
 	{
-		Attacker = attacker ?? throw new ArgumentNullException(nameof(attacker));
-		Target = target ?? throw new ArgumentNullException(nameof(target));
+		ArgumentNullException.ThrowIfNull(attacker);
+		ArgumentNullException.ThrowIfNull(target);
+
+		_attackerSide.Add(attacker);
+		_defenderSide.Add(target);
 	}
 
-	/// <summary>The creature that started the fight.</summary>
-	public Creature Attacker { get; }
+	/// <summary>The side that started the fight.</summary>
+	public IReadOnlyList<Creature> AttackerSide => _attackerSide;
 
-	/// <summary>The creature being attacked.</summary>
-	public Creature Target { get; }
+	/// <summary>The side that was first attacked.</summary>
+	public IReadOnlyList<Creature> DefenderSide => _defenderSide;
+
+	/// <summary>Every creature in the fight, on either side.</summary>
+	public IEnumerable<Creature> Members => _attackerSide.Concat(_defenderSide);
 
 	/// <summary>When the last round ran (or when the fight started).</summary>
 	public DateTime LastRound { get; set; }
 
-	/// <summary>True once one of the creatures is out of hit points.</summary>
-	public bool IsOver => !Attacker.IsAlive || !Target.IsAlive;
+	/// <summary>True once one side has no living member left in the world.</summary>
+	public bool IsOver => !HasFighters(_attackerSide) || !HasFighters(_defenderSide);
+
+	/// <summary>True when <paramref name="creature"/> is on either side of this fight.</summary>
+	public bool Contains(Creature creature) =>
+		_attackerSide.Contains(creature) || _defenderSide.Contains(creature);
 
 	/// <summary>
-	/// Resolves the fight's initiation: the attacker's first attack. If that kills the target
-	/// the fight is over immediately.
+	/// Adds <paramref name="creature"/> to the side opposing <paramref name="knownFoe"/>, so
+	/// attacking a fighter makes you their enemy. Returns false when the creature is already
+	/// in the fight.
 	/// </summary>
-	public void RunOpeningRound(Action<FightEvent> onEvent)
+	public bool JoinOpposing(Creature creature, Creature knownFoe)
+	{
+		ArgumentNullException.ThrowIfNull(creature);
+		ArgumentNullException.ThrowIfNull(knownFoe);
+
+		if (Contains(creature))
+			return false;
+
+		var side = _attackerSide.Contains(knownFoe)
+			? _defenderSide
+			: _defenderSide.Contains(knownFoe)
+				? _attackerSide
+				: throw new InvalidOperationException("The known foe is not in this fight.");
+
+		side.Add(creature);
+		return true;
+	}
+
+	/// <summary>Takes <paramref name="creature"/> out of the fight. Returns false when absent.</summary>
+	public bool Remove(Creature creature) =>
+		_attackerSide.Remove(creature) | _defenderSide.Remove(creature);
+
+	/// <summary>
+	/// Resolves the initiating strike: <paramref name="attacker"/> makes all of its attacks
+	/// against <paramref name="target"/>, then any resulting deaths are reported.
+	/// </summary>
+	public void RunOpeningRound(Creature attacker, Creature target, Action<FightEvent> onEvent)
 	{
 		ArgumentNullException.ThrowIfNull(onEvent);
 
-		AttackOnce(Attacker, Target, onEvent);
-		if (IsOver)
-			FinishOver(onEvent);
+		AttackCreature(attacker, target, onEvent);
+		ReportDeaths(onEvent);
 	}
 
-	/// <summary>Runs one round of the fight in the prescribed order.</summary>
+	/// <summary>Runs one round: the attacker side acts, then the defender side acts.</summary>
 	public void RunRound(Action<FightEvent> onEvent)
 	{
 		ArgumentNullException.ThrowIfNull(onEvent);
 
-		// a) Attacker's first attack.
-		AttackOnce(Attacker, Target, onEvent);
-		if (IsOver)
-		{
-			FinishOver(onEvent);
-			return;
-		}
+		Act(_attackerSide, _defenderSide, onEvent);
+		if (HasFighters(_defenderSide))
+			Act(_defenderSide, _attackerSide, onEvent);
 
-		// b) All target attacks.
-		AttackAll(Target, Attacker, onEvent);
-		if (IsOver)
-		{
-			FinishOver(onEvent);
-			return;
-		}
-
-		// c) Remaining attacker attacks (everything after its first).
-		AttackRest(Attacker, Target, onEvent);
-		if (IsOver)
-			FinishOver(onEvent);
-	}
-
-	/// <summary>Reports the death of whichever creature died and its consequences.</summary>
-	private void FinishOver(Action<FightEvent> onEvent)
-	{
-		if (!Target.IsAlive)
-			Finish(Target, Attacker, onEvent);
-		else if (!Attacker.IsAlive)
-			Finish(Attacker, Target, onEvent);
+		ReportDeaths(onEvent);
 	}
 
 	/// <summary>
-	/// Reports that the fight has ended because someone died. A dead mobile is taken out of
-	/// the world (so a later area repop restores it) and buried; a dead player just ends the
-	/// fight.
+	/// Every living member of <paramref name="acting"/> makes all of its attacks against
+	/// <paramref name="opposing"/>, retargeting to the next foe when one falls.
 	/// </summary>
-	private static void Finish(Creature dead, Creature killer, Action<FightEvent> onEvent)
+	private void Act(
+		List<Creature> acting,
+		List<Creature> opposing,
+		Action<FightEvent> onEvent)
 	{
-		onEvent(new FightEvent(FightEventKind.Death, killer, dead, default, 0));
-
-		if (dead is MobileInstance mobile)
+		foreach (var creature in acting.ToList())
 		{
-			GameContext.Game.RemoveMobile(mobile);
-			onEvent(new FightEvent(FightEventKind.Bury, killer, dead, default, 0));
-		}
-	}
+			if (!creature.IsAlive || !creature.IsInWorld)
+				continue;
 
-	private static void AttackAll(Creature attacker, Creature defender, Action<FightEvent> onEvent)
-	{
-		foreach (var attack in attacker.CreatureStats.Attacks)
-		{
-			for (var i = 0; i < attack.Count; i++)
-				ResolveAttack(attacker, defender, attack, onEvent);
-		}
-	}
-
-	private static void AttackRest(Creature attacker, Creature defender, Action<FightEvent> onEvent)
-	{
-		var first = true;
-		foreach (var attack in attacker.CreatureStats.Attacks)
-		{
-			for (var i = 0; i < attack.Count; i++)
+			foreach (var attack in creature.CreatureStats.Attacks)
 			{
-				if (first)
+				for (var i = 0; i < attack.Count; i++)
 				{
-					first = false;
-					continue;
-				}
+					var target = FirstFighter(opposing);
+					if (target is null)
+						return;
 
-				ResolveAttack(attacker, defender, attack, onEvent);
+					ResolveAttack(creature, target, attack, onEvent);
+				}
 			}
 		}
 	}
 
-	private static void AttackOnce(Creature attacker, Creature defender, Action<FightEvent> onEvent)
+	/// <summary>Makes all of <paramref name="attacker"/>'s attacks against one target.</summary>
+	private void AttackCreature(Creature attacker, Creature target, Action<FightEvent> onEvent)
 	{
-		var attack = attacker.CreatureStats.Attacks.FirstOrDefault();
-		if (attack is not null)
-			ResolveAttack(attacker, defender, attack, onEvent);
+		if (!attacker.IsAlive || !target.IsAlive)
+			return;
+
+		foreach (var attack in attacker.CreatureStats.Attacks)
+		{
+			for (var i = 0; i < attack.Count; i++)
+			{
+				if (!attacker.IsAlive || !target.IsAlive)
+					return;
+
+				ResolveAttack(attacker, target, attack, onEvent);
+			}
+		}
 	}
 
-	private static void ResolveAttack(
+	private void ResolveAttack(
 		Creature attacker,
 		Creature defender,
 		Attack attack,
@@ -148,7 +162,41 @@ public sealed class Fight
 
 		defender.TakeDamage(damage);
 		onEvent(new FightEvent(FightEventKind.Hit, attacker, defender, attack.AttackType, damage));
+
+		if (!defender.IsAlive)
+			_killers[defender] = attacker;
 	}
+
+	/// <summary>
+	/// Reports every creature that has died since the last report: emits its death, and for a
+	/// mobile removes it from the world and emits the burial.
+	/// </summary>
+	private void ReportDeaths(Action<FightEvent> onEvent)
+	{
+		foreach (var creature in Members.ToList())
+		{
+			if (creature.IsAlive || !_reportedDeaths.Add(creature))
+				continue;
+
+			var killer = _killers.GetValueOrDefault(creature)
+				?? Members.FirstOrDefault(m => !ReferenceEquals(m, creature) && m.IsAlive)
+				?? creature;
+
+			onEvent(new FightEvent(FightEventKind.Death, killer, creature, default, 0));
+
+			if (creature is MobileInstance mobile)
+			{
+				GameContext.Game.RemoveMobile(mobile);
+				onEvent(new FightEvent(FightEventKind.Bury, killer, creature, default, 0));
+			}
+		}
+	}
+
+	private static Creature? FirstFighter(List<Creature> side) =>
+		side.FirstOrDefault(c => c.IsAlive && c.IsInWorld);
+
+	private static bool HasFighters(List<Creature> side) =>
+		side.Any(c => c.IsAlive && c.IsInWorld);
 
 	/// <summary>
 	/// The hit roll from the combat rules: 1d200, with 10 or less always missing, 190 or more

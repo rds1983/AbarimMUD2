@@ -605,7 +605,7 @@ public class CommandTests
 
 		Assert.DoesNotContain(output, l => l.Contains("cannot attack other players", StringComparison.OrdinalIgnoreCase));
 		Assert.True(context.Actor.IsFighting);
-		Assert.Same(other, ((Player)context.Actor).ActiveFight!.Target);
+		Assert.Contains(other, ((Player)context.Actor).ActiveFight!.DefenderSide);
 	}
 
 	[Fact]

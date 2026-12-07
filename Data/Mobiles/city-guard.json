@@ -3,6 +3,7 @@
   "shortName": "a city guard",
   "description": "A stern guard of Freeport clad in a dented helm and a blue tabard bearing the city's crest. A sword hangs at his belt.",
   "keywords": [ "guard", "cityguard", "man" ],
+  "sex": "male",
   "level": 8,
   "hitpoints": 240,
   "armorClass": 48,

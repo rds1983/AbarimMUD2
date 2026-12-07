@@ -15,9 +15,11 @@ public static class FightNotifier
 		ArgumentNullException.ThrowIfNull(events);
 
 		var game = GameContext.Game;
-		var room = fight.Attacker.CurrentRoom;
+		var room = fight.Members
+			.Select(member => member.CurrentRoom)
+			.FirstOrDefault(current => current is not null);
 
-		var recipients = new List<Creature> { fight.Attacker, fight.Target };
+		var recipients = new List<Creature>(fight.Members);
 		if (room is not null)
 		{
 			foreach (var creature in game.GetRoomCreatures(room))

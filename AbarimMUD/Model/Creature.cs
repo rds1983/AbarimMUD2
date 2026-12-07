@@ -106,8 +106,8 @@ public abstract class Creature
 	}
 
 	/// <summary>
-	/// Places the creature in <paramref name="room"/>. Leaving a room ends any fight the
-	/// creature is in — a creature cannot keep pummelling someone from another room.
+	/// Places the creature in <paramref name="room"/>. Leaving a room drops the creature from
+	/// any fight — it can no longer reach opponents in the room it left.
 	/// </summary>
 	public void MoveTo(Room room)
 	{
@@ -118,12 +118,18 @@ public abstract class Creature
 
 		CurrentRoom = room;
 
-		if (ActiveFight is { } fight)
-			GameContext.Game.EndFight(fight);
+		if (ActiveFight is not null)
+			GameContext.Game.LeaveFight(this);
 	}
 
 	/// <summary>Takes the creature out of the world (for example on logout).</summary>
-	public void LeaveWorld() => CurrentRoom = null;
+	public void LeaveWorld()
+	{
+		CurrentRoom = null;
+
+		if (ActiveFight is not null)
+			GameContext.Game.LeaveFight(this);
+	}
 
 	/// <summary>
 	/// Moves the creature through an exit of its current room. Returns false and leaves it

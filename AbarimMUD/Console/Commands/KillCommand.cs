@@ -44,12 +44,6 @@ public sealed class KillCommand : BaseCommand
 			return;
 		}
 
-		if (target.IsFighting)
-		{
-			context.WriteLine(context.Color($"{target.Name} is already fighting.", Ansi.Red));
-			return;
-		}
-
 		if (!target.IsAlive)
 		{
 			context.WriteLine(context.Color($"{target.Name} is dead already.", Ansi.Red));
@@ -62,11 +56,12 @@ public sealed class KillCommand : BaseCommand
 			return;
 		}
 
-		// Starting a fight is its own first attack, then the fight continues by itself.
+		// Starting a fight is its own first strike, then the fight continues by itself. If the
+		// target is already fighting, this joins their fight on the opposing side.
 		var fight = context.Game.StartFight(context.Actor, target);
 
 		var events = new List<FightEvent>();
-		fight.RunOpeningRound(events.Add);
+		fight.RunOpeningRound(context.Actor, target, events.Add);
 		FightNotifier.Deliver(fight, events);
 
 		if (fight.IsOver)

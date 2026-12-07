@@ -29,6 +29,12 @@ public sealed class Mobile
 	/// <summary>Mobile level, at least 1.</summary>
 	public int Level { get; set; } = 1;
 
+	/// <summary>
+	/// The mobile's sex, used for pronouns in messages. Left unset it reads as neuter
+	/// ("it"); set it for humanoids so they read as "he" or "she".
+	/// </summary>
+	public Sex? Sex { get; set; }
+
 	/// <summary>Maximum hit points, at least 1.</summary>
 	public int Hitpoints { get; set; } = 1;
 
@@ -107,6 +113,9 @@ public sealed class Mobile
 
 		if (Level < 1)
 			throw new GameDataException($"Mobile '{Id}' must have a level of at least 1.");
+
+		if (Sex is { } sex && !Enum.IsDefined(sex))
+			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");
 
 		if (Hitpoints < 1)
 			throw new GameDataException($"Mobile '{Id}' must have at least 1 hitpoint.");

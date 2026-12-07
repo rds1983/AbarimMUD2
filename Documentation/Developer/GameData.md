@@ -388,27 +388,29 @@ attacks. See Fighting below.
 
 ## Fighting
 
-A fight (`Fight`) is started by the attacker's `kill <target>` command, which makes the
-attacker's first attack and registers the fight with `Game.StartFight`. `Game.Fights` holds
+A fight (`Fight`) is a battle between two groups. `kill <target>` starts one, and attacking a
+creature that is already fighting joins the side opposing it, so bystanders can pile in and
+the fight becomes a group melee. `Game.StartFight` registers the fight; `Game.Fights` holds
 the active fights; `Creature.ActiveFight`/`Creature.IsFighting` mark the participants (and a
-fighting creature cannot move). Moving to another room — for example by `recall` — ends the
-fight, since `Creature.MoveTo` stops any active fight when the room changes. Attacking
-another player is refused unless `GameSettings.EnablePlayerKilling` is on; by default `kill`
-only targets mobiles.
+fighting creature cannot move). Leaving the room — for example by `recall` — drops the
+creature from its fight (`Game.LeaveFight`), ending the fight only if that empties a side.
+Attacking another player is refused unless `GameSettings.EnablePlayerKilling` is on; by
+default `kill` only targets mobiles.
 
 Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
 less misses, 190 or more hits, otherwise `dice + attack bonus - 100` vs armor class), then a
 damage roll reduced by the defender's damage reduction (minus penetration). `FightActivity`
-runs the rounds; each round's lines are sent as one batch, so the recipient sees a single
-status prompt after the whole round.
+runs the rounds: in each round every living member of one side attacks the other (retargeting
+a new foe when one falls), then the other side retaliates. Each round's lines are sent as one
+batch, so a recipient sees a single status prompt after the whole round.
 
 `Creature.HealthDescription` words how wounded a creature is ("in excellent condition",
 "scratched", "wounded", "badly wounded", "near death", "dead") from its current fraction of
 its maximum hit points; `look` shows it.
 
-A fight is over once either creature has no hit points left. A dead mobile is removed from
-the world (an area repop restores it) and buried; a dead player simply ends the fight. Fights
-whose participants are dead or have left the world are stopped by `FightActivity`.
+A fight is over once a side has no living member left in the world. A defeated mobile is
+removed from the world (an area repop restores it) and buried; a defeated player stays in the
+world but is out of the fight. `FightActivity` ends fights whose sides have collapsed.
 
 `CombatEstimator` predicts a fight without running it: it plays many duels with the same
 rules as `Fight` (seeded, so a given match-up is stable) and returns a `CombatEstimate` with

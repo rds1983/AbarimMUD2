@@ -480,14 +480,28 @@ public sealed class Game
 	public IReadOnlyList<Fight> Fights => _fights.ToList();
 
 	/// <summary>
-	/// Starts a fight between <paramref name="attacker"/> and <paramref name="target"/> unless
-	/// either is already fighting, and registers it so <see cref="Activities.FightActivity"/>
-	/// runs the rounds.
+	/// Starts a fight, or joins one. Attacking a creature that is already fighting adds the
+	/// attacker to the side opposing that creature, so the fight becomes a group battle.
+	/// Registers the fight so <see cref="Activities.FightActivity"/> runs the rounds.
 	/// </summary>
 	public Fight StartFight(Creature attacker, Creature target)
 	{
 		ArgumentNullException.ThrowIfNull(attacker);
 		ArgumentNullException.ThrowIfNull(target);
+
+		if (target.ActiveFight is { } targetFight)
+		{
+			targetFight.JoinOpposing(attacker, target);
+			attacker.ActiveFight = targetFight;
+			return targetFight;
+		}
+
+		if (attacker.ActiveFight is { } attackerFight)
+		{
+			attackerFight.JoinOpposing(target, attacker);
+			target.ActiveFight = attackerFight;
+			return attackerFight;
+		}
 
 		var fight = new Fight(attacker, target) { LastRound = DateTime.UtcNow };
 		attacker.ActiveFight = fight;
@@ -497,7 +511,25 @@ public sealed class Game
 	}
 
 	/// <summary>
-	/// Ends <paramref name="fight"/> without running another round, clearing its creatures'
+	/// Takes <paramref name="creature"/> out of its fight (for example when it leaves the
+	/// room), ending the fight if that leaves a side empty.
+	/// </summary>
+	public void LeaveFight(Creature creature)
+	{
+		ArgumentNullException.ThrowIfNull(creature);
+
+		if (creature.ActiveFight is not { } fight)
+			return;
+
+		fight.Remove(creature);
+		creature.ActiveFight = null;
+
+		if (fight.IsOver)
+			EndFight(fight);
+	}
+
+	/// <summary>
+	/// Ends <paramref name="fight"/> without running another round, clearing every member's
 	/// active fight. Returns false when it was not in progress.
 	/// </summary>
 	public bool EndFight(Fight fight)
@@ -507,10 +539,11 @@ public sealed class Game
 		if (!_fights.Remove(fight))
 			return false;
 
-		if (ReferenceEquals(fight.Attacker.ActiveFight, fight))
-			fight.Attacker.ActiveFight = null;
-		if (ReferenceEquals(fight.Target.ActiveFight, fight))
-			fight.Target.ActiveFight = null;
+		foreach (var creature in fight.Members.ToList())
+		{
+			if (ReferenceEquals(creature.ActiveFight, fight))
+				creature.ActiveFight = null;
+		}
 
 		return true;
 	}

@@ -24,8 +24,8 @@ public sealed class FightActivity : BaseActivity
 			if (now - fight.LastRound < interval)
 				continue;
 
-			// A fight is over once one side is dead or has left the world; stop it.
-			if (fight.IsOver || !fight.Attacker.IsInWorld || !fight.Target.IsInWorld)
+			// A fight is over once a side has no living members left; stop it.
+			if (fight.IsOver)
 			{
 				game.EndFight(fight);
 				continue;

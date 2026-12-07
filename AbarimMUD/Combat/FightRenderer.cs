@@ -20,6 +20,7 @@ public static class FightRenderer
 		var attacker = fightEvent.Attacker.Name;
 		var defender = fightEvent.Defender.Name;
 		var attack = fightEvent.AttackType.ToString().ToLowerInvariant();
+		var possessive = Possessive(fightEvent.Attacker);
 
 		switch (fightEvent.Kind)
 		{
@@ -27,15 +28,15 @@ public static class FightRenderer
 				return isAttacker
 					? $"You miss {Paint(defender, Console.Ansi.Yellow)} with your {Paint(attack, Console.Ansi.Gray)}."
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} misses you with its {Paint(attack, Console.Ansi.Gray)}."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} misses {Paint(defender, Console.Ansi.Yellow)} with its {Paint(attack, Console.Ansi.Gray)}.";
+						? $"{Paint(attacker, Console.Ansi.BoldYellow)} misses you with {possessive} {Paint(attack, Console.Ansi.Gray)}."
+						: $"{Paint(attacker, Console.Ansi.BoldYellow)} misses {Paint(defender, Console.Ansi.Yellow)} with {possessive} {Paint(attack, Console.Ansi.Gray)}.";
 
 			case FightEventKind.Hit:
 				return isAttacker
 					? $"You hit {Paint(defender, Console.Ansi.Yellow)} with your {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldGreen)} damage."
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} hits you with its {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldRed)} damage."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} hits {Paint(defender, Console.Ansi.Yellow)} with its {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.Red)} damage.";
+						? $"{Paint(attacker, Console.Ansi.BoldYellow)} hits you with {possessive} {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldRed)} damage."
+						: $"{Paint(attacker, Console.Ansi.BoldYellow)} hits {Paint(defender, Console.Ansi.Yellow)} with {possessive} {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.Red)} damage.";
 
 			case FightEventKind.Death:
 				return isDefender
@@ -54,5 +55,26 @@ public static class FightRenderer
 			default:
 				return string.Empty;
 		}
+	}
+
+	/// <summary>
+	/// The possessive pronoun for a creature: "his" or "her" for a sexed creature, "its"
+	/// otherwise (animals and anything without a sex).
+	/// </summary>
+	private static string Possessive(Creature creature)
+	{
+		var sex = creature switch
+		{
+			Player player => player.Sex,
+			MobileInstance mobile => mobile.Definition.Sex,
+			_ => (Sex?)null,
+		};
+
+		return sex switch
+		{
+			Sex.Male => "his",
+			Sex.Female => "her",
+			_ => "its",
+		};
 	}
 }

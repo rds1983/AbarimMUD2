@@ -20,9 +20,9 @@ public class FightTests
 		Attacks = { new Attack { AttackType = AttackType.Bite, AttackBonus = 100, MinimumDamage = 1, MaximumDamage = 2 } },
 	};
 
-	private static Player CreatePlayer() => new()
+	private static Player CreatePlayer(string name = "Aragorn") => new()
 	{
-		Name = "Aragorn",
+		Name = name,
 		Account = new Account { Name = "acct" },
 		Class = new PlayerClass
 		{
@@ -78,6 +78,8 @@ public class FightTests
 		Assert.True(player.IsFighting);
 		Assert.True(wolf.IsFighting);
 		Assert.Same(fight, player.ActiveFight);
+		Assert.Contains(player, fight.AttackerSide);
+		Assert.Contains(wolf, fight.DefenderSide);
 	}
 
 	[Fact]
@@ -119,7 +121,7 @@ public class FightTests
 
 		var events = new List<FightEvent>();
 		var fight = game.StartFight(player, wolf);
-		fight.RunOpeningRound(events.Add);
+		fight.RunOpeningRound(player, wolf, events.Add);
 
 		Assert.True(fight.IsOver);
 		Assert.False(wolf.IsAlive);
@@ -143,7 +145,7 @@ public class FightTests
 
 		var events = new List<FightEvent>();
 		var fight = game.StartFight(frail, wolf);
-		fight.RunOpeningRound(events.Add);
+		fight.RunOpeningRound(frail, wolf, events.Add);
 
 		Assert.True(fight.IsOver);
 		Assert.False(frail.IsAlive);
@@ -178,5 +180,39 @@ public class FightTests
 		new FightActivity().Run();
 
 		Assert.Equal(started, fight.LastRound);
+	}
+
+	[Fact]
+	public void AttackingTheTargetJoinsTheAttackersSide()
+	{
+		var (game, player, room) = CreateWorld();
+		var wolf = Wolf(game);
+		var fight = game.StartFight(player, wolf);
+		var ally = CreatePlayer("Boromir");
+		game.AddPlayerInstance(ally, room);
+
+		var joined = game.StartFight(ally, wolf);
+
+		Assert.Same(fight, joined);
+		Assert.Contains(ally, fight.AttackerSide);
+		Assert.Equal(2, fight.AttackerSide.Count);
+		Assert.True(ally.IsFighting);
+	}
+
+	[Fact]
+	public void AttackingAFighterJoinsTheOpposingSide()
+	{
+		var (game, player, room) = CreateWorld();
+		var wolf = Wolf(game);
+		var fight = game.StartFight(player, wolf);
+		var enemy = CreatePlayer("Boromir");
+		game.AddPlayerInstance(enemy, room);
+
+		var joined = game.StartFight(enemy, player);
+
+		Assert.Same(fight, joined);
+		Assert.Contains(enemy, fight.DefenderSide);
+		Assert.Equal(2, fight.DefenderSide.Count);
+		Assert.True(enemy.IsFighting);
 	}
 }
