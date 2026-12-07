@@ -1,130 +1,86 @@
 # Player Guide
 
-This guide describes how to log in and move around AbarimMUD.
+A short, practical guide to your first session of AbarimMUD: how to get in, make a
+character, find your way around, and win your first fight. It tells you what to type and
+why, rather than repeating everything the screen shows. For the full picture see the
+[combat guide](Combat.md) and the other pages beside this one.
 
-## Connecting
+## 1. Connect
 
-When you start the game you are shown the welcome menu:
+Point a MUD or telnet client at the server your administrator runs. The default TCP port is
+`4000`; the exact host and port come from whoever runs the game. Anything you type is sent
+on a line and answered on a line. If your client supports ANSI colors the game uses them;
+otherwise you get the same text in plain black and white.
 
-```
-== AbarimMUD ==
-1) Log in
-2) Register
-q) Quit
-```
+## 2. Make an account and a character
 
-- **Register** — create a new account. You choose an account name (2–20 letters or
-  digits) and a password (at least 4 characters), then re-enter the password to confirm
-  it. If the two entries do not match, registration is cancelled. After registering you
-  are logged in automatically.
-- **Log in** — enter your account name and password. Enter a blank account name to
-  cancel and return to the menu.
-- **Quit** — leave the game.
+The first screen offers **Log in**, **Register** and **Quit**.
 
-## Main menu
+1. Choose **Register**. Pick an account name (2–20 letters or digits) and a password (at
+   least 4 characters), then type the password again to confirm it. You are logged in once
+   it matches. (On later visits, choose **Log in** and enter the same details.)
+2. You land on the main menu. Choose **Create a new player**.
+3. Give the character a name (2–20 letters or digits, unique in the game), pick a sex
+   (`m` or `f`), and choose a class — **warrior**, **rogue**, **cleric**, **mage** or
+   **monk**. Answer `y` to confirm.
 
-After logging in you see the main menu:
+You start in the game's starting room, wearing the equipment your class gives you and at
+full health. The very first player created becomes the game's Owner; everyone after that is
+a regular Player.
 
-```
-== Main menu (yourname) ==
-1) Play an existing player
-2) Create a new player
-q) Log out
-```
+To come back later, **Log in**, choose **Play an existing player**, and pick your character.
+If that character is still connected elsewhere you'll be asked whether to take over its
+session.
 
-- **Create a new player** — pick a player name (2–20 letters or digits), choose a sex
-  (`m`/`f`) and a class (warrior, rogue, cleric, mage or monk), then confirm the
-  summary of your choices (`y`/`n`). Answering `n` cancels creation. Player names are
-  unique across the whole game. The first player ever created becomes the game's
-  Owner.
-- **Play an existing player** — choose one of your players, then enter the world. The
-  list marks any player who is already in the game with a yellow `(in game)`.
-- **Log out** — go back to the welcome menu.
+## 3. Get your bearings
 
-If the player you choose is already in the game (for example in another window), you are
-asked whether to reconnect:
+Above you is the room: its name and description, anything or anyone present, and the exits.
+Along the bottom is your **status prompt**, for example `200hp 100ma 150mv ->`: your current
+hit points, mana and movement, followed by `->` when the game is ready for your next
+command.
 
-```
-Aragorn is already in the game.
-Reconnect and disconnect the existing session? (y/n):
-```
+Useful first commands:
 
-Answer **y** to take over — the other connection is disconnected and you continue where
-the player left off. Answer **n** to leave the other session alone and return to the main
-menu.
-
-The first player ever created in the game becomes the **Owner**. Every later player
-starts as a regular **Player**.
-
-## Moving around
-
-When you start playing, you are placed in the starting room:
-
-```
-Meadow
-A wide grassy meadow dotted with wildflowers. A worn path leads east.
-a gray wolf growls at you.
-Exits: east.
-
-200hp 100ma 150mv ->
-```
-
-The room name, description and exits are shown. Any creatures or people present are
-listed between the description and the exits. Other players in the room are shown as
-"*Name* is here." in bold yellow; creatures appear in yellow. You are not listed among
-the room's occupants, since you already know you are there. Output is colorized when
-your client supports ANSI colors.
-
-The last line is your **status prompt** — your current hit points, mana and movement
-points (here `200hp 100ma 150mv ->`). Each starts full and is spent by abilities such as
-`recall`. The number of each is colored by how full it is: red below 25%, bold red below
-50%, yellow below 75%, and green when it is nearly or completely full. The prompt is drawn
-after every command and after any message that arrives from outside, such as another
-player speaking or a staff notice.
-
-Move by typing a direction. Accepted commands (short forms in brackets). You can type just the
-start of most commands (for example `sco` for `score` or `inv` for `inventory`); if a prefix
-matches more than one command, you are asked which one you meant. Some commands (such as
-`quit`) must be typed in full or by their short form:
-
-| Command | Effect |
+| Command | What it tells you |
 | --- | --- |
-| `north` (`n`) | Move north |
-| `south` (`s`) | Move south |
-| `east` (`e`) | Move east |
-| `west` (`w`) | Move west |
-| `up` (`u`) | Move up |
-| `down` (`d`) | Move down |
-| `look` (`l`) | Show your current room again |
-| `score` | Show your character summary: class, level, attributes and regeneration |
-| `equipment` (`eq`) | Show what you are wearing and wielding |
-| `inventory` (`inv`) | Show what you are carrying |
-| `wear <item>` | Wear an item you are carrying |
-| `remove <item>` | Take off an item you are wearing |
-| `recall` | Return to where your journey began (costs 35 mana) |
-| `kill <target>` | Attack a creature present; you cannot move while fighting |
-| `consider <target>` | Estimate how likely you are to win a fight against a creature present |
-| `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
-| `name <keyword>` | List the keywords you can use for a creature or person present |
-| `say <message>` | Speak to everyone in your room |
-| `tell <player> <message>` | Send a private message to a player anywhere in the game |
-| `gossip <message>` | Speak to everyone in the game |
-| `help` (`h`, `?`) | List the available commands |
-| `quit` (`q`) | Return to the main menu |
+| `look` (`l`) | Redraw the room: description, creatures and exits |
+| `score` | Your class, level, hit points/mana/moves, regeneration, armour and attacks |
+| `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
+| `inventory` (`inv`) | What you are carrying |
+| `help` (`h`, `?`) | List every command |
 
-If a room has no exit in that direction you are told so, and you stay put. When you move,
-everyone else in the room you leave sees "*name* leaves *direction*.", and everyone in the
-room you enter sees "*name* arrives from *direction*." — and you see the same for others
-who come and go. Type
-`look` with no argument to redraw the room, or `look <keyword>` to examine a creature
-or person present (for example `look wolf`). You only need the start of a keyword, so
-`look gua` and even `look g` will find a guard. Use `name <keyword>` (for example
-`name guard`) to see all the words that refer to that creature.
+You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
+one command the game asks which you meant. A few, like `quit`, must be typed in full.
 
-To talk, use `say` (your room), `tell <player> <message>` (one player, anywhere), or
-`gossip` (everyone online) — for example `say hello, room dwellers`, `tell rds how are
-you?`, or `gossip hello, MUD`. Type
-`help` at any time in the game for a reminder of these commands.
+## 4. Move around
 
-Use `kill <target>` to attack a creature present; you cannot move while fighting. See the
-[combat guide](Combat.md) for how attacks resolve.
+Walk with the compass: `north` (`n`), `south` (`s`), `east` (`e`), `west` (`w`), `up` (`u`),
+`down` (`d`). Only the exits listed for the room work; anything else leaves you where you
+are. Other players see you leave and arrive.
+
+## 5. Find and fight something
+
+Examine anything present with `look <keyword>` — for example `look wolf`. You only need the
+start of a word, and `name <keyword>` lists every word that refers to that creature. `look`
+on a creature also shows what it is wearing.
+
+Before you commit to a fight, use `consider <target>` for a plain-language estimate of your
+chances (from "you would win easily" down to "you would be slaughtered").
+
+Start a fight with `kill <target>`. Combat is automatic from there: rounds run every few
+seconds until one side is beaten. You cannot walk away while fighting — but `recall` will
+pull you back to the starting room and out of the fight at a cost of 35 mana, and defeating
+a mobile clears it from the world until the area repopulates. If you are defeated, the fight
+ends for you and you recover as you regenerate. See the [combat guide](Combat.md) for how
+hits and damage are worked out.
+
+## 6. Talk to people
+
+- `say <message>` — everyone in your room.
+- `tell <player> <message>` — one player, anywhere in the game.
+- `gossip <message>` — everyone online.
+
+## Leaving
+
+`quit` (`q`) returns to the main menu, where you can pick another character or log out and
+disconnect.
