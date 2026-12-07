@@ -5,5 +5,11 @@
   "type": "physical",
   "flags": "offensive",
   "manaCost": 0,
-  "mvCost": 0
+  "mvCost": 0,
+  "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
+  "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
+  "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",
+  "hitToRoom": "{user.Name}'s boot slams into {target.Name} for {damage} damage.",
+  "killToUser": "Your boot catches {target.Name} square in the chest, and {target.pronoun} drops dead.",
+  "killToRoom": "{user.Name}'s boot catches {target.Name} square in the chest, and {target.pronoun} drops dead."
 }

@@ -109,7 +109,13 @@ public sealed class AbilityLoaderTests : IDisposable
 			  "name": "Kick",
 			  "description": "A kick.",
 			  "type": "physical",
-			  "flags": "offensive"
+			  "flags": "offensive",
+			  "missToUser": "You miss {target.Name}.",
+			  "missToRoom": "{user.Name} misses {target.Name}.",
+			  "hitToUser": "You hit {target.Name} for {damage}.",
+			  "hitToRoom": "{user.Name} hits {target.Name} for {damage}.",
+			  "killToUser": "You kill {target.Name}.",
+			  "killToRoom": "{user.Name} kills {target.Name}."
 			}
 			""");
 
@@ -128,6 +134,21 @@ public sealed class AbilityLoaderTests : IDisposable
 			Description = "A kick.",
 			Type = AbilityType.Physical,
 			Flags = (AbilityFlags)8,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
+	public void Ability_RejectsOffensiveAbilityWithoutMessages()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			Flags = AbilityFlags.Offensive,
 		};
 
 		Assert.Throws<GameDataException>(ability.Validate);

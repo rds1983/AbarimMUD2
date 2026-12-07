@@ -24,6 +24,21 @@ public sealed class Ability
 	/// <summary>Flags describing what the ability does.</summary>
 	public AbilityFlags Flags { get; set; }
 
+	/// <summary>Ability-specific combat messages, all using the template tokens described on
+	/// <see cref="AbilityMessageTemplate"/>. Each event has a version shown to the user and one
+	/// shown to everyone else in the room.</summary>
+	public string? MissToUser { get; set; }
+
+	public string? MissToRoom { get; set; }
+
+	public string? HitToUser { get; set; }
+
+	public string? HitToRoom { get; set; }
+
+	public string? KillToUser { get; set; }
+
+	public string? KillToRoom { get; set; }
+
 	/// <summary>Mana spent to use the ability.</summary>
 	public int ManaCost { get; set; }
 
@@ -51,10 +66,27 @@ public sealed class Ability
 		if ((Flags & ~AbilityFlags.Offensive) != 0)
 			throw new GameDataException($"Ability '{Id}' has unknown flags '{Flags}'.");
 
+		if ((Flags & AbilityFlags.Offensive) != 0)
+		{
+			RequireMessage("missToUser", MissToUser);
+			RequireMessage("missToRoom", MissToRoom);
+			RequireMessage("hitToUser", HitToUser);
+			RequireMessage("hitToRoom", HitToRoom);
+			RequireMessage("killToUser", KillToUser);
+			RequireMessage("killToRoom", KillToRoom);
+		}
+
 		if (ManaCost < 0)
 			throw new GameDataException($"Ability '{Id}' mana cost must be non-negative.");
 
 		if (MvCost < 0)
 			throw new GameDataException($"Ability '{Id}' movement cost must be non-negative.");
+	}
+
+	private void RequireMessage(string field, string? value)
+	{
+		if (string.IsNullOrWhiteSpace(value))
+			throw new GameDataException(
+				$"Offensive ability '{Id}' must define a non-empty '{field}' message.");
 	}
 }

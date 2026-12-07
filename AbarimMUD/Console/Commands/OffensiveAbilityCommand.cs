@@ -129,7 +129,28 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 
 		var events = new List<FightEvent>();
 		fight.RunAbilityStrike(player, target, power, power + 4, attackType, events.Add);
-		FightNotifier.Deliver(fight, events, player.Session);
+
+		if (events.Count > 0)
+		{
+			var killed = events.Any(e =>
+				e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, target));
+			var missed = events.Any(e => e.Kind == FightEventKind.Miss);
+			var damage = events.FirstOrDefault(e => e.Kind == FightEventKind.Hit).Damage;
+
+			var (userMessage, roomMessage) = killed
+				? (ability.KillToUser, ability.KillToRoom)
+				: missed
+					? (ability.MissToUser, ability.MissToRoom)
+					: (ability.HitToUser, ability.HitToRoom);
+
+			var userText = AbilityMessageTemplate.Render(userMessage, player, target, damage);
+			if (userText.Length > 0)
+				context.WriteLine(userText);
+
+			var roomText = AbilityMessageTemplate.Render(roomMessage, player, target, damage);
+			if (roomText.Length > 0)
+				context.TellRoom(context.CurrentRoom, player, _ => roomText);
+		}
 
 		if (fight.IsOver)
 			context.Game.EndFight(fight);

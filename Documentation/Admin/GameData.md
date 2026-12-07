@@ -279,7 +279,13 @@ its id (for example `kick.json`).
   "type": "physical",
   "flags": "offensive",
   "manaCost": 0,
-  "mvCost": 0
+  "mvCost": 0,
+  "missToUser": "You lash out with a boot, but {target.Name} slips aside.",
+  "missToRoom": "{user.Name} lashes out with a boot, but {target.Name} slips aside.",
+  "hitToUser": "Your boot slams into {target.Name} for {damage} damage.",
+  "hitToRoom": "{user.Name}'s boot slams into {target.Name} for {damage} damage.",
+  "killToUser": "Your boot catches {target.Name} square in the chest, and {target.pronoun} drops dead.",
+  "killToRoom": "{user.Name}'s boot catches {target.Name} square in the chest, and {target.pronoun} drops dead."
 }
 ```
 
@@ -290,8 +296,16 @@ its id (for example `kick.json`).
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
 | `flags` | string | Comma-separated ability flags. Currently only `offensive` (the ability attacks a target). Optional, defaults to no flags. |
+| `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
+| `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room. Required for offensive abilities. |
+| `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
+
+Combat messages are templates. These tokens are replaced (case-insensitively):
+`{user.Name}` / `{target.Name}` (creature name), `{user.pronoun}` / `{target.pronoun}`
+(him, her, it), `{user.possessive}` / `{target.possessive}` (his, her, its), and `{damage}`
+(the damage dealt; 0 on a miss).
 
 `Game.Abilities` returns the loaded abilities and `Game.TryGetAbility(id)` looks one up by
 id (case-insensitive). Abilities are learned through skill levels (see [Skill](#skill)),

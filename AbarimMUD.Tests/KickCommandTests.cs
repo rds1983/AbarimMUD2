@@ -28,6 +28,12 @@ public sealed class KickCommandTests
 			Description = "A kick.",
 			Type = AbilityType.Physical,
 			Flags = AbilityFlags.Offensive,
+			MissToUser = "You miss.",
+			MissToRoom = "{user.Name} misses.",
+			HitToUser = "You hit for {damage}.",
+			HitToRoom = "{user.Name} hits for {damage}.",
+			KillToUser = "You kill {target.Name}.",
+			KillToRoom = "{user.Name} kills {target.Name}.",
 		};
 
 		var melee = new Skill
