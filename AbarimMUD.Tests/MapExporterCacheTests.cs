@@ -35,7 +35,7 @@ public sealed class MapExporterCacheTests : IDisposable
 			{
 			  "name": "{{name}}",
 			  "description": "Desc",
-			  "roomIdRange": { "from": {{id}}, "to": {{id + 99}} },
+			  "idRange": { "from": {{id}}, "to": {{id + 99}} },
 			  "repopPeriodMinutes": 5,
 			  "rooms": [
 			    { "id": {{id}}, "name": "Start", "description": "Room.", "exits": {}, "mobileSpawns": [] }

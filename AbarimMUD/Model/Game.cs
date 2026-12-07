@@ -170,17 +170,24 @@ public sealed class Game
 			}
 		}
 
-		// Room mobile spawns: resolve each slot's mobile.
+		// Area mobiles: resolve their base mobile and build the effective definition.
+		foreach (var area in world.Areas)
+		{
+			foreach (var areaMobile in area.Mobiles)
+			{
+				var baseId = areaMobile.Mobile.Id;
+				if (!_mobiles.TryGetValue(baseId, out var baseMobile))
+					throw new GameDataException(
+						$"Area '{area.Name}' mobile {areaMobile.Id} references unknown mobile '{baseId}'.");
+				areaMobile.Mobile = baseMobile;
+			}
+		}
+
+		// Room mobile spawns: resolve each slot's mobile (global or area).
 		foreach (var room in world.Rooms.Values)
 		{
 			foreach (var slot in room.MobileSpawns)
-			{
-				var id = slot.Mobile.Id;
-				if (!_mobiles.TryGetValue(id, out var mobile))
-					throw new GameDataException(
-						$"Room {room.Id} spawns unknown mobile '{id}'.");
-				slot.Mobile = mobile;
-			}
+				ResolveSpawnDefinition(slot);
 		}
 
 		// Player classes: resolve each starting equipment stub to the real item.
@@ -425,14 +432,7 @@ public sealed class Game
 			if (!slot.IsEmpty)
 				continue;
 
-			// Slots added after construction may still hold a stub; resolve to the real
-			// mobile by id.
-			if (!_mobiles.TryGetValue(slot.Mobile.Id, out var mobile))
-				throw new GameDataException(
-					$"Room {slot.Room?.Id} spawns unknown mobile '{slot.Mobile.Id}'.");
-			slot.Mobile = mobile;
-
-			var instance = new MobileInstance(mobile, slot.Room!);
+			var instance = new MobileInstance(ResolveSpawnDefinition(slot), slot.Room!);
 			slot.Instance = instance;
 			_mobileInstances.Add(instance);
 			spawned.Add(instance);
@@ -451,6 +451,39 @@ public sealed class Game
 	}
 
 	/// <summary>
+	/// Resolves the mobile a spawn slot refers to — a global mobile or an area mobile —
+	/// caching the effective definition on the slot.
+	/// </summary>
+	private IMobile ResolveSpawnDefinition(MobileSpawnSlot slot)
+	{
+		if (slot.Definition is not null)
+			return slot.Definition;
+
+		if (!string.IsNullOrWhiteSpace(slot.MobileId))
+		{
+			if (!_mobiles.TryGetValue(slot.MobileId, out var mobile))
+				throw new GameDataException(
+					$"Room {slot.Room?.Id} spawns unknown mobile '{slot.MobileId}'.");
+			return slot.Definition = mobile;
+		}
+
+		if (slot.AreaMobileId is { } areaMobileId)
+		{
+			var area = slot.Area
+				?? throw new GameDataException(
+					$"Room {slot.Room?.Id} spawns area mobile {areaMobileId} but has no area.");
+
+			var areaMobile = area.Mobiles.FirstOrDefault(m => m.Id == areaMobileId)
+				?? throw new GameDataException(
+					$"Room {slot.Room?.Id} spawns unknown area mobile {areaMobileId} in area '{area.Name}'.");
+
+			return slot.Definition = areaMobile;
+		}
+
+		throw new GameDataException($"Room {slot.Room?.Id} has a mobile spawn that names no mobile.");
+	}
+
+	/// <summary>
 	/// Removes a live mobile from the world (for example when it is killed), emptying the
 	/// slot it occupied so a later repop can restore it. Returns false when the instance is
 	/// not in the world.
@@ -461,6 +494,8 @@ public sealed class Game
 
 		if (!_mobileInstances.Remove(mobile))
 			return false;
+
+		mobile.DetachDefinition();
 
 		foreach (var area in World.Areas)
 		{

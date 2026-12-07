@@ -10,7 +10,7 @@ public class AreaMapConverterTests
 	{
 		Name = name,
 		Description = "Desc",
-		RoomIdRange = new RoomIdRange(1, 1000),
+		IdRange = new IdRange(1, 1000),
 		RepopPeriodMinutes = 5,
 		Rooms = rooms.ToList(),
 	};

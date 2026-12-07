@@ -28,7 +28,7 @@ public sealed class GameServerTests : IDisposable
 			{
 				Name = "Area",
 				Description = "Desc",
-				RoomIdRange = new RoomIdRange(1, 10),
+				IdRange = new IdRange(1, 10),
 				RepopPeriodMinutes = 5,
 				Rooms =
 				{

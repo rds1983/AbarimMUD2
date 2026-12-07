@@ -9,7 +9,7 @@ public class GameDataSerializerTests
         {
           "name": "Test Area",
           "description": "An area used by tests.",
-          "roomIdRange": { "from": 1, "to": 10 },
+          "idRange": { "from": 1, "to": 10 },
           "repopPeriodMinutes": 5,
           "rooms": [
             {
@@ -41,7 +41,7 @@ public class GameDataSerializerTests
 
 		Assert.Equal("Test Area", area.Name);
 		Assert.Equal("An area used by tests.", area.Description);
-		Assert.Equal(new RoomIdRange(1, 10), area.RoomIdRange);
+		Assert.Equal(new IdRange(1, 10), area.IdRange);
 		Assert.Equal(5, area.RepopPeriodMinutes);
 		Assert.Equal(3, area.Rooms.Count);
 	}
@@ -64,7 +64,7 @@ public class GameDataSerializerTests
             {
               "name": "Area",
               "description": "Desc",
-              "roomIdRange": { "from": 1, "to": 5 },
+              "idRange": { "from": 1, "to": 5 },
               "repopPeriodMinutes": 1,
               "rooms": [
                 { "id": 1, "name": "A", "description": "D", "exits": { "NORTH": 2 } },
@@ -86,7 +86,7 @@ public class GameDataSerializerTests
             {
               "name": "Area",
               "description": "Desc",
-              "roomIdRange": { "from": 1, "to": 5 },
+              "idRange": { "from": 1, "to": 5 },
               "repopPeriodMinutes": 1,
               "rooms": [
                 { "id": 1, "name": "A", "description": "D", "exits": { "left": 2 } }
@@ -104,7 +104,7 @@ public class GameDataSerializerTests
             {
               "name": "Area",
               "description": "Desc",
-              "roomIdRange": { "from": 1, "to": 5 },
+              "idRange": { "from": 1, "to": 5 },
               "repopPeriodMinutes": 1,
               "rooms": [
                 { "id": 1, "name": "A", "description": "D", "exits": { "east": 2, "East": 3 } }

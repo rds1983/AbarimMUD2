@@ -25,7 +25,7 @@ public sealed class WorldLoaderTests : IDisposable
         {
           "name": "Loaded Area",
           "description": "Loaded from disk.",
-          "roomIdRange": { "from": 1, "to": 10 },
+          "idRange": { "from": 1, "to": 10 },
           "repopPeriodMinutes": 5,
           "rooms": [
             { "id": 1, "name": "Room", "description": "Desc.", "exits": {} }
@@ -43,7 +43,7 @@ public sealed class WorldLoaderTests : IDisposable
             {
               "name": "Second Area",
               "description": "Another area.",
-              "roomIdRange": { "from": 11, "to": 20 },
+              "idRange": { "from": 11, "to": 20 },
               "repopPeriodMinutes": 10,
               "rooms": [
                 { "id": 11, "name": "Room", "description": "Desc.", "exits": {} }

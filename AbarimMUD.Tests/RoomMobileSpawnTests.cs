@@ -55,7 +55,7 @@ public class RoomMobileSpawnTests
 		{
 			Name = "Area",
 			Description = "Desc",
-			RoomIdRange = new RoomIdRange(1, 10),
+			IdRange = new IdRange(1, 10),
 			RepopPeriodMinutes = 5,
 			Rooms = rooms.ToList(),
 		},
@@ -130,7 +130,7 @@ public class RoomMobileSpawnTests
 
 		CreateGame(new[] { room }, mobiles);
 
-		Assert.Same(mobiles[0], room.MobileSpawns[0].Mobile);
+		Assert.Same(mobiles[0], room.MobileSpawns[0].Definition);
 	}
 
 	[Fact]
@@ -214,9 +214,9 @@ public class RoomMobileSpawnTests
 	public void RespawnArea_OnlyAffectsThatArea()
 	{
 		var areaOne = CreateArea(1,
-			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
+			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { MobileId = "grayWolf" } } });
 		var areaTwo = CreateArea(11,
-			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
+			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { MobileId = "grayWolf" } } });
 
 		var world = new World(new[] { areaOne, areaTwo });
 		var game = new Game(
@@ -238,9 +238,9 @@ public class RoomMobileSpawnTests
 	public void RespawnAreas_SpawnsEveryArea()
 	{
 		var areaOne = CreateArea(1,
-			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
+			new Room { Id = 1, Name = "Meadow", Description = "A meadow.", MobileSpawns = { new MobileSpawnSlot { MobileId = "grayWolf" } } });
 		var areaTwo = CreateArea(11,
-			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { Mobile = new Mobile { Id = "grayWolf" } } } });
+			new Room { Id = 11, Name = "Forest", Description = "A forest.", MobileSpawns = { new MobileSpawnSlot { MobileId = "grayWolf" } } });
 
 		var game = new Game(
 			new World(new[] { areaOne, areaTwo }),
@@ -260,7 +260,7 @@ public class RoomMobileSpawnTests
 	{
 		Name = $"Area {from}",
 		Description = "Desc",
-		RoomIdRange = new RoomIdRange(from, from + 49),
+		IdRange = new IdRange(from, from + 49),
 		RepopPeriodMinutes = 5,
 		Rooms = rooms.ToList(),
 	};

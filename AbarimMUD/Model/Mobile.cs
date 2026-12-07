@@ -6,7 +6,7 @@ namespace AbarimMUD.Model;
 /// A mobile (non-player creature or NPC) definition. Stored one-per-file under
 /// <c>Data/Mobiles/</c>.
 /// </summary>
-public sealed class Mobile
+public sealed class Mobile : IMobile
 {
 	/// <summary>Symbolic id such as <c>grayWolf</c>; also used as the file name.</summary>
 	public string Id { get; set; } = string.Empty;
@@ -26,8 +26,25 @@ public sealed class Mobile
 	/// <summary>Words a player can use to refer to the mobile.</summary>
 	public List<string> Keywords { get; set; } = new();
 
+	IReadOnlyList<string> IMobile.Keywords => Keywords;
+
+	/// <summary>Raised when a stat that feeds <see cref="CreatureStats"/> changes.</summary>
+	public event Action? StatsChanged;
+
+	private int _level = 1;
+
 	/// <summary>Mobile level, at least 1.</summary>
-	public int Level { get; set; } = 1;
+	public int Level
+	{
+		get => _level;
+		set
+		{
+			if (_level == value)
+				return;
+			_level = value;
+			StatsChanged?.Invoke();
+		}
+	}
 
 	/// <summary>
 	/// The mobile's sex, used for pronouns in messages. Left unset it reads as neuter
@@ -35,20 +52,70 @@ public sealed class Mobile
 	/// </summary>
 	public Sex? Sex { get; set; }
 
+	private int _hitpoints = 1;
+
 	/// <summary>Maximum hit points, at least 1.</summary>
-	public int Hitpoints { get; set; } = 1;
+	public int Hitpoints
+	{
+		get => _hitpoints;
+		set
+		{
+			if (_hitpoints == value)
+				return;
+			_hitpoints = value;
+			StatsChanged?.Invoke();
+		}
+	}
+
+	private int _armorClass;
 
 	/// <summary>How hard the mobile is to hit.</summary>
-	public int ArmorClass { get; set; }
+	public int ArmorClass
+	{
+		get => _armorClass;
+		set
+		{
+			if (_armorClass == value)
+				return;
+			_armorClass = value;
+			StatsChanged?.Invoke();
+		}
+	}
+
+	private int _damageReduction;
 
 	/// <summary>Percentage of incoming damage the mobile shrugs off, 0–100.</summary>
-	public int DamageReduction { get; set; }
+	public int DamageReduction
+	{
+		get => _damageReduction;
+		set
+		{
+			if (_damageReduction == value)
+				return;
+			_damageReduction = value;
+			StatsChanged?.Invoke();
+		}
+	}
+
+	private List<Attack> _attacks = new();
 
 	/// <summary>
 	/// Attacks the mobile makes. Identical attacks share one entry whose
 	/// <see cref="Attack.Count"/> records how many times it is made.
 	/// </summary>
-	public List<Attack> Attacks { get; set; } = new();
+	public List<Attack> Attacks
+	{
+		get => _attacks;
+		set
+		{
+			if (ReferenceEquals(_attacks, value))
+				return;
+			_attacks = value ?? new();
+			StatsChanged?.Invoke();
+		}
+	}
+
+	IReadOnlyList<Attack> IMobile.Attacks => Attacks;
 
 	/// <summary>
 	/// True when <paramref name="keyword"/> is the start of one of this mobile's keywords,

@@ -1,7 +1,7 @@
 {
   "name": "Eldwood",
   "description": "A vast, ancient forest west of Freeport, threaded by the Willow River and crowned by the Old Oak, its canopy so thick that daylight barely reaches the mossy ground.",
-  "roomIdRange": { "from": 101, "to": 149 },
+  "idRange": { "from": 101, "to": 149 },
   "repopPeriodMinutes": 30,
   "rooms": [
     {

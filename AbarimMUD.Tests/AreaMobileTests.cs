@@ -1,0 +1,199 @@
+using AbarimMUD.Data;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public class AreaMobileTests
+{
+	private static Mobile CreateWolf() => new()
+	{
+		Id = "grayWolf",
+		ShortName = "a gray wolf",
+		LongName = "a gray wolf growls at you.",
+		Description = "A wolf.",
+		Keywords = { "wolf", "gray" },
+		Level = 3,
+		Hitpoints = 50,
+		ArmorClass = 1,
+		DamageReduction = 5,
+		Attacks =
+		{
+			new Attack { AttackType = AttackType.Bite, AttackBonus = 10, MinimumDamage = 2, MaximumDamage = 4, Count = 2 },
+		},
+	};
+
+	private static Room CreateRoom(int id = 1) => new()
+	{
+		Id = id,
+		Name = "Meadow",
+		Description = "A meadow.",
+	};
+
+	private static Area CreateArea(params AreaMobile[] mobiles) => new()
+	{
+		Name = "Area",
+		Description = "Desc",
+		IdRange = new IdRange(1, 50),
+		RepopPeriodMinutes = 5,
+		Rooms = { CreateRoom() },
+		Mobiles = new List<AreaMobile>(mobiles),
+	};
+
+	[Fact]
+	public void Resolve_InheritsStatsAndOverridesAppearanceOnly()
+	{
+		var baseWolf = CreateWolf();
+		var areaMobile = new AreaMobile
+		{
+			Id = 7,
+			Mobile = baseWolf,
+			ShortNameOverride = "the old gray wolf",
+			DescriptionOverride = "An ancient wolf.",
+			KeywordsOverride = new List<string> { "old", "wolf" },
+			AttackTypeOverride = AttackType.Claw,
+		};
+
+		IMobile definition = areaMobile;
+
+		// Overridden appearance.
+		Assert.Equal("the old gray wolf", definition.ShortName);
+		Assert.Equal("An ancient wolf.", definition.Description);
+		Assert.Equal(new[] { "old", "wolf" }, definition.Keywords);
+		// Inherited appearance and every stat.
+		Assert.Equal(baseWolf.LongName, definition.LongName);
+		Assert.Equal(baseWolf.Level, definition.Level);
+		Assert.Equal(baseWolf.Hitpoints, definition.Hitpoints);
+		Assert.Equal(baseWolf.ArmorClass, definition.ArmorClass);
+		Assert.Equal(baseWolf.DamageReduction, definition.DamageReduction);
+		// The attack-type override applies to every attack, and base counts survive.
+		var attack = Assert.Single(definition.Attacks);
+		Assert.Equal(AttackType.Claw, attack.AttackType);
+		Assert.Equal(2, attack.Count);
+		Assert.Equal(baseWolf.Attacks[0].MinimumDamage, attack.MinimumDamage);
+	}
+
+	[Fact]
+	public void Resolve_WithoutOverridesEqualsBase()
+	{
+		var baseWolf = CreateWolf();
+		IMobile definition = new AreaMobile { Id = 7, Mobile = baseWolf };
+
+		Assert.Equal(baseWolf.ShortName, definition.ShortName);
+		Assert.Equal(baseWolf.Description, definition.Description);
+		Assert.Equal(baseWolf.Keywords, definition.Keywords);
+		Assert.Equal(baseWolf.Attacks[0].AttackType, definition.Attacks[0].AttackType);
+	}
+
+	[Fact]
+	public void Resolve_OverridesSex()
+	{
+		var baseWolf = CreateWolf();
+		IMobile female = new AreaMobile { Id = 7, Mobile = baseWolf, SexOverride = Sex.Female };
+
+		Assert.Equal(Sex.Female, female.Sex);
+		Assert.Equal(baseWolf.Sex, ((IMobile)new AreaMobile { Id = 8, Mobile = baseWolf }).Sex);
+	}
+
+	[Fact]
+	public void Area_RejectsAreaMobileOutsideIdRange()
+	{
+		var area = CreateArea(new AreaMobile { Id = 100, Mobile = new Mobile { Id = "grayWolf" } });
+
+		Assert.Throws<GameDataException>(area.Validate);
+	}
+
+	[Fact]
+	public void Area_RejectsDuplicateAreaMobileId()
+	{
+		var area = CreateArea(
+			new AreaMobile { Id = 5, Mobile = new Mobile { Id = "grayWolf" } },
+			new AreaMobile { Id = 5, Mobile = new Mobile { Id = "grayWolf" } });
+
+		Assert.Throws<GameDataException>(area.Validate);
+	}
+
+	[Fact]
+	public void Spawn_ResolvesAreaMobileAndInheritsStats()
+	{
+		var room = CreateRoom();
+		room.AddAreaMobileSpawn(7);
+
+		var area = new Area
+		{
+			Name = "Area",
+			Description = "Desc",
+			IdRange = new IdRange(1, 50),
+			RepopPeriodMinutes = 5,
+			Rooms = { room },
+			Mobiles =
+			{
+				new AreaMobile { Id = 7, Mobile = new Mobile { Id = "grayWolf" }, ShortNameOverride = "the old gray wolf" },
+			},
+		};
+
+		var game = new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[] { CreateWolf() });
+
+		game.RespawnAreas();
+
+		var instance = Assert.Single(game.MobileInstances);
+		Assert.Equal("the old gray wolf", instance.Name);
+		Assert.Equal(CreateWolf().Hitpoints, instance.MaxHitpoints);
+		Assert.NotNull(room.MobileSpawns[0].Definition);
+	}
+
+	[Fact]
+	public void Spawn_ThrowsForUnknownAreaMobile()
+	{
+		var room = CreateRoom();
+		room.AddAreaMobileSpawn(99);
+
+		var area = new Area
+		{
+			Name = "Area",
+			Description = "Desc",
+			IdRange = new IdRange(1, 50),
+			RepopPeriodMinutes = 5,
+			Rooms = { room },
+		};
+
+		Assert.Throws<GameDataException>(() => new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[] { CreateWolf() }));
+	}
+
+	[Fact]
+	public void MobileSpawnsJson_ReadsGlobalAndAreaIds()
+	{
+		var json = """
+		{
+		  "name": "Area",
+		  "description": "Desc",
+		  "idRange": { "from": 1, "to": 50 },
+		  "repopPeriodMinutes": 5,
+		  "rooms": [
+		    { "id": 1, "name": "Meadow", "description": "A meadow.", "exits": {}, "mobileSpawns": [ "grayWolf", 7 ] }
+		  ],
+		  "mobiles": [
+		    { "id": 7, "mobile": "grayWolf", "shortName": "the old gray wolf" }
+		  ]
+		}
+		""";
+
+		var area = GameDataSerializer.DeserializeArea(json);
+		var spawns = area.Rooms[0].MobileSpawns;
+
+		Assert.Equal("grayWolf", spawns[0].MobileId);
+		Assert.Null(spawns[0].AreaMobileId);
+		Assert.Equal(7, spawns[1].AreaMobileId);
+		Assert.Null(spawns[1].MobileId);
+		Assert.Equal("the old gray wolf", area.Mobiles[0].ShortName);
+	}
+}

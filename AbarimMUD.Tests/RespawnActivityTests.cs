@@ -28,7 +28,7 @@ public sealed class RespawnActivityTests
 		{
 			Name = $"Area {id}",
 			Description = "Desc",
-			RoomIdRange = new RoomIdRange(id, id + 49),
+			IdRange = new IdRange(id, id + 49),
 			RepopPeriodMinutes = repopMinutes,
 			Rooms = { room },
 		};

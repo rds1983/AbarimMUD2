@@ -1,21 +1,31 @@
 namespace AbarimMUD.Model;
 
 /// <summary>
-/// A live mobile in the world. It pairs a <see cref="Model.Mobile"/> definition with the
-/// room it currently occupies and its current hit points, so it can move between rooms
-/// while the game runs.
+/// A live mobile in the world. It pairs an <see cref="IMobile"/> definition (a global
+/// <see cref="Mobile"/> or an <see cref="AreaMobile"/>) with the room it currently occupies
+/// and its current hit points, so it can move between rooms while the game runs.
 /// </summary>
 public sealed class MobileInstance : Creature
 {
-	public MobileInstance(Mobile definition, Room currentRoom)
+	public MobileInstance(IMobile definition, Room currentRoom)
 		: base(currentRoom)
 	{
 		Definition = definition ?? throw new ArgumentNullException(nameof(definition));
+		Definition.StatsChanged += OnDefinitionStatsChanged;
 		RestoreAll();
 	}
 
 	/// <summary>The mobile definition this instance was spawned from.</summary>
-	public Mobile Definition { get; }
+	public IMobile Definition { get; }
+
+	/// <summary>Discards cached stats when the definition's stats change.</summary>
+	private void OnDefinitionStatsChanged() => InvalidateStats();
+
+	/// <summary>
+	/// Stops listening to the definition. Called when the instance is removed from the world
+	/// (for example when it dies) so the definition no longer holds a reference to it.
+	/// </summary>
+	internal void DetachDefinition() => Definition.StatsChanged -= OnDefinitionStatsChanged;
 
 	public override string Name => Definition.ShortName;
 

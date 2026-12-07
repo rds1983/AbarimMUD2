@@ -9,7 +9,7 @@ public class WorldTests
 	{
 		Name = "Area",
 		Description = "Desc",
-		RoomIdRange = new RoomIdRange(rangeFrom, rangeTo),
+		IdRange = new IdRange(rangeFrom, rangeTo),
 		RepopPeriodMinutes = 5,
 		Rooms = rooms.ToList(),
 	};

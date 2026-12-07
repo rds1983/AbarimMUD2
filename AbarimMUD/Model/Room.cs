@@ -31,10 +31,16 @@ public sealed class Room
 	[JsonConverter(typeof(MobileSpawnsJsonConverter))]
 	public List<MobileSpawnSlot> MobileSpawns { get; set; } = new();
 
-	/// <summary>Adds a spawn slot referring to a mobile by id (resolved later).</summary>
+	/// <summary>Adds a spawn slot referring to a global mobile by id (resolved later).</summary>
 	public void AddMobileSpawn(string mobileId)
 	{
-		MobileSpawns.Add(new MobileSpawnSlot { Mobile = new Mobile { Id = mobileId } });
+		MobileSpawns.Add(new MobileSpawnSlot { MobileId = mobileId });
+	}
+
+	/// <summary>Adds a spawn slot referring to an area mobile by its numeric id.</summary>
+	public void AddAreaMobileSpawn(int areaMobileId)
+	{
+		MobileSpawns.Add(new MobileSpawnSlot { AreaMobileId = areaMobileId });
 	}
 
 	public void Validate()
@@ -63,8 +69,18 @@ public sealed class Room
 
 		foreach (var slot in MobileSpawns)
 		{
-			if (slot?.Mobile is null || string.IsNullOrWhiteSpace(slot.Mobile.Id))
-				throw new GameDataException($"Room {Id} has a blank mobile spawn id.");
+			if (slot is null)
+				throw new GameDataException($"Room {Id} has a null mobile spawn.");
+
+			var hasGlobal = !string.IsNullOrWhiteSpace(slot.MobileId);
+			var hasArea = slot.AreaMobileId is not null;
+
+			if (hasGlobal == hasArea)
+				throw new GameDataException(
+					$"Room {Id} has a mobile spawn that must name exactly one mobile (global id or area id).");
+
+			if (hasArea && slot.AreaMobileId < 1)
+				throw new GameDataException($"Room {Id} has an invalid area mobile id {slot.AreaMobileId}.");
 		}
 	}
 }

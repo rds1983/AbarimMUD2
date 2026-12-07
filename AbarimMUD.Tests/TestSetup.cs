@@ -20,7 +20,7 @@ internal static class TestSetup
 				{
 					Name = "Area",
 					Description = "Desc",
-					RoomIdRange = new RoomIdRange(1, 50),
+					IdRange = new IdRange(1, 50),
 					RepopPeriodMinutes = 5,
 					Rooms = { new Room { Id = 1, Name = "Room", Description = "A room." } },
 				},

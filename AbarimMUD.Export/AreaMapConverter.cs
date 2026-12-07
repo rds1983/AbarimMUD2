@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 using AbarimMUD.Model;
 using MUDMapBuilder;
 
@@ -23,6 +24,36 @@ public static class AreaMapConverter
 	public static readonly Color PortalColor = Color.Blue;
 
 	private const int PortalIdBase = 1_000_000;
+
+	/// <summary>A short label for a mobile spawn, whether it names a global or area mobile.</summary>
+	private static string SpawnLabel(
+		Area area,
+		MobileSpawnSlot slot,
+		IReadOnlyDictionary<string, Mobile>? mobiles)
+	{
+		if (slot.MobileId is { } mobileId)
+		{
+			return mobiles is not null && mobiles.TryGetValue(mobileId, out var mobile)
+				? mobile.ShortName
+				: mobileId;
+		}
+
+		if (slot.AreaMobileId is { } areaMobileId)
+		{
+			var areaMobile = area.Mobiles.FirstOrDefault(m => m.Id == areaMobileId);
+			if (areaMobile?.ShortName is { } overridden)
+				return overridden;
+
+			if (areaMobile is not null
+				&& mobiles is not null
+				&& mobiles.TryGetValue(areaMobile.Mobile.Id, out var baseMobile))
+				return baseMobile.ShortName;
+
+			return $"area mobile {areaMobileId}";
+		}
+
+		return "?";
+	}
 
 	public static MMBArea ToMapArea(
 		Area area,
@@ -105,11 +136,7 @@ public static class AreaMapConverter
 				mapRoom.Contents = new List<MMBRoomContentRecord>();
 				foreach (var slot in room.MobileSpawns)
 				{
-					var mobileId = slot.Mobile.Id;
-					var label = mobiles is not null && mobiles.TryGetValue(mobileId, out var mobile)
-						? mobile.ShortName
-						: mobileId;
-					mapRoom.Contents.Add(new MMBRoomContentRecord(label, SpawnColor));
+					mapRoom.Contents.Add(new MMBRoomContentRecord(SpawnLabel(area, slot, mobiles), SpawnColor));
 				}
 			}
 

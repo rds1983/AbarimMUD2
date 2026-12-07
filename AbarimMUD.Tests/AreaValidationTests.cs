@@ -9,7 +9,7 @@ public class AreaValidationTests
 	{
 		Name = "Test Area",
 		Description = "An area used by tests.",
-		RoomIdRange = new RoomIdRange(1, 10),
+		IdRange = new IdRange(1, 10),
 		RepopPeriodMinutes = 5,
 		Rooms =
 		{
@@ -57,10 +57,10 @@ public class AreaValidationTests
 	}
 
 	[Fact]
-	public void Validate_RejectsReversedRoomIdRange()
+	public void Validate_RejectsReversedIdRange()
 	{
 		var area = CreateValidArea();
-		area.RoomIdRange = new RoomIdRange(10, 5);
+		area.IdRange = new IdRange(10, 5);
 
 		Assert.Throws<GameDataException>(area.Validate);
 	}

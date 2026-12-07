@@ -45,9 +45,10 @@ use lower `kebab-case` (for example `starting-area.json`).
 {
   "name": "Starting Area",
   "description": "A quiet meadow where new adventurers begin their journey.",
-  "roomIdRange": { "from": 1, "to": 100 },
+  "idRange": { "from": 1, "to": 100 },
   "repopPeriodMinutes": 15,
-  "rooms": [ /* ... */ ]
+  "rooms": [ /* ... */ ],
+  "mobiles": [ /* area-specific variants, see below */ ]
 }
 ```
 
@@ -55,12 +56,14 @@ use lower `kebab-case` (for example `starting-area.json`).
 | --- | --- | --- |
 | `name` | string | Area name. Required, non-empty. |
 | `description` | string | Area description. Required, non-empty. |
-| `roomIdRange` | object | Inclusive range of room ids owned by the area (`from`, `to`). |
+| `idRange` | object | Inclusive range of ids owned by the area (`from`, `to`). Both room ids and area-mobile ids must fall inside it. |
 | `repopPeriodMinutes` | integer | How often the area repops, in minutes. Must be positive. |
 | `rooms` | array | Rooms belonging to the area. |
+| `mobiles` | array | Area-specific mobile variants (see [Area mobile](#area-mobile)). Optional, defaults to empty. |
 
-Every room id in an area must fall inside that area's `roomIdRange`, and no two rooms
-may share an id.
+Every room id in an area must fall inside that area's `idRange`, and no two rooms
+may share an id. Every area-mobile id must also fall inside `idRange`, and no two area
+mobiles may share an id.
 
 ## Room
 
@@ -82,7 +85,7 @@ may share an id.
 | `description` | string | Room description. Required, non-empty. |
 | `isSpecial` | boolean | Optional (default `false`). Marks a room of interest such as a guild, shop or tavern. The map exporter highlights special rooms. |
 | `exits` | object | Map of direction to destination room id. |
-| `mobileSpawns` | string[] | Symbolic mobile ids that spawn in this room (e.g. `grayWolf`). Optional (default empty). Every id must reference a defined mobile. |
+| `mobileSpawns` | array | Mobile spawns for this room. A **string** names a global mobile (e.g. `grayWolf`); a **number** names an area mobile by its id in the same area. Optional (default empty). Every reference must resolve. |
 
 Each listed id spawns one live `MobileInstance` into the room at startup. Listing the
 same id twice spawns two instances. Instances then live in the world during the session
@@ -145,6 +148,39 @@ separately become a single `claw` attack with `"count": 2`.
 
 Attack attribute meanings and how an attack resolves are described in the
 [combat guide](../Player/Combat.md).
+
+## Area mobile
+
+An area may define its own variants of global mobiles. Each has a numeric id within the
+area's `idRange` and wraps a global mobile, inheriting every stat from it. Only the way it
+*appears* may be overridden — names, description, keywords, sex, and attack type.
+
+```json
+{
+  "id": 5,
+  "mobile": "grayWolf",
+  "shortName": "the old gray wolf",
+  "longName": "an old gray wolf bares its teeth.",
+  "description": "An ancient wolf, grizzled and scarred.",
+  "keywords": [ "old", "wolf" ],
+  "attackType": "bite"
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | Area-local id, within the area's `idRange` and unique within the area. |
+| `mobile` | string | Id of the global mobile this variant is based on. Required. |
+| `shortName` | string? | Overrides the base short name when set. |
+| `longName` | string? | Overrides the base long name when set. |
+| `description` | string? | Overrides the base description when set. |
+| `keywords` | string[]? | Overrides the base keywords when set (must be non-empty). |
+| `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
+| `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
+
+Everything else — level, hit points, armour class, damage reduction, and the attacks with
+their bonus, penetration, damage and count — comes from the base mobile. Spawn an area mobile
+from a room's `mobileSpawns` by writing its number instead of a string id.
 
 ## Player class
 
@@ -283,8 +319,11 @@ The JSON under `Data/Mobiles/` defines mobile *types*. Each area keeps a list of
 `MobileInstance` while that mobile is present; when the mobile is removed (for example
 killed) the slot becomes empty and is refilled by a repop.
 
-`MobileInstance` pairs a definition with the room it currently occupies, so mobiles can
-leave their spawn room and wander:
+`MobileInstance` pairs an `IMobile` definition — a global `Mobile` or an `AreaMobile` — with
+the room it currently occupies, so mobiles can leave their spawn room and wander. An instance
+listens to the definition's `StatsChanged` event and discards its cached `CreatureStats` when
+those stats change; the subscription is removed when the instance is taken out of the world
+(for example when it dies).
 
 - `Game.GetRoomMobiles(room)` returns the instances currently in a room.
 - `Game.MobileInstances` returns every instance in the world.
@@ -439,7 +478,7 @@ Data is validated when loaded. Loading fails with a `GameDataException` when, fo
 example:
 
 - an area or room is missing its name or description;
-- a room id lies outside its area's `roomIdRange`, or is duplicated within the area;
+- a room id lies outside its area's `idRange`, or is duplicated within the area;
 - the same room id appears in more than one area;
 - `repopPeriodMinutes` is not positive;
 - an exit names an unknown direction, repeats a direction, or points at a room that

@@ -16,7 +16,7 @@ public sealed class RegenActivityTests
 				{
 					Name = "Area",
 					Description = "Desc",
-					RoomIdRange = new RoomIdRange(1, 50),
+					IdRange = new IdRange(1, 50),
 					RepopPeriodMinutes = 5,
 					Rooms = { room },
 				},
@@ -58,7 +58,7 @@ public sealed class RegenActivityTests
 				{
 					Name = "Area",
 					Description = "Desc",
-					RoomIdRange = new RoomIdRange(1, 50),
+					IdRange = new IdRange(1, 50),
 					RepopPeriodMinutes = 5,
 					Rooms = { room },
 				},

@@ -1,8 +1,12 @@
 {
   "name": "Freeport",
   "description": "A walled medieval city of cobbled streets, market stalls and guildhalls, with gates west, north and east and a busy harbor to the south.",
-  "roomIdRange": { "from": 1, "to": 100 },
+  "idRange": { "from": 1, "to": 100 },
   "repopPeriodMinutes": 20,
+  "mobiles": [
+    { "id": 90, "mobile": "citizen", "sex": "male", "shortName": "a male citizen", "description": "An ordinary male citizen of Freeport, dressed in simple woolen clothes. He hurries about the streets, keeping to himself.", "keywords": [ "citizen", "commoner", "man", "male", "person" ] },
+    { "id": 91, "mobile": "citizen", "sex": "female", "shortName": "a female citizen", "description": "An ordinary female citizen of Freeport, dressed in simple woolen clothes. She hurries about the streets, keeping to herself.", "keywords": [ "citizen", "commoner", "woman", "female", "person" ] }
+  ],
   "rooms": [
     {
       "id": 1,
@@ -37,7 +41,7 @@
       "name": "Harbor Road",
       "description": "A busy road running north from the harbor between warehouses and ships chandlers.",
       "exits": { "east": 59, "west": 35, "north": 8, "south": 2 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 6,
@@ -51,21 +55,21 @@
       "name": "Guild Row",
       "description": "A street along the western wall of Freeport.",
       "exits": { "east": 38, "west": 54, "north": 10, "south": 4 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 91 ]
     },
     {
       "id": 8,
       "name": "South Market",
       "description": "One of the main streets running through the heart of Freeport.",
       "exits": { "east": 46, "west": 36, "north": 11, "south": 5 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 9,
       "name": "Mages Way",
       "description": "A street along the eastern wall of Freeport.",
       "exits": { "east": 37, "west": 34, "north": 12, "south": 6 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 91 ]
     },
     {
       "id": 10,
@@ -79,7 +83,7 @@
       "name": "Market Cross",
       "description": "One of the main streets running through the heart of Freeport.",
       "exits": { "east": 55, "west": 45, "north": 14, "south": 8 },
-      "mobileSpawns": [ "citizen", "citizen" ]
+      "mobileSpawns": [ 90, 91 ]
     },
     {
       "id": 12,
@@ -93,21 +97,21 @@
       "name": "Smithy Street",
       "description": "A street along the western wall of Freeport.",
       "exits": { "east": 39, "west": 30, "north": 16, "south": 10 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 14,
       "name": "North Market",
       "description": "One of the main streets running through the heart of Freeport.",
       "exits": { "east": 48, "west": 33, "north": 17, "south": 11 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 91 ]
     },
     {
       "id": 15,
       "name": "Tanners Row",
       "description": "A street along the eastern wall of Freeport.",
       "exits": { "east": 53, "west": 52, "north": 18, "south": 12 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 16,
@@ -156,7 +160,7 @@
       "name": "Quayside West",
       "description": "The western stretch of the waterfront road along the harbor.",
       "exits": { "east": 23, "west": 1, "north": 58, "south": 42 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 91 ]
     },
     {
       "id": 23,
@@ -170,7 +174,7 @@
       "name": "South Arcade",
       "description": "An arched arcade sheltering shops from sun and rain.",
       "exits": { "east": 25, "west": 2, "north": 59, "south": 44 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 25,
@@ -191,14 +195,14 @@
       "name": "North Arcade",
       "description": "A quiet arcade of shops beneath the northern wall.",
       "exits": { "east": 20, "west": 26, "north": 50, "south": 31 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 91 ]
     },
     {
       "id": 28,
       "name": "Guild Square",
       "description": "An open square before the guild halls of the north.",
       "exits": { "east": 29, "west": 20, "south": 32 },
-      "mobileSpawns": [ "citizen" ]
+      "mobileSpawns": [ 90 ]
     },
     {
       "id": 29,

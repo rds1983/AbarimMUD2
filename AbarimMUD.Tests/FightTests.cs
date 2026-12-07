@@ -45,7 +45,7 @@ public class FightTests
 				{
 					Name = "Area",
 					Description = "Desc",
-					RoomIdRange = new RoomIdRange(1, 50),
+					IdRange = new IdRange(1, 50),
 					RepopPeriodMinutes = 5,
 					Rooms = { room },
 				},

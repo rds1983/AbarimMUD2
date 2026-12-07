@@ -45,7 +45,7 @@ public sealed class ServicesTests : IDisposable
 			{
 				Name = "Area",
 				Description = "Desc",
-				RoomIdRange = new RoomIdRange(1, 10),
+				IdRange = new IdRange(1, 10),
 				RepopPeriodMinutes = 5,
 				Rooms = { new Room { Id = 1, Name = "Start", Description = "Desc." } },
 			},

@@ -47,7 +47,7 @@ public class GameLoaderTests : IDisposable
         {
           "name": "Area",
           "description": "Desc",
-          "roomIdRange": { "from": 1, "to": 10 },
+          "idRange": { "from": 1, "to": 10 },
           "repopPeriodMinutes": 5,
           "rooms": [
             { "id": 1, "name": "Start", "description": "Desc.", "exits": {} }
