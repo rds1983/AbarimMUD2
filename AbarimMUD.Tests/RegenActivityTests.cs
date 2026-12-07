@@ -189,6 +189,30 @@ public sealed class RegenActivityTests
 	}
 
 	[Fact]
+	public void Run_AddsAbsoluteRegenAndAppliesThePeaceMultiplier()
+	{
+		var game = CreateGame(hitpointsPercent: 0, manaPercent: 0, movesPercent: 0);
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		player.Skills.Add(new PlayerSkill(AbsoluteRegen(ModifierType.HitpointsRegenAbsolute, 60), 1));
+		player.TakeDamage(50);
+		var before = player.CurrentHitpoints;
+
+		new RegenActivity().Run();
+
+		// 60 flat hit points per minute, doubled by the default peace multiplier, is 2 a second.
+		Assert.Equal(before + 2, player.CurrentHitpoints);
+	}
+
+	private static Skill AbsoluteRegen(ModifierType modifier, int amount) => new()
+	{
+		Id = "regen",
+		Name = "Regen",
+		Description = "Regenerates faster.",
+		Class = new PlayerClass { Id = "warrior" },
+		Levels = { new SkillLevel { Modifiers = { [modifier] = amount } } },
+	};
+
+	[Fact]
 	public void Run_RevivesADeadPlayerOverTime()
 	{
 		var game = CreateGame();

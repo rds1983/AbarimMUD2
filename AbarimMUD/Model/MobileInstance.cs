@@ -64,6 +64,9 @@ public sealed class MobileInstance : Creature
 			+ CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenPercent);
 		var movesRegenPercent = settings.MovesRegenPercentPerMinute
 			+ CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenPercent);
+		var hitpointsRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenAbsolute);
+		var manaRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenAbsolute);
+		var movesRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenAbsolute);
 
 		return new CreatureStats(
 			NaturalHitpoints + bonusHitpoints,
@@ -74,6 +77,9 @@ public sealed class MobileInstance : Creature
 			hitpointsRegenPercent,
 			manaRegenPercent,
 			movesRegenPercent,
+			hitpointsRegenAbsolute,
+			manaRegenAbsolute,
+			movesRegenAbsolute,
 			Definition.Attacks);
 	}
 }

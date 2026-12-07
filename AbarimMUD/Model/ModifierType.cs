@@ -47,4 +47,13 @@ public enum ModifierType
 
 	/// <summary>Extra percentage of natural movement points regenerated per minute.</summary>
 	MovesRegenPercent,
+
+	/// <summary>Flat hit points regenerated per minute, before the peace multiplier.</summary>
+	HitpointsRegenAbsolute,
+
+	/// <summary>Flat mana regenerated per minute, before the peace multiplier.</summary>
+	ManaRegenAbsolute,
+
+	/// <summary>Flat movement points regenerated per minute, before the peace multiplier.</summary>
+	MovesRegenAbsolute,
 }

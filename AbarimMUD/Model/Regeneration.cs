@@ -2,7 +2,8 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// The single source of truth for regeneration rates: a percentage of a creature's natural
-/// attribute per minute, scaled by the peace multiplier when the creature is not fighting.
+/// attribute plus a flat amount, per minute, scaled by the peace multiplier when the
+/// creature is not fighting.
 /// </summary>
 public static class Regeneration
 {
@@ -15,12 +16,21 @@ public static class Regeneration
 
 	/// <summary>
 	/// How much of <paramref name="natural"/> regenerates per minute: its
-	/// <paramref name="percentPerMinute"/> percent, scaled by <paramref name="multiplier"/>.
+	/// <paramref name="percentPerMinute"/> percent plus the flat
+	/// <paramref name="absolutePerMinute"/>, scaled by <paramref name="multiplier"/>.
 	/// </summary>
-	public static double PerMinute(int natural, int percentPerMinute, double multiplier) =>
-		natural * percentPerMinute / 100.0 * multiplier;
+	public static double PerMinute(
+		int natural,
+		int percentPerMinute,
+		int absolutePerMinute,
+		double multiplier) =>
+		(natural * percentPerMinute / 100.0 + absolutePerMinute) * multiplier;
 
 	/// <summary>The per-minute rate split into per-second increments.</summary>
-	public static double PerSecond(int natural, int percentPerMinute, double multiplier) =>
-		PerMinute(natural, percentPerMinute, multiplier) / 60.0;
+	public static double PerSecond(
+		int natural,
+		int percentPerMinute,
+		int absolutePerMinute,
+		double multiplier) =>
+		PerMinute(natural, percentPerMinute, absolutePerMinute, multiplier) / 60.0;
 }

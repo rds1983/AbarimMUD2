@@ -415,18 +415,20 @@ the area's `repopPeriodMinutes`; when the period has elapsed it calls
 name and how many mobiles it spawned.
 
 `RegenActivity` runs once a second. For every creature in the world (`Game.AllCreatures`)
-it regenerates a percentage of the creature's *natural* hit points, mana and moves per
-minute. That percentage is the configured base (`HitpointsRegenPercentPerMinute`,
-`ManaRegenPercentPerMinute` and `MovesRegenPercentPerMinute`, 5% by default) plus any
-`hitpointsRegenPercent`, `manaRegenPercent` or `movesRegenPercent` modifiers from skills and
-gear; `Player` and `MobileInstance` fold these into
-`CreatureStats.HitpointsRegenPercent`/`ManaRegenPercent`/`MovesRegenPercent`, so callers
-just apply the rate. So 100 natural hit points at 5%/min recovers 5/60 each second; the
-fraction is kept in `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it
-reaches 1. Using the natural maximum (not an equipment boost) keeps the rate independent of
-gear. A creature that is not fighting regenerates faster by `PeaceRegenMultiplier` (default
-2; `1` disables the bonus). Dead creatures still regenerate, so a defeated player recovers
-over time; a dead mobile has already been removed from the world, so it is not in this loop.
+it regenerates hit points, mana and moves at a per-minute rate made of a percentage of the
+natural attribute plus a flat amount. The percentage is the configured base
+(`HitpointsRegenPercentPerMinute`, `ManaRegenPercentPerMinute` and
+`MovesRegenPercentPerMinute`, 5% by default) plus any `hitpointsRegenPercent`,
+`manaRegenPercent` or `movesRegenPercent` modifiers from skills and gear; the flat part is
+the `hitpointsRegenAbsolute`, `manaRegenAbsolute` or `movesRegenAbsolute` modifiers.
+`Player` and `MobileInstance` fold all of these into `CreatureStats`, so callers just apply
+the rate. So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is
+kept in `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using
+the natural maximum (not an equipment boost) keeps the percentage independent of gear. A
+creature that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1`
+disables the bonus), which scales the whole rate — percentage and flat amount alike. Dead
+creatures still regenerate, so a defeated player recovers over time; a dead mobile has
+already been removed from the world, so it is not in this loop.
 
 `FightActivity` runs once a second and advances every active fight. Each fight waits
 `FightRoundSeconds` (default 3) after its last round, then runs a round in three phases: the

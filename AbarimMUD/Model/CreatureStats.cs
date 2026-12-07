@@ -16,6 +16,9 @@ public sealed class CreatureStats
 		int hitpointsRegenPercent,
 		int manaRegenPercent,
 		int movesRegenPercent,
+		int hitpointsRegenAbsolute,
+		int manaRegenAbsolute,
+		int movesRegenAbsolute,
 		IReadOnlyList<Attack> attacks)
 	{
 		ArgumentNullException.ThrowIfNull(attacks);
@@ -28,6 +31,9 @@ public sealed class CreatureStats
 		HitpointsRegenPercent = hitpointsRegenPercent;
 		ManaRegenPercent = manaRegenPercent;
 		MovesRegenPercent = movesRegenPercent;
+		HitpointsRegenAbsolute = hitpointsRegenAbsolute;
+		ManaRegenAbsolute = manaRegenAbsolute;
+		MovesRegenAbsolute = movesRegenAbsolute;
 		Attacks = attacks;
 	}
 
@@ -50,6 +56,15 @@ public sealed class CreatureStats
 
 	/// <summary>Total percentage of natural movement points regenerated per minute.</summary>
 	public int MovesRegenPercent { get; }
+
+	/// <summary>Flat hit points regenerated per minute, before the peace multiplier.</summary>
+	public int HitpointsRegenAbsolute { get; }
+
+	/// <summary>Flat mana regenerated per minute, before the peace multiplier.</summary>
+	public int ManaRegenAbsolute { get; }
+
+	/// <summary>Flat movement points regenerated per minute, before the peace multiplier.</summary>
+	public int MovesRegenAbsolute { get; }
 
 	public IReadOnlyList<Attack> Attacks { get; }
 

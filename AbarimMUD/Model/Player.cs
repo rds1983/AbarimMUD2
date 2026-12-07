@@ -137,6 +137,9 @@ public sealed class Player : Creature
 			+ Total(ModifierType.ManaRegenPercent);
 		var movesRegenPercent = settings.MovesRegenPercentPerMinute
 			+ Total(ModifierType.MovesRegenPercent);
+		var hitpointsRegenAbsolute = Total(ModifierType.HitpointsRegenAbsolute);
+		var manaRegenAbsolute = Total(ModifierType.ManaRegenAbsolute);
+		var movesRegenAbsolute = Total(ModifierType.MovesRegenAbsolute);
 
 		return new CreatureStats(
 			NaturalHitpoints + bonusHitpoints,
@@ -147,6 +150,9 @@ public sealed class Player : Creature
 			hitpointsRegenPercent,
 			manaRegenPercent,
 			movesRegenPercent,
+			hitpointsRegenAbsolute,
+			manaRegenAbsolute,
+			movesRegenAbsolute,
 			BuildAttacks());
 	}
 
