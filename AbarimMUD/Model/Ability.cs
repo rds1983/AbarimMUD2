@@ -69,7 +69,8 @@ public sealed class Ability
 		if (!Enum.IsDefined(Type))
 			throw new GameDataException($"Ability '{Id}' has an unknown type '{Type}'.");
 
-		if ((Flags & ~(AbilityFlags.Offensive | AbilityFlags.FightSkill)) != 0)
+		if ((Flags & ~(AbilityFlags.Offensive | AbilityFlags.FightSkill
+				| AbilityFlags.TargetFullHp | AbilityFlags.NotFighting)) != 0)
 			throw new GameDataException($"Ability '{Id}' has unknown flags '{Flags}'.");
 
 		if ((Flags & AbilityFlags.Offensive) != 0)

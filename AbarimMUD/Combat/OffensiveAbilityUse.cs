@@ -23,6 +23,19 @@ public static class OffensiveAbilityUse
 	public static bool CanAfford(Player player, Ability ability) =>
 		player.CurrentMana >= ability.ManaCost && player.CurrentMoves >= ability.MvCost;
 
+	/// <summary>Whether <paramref name="target"/> satisfies the ability's targeting flags.</summary>
+	public static bool CanTarget(Ability ability, Creature target)
+	{
+		if ((ability.Flags & AbilityFlags.TargetFullHp) != 0
+			&& target.CurrentHitpoints < target.MaxHitpoints)
+			return false;
+
+		if ((ability.Flags & AbilityFlags.NotFighting) != 0 && target.IsFighting)
+			return false;
+
+		return true;
+	}
+
 	/// <summary>
 	/// Uses <paramref name="ability"/> on <paramref name="target"/>, starting or joining a
 	/// fight when needed. Returns the fight, or <c>null</c> when the ability could not be used.
@@ -41,7 +54,9 @@ public static class OffensiveAbilityUse
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (!TryGetPower(player, ability, out var power) || !CanAfford(player, ability))
+		if (!TryGetPower(player, ability, out var power)
+			|| !CanAfford(player, ability)
+			|| !CanTarget(ability, target))
 			return null;
 
 		var fight = player.ActiveFight ?? game.StartFight(player, target);

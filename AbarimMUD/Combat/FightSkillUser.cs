@@ -50,7 +50,9 @@ public static class FightSkillUser
 			return false;
 
 		var target = fight.OpponentsOf(player)
-			.FirstOrDefault(creature => creature.IsAlive && creature.IsInWorld);
+			.FirstOrDefault(creature => creature.IsAlive
+				&& creature.IsInWorld
+				&& OffensiveAbilityUse.CanTarget(ability, creature));
 		if (target is null)
 			return false;
 

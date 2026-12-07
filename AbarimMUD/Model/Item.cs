@@ -26,6 +26,9 @@ public sealed class Item
 	/// <summary>What the item is and where it is worn or how it is used.</summary>
 	public ItemType Type { get; set; }
 
+	/// <summary>Special properties of the item, such as being usable for a stab.</summary>
+	public ItemFlags Flags { get; set; }
+
 	/// <summary>
 	/// The kind of attack a weapon makes. Only meaningful for
 	/// <see cref="ItemType.EquipmentWeapon"/>; ignored otherwise.
@@ -82,6 +85,13 @@ public sealed class Item
 			throw new GameDataException($"Item '{Id}' has an unknown type '{this.Type}'.");
 
 		var isWeapon = Type == ItemType.EquipmentWeapon;
+
+		if ((Flags & ~ItemFlags.Stab) != 0)
+			throw new GameDataException($"Item '{Id}' has unknown flags '{Flags}'.");
+
+		if ((Flags & ItemFlags.Stab) != 0 && !isWeapon)
+			throw new GameDataException(
+				$"Item '{Id}' has the stab flag but is not a weapon.");
 
 		if (isWeapon)
 		{

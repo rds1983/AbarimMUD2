@@ -11,4 +11,10 @@ public enum AbilityFlags
 
 	/// <summary>The ability may be selected as the automatic fight skill.</summary>
 	FightSkill = 2,
+
+	/// <summary>The ability only works on a target at full hit points.</summary>
+	TargetFullHp = 4,
+
+	/// <summary>The ability only works on a target that is not fighting.</summary>
+	NotFighting = 8,
 }

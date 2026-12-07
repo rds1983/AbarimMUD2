@@ -135,7 +135,7 @@ public sealed class AbilityLoaderTests : IDisposable
 			Name = "Kick",
 			Description = "A kick.",
 			Type = AbilityType.Physical,
-			Flags = (AbilityFlags)8,
+			Flags = (AbilityFlags)16,
 		};
 
 		Assert.Throws<GameDataException>(ability.Validate);

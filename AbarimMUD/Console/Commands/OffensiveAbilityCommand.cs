@@ -106,6 +106,19 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			target = candidate;
 		}
 
+		if ((ability.Flags & AbilityFlags.TargetFullHp) != 0
+			&& target.CurrentHitpoints < target.MaxHitpoints)
+		{
+			context.WriteLine(context.Color($"{target.Name} is not at full health.", Ansi.Red));
+			return;
+		}
+
+		if ((ability.Flags & AbilityFlags.NotFighting) != 0 && target.IsFighting)
+		{
+			context.WriteLine(context.Color($"{target.Name} is already fighting.", Ansi.Red));
+			return;
+		}
+
 		if (player.CurrentMana < ability.ManaCost)
 		{
 			context.WriteLine(context.Color("You do not have enough mana.", Ansi.Red));

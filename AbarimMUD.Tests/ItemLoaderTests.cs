@@ -62,6 +62,63 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsItemFlags()
+	{
+		WriteItem("dagger.json", """
+			{
+			  "id": "dagger",
+			  "shortName": "a dagger",
+			  "description": "A dagger.",
+			  "keywords": [ "dagger" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "stab",
+			  "damageRange": "2-4",
+			  "flags": "stab"
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		Assert.Equal(ItemFlags.Stab, item.Flags);
+	}
+
+	[Fact]
+	public void Load_RejectsStabOnNonWeapon()
+	{
+		WriteItem("potion.json", """
+			{
+			  "id": "potion",
+			  "shortName": "a potion",
+			  "description": "A potion.",
+			  "keywords": [ "potion" ],
+			  "type": "potion",
+			  "flags": "stab"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsUnknownItemFlags()
+	{
+		WriteItem("sword.json", """
+			{
+			  "id": "sword",
+			  "shortName": "a sword",
+			  "description": "A sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "slash",
+			  "damageRange": "1-2",
+			  "flags": "nope"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
 	public void Load_ReturnsEmptyWhenFolderMissing()
 	{
 		var empty = Path.Combine(Path.GetTempPath(), "abarim-item-empty-" + Guid.NewGuid().ToString("N"));

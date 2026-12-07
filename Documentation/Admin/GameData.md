@@ -296,7 +296,7 @@ its id (for example `kick.json`).
 | `name` | string | Display name, for example "Kick". Required. |
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
-| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target) and `fightSkill` (it can be chosen with `fightskill`). Optional, defaults to no flags. |
+| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `fightskill`), `targetFullHp` (only usable on a target at full hit points) and `notFighting` (only usable on a target that is not fighting). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
@@ -332,6 +332,7 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
   "type": "equipmentWeapon",
   "attackType": "slash",
   "damageRange": "3-7",
+  "flags": "stab",
   "wornAffects": { "attackBonus": 2, "damage": 1 }
 }
 ```
@@ -345,6 +346,7 @@ example `shortSword.json`); the loader refuses a file whose name and `id` disagr
 | `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
+| `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
 | `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed). Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
 
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`

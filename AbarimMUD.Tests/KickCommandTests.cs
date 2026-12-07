@@ -183,6 +183,56 @@ public sealed class KickCommandTests
 	}
 
 	[Fact]
+	public void Kick_RefusesTargetFullHpAbilityOnAWoundedTarget()
+	{
+		var game = CreateGame(flags: AbilityFlags.Offensive | AbilityFlags.TargetFullHp, mvCost: 5);
+		var player = AddPlayer(game);
+		var guard = game.MobileInstances.Single();
+		guard.TakeDamage(10);
+		var movesBefore = player.CurrentMoves;
+
+		new KickCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.Empty(game.Fights);
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void FightSkillActivity_RespectsTargetFullHp()
+	{
+		var game = CreateGame(
+			flags: AbilityFlags.Offensive | AbilityFlags.FightSkill | AbilityFlags.TargetFullHp,
+			mvCost: 5);
+		var player = AddPlayer(game);
+		var guard = game.MobileInstances.Single();
+		game.StartFight(player, guard);
+		guard.TakeDamage(10);
+		player.FightSkill = game.Abilities["kick"];
+		var movesBefore = player.CurrentMoves;
+
+		new FightSkillActivity().Run();
+
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void FightSkillActivity_RespectsNotFighting()
+	{
+		var game = CreateGame(
+			flags: AbilityFlags.Offensive | AbilityFlags.FightSkill | AbilityFlags.NotFighting,
+			mvCost: 5);
+		var player = AddPlayer(game);
+		var guard = game.MobileInstances.Single();
+		game.StartFight(player, guard);
+		player.FightSkill = game.Abilities["kick"];
+		var movesBefore = player.CurrentMoves;
+
+		new FightSkillActivity().Run();
+
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
 	public void FightSkillActivity_UsesTheChosenAbility()
 	{
 		var game = CreateGame(mvCost: 5);
