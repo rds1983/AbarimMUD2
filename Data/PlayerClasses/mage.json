@@ -21,5 +21,6 @@
     "cloakOfTheRookie"
   ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
-  "startingSkills": [ "melee" ]
+  "startingSkills": [ "melee" ],
+  "primeModifiers": { "spellBonus": 5, "manaRegenAbsolute": 2 }
 }

@@ -201,7 +201,8 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "movesPerLevel": 8,
   "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ],
   "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
-  "startingSkills": [ "melee", "strength", "constitution" ]
+  "startingSkills": [ "melee", "strength", "constitution" ],
+  "primeModifiers": { "armorClass": 10, "weaponDamage": 2 }
 }
 ```
 
@@ -219,9 +220,11 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `startingEquipment` | string[] | Item ids a new member of the class is created wearing. Resolved to real items at load; a new player is seeded with these. |
 | `startingInventory` | object[] | Items a new member of the class is created carrying, as `{ "item": id, "quantity": n }` entries. Resolved to real items at load. |
 | `startingSkills` | string[] | Skill ids a new member of the class starts trained in at level 1. Resolved to real skills at load. |
+| `primeModifiers` | object | Flat `ModifierType` bonuses every member of the class always has, on top of equipment and skills. Optional, defaults to empty. |
 
-`Game.PlayerClasses` returns the loaded classes and `Game.TryGetPlayerClass(id)` looks one
-up by id (case-insensitive).
+`Player.CreateStats` adds these prime modifiers (alongside worn and skill modifiers) to
+every derived stat. `Game.PlayerClasses` returns the loaded classes and
+`Game.TryGetPlayerClass(id)` looks one up by id (case-insensitive).
 
 ## Skill
 

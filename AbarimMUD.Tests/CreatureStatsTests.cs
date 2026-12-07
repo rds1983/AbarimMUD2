@@ -88,6 +88,39 @@ public class CreatureStatsTests
 	}
 
 	[Fact]
+	public void Stats_IncludePrimeModifiers()
+	{
+		var player = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Class = new PlayerClass
+			{
+				Id = "warrior",
+				StartingHitpoints = 100,
+				StartingMana = 50,
+				StartingMoves = 60,
+				PrimeModifiers =
+				{
+					[ModifierType.ArmorClass] = 10,
+					[ModifierType.Damage] = 1,
+					[ModifierType.ManaRegenAbsolute] = 2,
+				},
+			},
+		};
+		player.MoveTo(CreateRoom());
+
+		var stats = player.CreatureStats;
+
+		Assert.Equal(10, stats.ArmorClass);
+		Assert.Equal(2, stats.ManaRegenAbsolute);
+		// The generic +1 damage applies to the unarmed 1-4 strike.
+		var attack = Assert.Single(stats.Attacks);
+		Assert.Equal(2, attack.MinimumDamage);
+		Assert.Equal(5, attack.MaximumDamage);
+	}
+
+	[Fact]
 	public void Stats_RecalculateAfterWearingAndRemoving()
 	{
 		var player = CreateWarrior();

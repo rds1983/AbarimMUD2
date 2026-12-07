@@ -60,6 +60,12 @@ public sealed class PlayerClass
 	[JsonConverter(typeof(SkillRefListConverter))]
 	public List<Skill> StartingSkills { get; set; } = new();
 
+	/// <summary>
+	/// Flat modifier bonuses every member of this class always has, on top of equipment and
+	/// skills. Keyed by what they modify; zero values are not allowed.
+	/// </summary>
+	public Dictionary<ModifierType, int> PrimeModifiers { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -134,6 +140,20 @@ public sealed class PlayerClass
 			if (!skillIds.Add(skill.Id))
 				throw new GameDataException(
 					$"Player class '{Id}' lists skill '{skill.Id}' in its starting skills more than once.");
+		}
+
+		if (PrimeModifiers is null)
+			PrimeModifiers = new();
+
+		foreach (var (modifier, value) in PrimeModifiers)
+		{
+			if (!Enum.IsDefined(modifier))
+				throw new GameDataException(
+					$"Player class '{Id}' has an unknown prime modifier '{modifier}'.");
+
+			if (value == 0)
+				throw new GameDataException(
+					$"Player class '{Id}' prime modifier '{modifier}' must not be zero.");
 		}
 	}
 }

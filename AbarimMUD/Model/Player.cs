@@ -156,10 +156,11 @@ public sealed class Player : Creature
 			BuildAttacks());
 	}
 
-	/// <summary>Sum of a modifier across worn equipment and trained skills.</summary>
+	/// <summary>Sum of a modifier across worn equipment, trained skills and class bonuses.</summary>
 	private int Total(ModifierType modifier) =>
 		CreatureStats.SumWornAffects(Equipment, modifier)
-		+ CreatureStats.SumSkillModifiers(Skills, modifier);
+		+ CreatureStats.SumSkillModifiers(Skills, modifier)
+		+ Class.PrimeModifiers.GetValueOrDefault(modifier);
 
 	/// <summary>Turns the worn weapon (or bare hands) into the player's attack.</summary>
 	private IReadOnlyList<Attack> BuildAttacks()
