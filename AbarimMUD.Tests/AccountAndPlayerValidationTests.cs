@@ -53,6 +53,33 @@ public class AccountAndPlayerValidationTests
 		Assert.Throws<GameDataException>(account.Validate);
 	}
 
+	[Theory]
+	[InlineData("1")]      // too short and numeric
+	[InlineData("12")]     // purely numeric
+	[InlineData("1abc")]   // must start with a letter
+	[InlineData("a-")]     // letters and digits only
+	[InlineData("a")]      // too short
+	public void Account_RejectsInvalidNames(string name)
+	{
+		var account = CreateValidAccount();
+		account.Name = name;
+
+		Assert.Throws<GameDataException>(account.Validate);
+	}
+
+	[Theory]
+	[InlineData("rds")]
+	[InlineData("rds2")]
+	[InlineData("Aragorn")]
+	public void Account_AcceptsNamesStartingWithALetter(string name)
+	{
+		var account = CreateValidAccount();
+		account.Name = name;
+
+		account.Validate();
+		Assert.Equal(name, account.Name);
+	}
+
 	[Fact]
 	public void Account_RejectsInvalidPasswordHash()
 	{

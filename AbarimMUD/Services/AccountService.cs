@@ -9,9 +9,9 @@ public static class AccountService
 
 	public static Account Register(string name, string password)
 	{
-		if (!NameRules.IsValid(name))
+		if (!NameRules.IsValidAccountName(name))
 			throw new GameActionException(
-				$"Invalid account name. Use {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+				$"Invalid account name. Use {NameRules.MinLength}-{NameRules.MaxLength} letters or digits, starting with a letter.");
 
 		if (!PasswordRules.IsValid(password))
 			throw new GameActionException(

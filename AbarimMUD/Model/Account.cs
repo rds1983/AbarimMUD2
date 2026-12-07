@@ -21,8 +21,9 @@ public sealed class Account
 	public void Validate()
 	{
 		Name = NameRules.Normalize(Name);
-		if (Name.Length == 0)
-			throw new GameDataException("Account name must not be empty.");
+		if (!NameRules.IsValidAccountName(Name))
+			throw new GameDataException(
+				$"Account name '{Name}' must be {NameRules.MinLength}-{NameRules.MaxLength} letters or digits, starting with a letter.");
 
 		if (!PasswordHasher.IsValid(PasswordHash))
 			throw new GameDataException(

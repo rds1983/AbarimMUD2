@@ -439,6 +439,18 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void CreatePlayer_RepeatedNameIsReportedRightAfterTheName()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"2\nAragorn\nBoromir\nm\n1\nn\n" +
+			"q\nq\n");
+
+		Assert.Contains("A player named 'Aragorn' already exists.", output);
+	}
+
+	[Fact]
 	public void QuitFromWelcomeEndsSession()
 	{
 		var output = Run("q\n");

@@ -105,7 +105,24 @@ public sealed class MainMenuHandler : Handler
 			return;
 		}
 
-		_pendingName = name.Trim();
+		var trimmed = name.Trim();
+		if (!NameRules.IsValid(trimmed))
+		{
+			SendLine(Color(
+				$"Invalid player name. Use {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.",
+				Ansi.Red));
+			Send("New player name: ");
+			return;
+		}
+
+		if (GameContext.Game.TryGetPlayer(trimmed, out _))
+		{
+			SendLine(Color($"A player named '{trimmed}' already exists.", Ansi.Red));
+			Send("New player name: ");
+			return;
+		}
+
+		_pendingName = trimmed;
 		_mode = Mode.CreateSex;
 		Send("Sex (m/f): ");
 	}

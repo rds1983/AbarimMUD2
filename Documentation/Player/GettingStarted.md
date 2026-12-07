@@ -16,13 +16,12 @@ otherwise you get the same text in plain black and white.
 
 The first screen offers **Log in**, **Register** and **Quit**.
 
-1. Choose **Register**. Pick an account name (2–20 letters or digits) and a password (at
-   least 4 characters), then type the password again to confirm it. You are logged in once
-   it matches. (On later visits, choose **Log in** and enter the same details.)
+1. Choose **Register**. Pick an account name and a password, then type the password again to
+   confirm it. You are logged in once it matches. (On later visits, choose **Log in** and
+   enter the same details.)
 2. You land on the main menu. Choose **Create a new player**.
-3. Give the character a name (2–20 letters or digits, unique in the game), pick a sex
-   (`m` or `f`), and choose a class — **warrior**, **rogue**, **cleric**, **mage** or
-   **monk**. Answer `y` to confirm.
+3. Give the character a name, pick a sex (`m` or `f`), and choose a class — **warrior**,
+   **rogue**, **cleric**, **mage** or **monk**. Answer `y` to confirm.
 
 You start in the game's starting room, wearing the equipment your class gives you and at
 full health. The very first player created becomes the game's Owner; everyone after that is

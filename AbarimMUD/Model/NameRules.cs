@@ -16,4 +16,11 @@ public static class NameRules
 		return trimmed.Length is >= MinLength and <= MaxLength
 			&& trimmed.All(char.IsAsciiLetterOrDigit);
 	}
+
+	/// <summary>
+	/// Account names use <see cref="IsValid"/> and must also start with a letter, so purely
+	/// numeric logins like <c>1</c> or <c>123</c> are refused.
+	/// </summary>
+	public static bool IsValidAccountName(string? name) =>
+		IsValid(name) && char.IsAsciiLetter(name!.Trim()[0]);
 }
