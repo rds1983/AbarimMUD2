@@ -288,6 +288,22 @@ public class GameLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_LocalSettingsOverrideOnlyTheSettingsTheyDefine()
+	{
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "Settings.json"),
+			"""{ "startingRoomId": 1, "port": 4000, "fightRoundSeconds": 9 }""");
+		WriteLocalSettings("""{ "port": 5555 }""");
+
+		var loader = new GameLoader(_dataDirectory);
+		var game = loader.Load();
+
+		Assert.Equal(5555, game.Settings.Port);
+		Assert.Equal(9, game.Settings.FightRoundSeconds);
+		Assert.Equal(1, game.Settings.StartingRoom.Id);
+	}
+
+	[Fact]
 	public void Load_IgnoresLocalSettingsWhenAbsent()
 	{
 		var loader = new GameLoader(_dataDirectory);

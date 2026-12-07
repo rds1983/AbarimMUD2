@@ -502,9 +502,10 @@ example:
 { "startingRoomId": 1, "port": 4000, "defaultPlayer": null }
 ```
 
-If `Data/Settings.local.json` exists, it replaces `Settings.json` entirely (no merging)
-and is used instead. That file is git-ignored for per-machine overrides.
-`GameLoader.SettingsFileUsed` reports which file was read.
+If `Data/Settings.local.json` exists, it is merged on top: each setting it defines
+overrides the same setting from `Settings.json`, and omitted settings keep the
+`Settings.json` value. That file is git-ignored for per-machine overrides.
+`GameLoader.SettingsFileUsed` reports the file that supplied the final values.
 
 | Field | Type | Description |
 | --- | --- | --- |

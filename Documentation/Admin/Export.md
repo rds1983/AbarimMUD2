@@ -70,7 +70,8 @@ stand-in room with the name `To <area> #<roomId>` (for example `To Eldwood #122`
 connects it, instead of leaving a dangling exit to a room not on this map. Repeated
 exits to the same foreign room share one placeholder.
 
-The spawn room uses `Settings.local.json` if present, matching the engine's behavior.
+The exporter loads settings the same way as the engine: `Settings.json`, with
+`Settings.local.json` (if present) overriding the settings it defines.
 `isSpecial` is a per-room flag in the area JSON; mark guilds, shops, taverns and other
 points of interest with it. See the [game data reference](GameData.md#room).
 

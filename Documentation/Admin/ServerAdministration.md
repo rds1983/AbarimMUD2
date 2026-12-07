@@ -41,21 +41,21 @@ changes require a restart.
 }
 ```
 
-### Local settings override
+### Local settings overrides
 
-If a file named `Settings.local.json` exists in the data directory, it is used
-**instead of** `Settings.json` — the two are not merged. This is meant for your own
-machine: `Settings.local.json` is git-ignored, so you can point the server at a
-different port (or set a `defaultPlayer`) without committing those changes.
+If a file named `Settings.local.json` exists in the data directory, it is loaded on top
+of `Settings.json`: every setting it defines overrides the same setting from
+`Settings.json`, and any setting it omits keeps its `Settings.json` value. This is meant
+for your own machine: `Settings.local.json` is git-ignored, so you can point the server
+at a different port (or set a `defaultPlayer`) without committing those changes.
 
-When an override is in effect, the server logs which file it used:
+The server logs which file supplied the final values:
 
 ```
 Using settings file .../Data/Settings.local.json.
 ```
 
-The local file must be a complete settings object; missing fields fall back to their
-defaults, not to the values in `Settings.json`.
+The local file may be partial; it only needs the settings you want to change.
 
 | Setting | Type | Description |
 | --- | --- | --- |

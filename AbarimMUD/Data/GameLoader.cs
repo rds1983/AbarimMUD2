@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Data;
@@ -16,7 +18,8 @@ public sealed class GameLoader
 	public string DataDirectory { get; }
 
 	/// <summary>
-	/// The settings file that was used by the last <see cref="Load"/> call.
+	/// The settings file that supplied the final values: <c>Settings.local.json</c> when it
+	/// exists, otherwise <c>Settings.json</c>.
 	/// </summary>
 	public string? SettingsFileUsed { get; private set; }
 
@@ -44,18 +47,76 @@ public sealed class GameLoader
 	}
 
 	/// <summary>
-	/// Loads the game settings, preferring a local <c>Settings.local.json</c> when present.
+	/// Loads the game settings from <c>Settings.json</c>. If a <c>Settings.local.json</c>
+	/// exists, it is parsed too and each setting it defines overrides the same setting from
+	/// <c>Settings.json</c>; settings it omits keep their value from <c>Settings.json</c>.
 	/// </summary>
 	public GameSettings LoadSettings()
 	{
-		// A local, uncommitted settings file overrides the shared one when present.
-		var localPath = Path.Combine(DataDirectory, LocalSettingsFileName);
-		var path = File.Exists(localPath)
-			? localPath
-			: Path.Combine(DataDirectory, SettingsFileName);
+		var basePath = Path.Combine(DataDirectory, SettingsFileName);
+		var json = ReadSettingsJson(basePath);
 
-		SettingsFileUsed = path;
-		return ReadFile(path, GameDataSerializer.DeserializeSettings);
+		var localPath = Path.Combine(DataDirectory, LocalSettingsFileName);
+		if (File.Exists(localPath))
+		{
+			json = MergeSettingsJson(json, basePath, ReadSettingsJson(localPath), localPath);
+			SettingsFileUsed = localPath;
+		}
+		else
+		{
+			SettingsFileUsed = basePath;
+		}
+
+		return GameDataSerializer.DeserializeSettings(json);
+	}
+
+	private static string ReadSettingsJson(string path)
+	{
+		if (!File.Exists(path))
+			throw new GameDataException($"Data file '{path}' does not exist.");
+
+		return File.ReadAllText(path);
+	}
+
+	/// <summary>
+	/// Overlays <paramref name="overrideJson"/> on <paramref name="baseJson"/>, letting each
+	/// top-level property from the override replace the base's property of the same name
+	/// (case-insensitively) while keeping every other base property.
+	/// </summary>
+	private static string MergeSettingsJson(
+		string baseJson,
+		string basePath,
+		string overrideJson,
+		string overridePath)
+	{
+		var merged = ParseSettingsObject(baseJson, basePath);
+		var overrides = ParseSettingsObject(overrideJson, overridePath);
+
+		foreach (var property in overrides)
+		{
+			var existingKey = merged
+				.Select(pair => pair.Key)
+				.FirstOrDefault(key => string.Equals(key, property.Key, StringComparison.OrdinalIgnoreCase));
+			if (existingKey is not null)
+				merged.Remove(existingKey);
+
+			merged[property.Key] = property.Value?.DeepClone();
+		}
+
+		return merged.ToJsonString();
+	}
+
+	private static JsonObject ParseSettingsObject(string json, string path)
+	{
+		try
+		{
+			return JsonNode.Parse(json) as JsonObject
+				?? throw new GameDataException($"Data file '{path}' must contain a JSON object.");
+		}
+		catch (JsonException ex)
+		{
+			throw new GameDataException($"Data file '{path}' JSON is invalid: {ex.Message}", ex);
+		}
 	}
 
 	private (List<Account> Accounts, List<Player> Players) LoadAccounts()
