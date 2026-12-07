@@ -10,7 +10,7 @@ Action RPG MUD engine written in C# on .NET 10, with all game data stored as JSO
 | `AbarimMUD/` | Engine source code and `AbarimMUD.csproj` |
 | `AbarimMUD.Tests/` | xUnit unit tests |
 | `AbarimMUD.Export/` | Console tool that exports area maps to PNG |
-| `Documentation/` | Player, Admin and Developer documentation |
+| `Documentation/` | Player and Admin documentation |
 
 ## Requirements
 
@@ -29,8 +29,7 @@ and pull request to `master`.
 ## Documentation
 
 - Player guide: `Documentation/Player/`
-- Administration guide: `Documentation/Admin/`
-- Developer guide: `Documentation/Developer/`
+- Administration and developer guide: `Documentation/Admin/`
 
 ## Running
 
@@ -62,7 +61,7 @@ dotnet run --project AbarimMUD.Export -- Data map-output
 
 The first argument is the data directory, the second the output directory. Maps are
 written to `map-output/maps/<area-name>.png`. See the
-[export guide](Documentation/Developer/Export.md) for details.
+[export guide](Documentation/Admin/Export.md) for details.
 
 ## Code metrics
 

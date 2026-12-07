@@ -120,7 +120,7 @@ touch:
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | Players and their roles |
 | `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player session logs |
 
-See the [developer data reference](../Developer/GameData.md) for the full JSON shapes.
+See the [data reference](GameData.md) for the full JSON shapes.
 
 ## Player logs
 

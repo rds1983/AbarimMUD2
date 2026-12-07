@@ -21,8 +21,7 @@ JSON under `Data/`. Logging uses NLog. Tests use xUnit.
 | --- | --- |
 | `Data/` | JSON game data: areas, mobiles, items, player data, configuration, etc. |
 | `Documentation/Player/` | End-user documentation for players |
-| `Documentation/Admin/` | MUD administration documentation |
-| `Documentation/Developer/` | Developer and architecture documentation |
+| `Documentation/Admin/` | Administration and developer documentation |
 | `AbarimMUD/` | Engine source code plus `AbarimMUD.csproj` |
 | `AbarimMUD.Tests/` | xUnit test project |
 | `AbarimMUD.slnx` | Solution file for the whole repository |
@@ -39,7 +38,7 @@ dotnet run --project AbarimMUD   # run the engine
 ## Guidelines
 
 - **Keep `README.md` brief.** Substantive documentation belongs in `Documentation/`,
-  split by audience (Player, Admin, Developer). Do not expand the README into a manual.
+  split by audience (Player, Admin). Do not expand the README into a manual.
 - **Game data is JSON, always.** Do not hardcode areas, mobiles, items, player data,
   configuration, or other game content in C#. Read and write it through the JSON data
   layer under `Data/`.
