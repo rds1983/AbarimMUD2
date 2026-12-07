@@ -213,10 +213,11 @@ public sealed class GameSession
 	}
 
 	/// <summary>
-	/// Sends several external lines as one batch (a single status prompt after them all), so a
-	/// recipient sees one prompt per batch rather than one per line.
+	/// Sends several external lines as one batch, with a single status prompt after them all
+	/// unless <paramref name="prompt"/> is false (for example when the recipient is the player
+	/// running a command, who is prompted by the game loop).
 	/// </summary>
-	public void SendExternalBatch(IEnumerable<string> lines)
+	public void SendExternalBatch(IEnumerable<string> lines, bool prompt = true)
 	{
 		ArgumentNullException.ThrowIfNull(lines);
 
@@ -227,7 +228,7 @@ public sealed class GameSession
 			wrote = true;
 		}
 
-		if (wrote)
+		if (wrote && prompt)
 			Prompt();
 	}
 

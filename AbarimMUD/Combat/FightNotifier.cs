@@ -1,3 +1,4 @@
+using AbarimMUD.Console;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Combat;
@@ -9,7 +10,12 @@ namespace AbarimMUD.Combat;
 /// </summary>
 public static class FightNotifier
 {
-	public static void Deliver(Fight fight, IReadOnlyList<FightEvent> events)
+	/// <summary>
+	/// Delivers events to every fighter and onlooker. When <paramref name="suppressPromptFor"/>
+	/// is given (the session that ran the triggering command), that session is not prompted
+	/// here because the game loop prompts it after the command.
+	/// </summary>
+	public static void Deliver(Fight fight, IReadOnlyList<FightEvent> events, GameSession? suppressPromptFor = null)
 	{
 		ArgumentNullException.ThrowIfNull(fight);
 		ArgumentNullException.ThrowIfNull(events);
@@ -42,7 +48,7 @@ public static class FightNotifier
 			if (lines.Count > 0)
 				lines.Add(string.Empty);
 
-			session.SendExternalBatch(lines);
+			session.SendExternalBatch(lines, prompt: !ReferenceEquals(session, suppressPromptFor));
 		}
 	}
 }

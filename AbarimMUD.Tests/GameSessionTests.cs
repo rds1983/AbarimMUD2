@@ -404,6 +404,28 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void SendExternalBatch_CanSkipThePrompt()
+	{
+		var (_, first, _) = CreateGameWithTwoPlayers();
+		var (session, connection) = StartSession();
+		session.EnterGameplay(first, returnToMenu: false);
+
+		var before = connection.Output.Length;
+		session.SendExternalBatch(new[] { "hello" }, prompt: false);
+		var withoutPrompt = connection.Output[before..];
+		Assert.Contains("hello", withoutPrompt);
+		Assert.DoesNotContain("->", withoutPrompt);
+
+		before = connection.Output.Length;
+		session.SendExternalBatch(new[] { "world" }, prompt: true);
+		var withPrompt = connection.Output[before..];
+		Assert.Contains("world", withPrompt);
+		Assert.Contains("->", withPrompt);
+
+		session.Disconnect();
+	}
+
+	[Fact]
 	public void CreatePlayerDeclinedAtConfirmationCreatesNothing()
 	{
 		var output = Run(

@@ -62,7 +62,10 @@ public sealed class KillCommand : BaseCommand
 
 		var events = new List<FightEvent>();
 		fight.RunOpeningRound(context.Actor, target, events.Add);
-		FightNotifier.Deliver(fight, events);
+
+		// The player running the command is prompted by the game loop, so don't prompt again.
+		var actorSession = (context.Actor as Player)?.Session;
+		FightNotifier.Deliver(fight, events, actorSession);
 
 		if (fight.IsOver)
 			context.Game.EndFight(fight);
