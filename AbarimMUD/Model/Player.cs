@@ -169,14 +169,17 @@ public sealed class Player : Creature
 		}
 		else
 		{
-			// Unarmed: a basic martial-arts strike (1 attack, 1-4 damage), improved by
-			// martial-arts modifiers and generic AttacksCount.
+			// Unarmed: a basic martial-arts strike using the configured bare-handed damage
+			// range, improved by martial-arts modifiers and generic AttacksCount.
+			var settings = GameContext.Game.Settings;
 			attack = new Attack
 			{
 				AttackType = AttackType.Punch,
 				AttackBonus = genericBonus + Total(ModifierType.MartialArtsAttackBonus),
-				MinimumDamage = 1 + genericDamage + Total(ModifierType.MartialArtsDamage),
-				MaximumDamage = 4 + genericDamage + Total(ModifierType.MartialArtsDamage),
+				MinimumDamage = settings.UnarmedMinDamage + genericDamage
+					+ Total(ModifierType.MartialArtsDamage),
+				MaximumDamage = settings.UnarmedMaxDamage + genericDamage
+					+ Total(ModifierType.MartialArtsDamage),
 				Count = 1 + genericExtraAttacks + Total(ModifierType.MartialArtsAttacksCount),
 			};
 		}

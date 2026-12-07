@@ -4,5 +4,5 @@
   "description": "Curved iron plates that guard the forearms from wrist to elbow.",
   "keywords": [ "vambraces", "ironvambraces", "bracers" ],
   "type": "equipmentArms",
-  "wornAffects": { "armorClass": 6 }
+  "wornAffects": { "armorClass": 3 }
 }

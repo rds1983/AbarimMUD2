@@ -8,7 +8,7 @@ namespace AbarimMUD.Console.Commands;
 /// </summary>
 public sealed class InventoryCommand : BaseCommand
 {
-	public override IReadOnlyCollection<string> Names { get; } = new[] { "inventory", "inv" };
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "inventory" };
 
 	public override string Usage => "inventory (inv)";
 

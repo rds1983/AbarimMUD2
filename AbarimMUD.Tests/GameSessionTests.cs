@@ -206,6 +206,9 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("(+10/min)", text);
 		Assert.Contains("Account", text);
 		Assert.Contains("Name: hero", text);
+		// One line per attack under an "Attacks" heading (the fixture warrior is unarmed).
+		Assert.Contains("Attacks", text);
+		Assert.Contains("punch 1-4", text);
 	}
 
 	[Fact]
@@ -482,7 +485,7 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Available commands:", output);
 		Assert.Contains("north (n)", output);
 		Assert.Contains("look (l)", output);
-		Assert.Contains("quit (q)", output);
+		Assert.Contains("quit", output);
 	}
 
 	[Fact]
@@ -497,6 +500,20 @@ public sealed class GameSessionTests : IDisposable
 			"q\nq\n");
 
 		Assert.Contains("Type 'help' for a list of commands.", output);
+	}
+
+	[Fact]
+	public void ShortenedExactOnlyCommand_SuggestsTypingItInFull()
+	{
+		var output = Run(
+			"2\nhero\nsecret\nsecret\n" +
+			"2\nAragorn\nm\n1\ny\n" +
+			"1\n1\n" +
+			"qui\n" +      // quit must be typed in full
+			"quit\n" +
+			"q\nq\n");
+
+		Assert.Contains("Did you mean 'quit'? Type it in full.", output);
 	}
 
 	[Fact]

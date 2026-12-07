@@ -5,6 +5,27 @@ namespace AbarimMUD.Tests;
 
 public sealed class RegenActivityTests
 {
+	public RegenActivityTests()
+	{
+		// Player stats (the unarmed attack range) read the game settings.
+		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
+		GameContext.Game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					RoomIdRange = new RoomIdRange(1, 50),
+					RepopPeriodMinutes = 5,
+					Rooms = { room },
+				},
+			}),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>());
+	}
+
 	private static Player CreatePlayerDefinition() => new()
 	{
 		Name = "Aragorn",

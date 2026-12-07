@@ -4,5 +4,5 @@
   "description": "Plated iron gauntlets that protect the hands while still allowing a grip.",
   "keywords": [ "gauntlets", "irongauntlets" ],
   "type": "equipmentHands",
-  "wornAffects": { "armorClass": 4 }
+  "wornAffects": { "armorClass": 2 }
 }

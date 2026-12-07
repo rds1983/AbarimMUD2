@@ -83,8 +83,9 @@ after every command and after any message that arrives from outside, such as ano
 player speaking or a staff notice.
 
 Move by typing a direction. Accepted commands (short forms in brackets). You can type just the
-start of a command (for example `sco` for `score` or `inv` for `inventory`); if a prefix
-matches more than one command, you are asked which one you meant:
+start of most commands (for example `sco` for `score` or `inv` for `inventory`); if a prefix
+matches more than one command, you are asked which one you meant. Some commands (such as
+`quit`) must be typed in full or by their short form:
 
 | Command | Effect |
 | --- | --- |

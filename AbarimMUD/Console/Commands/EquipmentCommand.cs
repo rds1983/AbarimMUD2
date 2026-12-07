@@ -8,7 +8,7 @@ namespace AbarimMUD.Console.Commands;
 /// </summary>
 public sealed class EquipmentCommand : BaseCommand
 {
-	public override IReadOnlyCollection<string> Names { get; } = new[] { "equipment", "eq" };
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "equipment" };
 
 	public override string Usage => "equipment (eq)";
 

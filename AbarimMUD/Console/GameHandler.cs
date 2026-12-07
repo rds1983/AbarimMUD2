@@ -47,7 +47,17 @@ public sealed class GameHandler : Handler
 		var matched = resolution.Command;
 		if (matched is null)
 		{
-			SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			var exactOnly = CommandResolver.ExactOnlyPrefixMatches(available, word);
+			if (exactOnly.Count > 0)
+			{
+				var names = string.Join(", ", exactOnly.Select(c => c.Names.First()));
+				SendLine(Color($"Unknown command. Did you mean '{names}'? Type it in full.", Ansi.Red));
+			}
+			else
+			{
+				SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+			}
+
 			Session.Prompt();
 			return;
 		}

@@ -125,7 +125,6 @@ public class EquipmentTests
 		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
 		player.Equipment.Head = CreateItem(ItemType.EquipmentHead, "ironHelm");
 		player.MoveTo(CreateRoom());
-		player.RestoreAll();
 
 		var json = GameDataSerializer.SerializePlayer(player);
 

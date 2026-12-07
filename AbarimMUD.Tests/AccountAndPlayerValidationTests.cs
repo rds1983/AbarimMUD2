@@ -182,4 +182,30 @@ public class AccountAndPlayerValidationTests
 
 		Assert.Throws<GameDataException>(settings.Validate);
 	}
+
+	[Fact]
+	public void GameSettings_DefaultUnarmedDamageIsValid()
+	{
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 } };
+
+		settings.Validate();
+
+		Assert.Equal(GameSettings.DefaultUnarmedMinDamage, settings.UnarmedMinDamage);
+		Assert.Equal(GameSettings.DefaultUnarmedMaxDamage, settings.UnarmedMaxDamage);
+	}
+
+	[Theory]
+	[InlineData(0, 4)]
+	[InlineData(3, 2)]
+	public void GameSettings_RejectsInvalidUnarmedDamage(int min, int max)
+	{
+		var settings = new GameSettings
+		{
+			StartingRoom = new Room { Id = 1 },
+			UnarmedMinDamage = min,
+			UnarmedMaxDamage = max,
+		};
+
+		Assert.Throws<GameDataException>(settings.Validate);
+	}
 }

@@ -32,7 +32,9 @@ changes require a restart.
   "defaultPlayer": null,
   "hitpointsRegenPercentPerMinute": 5,
   "manaRegenPercentPerMinute": 5,
-  "movesRegenPercentPerMinute": 5
+  "movesRegenPercentPerMinute": 5,
+  "unarmedMinDamage": 1,
+  "unarmedMaxDamage": 4
 }
 ```
 
@@ -60,6 +62,8 @@ defaults, not to the values in `Settings.json`.
 | `hitpointsRegenPercentPerMinute` | integer | Percentage of a creature's natural hit points regenerated per minute, 0–100. Defaults to `5` when omitted. Applied every second as a fraction. |
 | `manaRegenPercentPerMinute` | integer | Percentage of a creature's natural mana regenerated per minute, 0–100. Defaults to `5`. |
 | `movesRegenPercentPerMinute` | integer | Percentage of a creature's natural movement points regenerated per minute, 0–100. Defaults to `5`. |
+| `unarmedMinDamage` | integer | Minimum damage of a player's bare-handed attack. At least 1. Defaults to `1`. |
+| `unarmedMaxDamage` | integer | Maximum damage of a player's bare-handed attack. At least the minimum. Defaults to `4`. |
 
 ### Notes
 

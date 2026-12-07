@@ -50,4 +50,32 @@ public class CommandResolverTests
 		Assert.Null(result.Command);
 		Assert.False(result.IsAmbiguous);
 	}
+
+	[Fact]
+	public void Resolve_ExactOnlyCommandIsNotShortened()
+	{
+		var commands = new List<BaseCommand> { new QuitCommand() };
+
+		// The full word works...
+		Assert.IsType<QuitCommand>(CommandResolver.Resolve(commands, "quit").Command);
+		Assert.IsType<QuitCommand>(CommandResolver.Resolve(commands, "logout").Command);
+
+		// ...but neither a prefix of "quit" nor "q" does.
+		Assert.Null(CommandResolver.Resolve(commands, "qui").Command);
+		Assert.Null(CommandResolver.Resolve(commands, "q").Command);
+	}
+
+	[Fact]
+	public void ExactOnlyPrefixMatches_FindsShortenedExactOnlyCommands()
+	{
+		var commands = new List<BaseCommand> { new QuitCommand(), new ScoreCommand() };
+
+		// "qui" is a prefix of the exact-only "quit".
+		var matches = CommandResolver.ExactOnlyPrefixMatches(commands, "qui");
+		Assert.Single(matches);
+		Assert.IsType<QuitCommand>(matches[0]);
+
+		// "sco" belongs to a prefix-matchable command, so it is not reported.
+		Assert.Empty(CommandResolver.ExactOnlyPrefixMatches(commands, "sco"));
+	}
 }

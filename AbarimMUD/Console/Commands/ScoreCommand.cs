@@ -47,14 +47,26 @@ public sealed class ScoreCommand : BaseCommand
 			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");
 		context.WriteLine(
 			$" {context.Color("Damage reduction: ", Ansi.Gray)}{player.CreatureStats.DamageReduction}%");
+		context.WriteLine(string.Empty);
 
-		foreach (var attack in player.CreatureStats.Attacks)
+		context.WriteLine(context.Color("Attacks", Ansi.BoldCyan));
+		if (player.CreatureStats.Attacks.Count == 0)
 		{
-			context.WriteLine(
-				$" {context.Color("Attack: ", Ansi.Gray)}" +
-				$"{attack.AttackType.ToString().ToLowerInvariant()} " +
-				$"{attack.MinimumDamage}-{attack.MaximumDamage}" +
-				$"  {context.Color($"(+{attack.AttackBonus} hit, {attack.Penetration} pen)", Ansi.Green)}");
+			context.WriteLine(context.Color(" You have no attacks.", Ansi.Gray));
+		}
+		else
+		{
+			// One line per attack; an attack made several times gets one line each.
+			foreach (var attack in player.CreatureStats.Attacks)
+			{
+				for (var i = 0; i < attack.Count; i++)
+				{
+					context.WriteLine(
+						$" {context.Color(attack.AttackType.ToString().ToLowerInvariant(), Ansi.BoldYellow)} " +
+						$"{attack.MinimumDamage}-{attack.MaximumDamage}" +
+						$"  {context.Color($"(+{attack.AttackBonus} hit, {attack.Penetration} pen)", Ansi.Green)}");
+				}
+			}
 		}
 
 		context.WriteLine(string.Empty);

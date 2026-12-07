@@ -10,6 +10,12 @@ public sealed class GameSettings
 	/// <summary>Default percentage of each attribute regenerated per minute.</summary>
 	public const int DefaultRegenPercentPerMinute = 5;
 
+	/// <summary>Default minimum damage of an unarmed (bare-handed) attack.</summary>
+	public const int DefaultUnarmedMinDamage = 1;
+
+	/// <summary>Default maximum damage of an unarmed (bare-handed) attack.</summary>
+	public const int DefaultUnarmedMaxDamage = 4;
+
 	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
 	[JsonPropertyName("startingRoomId")]
 	[JsonConverter(typeof(RoomRefConverter))]
@@ -35,6 +41,12 @@ public sealed class GameSettings
 	/// </summary>
 	public int MovesRegenPercentPerMinute { get; set; } = DefaultRegenPercentPerMinute;
 
+	/// <summary>Minimum damage of an unarmed (bare-handed) attack.</summary>
+	public int UnarmedMinDamage { get; set; } = DefaultUnarmedMinDamage;
+
+	/// <summary>Maximum damage of an unarmed (bare-handed) attack.</summary>
+	public int UnarmedMaxDamage { get; set; } = DefaultUnarmedMaxDamage;
+
 	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
 	/// game directly as this player. Loaded as a stub holding only the name.
@@ -56,6 +68,14 @@ public sealed class GameSettings
 		ValidateRegenPercent(HitpointsRegenPercentPerMinute, "hit points");
 		ValidateRegenPercent(ManaRegenPercentPerMinute, "mana");
 		ValidateRegenPercent(MovesRegenPercentPerMinute, "moves");
+
+		if (UnarmedMinDamage < 1)
+			throw new GameDataException(
+				$"Unarmed minimum damage must be at least 1 but was {UnarmedMinDamage}.");
+
+		if (UnarmedMaxDamage < UnarmedMinDamage)
+			throw new GameDataException(
+				$"Unarmed maximum damage must be at least the minimum ({UnarmedMinDamage}) but was {UnarmedMaxDamage}.");
 
 		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
 			DefaultPlayer = null;

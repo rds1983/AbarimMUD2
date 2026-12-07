@@ -2,9 +2,12 @@ namespace AbarimMUD.Console.Commands;
 
 public sealed class QuitCommand : BaseCommand
 {
-	public override IReadOnlyCollection<string> Names { get; } = new[] { "quit", "q", "logout" };
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "quit", "logout" };
 
-	public override string Usage => "quit (q)";
+	/// <summary>Quitting must be typed in full (it cannot be shortened).</summary>
+	public override bool AllowsPrefixMatch => false;
+
+	public override string Usage => "quit";
 
 	public override string Description => "leave the game";
 

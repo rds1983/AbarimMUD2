@@ -4,5 +4,5 @@
   "description": "A breastplate of riveted iron that turns aside all but the heaviest blows.",
   "keywords": [ "cuirass", "ironcuirass", "breastplate", "armor" ],
   "type": "equipmentBody",
-  "wornAffects": { "armorClass": 12, "damageReduction": 5 }
+  "wornAffects": { "armorClass": 5, "damageReduction": 2 }
 }

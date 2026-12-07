@@ -72,10 +72,11 @@ public class CommandTests
 			game.RespawnAreas();
 		}
 
+		// Set the game before adding players: player stats (the unarmed attack range) read it.
+		GameContext.Game = game;
+
 		foreach (var player in players)
 			game.AddPlayerInstance(player, room ?? world.GetRoom(1));
-
-		GameContext.Game = game;
 
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
@@ -514,7 +515,7 @@ public class CommandTests
 		Assert.Contains("say <message>", text);
 		Assert.Contains("tell <player> <message>", text);
 		Assert.Contains("gossip <message>", text);
-		Assert.Contains("quit (q)", text);
+		Assert.Contains("quit", text);
 		Assert.Contains("help (h, ?)", text);
 	}
 
@@ -549,6 +550,9 @@ public class CommandTests
 	{
 		Assert.True(new QuitCommand().IsTerminating);
 		Assert.Contains("quit", new QuitCommand().Names);
-		Assert.Contains("q", new QuitCommand().Names);
+
+		// Quitting cannot be shortened, not even to "q".
+		Assert.DoesNotContain("q", new QuitCommand().Names);
+		Assert.False(new QuitCommand().AllowsPrefixMatch);
 	}
 }

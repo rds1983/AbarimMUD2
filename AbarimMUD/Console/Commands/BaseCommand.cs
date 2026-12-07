@@ -25,12 +25,26 @@ public abstract class BaseCommand
 	public bool IsAvailableTo(Role role) => role >= MinRole;
 
 	/// <summary>
-	/// Returns true when this command handles the supplied command word. A word matches when
-	/// it is a prefix of any of the command's names (so "sc" and "sco" both match "score").
+	/// True when the command may be invoked by typing a prefix of one of its names. Set to
+	/// false for commands that must be typed in full (for example <c>quit</c>).
 	/// </summary>
-	public virtual bool Matches(string command) =>
-		!string.IsNullOrEmpty(command)
-		&& Names.Any(name => name.StartsWith(command, StringComparison.OrdinalIgnoreCase));
+	public virtual bool AllowsPrefixMatch => true;
+
+	/// <summary>
+	/// Returns true when this command handles the supplied command word. A word matches when
+	/// it is a prefix of any of the command's names (so "sc" and "sco" both match "score"),
+	/// unless <see cref="AllowsPrefixMatch"/> is false, in which case it must match a name
+	/// exactly.
+	/// </summary>
+	public virtual bool Matches(string command)
+	{
+		if (string.IsNullOrEmpty(command))
+			return false;
+
+		return AllowsPrefixMatch
+			? Names.Any(name => name.StartsWith(command, StringComparison.OrdinalIgnoreCase))
+			: Names.Any(name => string.Equals(name, command, StringComparison.OrdinalIgnoreCase));
+	}
 
 	/// <summary>
 	/// Whether the command ends the in-game session (for example <c>quit</c>).

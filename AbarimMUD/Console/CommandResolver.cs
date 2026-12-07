@@ -31,4 +31,21 @@ public static class CommandResolver
 			? new Result(matches[0], Array.Empty<BaseCommand>())
 			: new Result(null, matches);
 	}
+
+	/// <summary>
+	/// Returns the commands the word is a prefix of but which refuse to be shortened (for
+	/// example typing "qui" for "quit"). The caller can tell the player to type them in full.
+	/// </summary>
+	public static IReadOnlyList<BaseCommand> ExactOnlyPrefixMatches(
+		IReadOnlyList<BaseCommand> commands,
+		string word)
+	{
+		if (string.IsNullOrEmpty(word))
+			return Array.Empty<BaseCommand>();
+
+		return commands
+			.Where(c => !c.AllowsPrefixMatch
+				&& c.Names.Any(n => n.StartsWith(word, StringComparison.OrdinalIgnoreCase)))
+			.ToList();
+	}
 }
