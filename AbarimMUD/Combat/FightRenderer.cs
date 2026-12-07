@@ -4,8 +4,8 @@ namespace AbarimMUD.Combat;
 
 /// <summary>
 /// Renders <see cref="FightEvent"/>s into colourised text from a particular viewer's point
-/// of view: the attacker reads "you hit", the victim reads "hits you", and any other
-/// creature present reads the third-person "hits them".
+/// of view: the attacker reads "you slash", the victim reads "{name} slashes you", and any
+/// other creature present reads the third-person "{name} slashes {target}".
 /// </summary>
 public static class FightRenderer
 {
@@ -19,24 +19,24 @@ public static class FightRenderer
 		var isDefender = ReferenceEquals(viewer, fightEvent.Defender);
 		var attacker = fightEvent.Attacker.Name;
 		var defender = fightEvent.Defender.Name;
-		var attack = fightEvent.AttackType.ToString().ToLowerInvariant();
-		var possessive = Possessive(fightEvent.Attacker);
+		var verb = fightEvent.AttackType.ToString().ToLowerInvariant();
+		var verbThird = ThirdPerson(verb);
 
 		switch (fightEvent.Kind)
 		{
 			case FightEventKind.Miss:
 				return isAttacker
-					? $"You miss {Paint(defender, Console.Ansi.Yellow)} with your {Paint(attack, Console.Ansi.Gray)}."
+					? $"You miss {Paint(defender, Console.Ansi.Yellow)}."
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} misses you with {possessive} {Paint(attack, Console.Ansi.Gray)}."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} misses {Paint(defender, Console.Ansi.Yellow)} with {possessive} {Paint(attack, Console.Ansi.Gray)}.";
+						? $"{Paint(attacker, Console.Ansi.BoldYellow)} misses you."
+						: $"{Paint(attacker, Console.Ansi.BoldYellow)} misses {Paint(defender, Console.Ansi.Yellow)}.";
 
 			case FightEventKind.Hit:
 				return isAttacker
-					? $"You hit {Paint(defender, Console.Ansi.Yellow)} with your {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldGreen)} damage."
+					? $"You {Paint(verb, Console.Ansi.Gray)} {Paint(defender, Console.Ansi.Yellow)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldGreen)} damage."
 					: isDefender
-						? $"{Paint(attacker, Console.Ansi.BoldYellow)} hits you with {possessive} {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldRed)} damage."
-						: $"{Paint(attacker, Console.Ansi.BoldYellow)} hits {Paint(defender, Console.Ansi.Yellow)} with {possessive} {Paint(attack, Console.Ansi.Gray)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.Red)} damage.";
+						? $"{Paint(attacker, Console.Ansi.BoldYellow)} {Paint(verbThird, Console.Ansi.Gray)} you for {Paint(fightEvent.Damage.ToString(), Console.Ansi.BoldRed)} damage."
+						: $"{Paint(attacker, Console.Ansi.BoldYellow)} {Paint(verbThird, Console.Ansi.Gray)} {Paint(defender, Console.Ansi.Yellow)} for {Paint(fightEvent.Damage.ToString(), Console.Ansi.Red)} damage.";
 
 			case FightEventKind.Death:
 				return isDefender
@@ -58,23 +58,18 @@ public static class FightRenderer
 	}
 
 	/// <summary>
-	/// The possessive pronoun for a creature: "his" or "her" for a sexed creature, "its"
-	/// otherwise (animals and anything without a sex).
+	/// Turns an attack verb into its third-person singular form: "slash" becomes "slashes",
+	/// "bite" becomes "bites", "punch" becomes "punches".
 	/// </summary>
-	private static string Possessive(Creature creature)
+	private static string ThirdPerson(string verb)
 	{
-		var sex = creature switch
-		{
-			Player player => player.Sex,
-			MobileInstance mobile => mobile.Definition.Sex,
-			_ => (Sex?)null,
-		};
+		var addEs = verb.EndsWith("s", StringComparison.Ordinal)
+			|| verb.EndsWith("x", StringComparison.Ordinal)
+			|| verb.EndsWith("z", StringComparison.Ordinal)
+			|| verb.EndsWith("ch", StringComparison.Ordinal)
+			|| verb.EndsWith("sh", StringComparison.Ordinal)
+			|| verb.EndsWith("o", StringComparison.Ordinal);
 
-		return sex switch
-		{
-			Sex.Male => "his",
-			Sex.Female => "her",
-			_ => "its",
-		};
+		return addEs ? verb + "es" : verb + "s";
 	}
 }
