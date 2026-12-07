@@ -4,7 +4,7 @@
   "description": "A whirling series of quick stabs that finds every gap in a foe's guard.",
   "type": "physical",
   "class": "rogue",
-  "flags": "offensive, fightSkill, stab",
+  "flags": "offensive, fightSkill",
   "manaCost": 0,
   "mvCost": 8,
   "commandLagInMs": 2000,

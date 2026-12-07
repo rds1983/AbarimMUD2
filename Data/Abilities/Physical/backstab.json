@@ -3,7 +3,7 @@
   "name": "Backstab",
   "description": "A precise strike driven into an unaware foe's vitals.",
   "type": "physical",
-  "flags": "offensive, targetFullHp, notFighting, stab",
+  "flags": "offensive, targetFullHp, notFighting",
   "manaCost": 0,
   "mvCost": 20,
   "commandLagInMs": 2000,
