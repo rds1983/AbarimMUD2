@@ -36,19 +36,9 @@ public sealed class EquipmentCommand : BaseCommand
 				? context.Color("(empty)", Ansi.Gray)
 				: context.Color(item.Name, Ansi.BoldYellow);
 
-			context.WriteLine($" {context.Color($"{SlotName(slot),-9}", Ansi.Gray)} {value}");
+			context.WriteLine($" {context.Color($"{slot.DisplayName(),-9}", Ansi.Gray)} {value}");
 		}
 
 		context.WriteLine(string.Empty);
-	}
-
-	/// <summary>The display name for a slot, for example <c>EquipmentHead</c> becomes <c>head</c>.</summary>
-	private static string SlotName(ItemType slot)
-	{
-		var name = slot.ToString();
-		const string prefix = "Equipment";
-		return name.StartsWith(prefix, StringComparison.Ordinal)
-			? name[prefix.Length..].ToLowerInvariant()
-			: name.ToLowerInvariant();
 	}
 }

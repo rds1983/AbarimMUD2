@@ -380,7 +380,8 @@ So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is k
 `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using the
 natural maximum (not an equipment boost) keeps the rate independent of gear. A creature
 that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1` disables
-the bonus). Dead creatures are skipped.
+the bonus). Dead creatures still regenerate, so a defeated player recovers over time; a dead
+mobile has already been removed from the world, so it is not in this loop.
 
 `FightActivity` runs once a second and advances every active fight. Each fight waits
 `FightRoundSeconds` (default 3) after its last round, then runs a round in three phases: the

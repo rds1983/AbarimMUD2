@@ -30,4 +30,14 @@ public static class ItemTypeExtensions
 		ItemType.Potion or ItemType.Scroll => false,
 		_ => true,
 	};
+
+	/// <summary>The display name of a slot, for example <c>EquipmentHead</c> becomes <c>head</c>.</summary>
+	public static string DisplayName(this ItemType type)
+	{
+		var name = type.ToString();
+		const string prefix = "Equipment";
+		return name.StartsWith(prefix, StringComparison.Ordinal)
+			? name[prefix.Length..].ToLowerInvariant()
+			: name.ToLowerInvariant();
+	}
 }

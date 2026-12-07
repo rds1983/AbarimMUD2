@@ -306,6 +306,33 @@ public class CommandTests
 	}
 
 	[Fact]
+	public void LookCommand_ShowsWornEquipmentSkippingEmptySlots()
+	{
+		var helm = new Item
+		{
+			Id = "ironHelm",
+			ShortName = "an iron helm",
+			Description = "An iron helm.",
+			Keywords = { "helm" },
+			Type = ItemType.EquipmentHead,
+		};
+		var other = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+
+		var (context, output) = CreateContextCore(
+			null, "", false, "aragorn", Array.Empty<Mobile>(), new[] { other });
+		other.Equipment.Equip(new ItemInstance(helm));
+		var command = new LookCommand();
+
+		command.Execute(context);
+
+		Assert.Contains("Equipment", output);
+		Assert.Contains(output, l => l.Contains("head") && l.Contains("an iron helm"));
+		// Slots the creature is not using are skipped.
+		Assert.DoesNotContain(output, l => l.Contains("weapon"));
+		Assert.DoesNotContain(output, l => l.Contains("(empty)"));
+	}
+
+	[Fact]
 	public void NameCommand_ListsMobileKeywords()
 	{
 		var guard = new Mobile

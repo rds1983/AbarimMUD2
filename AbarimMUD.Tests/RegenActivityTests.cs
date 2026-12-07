@@ -187,4 +187,19 @@ public sealed class RegenActivityTests
 		// Fighting suspends the peace bonus, so only the base 0.1 per second accrues.
 		Assert.Equal(0.1f, player.CurrentManaFrac, 3);
 	}
+
+	[Fact]
+	public void Run_RevivesADeadPlayerOverTime()
+	{
+		var game = CreateGame();
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		player.TakeDamage(player.CurrentHitpoints);
+		Assert.False(player.IsAlive);
+
+		// 120 natural hit points at 5%/min, doubled at peace, is 0.2 per second.
+		for (var i = 0; i < 10; i++)
+			new RegenActivity().Run();
+
+		Assert.True(player.IsAlive);
+	}
 }

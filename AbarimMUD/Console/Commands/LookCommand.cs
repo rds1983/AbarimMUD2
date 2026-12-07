@@ -36,6 +36,22 @@ public sealed class LookCommand : BaseCommand
 				: creature.LookDescription);
 		context.WriteLine(
 			$"{creature.Name} is {context.Color(creature.HealthDescription, HealthColor(creature))}.");
+
+		// Show what the creature is wearing, one line per occupied slot.
+		var worn = creature.Equipment.Slots
+			.OrderBy(entry => entry.Key)
+			.ToList();
+		if (worn.Count > 0)
+		{
+			context.WriteLine(string.Empty);
+			context.WriteLine(context.Color("Equipment", Ansi.BoldCyan));
+			foreach (var (slot, item) in worn)
+			{
+				context.WriteLine(
+					$" {context.Color($"{slot.DisplayName(),-9}", Ansi.Gray)} {context.Color(item.Name, Ansi.BoldYellow)}");
+			}
+		}
+
 		context.WriteLine(string.Empty);
 	}
 

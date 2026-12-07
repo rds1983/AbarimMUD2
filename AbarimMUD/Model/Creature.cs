@@ -269,13 +269,11 @@ public abstract class Creature
 	/// <summary>
 	/// Regenerates hit points, mana and moves by the given per-second amounts. Each amount
 	/// accumulates as a fraction; once a whole point is reached it is moved into the real
-	/// attribute, up to the effective maximum. A creature at zero hit points stays dead.
+	/// attribute, up to the effective maximum. A creature at zero hit points still regenerates
+	/// and so recovers to life over time.
 	/// </summary>
 	public void Regenerate(double hitpointsPerSecond, double manaPerSecond, double movesPerSecond)
 	{
-		if (!IsAlive)
-			return;
-
 		(CurrentHitpoints, CurrentHitpointsFrac) =
 			Advance(CurrentHitpoints, CurrentHitpointsFrac, MaxHitpoints, hitpointsPerSecond);
 		(CurrentMana, CurrentManaFrac) =

@@ -21,9 +21,6 @@ public sealed class RegenActivity : BaseActivity
 
 		foreach (var creature in game.AllCreatures)
 		{
-			if (!creature.IsAlive)
-				continue;
-
 			var multiplier = Regeneration.Multiplier(creature, settings);
 
 			creature.Regenerate(

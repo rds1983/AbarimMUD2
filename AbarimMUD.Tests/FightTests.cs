@@ -153,6 +153,9 @@ public class FightTests
 		Assert.Contains(frail, game.PlayerInstances);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Death && e.Defender == frail);
 		Assert.DoesNotContain(events, e => e.Kind == FightEventKind.Bury);
+		// The dead player leaves the fight, so they can move again and recover.
+		Assert.False(frail.IsFighting);
+		Assert.Null(frail.ActiveFight);
 	}
 
 	[Fact]

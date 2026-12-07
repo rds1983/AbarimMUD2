@@ -234,7 +234,8 @@ public sealed class Fight
 
 	/// <summary>
 	/// Reports every creature that has died since the last report: emits its death, and for a
-	/// mobile removes it from the world and emits the burial.
+	/// mobile removes it from the world and emits the burial. The dead creature leaves the
+	/// fight, so it is free to move and regenerate again.
 	/// </summary>
 	private void ReportDeaths(Action<FightEvent> onEvent)
 	{
@@ -254,6 +255,9 @@ public sealed class Fight
 				GameContext.Game.RemoveMobile(mobile);
 				onEvent(new FightEvent(FightEventKind.Bury, killer, creature, default, 0));
 			}
+
+			Remove(creature);
+			creature.ActiveFight = null;
 		}
 	}
 
