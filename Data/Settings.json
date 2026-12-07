@@ -7,5 +7,6 @@
   "unarmedMinDamage": 1,
   "unarmedMaxDamage": 4,
   "fightRoundSeconds": 3,
-  "enablePlayerKilling": false
+  "enablePlayerKilling": false,
+  "peaceRegenMultiplier": 2
 }

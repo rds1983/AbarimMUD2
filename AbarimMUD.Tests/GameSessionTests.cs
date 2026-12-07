@@ -202,8 +202,8 @@ public sealed class GameSessionTests : IDisposable
 		Assert.Contains("Hit points: 200/200 hp", text);
 		Assert.Contains("Mana: 100/100 ma", text);
 		Assert.Contains("Moves: 150/150 mv", text);
-		// 200 hp at 5% per minute is +10/min.
-		Assert.Contains("(+10/min)", text);
+		// 200 hp at 5% per minute is +10/min, doubled out of combat by the peace multiplier.
+		Assert.Contains("(+20/min)", text);
 		Assert.Contains("Account", text);
 		Assert.Contains("Name: hero", text);
 		// One line per attack under an "Attacks" heading (the fixture warrior is unarmed).

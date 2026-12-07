@@ -36,7 +36,8 @@ changes require a restart.
   "unarmedMinDamage": 1,
   "unarmedMaxDamage": 4,
   "fightRoundSeconds": 3,
-  "enablePlayerKilling": false
+  "enablePlayerKilling": false,
+  "peaceRegenMultiplier": 2
 }
 ```
 
@@ -68,6 +69,7 @@ defaults, not to the values in `Settings.json`.
 | `unarmedMaxDamage` | integer | Maximum damage of a player's bare-handed attack. At least the minimum. Defaults to `4`. |
 | `fightRoundSeconds` | integer | Seconds a fight waits after its last round before running the next. At least 1. Defaults to `3`. |
 | `enablePlayerKilling` | boolean | When `true`, players may attack other players with `kill`. When `false` (the default), `kill` only works on mobiles and attacking another player is refused. |
+| `peaceRegenMultiplier` | number | Multiplier applied to all regeneration while a creature is not fighting. At least 0; `1` disables the bonus. Defaults to `2`. |
 
 ### Notes
 

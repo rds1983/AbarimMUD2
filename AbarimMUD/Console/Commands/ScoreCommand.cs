@@ -34,15 +34,17 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));
+		// Regeneration is faster out of combat; show the rate that currently applies.
+		var regenMultiplier = Regeneration.Multiplier(player, settings);
 		WriteAttribute(context, "Hit points", "hp",
 			player.CurrentHitpoints, player.MaxHitpoints,
-			RegenPerMinute(player.NaturalHitpoints, settings.HitpointsRegenPercentPerMinute));
+			Regeneration.PerMinute(player.NaturalHitpoints, settings.HitpointsRegenPercentPerMinute, regenMultiplier));
 		WriteAttribute(context, "Mana", "ma",
 			player.CurrentMana, player.MaxMana,
-			RegenPerMinute(player.NaturalMana, settings.ManaRegenPercentPerMinute));
+			Regeneration.PerMinute(player.NaturalMana, settings.ManaRegenPercentPerMinute, regenMultiplier));
 		WriteAttribute(context, "Moves", "mv",
 			player.CurrentMoves, player.MaxMoves,
-			RegenPerMinute(player.NaturalMoves, settings.MovesRegenPercentPerMinute));
+			Regeneration.PerMinute(player.NaturalMoves, settings.MovesRegenPercentPerMinute, regenMultiplier));
 		context.WriteLine(
 			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");
 		context.WriteLine(
@@ -93,11 +95,4 @@ public sealed class ScoreCommand : BaseCommand
 			$" {context.Color($"{label}: ", Ansi.Gray)}{current}/{max} {unit}" +
 			$"  {context.Color($"(+{regenPerMinute:0.##}/min)", Ansi.Green)}");
 	}
-
-	/// <summary>
-	/// How much of <paramref name="natural"/> regenerates each minute at
-	/// <paramref name="percentPerMinute"/> percent.
-	/// </summary>
-	private static double RegenPerMinute(int natural, int percentPerMinute) =>
-		natural * percentPerMinute / 100.0;
 }

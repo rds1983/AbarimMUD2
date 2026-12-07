@@ -4,6 +4,26 @@ namespace AbarimMUD.Tests;
 
 public class CreatureStatsTests
 {
+	public CreatureStatsTests()
+	{
+		// Player stats (the unarmed attack range) read the game settings.
+		GameContext.Game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					RoomIdRange = new RoomIdRange(1, 50),
+					RepopPeriodMinutes = 5,
+					Rooms = { CreateRoom() },
+				},
+			}),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>());
+	}
+
 	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
 
 	private static Item CreateItem(

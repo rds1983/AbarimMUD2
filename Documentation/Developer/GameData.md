@@ -378,13 +378,14 @@ minute, taken from the separate `HitpointsRegenPercentPerMinute`,
 `ManaRegenPercentPerMinute` and `MovesRegenPercentPerMinute` settings (5% by default).
 So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is kept in
 `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using the
-natural maximum (not an equipment boost) keeps the rate independent of gear. Dead
-creatures are skipped.
+natural maximum (not an equipment boost) keeps the rate independent of gear. A creature
+that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1` disables
+the bonus). Dead creatures are skipped.
 
 `FightActivity` runs once a second and advances every active fight. Each fight waits
-`FightRoundSeconds` (default 3) after its last round, then runs a round in a fixed order:
-the attacker's first attack, then all of the target's attacks, then the attacker's remaining
-attacks. See Fighting below.
+`FightRoundSeconds` (default 3) after its last round, then runs a round: every living
+member of one side attacks the other (retargeting as foes fall), then the other side
+retaliates. See Fighting below.
 
 ## Fighting
 

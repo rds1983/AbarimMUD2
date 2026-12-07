@@ -152,12 +152,39 @@ public sealed class RegenActivityTests
 
 		new RegenActivity().Run();
 
-		// 120 max mana at 5%/min adds 0.1 per second, held as a fraction.
+		// 120 max mana at 5%/min adds 0.1 per second; doubled at peace, so 0.2 as a fraction.
 		Assert.Equal(70, player.CurrentMana);
-		Assert.Equal(0.1f, player.CurrentManaFrac, 3);
+		Assert.Equal(0.2f, player.CurrentManaFrac, 3);
 
 		// The mobile was already full, so it stays capped.
 		var wolf = game.MobileInstances.Single();
 		Assert.Equal(wolf.MaxHitpoints, wolf.CurrentHitpoints);
+	}
+
+	[Fact]
+	public void Run_RegeneratesFasterOutOfCombat()
+	{
+		var game = CreateGame();
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		player.TrySpendMana(50);
+
+		new RegenActivity().Run();
+
+		// The default peace multiplier is 2, so 0.1 per second becomes 0.2.
+		Assert.Equal(0.2f, player.CurrentManaFrac, 3);
+	}
+
+	[Fact]
+	public void Run_UsesUnmultipliedRateWhileFighting()
+	{
+		var game = CreateGame();
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		player.TrySpendMana(50);
+		game.StartFight(player, game.MobileInstances.Single());
+
+		new RegenActivity().Run();
+
+		// Fighting suspends the peace bonus, so only the base 0.1 per second accrues.
+		Assert.Equal(0.1f, player.CurrentManaFrac, 3);
 	}
 }

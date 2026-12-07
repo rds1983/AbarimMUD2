@@ -22,6 +22,9 @@ public sealed class GameSettings
 	/// <summary>Default for whether players may attack each other.</summary>
 	public const bool DefaultEnablePlayerKilling = false;
 
+	/// <summary>Default multiplier applied to regeneration while a creature is not fighting.</summary>
+	public const double DefaultPeaceRegenMultiplier = 2;
+
 	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
 	[JsonPropertyName("startingRoomId")]
 	[JsonConverter(typeof(RoomRefConverter))]
@@ -63,6 +66,13 @@ public sealed class GameSettings
 	public bool EnablePlayerKilling { get; set; } = DefaultEnablePlayerKilling;
 
 	/// <summary>
+	/// Multiplier applied to hit point, mana and move regeneration while a creature is not
+	/// fighting, so it recovers faster out of combat. At least 0; <c>1</c> disables the
+	/// bonus. Defaults to 2.
+	/// </summary>
+	public double PeaceRegenMultiplier { get; set; } = DefaultPeaceRegenMultiplier;
+
+	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
 	/// game directly as this player. Loaded as a stub holding only the name.
 	/// </summary>
@@ -95,6 +105,10 @@ public sealed class GameSettings
 		if (FightRoundSeconds < 1)
 			throw new GameDataException(
 				$"Fight round interval must be at least 1 second but was {FightRoundSeconds}.");
+
+		if (!double.IsFinite(PeaceRegenMultiplier) || PeaceRegenMultiplier < 0)
+			throw new GameDataException(
+				$"Peace regen multiplier must be a non-negative number but was {PeaceRegenMultiplier}.");
 
 		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
 			DefaultPlayer = null;
