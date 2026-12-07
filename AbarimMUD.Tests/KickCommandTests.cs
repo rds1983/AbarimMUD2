@@ -1,4 +1,7 @@
+using AbarimMUD.Activities;
+using AbarimMUD.Combat;
 using AbarimMUD.Console.Commands;
+using AbarimMUD.Data;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
 
@@ -6,7 +9,9 @@ namespace AbarimMUD.Tests;
 
 public sealed class KickCommandTests
 {
-	private static Game CreateGame()
+	private static Game CreateGame(
+		AbilityFlags flags = AbilityFlags.Offensive | AbilityFlags.FightSkill,
+		int mvCost = 0)
 	{
 		var room = new Room { Id = 1, Name = "Room", Description = "A room." };
 		var guard = new Mobile
@@ -27,7 +32,8 @@ public sealed class KickCommandTests
 			Name = "Kick",
 			Description = "A kick.",
 			Type = AbilityType.Physical,
-			Flags = AbilityFlags.Offensive,
+			Flags = flags,
+			MvCost = mvCost,
 			MissToUser = "You miss.",
 			MissToRoom = "{user.Name} misses.",
 			HitToUser = "You hit for {damage}.",
@@ -112,6 +118,101 @@ public sealed class KickCommandTests
 			argument,
 			new TextConnection(new StringReader(""), new StringWriter()),
 			_ => { });
+
+	[Fact]
+	public void FightSkillCommand_SetsAndClearsTheFightSkill()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var kick = game.Abilities["kick"];
+
+		new FightSkillCommand().Execute(CreateContext(player, "kick"));
+		Assert.Same(kick, player.FightSkill);
+
+		new FightSkillCommand().Execute(CreateContext(player, "off"));
+		Assert.Null(player.FightSkill);
+	}
+
+	[Fact]
+	public void FightSkillCommand_RejectsAnAbilityWithoutTheFightSkillFlag()
+	{
+		var game = CreateGame(flags: AbilityFlags.Offensive);
+		var player = AddPlayer(game);
+
+		new FightSkillCommand().Execute(CreateContext(player, "kick"));
+
+		Assert.Null(player.FightSkill);
+	}
+
+	[Fact]
+	public void FightSkillCommand_RejectsAnUnknownAbility()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+
+		new FightSkillCommand().Execute(CreateContext(player, "dance"));
+
+		Assert.Null(player.FightSkill);
+	}
+
+	[Fact]
+	public void FightSkillCommand_SavesThePlayer()
+	{
+		var dataDirectory = Path.Combine(
+			Path.GetTempPath(), "abarim-fightskill-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(dataDirectory);
+
+		try
+		{
+			GameContext.Store = new GameStore(dataDirectory);
+			var game = CreateGame();
+			var player = AddPlayer(game);
+
+			new FightSkillCommand().Execute(CreateContext(player, "kick"));
+
+			var path = AccountPaths.GetPlayerFilePath(
+				dataDirectory, player.Account.Name, player.Name);
+			Assert.True(File.Exists(path));
+			Assert.Contains("fightSkill", File.ReadAllText(path));
+		}
+		finally
+		{
+			if (Directory.Exists(dataDirectory))
+				Directory.Delete(dataDirectory, recursive: true);
+		}
+	}
+
+	[Fact]
+	public void FightSkillActivity_UsesTheChosenAbility()
+	{
+		var game = CreateGame(mvCost: 5);
+		var player = AddPlayer(game);
+		var guard = game.MobileInstances.Single();
+		game.StartFight(player, guard);
+		player.FightSkill = game.Abilities["kick"];
+		var movesBefore = player.CurrentMoves;
+
+		new FightSkillActivity().Run();
+
+		Assert.Equal(movesBefore - 5, player.CurrentMoves);
+		Assert.True(guard.CurrentHitpoints <= guard.MaxHitpoints);
+	}
+
+	[Fact]
+	public void FightSkillUser_SpendsTheCostsAndStrikes()
+	{
+		var game = CreateGame(mvCost: 5);
+		var player = AddPlayer(game);
+		var guard = game.MobileInstances.Single();
+		var fight = game.StartFight(player, guard);
+		player.FightSkill = game.Abilities["kick"];
+		var movesBefore = player.CurrentMoves;
+
+		FightSkillUser.Use(game, fight);
+
+		Assert.Equal(movesBefore - 5, player.CurrentMoves);
+		Assert.True(guard.CurrentHitpoints <= guard.MaxHitpoints);
+	}
 
 	[Fact]
 	public void Kick_WithoutTargetWhenNotFightingStartsNothing()

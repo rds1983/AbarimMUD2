@@ -81,6 +81,13 @@ public sealed class Player : Creature
 
 	private SkillCollection _skills;
 
+	/// <summary>
+	/// The ability automatically used in fights, or <c>null</c> when no fight skill is set.
+	/// Serialized as just its id and resolved to the real ability at load.
+	/// </summary>
+	[JsonConverter(typeof(AbilityRefConverter))]
+	public Ability? FightSkill { get; set; }
+
 	/// <summary>Discards cached values derived from the player's skills.</summary>
 	private void InvalidateSkillDerived()
 	{

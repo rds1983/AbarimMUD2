@@ -109,7 +109,7 @@ public sealed class AbilityLoaderTests : IDisposable
 			  "name": "Kick",
 			  "description": "A kick.",
 			  "type": "physical",
-			  "flags": "offensive",
+			  "flags": "offensive, fightSkill",
 			  "commandLagInMs": 3000,
 			  "missToUser": "You miss {target.Name}.",
 			  "missToRoom": "{user.Name} misses {target.Name}.",
@@ -122,7 +122,7 @@ public sealed class AbilityLoaderTests : IDisposable
 
 		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
 
-		Assert.Equal(AbilityFlags.Offensive, ability.Flags);
+		Assert.Equal(AbilityFlags.Offensive | AbilityFlags.FightSkill, ability.Flags);
 		Assert.Equal(3000, ability.CommandLagInMs);
 	}
 

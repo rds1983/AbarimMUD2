@@ -277,7 +277,7 @@ its id (for example `kick.json`).
   "name": "Kick",
   "description": "A quick kick.",
   "type": "physical",
-  "flags": "offensive",
+  "flags": "offensive, fightSkill",
   "manaCost": 0,
   "mvCost": 0,
   "commandLagInMs": 3000,
@@ -296,7 +296,7 @@ its id (for example `kick.json`).
 | `name` | string | Display name, for example "Kick". Required. |
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
-| `flags` | string | Comma-separated ability flags. Currently only `offensive` (the ability attacks a target). Optional, defaults to no flags. |
+| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target) and `fightSkill` (it can be chosen with `fightskill`). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
@@ -646,6 +646,7 @@ Data/Accounts/a/admin/hero/logs/
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
+| `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `fightskill`. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that

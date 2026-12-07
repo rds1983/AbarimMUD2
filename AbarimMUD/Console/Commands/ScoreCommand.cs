@@ -77,6 +77,14 @@ public sealed class ScoreCommand : BaseCommand
 
 		context.WriteLine(string.Empty);
 
+		context.WriteLine(
+			$" {context.Color("Fight skill: ", Ansi.Gray)}" +
+			(player.FightSkill is { } fightSkill
+				? context.Color(fightSkill.Name, Ansi.BoldYellow)
+				: "none"));
+
+		context.WriteLine(string.Empty);
+
 		context.WriteLine(context.Color("Account", Ansi.BoldCyan));
 		context.WriteLine($" {context.Color("Name: ", Ansi.Gray)}{account.Name}");
 		context.WriteLine(

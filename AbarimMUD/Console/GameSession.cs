@@ -64,6 +64,7 @@ public sealed class GameSession
 			new MoveCommand(),
 			new KillCommand(),
 			new KickCommand(),
+			new FightSkillCommand(),
 			new ConsiderCommand(),
 			new RecallCommand(),
 			new LookCommand(),
@@ -130,6 +131,9 @@ public sealed class GameSession
 
 		_commandLag.Submit(trimmed, command => CurrentHandler?.Process(command));
 	}
+
+	/// <summary>True while the session is holding incoming commands behind a lag.</summary>
+	public bool IsCommandLagActive => _commandLag.IsLocked;
 
 	/// <summary>
 	/// Holds this session's commands for <paramref name="lag"/>; input arriving in the meantime

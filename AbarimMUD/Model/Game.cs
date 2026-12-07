@@ -180,6 +180,15 @@ public sealed class Game
 						$"Player '{player.Name}' has unknown skill '{id}'.");
 				playerSkill.Skill = skill;
 			}
+
+			if (player.FightSkill is not null)
+			{
+				var id = player.FightSkill.Id;
+				if (!_abilities.TryGetValue(id, out var fightSkill))
+					throw new GameDataException(
+						$"Player '{player.Name}' has unknown fight skill '{id}'.");
+				player.FightSkill = fightSkill;
+			}
 		}
 
 		// Area mobiles: resolve their base mobile and build the effective definition.

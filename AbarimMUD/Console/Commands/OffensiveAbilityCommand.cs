@@ -35,7 +35,7 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			return;
 		}
 
-		if (!player.KnownAbilities.TryGetValue(ability, out var power))
+		if (!OffensiveAbilityUse.TryGetPower(player, ability, out _))
 		{
 			context.WriteLine(context.Color("You do not know that ability.", Ansi.Red));
 			return;
@@ -118,66 +118,12 @@ public abstract class OffensiveAbilityCommand : BaseCommand
 			return;
 		}
 
-		player.TrySpendMana(ability.ManaCost);
-		player.TrySpendMoves(ability.MvCost);
+		var usedFight = OffensiveAbilityUse.Use(context.Game, player, target, ability, context.WriteLine);
+		if (usedFight is null)
+			return;
 
-		fight ??= context.Game.StartFight(player, target);
-
-		var attackType = Enum.TryParse<AttackType>(ability.Id, ignoreCase: true, out var parsed)
-			? parsed
-			: AttackType.Hit;
-
-		var events = new List<FightEvent>();
-		fight.RunAbilityStrike(player, target, power, power + 4, attackType, events.Add);
-
-		// Hold the user's next commands for the ability's cooldown; they are queued.
 		context.DelayNextCommands(ability.CommandLagInMs);
-
-		if (events.Count > 0)
-		{
-			var killed = events.Any(e =>
-				e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, target));
-			var missed = events.Any(e => e.Kind == FightEventKind.Miss);
-			var damage = events.FirstOrDefault(e => e.Kind == FightEventKind.Hit).Damage;
-
-			var (userMessage, roomMessage) = killed
-				? (ability.KillToUser, ability.KillToRoom)
-				: missed
-					? (ability.MissToUser, ability.MissToRoom)
-					: (ability.HitToUser, ability.HitToRoom);
-
-			var burials = events.Where(e => e.Kind == FightEventKind.Bury).ToList();
-
-			var userText = RichText.Render(
-				AbilityMessageTemplate.Render(userMessage, player, target, damage),
-				context.Connection.SupportsColor);
-			if (userText.Length > 0)
-				context.WriteLine(userText);
-			foreach (var burial in burials)
-				context.WriteLine(FightRenderer.Render(burial, player, context.Connection.SupportsColor));
-
-			foreach (var creature in context.Game.GetRoomCreatures(context.CurrentRoom))
-			{
-				if (ReferenceEquals(creature, player))
-					continue;
-				if (creature is not Player viewer || viewer.Session is not { } session)
-					continue;
-
-				var lines = new List<string>();
-				var roomText = RichText.Render(
-					AbilityMessageTemplate.Render(roomMessage, player, target, damage),
-					session.Connection.SupportsColor);
-				if (roomText.Length > 0)
-					lines.Add(roomText);
-				lines.AddRange(burials.Select(burial =>
-					FightRenderer.Render(burial, viewer, session.Connection.SupportsColor)));
-
-				if (lines.Count > 0)
-					session.SendExternalBatch(lines);
-			}
-		}
-
-		if (fight.IsOver)
-			context.Game.EndFight(fight);
+		if (usedFight.IsOver)
+			context.Game.EndFight(usedFight);
 	}
 }

@@ -28,4 +28,7 @@ public static class GameContext
 			"GameContext.Store has not been set.");
 		set => _store = value ?? throw new ArgumentNullException(nameof(value));
 	}
+
+	/// <summary>The data store, or <c>null</c> when it has not been set (used by tests).</summary>
+	public static GameStore? StoreOrDefault => _store;
 }

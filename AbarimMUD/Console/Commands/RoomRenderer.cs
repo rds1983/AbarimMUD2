@@ -24,7 +24,7 @@ public static class RoomRenderer
 		foreach (var creature in creatures)
 		{
 			var color = creature is Player ? Ansi.BoldYellow : Ansi.Yellow;
-			context.WriteLine(context.Color(Describe(creature), color));
+			context.WriteLine(context.Color(Describe(creature, context.Actor), color));
 		}
 
 		if (creatures.Count > 0)
@@ -45,15 +45,15 @@ public static class RoomRenderer
 
 	/// <summary>
 	/// How a creature appears in the room: while fighting it is shown as "X is fighting Y",
-	/// otherwise its usual idle description.
+	/// otherwise its usual idle description. Opponents that are the viewer are named "you".
 	/// </summary>
-	private static string Describe(Creature creature)
+	private static string Describe(Creature creature, Creature viewer)
 	{
 		if (creature.ActiveFight is { } fight)
 		{
 			var opponents = fight.OpponentsOf(creature)
 				.Where(opponent => opponent.IsAlive)
-				.Select(opponent => opponent.Name)
+				.Select(opponent => ReferenceEquals(opponent, viewer) ? "you" : opponent.Name)
 				.ToList();
 
 			if (opponents.Count > 0)

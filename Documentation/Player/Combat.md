@@ -23,6 +23,10 @@ physical ability.
 Using an ability briefly holds your next commands. Anything you type meanwhile is not
 dropped — it is queued and runs in order once the lag ends.
 
+Use `fightskill <ability>` to have a fight-skill ability (such as `kick`) used
+automatically each fight round while you are not on command lag and can pay its costs.
+`fightskill off` clears it, and `score` shows the current choice.
+
 ## What an attack is
 
 Every attack has four offensive values:
