@@ -92,7 +92,6 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(
 			$" {context.Color("Last login: ", Ansi.Gray)}" +
 			(account.LastLoginDateTime is { } login ? $"{login:yyyy-MM-dd HH:mm} UTC" : "never"));
-		context.WriteLine(string.Empty);
 	}
 
 	private static void WriteAttribute(

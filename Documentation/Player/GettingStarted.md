@@ -44,6 +44,7 @@ Useful first commands:
 | --- | --- |
 | `look` (`l`) | Redraw the room: description, creatures and exits |
 | `score` | Your class, level, hit points/mana/moves, regeneration, armour and attacks |
+| `skills` | Your trained skills with their level / maximum level |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
 | `help` (`h`, `?`) | List every command |

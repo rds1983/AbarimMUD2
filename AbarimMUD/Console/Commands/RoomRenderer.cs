@@ -39,8 +39,6 @@ public static class RoomRenderer
 			exitNames.Count == 0
 				? context.Color("Exits: none.", Ansi.Gray)
 				: context.Color($"Exits: {string.Join(", ", exitNames)}.", Ansi.BoldGreen));
-
-		context.WriteLine(string.Empty);
 	}
 
 	/// <summary>

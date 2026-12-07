@@ -51,8 +51,6 @@ public sealed class LookCommand : BaseCommand
 					$" {context.Color($"{slot.DisplayName(),-9}", Ansi.Gray)} {context.Color(item.Name, Ansi.BoldYellow)}");
 			}
 		}
-
-		context.WriteLine(string.Empty);
 	}
 
 	/// <summary>

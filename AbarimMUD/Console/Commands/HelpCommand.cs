@@ -30,7 +30,5 @@ public sealed class HelpCommand : BaseCommand
 		{
 			context.WriteLine($"  {command.Usage,-44}- {command.Description}");
 		}
-
-		context.WriteLine(string.Empty);
 	}
 }

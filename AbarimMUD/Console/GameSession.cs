@@ -70,6 +70,7 @@ public sealed class GameSession
 			new RecallCommand(),
 			new LookCommand(),
 			new ScoreCommand(),
+			new SkillsCommand(),
 			new EquipmentCommand(),
 			new InventoryCommand(),
 			new WearCommand(),
@@ -289,6 +290,8 @@ public sealed class GameSession
 		if (Player is null)
 			return;
 
+		TerminatePrompt();
+		Connection.SendLine(string.Empty);
 		Connection.Send(PromptRenderer.Render(Player, Connection.SupportsColor));
 		_promptPending = true;
 	}

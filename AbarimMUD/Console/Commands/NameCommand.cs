@@ -26,6 +26,5 @@ public sealed class NameCommand : BaseCommand
 		context.WriteLine(string.Empty);
 		context.WriteLine(
 			$"{creature.GetRoomDescription()} {context.Color($"({string.Join(", ", creature.Keywords)})", Ansi.Gray)}");
-		context.WriteLine(string.Empty);
 	}
 }

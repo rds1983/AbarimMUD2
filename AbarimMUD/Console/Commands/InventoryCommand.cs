@@ -38,7 +38,5 @@ public sealed class InventoryCommand : BaseCommand
 					(entry.Quantity > 1 ? $" {context.Color($"x{entry.Quantity}", Ansi.Gray)}" : string.Empty));
 			}
 		}
-
-		context.WriteLine(string.Empty);
 	}
 }

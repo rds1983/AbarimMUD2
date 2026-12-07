@@ -38,7 +38,5 @@ public sealed class EquipmentCommand : BaseCommand
 
 			context.WriteLine($" {context.Color($"{slot.DisplayName(),-9}", Ansi.Gray)} {value}");
 		}
-
-		context.WriteLine(string.Empty);
 	}
 }
