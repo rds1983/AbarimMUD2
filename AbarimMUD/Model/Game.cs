@@ -13,6 +13,7 @@ public sealed class Game
 	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Skill> _skills = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, Ability> _abilities = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -24,7 +25,8 @@ public sealed class Game
 		IEnumerable<Mobile>? mobiles = null,
 		IEnumerable<PlayerClass>? playerClasses = null,
 		IEnumerable<Item>? items = null,
-		IEnumerable<Skill>? skills = null)
+		IEnumerable<Skill>? skills = null,
+		IEnumerable<Ability>? abilities = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -94,6 +96,16 @@ public sealed class Game
 			if (!_skills.TryAdd(skill.Id, skill))
 				throw new GameDataException(
 					$"Skill id '{skill.Id}' is defined more than once.");
+		}
+
+		foreach (var ability in abilities ?? Array.Empty<Ability>())
+		{
+			ArgumentNullException.ThrowIfNull(ability);
+			ability.Validate();
+
+			if (!_abilities.TryAdd(ability.Id, ability))
+				throw new GameDataException(
+					$"Ability id '{ability.Id}' is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -288,6 +300,24 @@ public sealed class Game
 			return false;
 
 		return _skills.TryGetValue(id.Trim(), out skill);
+	}
+
+	public IReadOnlyDictionary<string, Ability> Abilities
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, Ability>(
+				new Dictionary<string, Ability>(_abilities, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetAbility(string id, [NotNullWhen(true)] out Ability? ability)
+	{
+		ability = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _abilities.TryGetValue(id.Trim(), out ability);
 	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles

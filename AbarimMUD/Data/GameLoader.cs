@@ -31,6 +31,7 @@ public sealed class GameLoader
 		var playerClasses = new PlayerClassLoader(DataDirectory).Load();
 		var items = new ItemLoader(DataDirectory).Load();
 		var skills = new SkillLoader(DataDirectory).Load();
+		var abilities = new AbilityLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
@@ -43,7 +44,7 @@ public sealed class GameLoader
 
 		// The Game resolves every symbolic reference (accounts, classes, starting room,
 		// default player, mobile spawns, exits) and throws if any cannot be resolved.
-		return new Game(world, settings, accounts, players, mobiles, playerClasses, items, skills);
+		return new Game(world, settings, accounts, players, mobiles, playerClasses, items, skills, abilities);
 	}
 
 	/// <summary>

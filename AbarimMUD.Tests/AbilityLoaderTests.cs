@@ -1,0 +1,154 @@
+using AbarimMUD.Data;
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Tests;
+
+public sealed class AbilityLoaderTests : IDisposable
+{
+	private readonly string _dataDirectory =
+		Path.Combine(Path.GetTempPath(), "abarim-ability-tests-" + Guid.NewGuid().ToString("N"));
+
+	public AbilityLoaderTests()
+	{
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Abilities", "Physical"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Abilities", "Spells"));
+	}
+
+	public void Dispose()
+	{
+		if (Directory.Exists(_dataDirectory))
+			Directory.Delete(_dataDirectory, recursive: true);
+	}
+
+	private void WriteAbility(string folder, string fileName, string body) =>
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "Abilities", folder, fileName),
+			body);
+
+	private static string AbilityJson(
+		string id,
+		string type,
+		int manaCost = 0,
+		int mvCost = 0) =>
+		$$"""
+		{
+		  "id": "{{id}}",
+		  "name": "{{id}}",
+		  "description": "An ability.",
+		  "type": "{{type}}",
+		  "manaCost": {{manaCost}},
+		  "mvCost": {{mvCost}}
+		}
+		""";
+
+	[Fact]
+	public void Load_ReadsPhysicalAbilitiesAndSpells()
+	{
+		WriteAbility("Physical", "kick.json", AbilityJson("kick", "physical", mvCost: 5));
+		WriteAbility("Spells", "fireball.json", AbilityJson("fireball", "spell", manaCost: 12));
+
+		var abilities = new AbilityLoader(_dataDirectory).Load();
+
+		Assert.Equal(2, abilities.Count);
+
+		var kick = abilities.Single(a => a.Id == "kick");
+		Assert.Equal(AbilityType.Physical, kick.Type);
+		Assert.Equal(5, kick.MvCost);
+
+		var fireball = abilities.Single(a => a.Id == "fireball");
+		Assert.Equal(AbilityType.Spell, fireball.Type);
+		Assert.Equal(12, fireball.ManaCost);
+	}
+
+	[Fact]
+	public void Load_ReturnsEmptyWhenFoldersAreMissing()
+	{
+		var empty = Path.Combine(Path.GetTempPath(), "abarim-ability-empty-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(empty);
+		try
+		{
+			Assert.Empty(new AbilityLoader(empty).Load());
+		}
+		finally
+		{
+			Directory.Delete(empty, recursive: true);
+		}
+	}
+
+	[Fact]
+	public void Load_RejectsFileNameNotMatchingId()
+	{
+		WriteAbility("Physical", "wrong.json", AbilityJson("kick", "physical"));
+
+		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsTypeMismatchingTheFolder()
+	{
+		WriteAbility("Physical", "kick.json", AbilityJson("kick", "spell"));
+
+		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
+	public void Load_RejectsDuplicateIdsAcrossFolders()
+	{
+		WriteAbility("Physical", "strike.json", AbilityJson("strike", "physical"));
+		WriteAbility("Spells", "strike.json", AbilityJson("strike", "spell"));
+
+		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
+	}
+
+	[Theory]
+	[InlineData(-1, 0)]
+	[InlineData(0, -1)]
+	public void Ability_RejectsNegativeCosts(int manaCost, int mvCost)
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			ManaCost = manaCost,
+			MvCost = mvCost,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
+	public void Game_ExposesLoadedAbilities()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			MvCost = 5,
+		};
+
+		var game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					IdRange = new IdRange(1, 10),
+					RepopPeriodMinutes = 5,
+					Rooms = { new Room { Id = 1, Name = "Room", Description = "A room." } },
+				},
+			}),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			abilities: new[] { ability });
+
+		Assert.True(game.TryGetAbility("KICK", out var found));
+		Assert.Same(ability, found);
+		Assert.Single(game.Abilities);
+	}
+}

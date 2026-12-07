@@ -31,6 +31,8 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/PlayerClasses/*.json` | One file per player class |
 | `Data/Items/*.json` | One file per item, named after its id (for example `shortSword.json`) |
 | `Data/Skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
+| `Data/Abilities/Physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
+| `Data/Abilities/Spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
 | `Data/Settings.json` | Global game settings |
 | `Data/Accounts/<letter>/<account>/account.json` | One account |
 | `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -253,6 +255,35 @@ level reached). `CreatureStats.SumSkillModifiers` sums a modifier across all rea
 `Player.CreateStats` adds those to its equipment-derived stats. Adding, removing or changing
 a skill's level invalidates the cached stats. A class's `startingSkills` seed a new player
 at level 1. `Game.Skills`/`Game.TryGetSkill(id)` expose the loaded skills.
+
+## Ability
+
+Abilities live under `Data/Abilities/`: physical abilities in `Data/Abilities/Physical/` and
+spells in `Data/Abilities/Spells/`. Each file defines one ability and must be named after
+its id (for example `kick.json`).
+
+```json
+{
+  "id": "kick",
+  "name": "Kick",
+  "description": "A quick kick.",
+  "type": "physical",
+  "manaCost": 0,
+  "mvCost": 5
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–20 letters or digits (for example `kick`). Must match the file name. |
+| `name` | string | Display name, for example "Kick". Required. |
+| `description` | string | Shown when the ability is examined. Required. |
+| `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
+| `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
+| `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
+
+`Game.Abilities` returns the loaded abilities and `Game.TryGetAbility(id)` looks one up by
+id (case-insensitive).
 
 ## Item
 

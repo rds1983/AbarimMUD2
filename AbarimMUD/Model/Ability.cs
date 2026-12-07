@@ -1,0 +1,54 @@
+using AbarimMUD.Data;
+
+namespace AbarimMUD.Model;
+
+/// <summary>
+/// A usable ability definition. Physical abilities live under
+/// <c>Data/Abilities/Physical/</c> and spells under <c>Data/Abilities/Spells/</c>, one file
+/// per ability named after its id (for example <c>kick.json</c>).
+/// </summary>
+public sealed class Ability
+{
+	/// <summary>Symbolic id such as <c>kick</c>; also used as the file name.</summary>
+	public string Id { get; set; } = string.Empty;
+
+	/// <summary>Display name, for example "Kick".</summary>
+	public string Name { get; set; } = string.Empty;
+
+	/// <summary>Description shown when the ability is examined.</summary>
+	public string Description { get; set; } = string.Empty;
+
+	/// <summary>Whether this is a physical technique or a spell.</summary>
+	public AbilityType Type { get; set; }
+
+	/// <summary>Mana spent to use the ability.</summary>
+	public int ManaCost { get; set; }
+
+	/// <summary>Movement points spent to use the ability.</summary>
+	public int MvCost { get; set; }
+
+	public void Validate()
+	{
+		if (string.IsNullOrWhiteSpace(Id))
+			throw new GameDataException("Ability id must not be empty.");
+
+		if (!NameRules.IsValid(Id))
+			throw new GameDataException(
+				$"Ability id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+
+		if (string.IsNullOrWhiteSpace(Name))
+			throw new GameDataException($"Ability '{Id}' must have a name.");
+
+		if (string.IsNullOrWhiteSpace(Description))
+			throw new GameDataException($"Ability '{Id}' must have a description.");
+
+		if (!Enum.IsDefined(Type))
+			throw new GameDataException($"Ability '{Id}' has an unknown type '{Type}'.");
+
+		if (ManaCost < 0)
+			throw new GameDataException($"Ability '{Id}' mana cost must be non-negative.");
+
+		if (MvCost < 0)
+			throw new GameDataException($"Ability '{Id}' movement cost must be non-negative.");
+	}
+}
