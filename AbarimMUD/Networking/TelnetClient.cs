@@ -67,9 +67,6 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 			_output.Clear();
 		}
 
-		if (!_connected)
-			return;
-
 		var normalized = payload.Replace("\r\n", "\n").Replace("\n", "\r\n");
 		var bytes = Encoding.ASCII.GetBytes(normalized);
 
@@ -77,9 +74,6 @@ public sealed class TelnetClient : IClientConnection, IAsyncDisposable
 		await _writeLock.WaitAsync();
 		try
 		{
-			if (!_connected)
-				return;
-
 			await _stream.WriteAsync(bytes);
 			await _stream.FlushAsync();
 		}

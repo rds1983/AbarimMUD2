@@ -146,10 +146,26 @@ public sealed class GameSession
 		_commandLag.RunPending(command => CurrentHandler?.Process(command));
 	}
 
-	/// <summary>Called when the connection drops, so the player is logged out cleanly.</summary>
+	/// <summary>
+	/// Called when the connection drops. The player is left in the world at their current
+	/// room (and keeps regenerating) so reconnecting resumes where they were; only an
+	/// explicit logout removes them.
+	/// </summary>
 	public void Disconnect(string reason = "lost link")
 	{
-		EndGameplay(reason);
+		var player = Player;
+		if (player is not null && ReferenceEquals(player.Session, this))
+		{
+			NotifyStaff($"{player.Name} has {reason} from {RemoteAddress}.");
+			player.Session = null;
+		}
+
+		Log?.WriteOutput($"=== {player?.Name} left the game ===");
+		Log?.Dispose();
+		Log = null;
+		Player = null;
+
+		_commandLag.Clear();
 		End();
 	}
 

@@ -236,7 +236,7 @@ public sealed class MainMenuHandler : Handler
 		SendLine("Your players:");
 		for (var i = 0; i < players.Count; i++)
 		{
-			var inGame = players[i].Session is not null
+			var inGame = GameContext.Game.FindPlayerInstance(players[i]) is not null
 				? Color(" (in game)", Ansi.Yellow)
 				: string.Empty;
 			SendLine($"  {i + 1}) {Color(players[i].Name, Ansi.BoldYellow)} ({players[i].Role}){inGame}");
@@ -269,8 +269,9 @@ public sealed class MainMenuHandler : Handler
 			return;
 		}
 
-		// If the player is already in the game, ask before taking over their session.
-		if (selected.Session is not null)
+		// If the player is already in the game (including link-dead, with no live session),
+		// ask before taking over.
+		if (GameContext.Game.FindPlayerInstance(selected) is not null)
 		{
 			_pendingReconnect = selected;
 			_mode = Mode.ConfirmReconnect;
