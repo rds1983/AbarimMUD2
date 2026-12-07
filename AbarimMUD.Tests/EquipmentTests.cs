@@ -17,6 +17,26 @@ public class EquipmentTests
 
 	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
 
+	public EquipmentTests()
+	{
+		// A player's stats (the unarmed attack range) read the game settings.
+		GameContext.Game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					RoomIdRange = new RoomIdRange(1, 50),
+					RepopPeriodMinutes = 5,
+					Rooms = { CreateRoom() },
+				},
+			}),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>());
+	}
+
 	[Fact]
 	public void ItemInstance_WrapsItsDefinition()
 	{

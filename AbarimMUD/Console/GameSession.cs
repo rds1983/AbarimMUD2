@@ -61,6 +61,7 @@ public sealed class GameSession
 		var commands = new List<BaseCommand>
 		{
 			new MoveCommand(),
+			new KillCommand(),
 			new RecallCommand(),
 			new LookCommand(),
 			new ScoreCommand(),
@@ -208,6 +209,25 @@ public sealed class GameSession
 	{
 		SendLine(line);
 		Prompt();
+	}
+
+	/// <summary>
+	/// Sends several external lines as one batch (a single status prompt after them all), so a
+	/// recipient sees one prompt per batch rather than one per line.
+	/// </summary>
+	public void SendExternalBatch(IEnumerable<string> lines)
+	{
+		ArgumentNullException.ThrowIfNull(lines);
+
+		var wrote = false;
+		foreach (var line in lines)
+		{
+			SendLine(line);
+			wrote = true;
+		}
+
+		if (wrote)
+			Prompt();
 	}
 
 	/// <summary>

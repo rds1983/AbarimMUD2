@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AbarimMUD.Combat;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -48,6 +49,14 @@ public abstract class Creature
 	public Inventory Inventory { get; set; } = new();
 
 	private CreatureStats? _creatureStats;
+
+	/// <summary>The fight this creature is currently in, or <c>null</c> when not fighting.</summary>
+	[JsonIgnore]
+	public Fight? ActiveFight { get; internal set; }
+
+	/// <summary>True while this creature is in a fight (and so cannot, for example, move).</summary>
+	[JsonIgnore]
+	public bool IsFighting => ActiveFight is not null;
 
 	/// <summary>
 	/// The creature's derived combat stats, computed lazily from its base values and worn
@@ -173,6 +182,32 @@ public abstract class Creature
 	[JsonIgnore]
 	public bool IsAlive => CurrentHitpoints > 0;
 
+	/// <summary>
+	/// A short word for how healthy the creature is, from "unharmed" down to "near death",
+	/// based on its current fraction of its maximum hit points.
+	/// </summary>
+	[JsonIgnore]
+	public string HealthDescription
+	{
+		get
+		{
+			if (!IsAlive)
+				return "dead";
+
+			var max = MaxHitpoints;
+			var fraction = max <= 0 ? 1.0 : (double)CurrentHitpoints / max;
+
+			return fraction switch
+			{
+				>= 0.95 => "in excellent condition",
+				>= 0.75 => "scratched",
+				>= 0.5 => "wounded",
+				>= 0.25 => "badly wounded",
+				_ => "near death",
+			};
+		}
+	}
+
 	/// <summary>Fills hit points, mana and moves to their maximum and clears fractions.</summary>
 	public void RestoreAll()
 	{
@@ -182,6 +217,20 @@ public abstract class Creature
 		CurrentHitpointsFrac = 0f;
 		CurrentManaFrac = 0f;
 		CurrentMovesFrac = 0f;
+	}
+
+	/// <summary>
+	/// Reduces the creature's current hit points by <paramref name="amount"/>, never below
+	/// zero. Hitting zero leaves the creature dead.
+	/// </summary>
+	public void TakeDamage(int amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Damage must be non-negative.");
+
+		CurrentHitpoints = Math.Max(0, CurrentHitpoints - amount);
+		if (CurrentHitpoints == 0)
+			CurrentHitpointsFrac = 0f;
 	}
 
 	/// <summary>

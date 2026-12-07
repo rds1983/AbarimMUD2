@@ -16,6 +16,12 @@ public sealed class GameSettings
 	/// <summary>Default maximum damage of an unarmed (bare-handed) attack.</summary>
 	public const int DefaultUnarmedMaxDamage = 4;
 
+	/// <summary>Default seconds between fight rounds.</summary>
+	public const int DefaultFightRoundSeconds = 3;
+
+	/// <summary>Default for whether players may attack each other.</summary>
+	public const bool DefaultEnablePlayerKilling = false;
+
 	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
 	[JsonPropertyName("startingRoomId")]
 	[JsonConverter(typeof(RoomRefConverter))]
@@ -47,6 +53,15 @@ public sealed class GameSettings
 	/// <summary>Maximum damage of an unarmed (bare-handed) attack.</summary>
 	public int UnarmedMaxDamage { get; set; } = DefaultUnarmedMaxDamage;
 
+	/// <summary>Seconds a fight waits after its last round before running the next one.</summary>
+	public int FightRoundSeconds { get; set; } = DefaultFightRoundSeconds;
+
+	/// <summary>
+	/// When true, players may attack other players. When false (the default), the
+	/// <c>kill</c> command only works on mobiles.
+	/// </summary>
+	public bool EnablePlayerKilling { get; set; } = DefaultEnablePlayerKilling;
+
 	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
 	/// game directly as this player. Loaded as a stub holding only the name.
@@ -76,6 +91,10 @@ public sealed class GameSettings
 		if (UnarmedMaxDamage < UnarmedMinDamage)
 			throw new GameDataException(
 				$"Unarmed maximum damage must be at least the minimum ({UnarmedMinDamage}) but was {UnarmedMaxDamage}.");
+
+		if (FightRoundSeconds < 1)
+			throw new GameDataException(
+				$"Fight round interval must be at least 1 second but was {FightRoundSeconds}.");
 
 		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
 			DefaultPlayer = null;

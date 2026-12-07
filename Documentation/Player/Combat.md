@@ -1,7 +1,9 @@
 # Combat
 
 This guide explains how an attack is resolved: whether it hits, and how much damage it
-does. Combat is not part of the game yet — this page describes the rules it will use.
+does. Use `kill <target>` to start a fight; the fight then runs round by round until one
+side is dead. Attacking another player only works on servers that have player killing
+enabled — by default `kill` targets mobiles.
 
 ## What an attack is
 

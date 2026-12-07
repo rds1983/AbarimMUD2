@@ -7,6 +7,27 @@ public sealed class SkillTests
 {
 	private static Room CreateRoom() => new() { Id = 1, Name = "Meadow", Description = "A meadow." };
 
+	public SkillTests()
+	{
+		// A player's stats (the unarmed attack range) read the game settings.
+		var room = CreateRoom();
+		GameContext.Game = new Game(
+			new World(new[]
+			{
+				new Area
+				{
+					Name = "Area",
+					Description = "Desc",
+					RoomIdRange = new RoomIdRange(1, 50),
+					RepopPeriodMinutes = 5,
+					Rooms = { room },
+				},
+			}),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>());
+	}
+
 	private static Skill Melee()
 	{
 		var skill = new Skill

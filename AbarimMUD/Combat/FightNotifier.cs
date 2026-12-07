@@ -1,0 +1,43 @@
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Combat;
+
+/// <summary>
+/// Delivers fight events to everyone who should see them — the two fighters and any other
+/// player in the room — rendered from each recipient's own point of view. A whole batch of
+/// output is followed by one prompt, and a blank line separates rounds.
+/// </summary>
+public static class FightNotifier
+{
+	public static void Deliver(Fight fight, IReadOnlyList<FightEvent> events)
+	{
+		ArgumentNullException.ThrowIfNull(fight);
+		ArgumentNullException.ThrowIfNull(events);
+
+		var game = GameContext.Game;
+		var room = fight.Attacker.CurrentRoom;
+
+		var recipients = new List<Creature> { fight.Attacker, fight.Target };
+		if (room is not null)
+		{
+			foreach (var creature in game.GetRoomCreatures(room))
+			{
+				if (creature is Player && !recipients.Contains(creature))
+					recipients.Add(creature);
+			}
+		}
+
+		foreach (var recipient in recipients)
+		{
+			if (recipient is not Player { Session: { } session })
+				continue;
+
+			var lines = events
+				.Select(e => FightRenderer.Render(e, recipient, session.Connection.SupportsColor))
+				.ToList();
+
+			session.SendExternalBatch(lines);
+			session.SendLine(string.Empty);
+		}
+	}
+}

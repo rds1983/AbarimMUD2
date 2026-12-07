@@ -34,6 +34,29 @@ public sealed class LookCommand : BaseCommand
 			string.IsNullOrWhiteSpace(creature.LookDescription)
 				? $"You see nothing special about {creature.Name}."
 				: creature.LookDescription);
+		context.WriteLine(
+			$"{creature.Name} is {context.Color(creature.HealthDescription, HealthColor(creature))}.");
 		context.WriteLine(string.Empty);
+	}
+
+	/// <summary>
+	/// Colours a creature's condition: green when healthy, darkening through yellow to red
+	/// as it gets closer to death.
+	/// </summary>
+	private static string HealthColor(Creature creature)
+	{
+		if (!creature.IsAlive)
+			return Ansi.Red;
+
+		var max = creature.MaxHitpoints;
+		var fraction = max <= 0 ? 1.0 : (double)creature.CurrentHitpoints / max;
+
+		return fraction switch
+		{
+			>= 0.75 => Ansi.Green,
+			>= 0.5 => Ansi.Yellow,
+			>= 0.25 => Ansi.BoldYellow,
+			_ => Ansi.Red,
+		};
 	}
 }

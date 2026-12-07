@@ -3,5 +3,9 @@
   "port": 4000,
   "hitpointsRegenPercentPerMinute": 5,
   "manaRegenPercentPerMinute": 5,
-  "movesRegenPercentPerMinute": 5
+  "movesRegenPercentPerMinute": 5,
+  "unarmedMinDamage": 1,
+  "unarmedMaxDamage": 4,
+  "fightRoundSeconds": 3,
+  "enablePlayerKilling": false
 }

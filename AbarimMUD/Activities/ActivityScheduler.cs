@@ -15,6 +15,7 @@ public sealed class ActivityScheduler
 		_onError = onError;
 		_activities.Add(new RespawnActivity());
 		_activities.Add(new RegenActivity());
+		_activities.Add(new FightActivity());
 	}
 
 	public IReadOnlyList<BaseActivity> Activities => _activities;

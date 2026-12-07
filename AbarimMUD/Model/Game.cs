@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using AbarimMUD.Combat;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -469,6 +470,47 @@ public sealed class Game
 					slot.Instance = null;
 			}
 		}
+
+		return true;
+	}
+
+	private readonly List<Fight> _fights = new();
+
+	/// <summary>Every fight currently in progress.</summary>
+	public IReadOnlyList<Fight> Fights => _fights.ToList();
+
+	/// <summary>
+	/// Starts a fight between <paramref name="attacker"/> and <paramref name="target"/> unless
+	/// either is already fighting, and registers it so <see cref="Activities.FightActivity"/>
+	/// runs the rounds.
+	/// </summary>
+	public Fight StartFight(Creature attacker, Creature target)
+	{
+		ArgumentNullException.ThrowIfNull(attacker);
+		ArgumentNullException.ThrowIfNull(target);
+
+		var fight = new Fight(attacker, target) { LastRound = DateTime.UtcNow };
+		attacker.ActiveFight = fight;
+		target.ActiveFight = fight;
+		_fights.Add(fight);
+		return fight;
+	}
+
+	/// <summary>
+	/// Ends <paramref name="fight"/> without running another round, clearing its creatures'
+	/// active fight. Returns false when it was not in progress.
+	/// </summary>
+	public bool EndFight(Fight fight)
+	{
+		ArgumentNullException.ThrowIfNull(fight);
+
+		if (!_fights.Remove(fight))
+			return false;
+
+		if (ReferenceEquals(fight.Attacker.ActiveFight, fight))
+			fight.Attacker.ActiveFight = null;
+		if (ReferenceEquals(fight.Target.ActiveFight, fight))
+			fight.Target.ActiveFight = null;
 
 		return true;
 	}

@@ -555,4 +555,64 @@ public class CommandTests
 		Assert.DoesNotContain("q", new QuitCommand().Names);
 		Assert.False(new QuitCommand().AllowsPrefixMatch);
 	}
+
+	[Fact]
+	public void KillCommand_RefusesAnotherPlayerByDefault()
+	{
+		var other = CreateFighter("Aragorn");
+
+		var (context, output) = CreateContextCore(
+			null, "kill", false, "aragorn", Array.Empty<Mobile>(), new[] { other });
+		GiveActorHitpoints(context);
+
+		new KillCommand().Execute(context);
+
+		Assert.Contains(output, l => l.Contains("cannot attack other players", StringComparison.OrdinalIgnoreCase));
+		Assert.False(context.Actor.IsFighting);
+		Assert.Empty(context.Game.Fights);
+	}
+
+	[Fact]
+	public void KillCommand_AllowsAnotherPlayerWhenEnabled()
+	{
+		var other = CreateFighter("Aragorn");
+
+		var (context, output) = CreateContextCore(
+			null, "kill", false, "aragorn", Array.Empty<Mobile>(), new[] { other });
+		context.Game.Settings.EnablePlayerKilling = true;
+		GiveActorHitpoints(context);
+
+		new KillCommand().Execute(context);
+
+		Assert.DoesNotContain(output, l => l.Contains("cannot attack other players", StringComparison.OrdinalIgnoreCase));
+		Assert.True(context.Actor.IsFighting);
+		Assert.Same(other, ((Player)context.Actor).ActiveFight!.Target);
+	}
+
+	[Fact]
+	public void KillCommand_AttacksAMobile()
+	{
+		var (context, _) = CreateContext(argument: "guard", mobiles: CreateGuard());
+		GiveActorHitpoints(context);
+
+		new KillCommand().Execute(context);
+
+		Assert.True(context.Actor.IsFighting);
+		Assert.Single(context.Game.Fights);
+	}
+
+	private static Player CreateFighter(string name) =>
+		new()
+		{
+			Name = name,
+			Account = new Account { Name = "acct" },
+			Class = new PlayerClass { StartingHitpoints = 100, StartingMana = 10, StartingMoves = 10 },
+		};
+
+	private static void GiveActorHitpoints(CommandContext context)
+	{
+		var actor = (Player)context.Actor;
+		actor.Class = new PlayerClass { StartingHitpoints = 100, StartingMana = 10, StartingMoves = 10 };
+		actor.RestoreAll();
+	}
 }

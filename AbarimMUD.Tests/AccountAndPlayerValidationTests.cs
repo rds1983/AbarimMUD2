@@ -208,4 +208,15 @@ public class AccountAndPlayerValidationTests
 
 		Assert.Throws<GameDataException>(settings.Validate);
 	}
+
+	[Fact]
+	public void GameSettings_PlayerKillingIsOffByDefault()
+	{
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 } };
+
+		settings.Validate();
+
+		Assert.False(GameSettings.DefaultEnablePlayerKilling);
+		Assert.False(settings.EnablePlayerKilling);
+	}
 }

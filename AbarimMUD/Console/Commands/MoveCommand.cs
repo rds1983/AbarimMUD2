@@ -15,6 +15,12 @@ public sealed class MoveCommand : BaseCommand
 
 	public override void Execute(CommandContext context)
 	{
+		if (context.Actor.IsFighting)
+		{
+			context.WriteLine(context.Color("You cannot move while fighting!", Ansi.Red));
+			return;
+		}
+
 		if (!DirectionParser.TryParse(context.Command, out var direction))
 			return;
 

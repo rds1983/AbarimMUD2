@@ -29,6 +29,12 @@ public class PlayerTests
 	private static Player CreatePlayer(string name) =>
 		new() { Name = name, Account = new Account { Name = "account" } };
 
+	public PlayerTests()
+	{
+		// A player's stats (the unarmed attack range) read the game settings.
+		GameContext.Game = CreateGame(CreateRoom(1, "Meadow"));
+	}
+
 	[Fact]
 	public void Player_IsACreature()
 	{

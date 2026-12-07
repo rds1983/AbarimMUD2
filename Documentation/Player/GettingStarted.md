@@ -102,6 +102,7 @@ matches more than one command, you are asked which one you meant. Some commands 
 | `wear <item>` | Wear an item you are carrying |
 | `remove <item>` | Take off an item you are wearing |
 | `recall` | Return to where your journey began (costs 35 mana) |
+| `kill <target>` | Attack a creature present; you cannot move while fighting |
 | `look <keyword>` (`l <keyword>`) | Examine a creature or person present by name or the start of a keyword |
 | `name <keyword>` | List the keywords you can use for a creature or person present |
 | `say <message>` | Speak to everyone in your room |
@@ -124,5 +125,5 @@ To talk, use `say` (your room), `tell <player> <message>` (one player, anywhere)
 you?`, or `gossip hello, MUD`. Type
 `help` at any time in the game for a reminder of these commands.
 
-When fighting becomes available, see the [combat guide](Combat.md) for how attacks
-resolve.
+Use `kill <target>` to attack a creature present; you cannot move while fighting. See the
+[combat guide](Combat.md) for how attacks resolve.

@@ -381,6 +381,33 @@ So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is k
 natural maximum (not an equipment boost) keeps the rate independent of gear. Dead
 creatures are skipped.
 
+`FightActivity` runs once a second and advances every active fight. Each fight waits
+`FightRoundSeconds` (default 3) after its last round, then runs a round in a fixed order:
+the attacker's first attack, then all of the target's attacks, then the attacker's remaining
+attacks. See Fighting below.
+
+## Fighting
+
+A fight (`Fight`) is started by the attacker's `kill <target>` command, which makes the
+attacker's first attack and registers the fight with `Game.StartFight`. `Game.Fights` holds
+the active fights; `Creature.ActiveFight`/`Creature.IsFighting` mark the participants (and a
+fighting creature cannot move). Attacking another player is refused unless
+`GameSettings.EnablePlayerKilling` is on; by default `kill` only targets mobiles.
+
+Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
+less misses, 190 or more hits, otherwise `dice + attack bonus - 100` vs armor class), then a
+damage roll reduced by the defender's damage reduction (minus penetration). `FightActivity`
+runs the rounds; each round's lines are sent as one batch, so the recipient sees a single
+status prompt after the whole round.
+
+`Creature.HealthDescription` words how wounded a creature is ("in excellent condition",
+"scratched", "wounded", "badly wounded", "near death", "dead") from its current fraction of
+its maximum hit points; `look` shows it.
+
+A fight is over once either creature has no hit points left. A dead mobile is removed from
+the world (an area repop restores it) and buried; a dead player simply ends the fight. Fights
+whose participants are dead or have left the world are stopped by `FightActivity`.
+
 ## Exits and directions
 
 The world is six-way. Valid exit directions are:
