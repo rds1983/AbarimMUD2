@@ -38,7 +38,13 @@ public sealed class TellCommand : BaseCommand
 			return;
 		}
 
-		target.Session?.SendExternal($"{context.Actor.Name} tells you, '{message}'");
-		context.WriteLine(context.Color($"You tell {target.Name}, '{message}'", Ansi.Gray));
+		var quoted = $"'{message}'";
+		context.SendTo(target, supportsColor =>
+			$"{Ansi.Wrap(context.Actor.Name, Ansi.BoldCyan, supportsColor)} tells you, " +
+			$"{Ansi.Wrap(quoted, Ansi.Green, supportsColor)}");
+
+		context.WriteLine(
+			$"{context.Color("You tell", Ansi.Gray)} {context.Color(target.Name, Ansi.BoldCyan)}, " +
+			$"{context.Color(quoted, Ansi.Green)}");
 	}
 }

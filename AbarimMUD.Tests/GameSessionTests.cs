@@ -1055,6 +1055,25 @@ public sealed class GameSessionTests : IDisposable
 	}
 
 	[Fact]
+	public void Say_ColorsTheMessageWhenTheRecipientSupportsColor()
+	{
+		var (_, first, second) = CreateGameWithTwoPlayers();
+		var (firstSession, _) = StartSession();
+		var coloredConnection = new ScriptedConnection(Array.Empty<string>(), supportsColor: true);
+		var coloredSession = new AbarimMUD.Console.GameSession(coloredConnection);
+		firstSession.EnterGameplay(first, returnToMenu: false);
+		coloredSession.EnterGameplay(second, returnToMenu: false);
+
+		firstSession.Process("say hi");
+
+		// Name bold cyan, message cyan.
+		Assert.Contains("\u001b[1;36mAragorn\u001b[0m says, \u001b[36m'hi'\u001b[0m", coloredConnection.Output);
+
+		coloredSession.Disconnect();
+		firstSession.Disconnect();
+	}
+
+	[Fact]
 	public void Say_DoesNotReachPlayersInOtherRooms()
 	{
 		var (game, first, second) = CreateGameWithTwoPlayers();

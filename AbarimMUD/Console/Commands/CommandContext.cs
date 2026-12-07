@@ -59,6 +59,54 @@ public sealed class CommandContext
 			.FirstOrDefault(c => c.MatchesKeyword(keyword));
 
 	/// <summary>
+	/// Sends a line to every other player in <paramref name="room"/>, excluding
+	/// <paramref name="except"/>, rendering it with each recipient's own colour support.
+	/// Creatures without a session (mobiles) are skipped.
+	/// </summary>
+	public void TellRoom(Room room, Creature except, Func<bool, string> render)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+		ArgumentNullException.ThrowIfNull(render);
+
+		foreach (var creature in Game.GetRoomCreatures(room))
+		{
+			if (ReferenceEquals(creature, except))
+				continue;
+			if (creature is Player player)
+				SendTo(player, render);
+		}
+	}
+
+	/// <summary>
+	/// Sends a rendered line to every other player currently in the game, excluding
+	/// <paramref name="except"/>.
+	/// </summary>
+	public void TellGame(Creature except, Func<bool, string> render)
+	{
+		ArgumentNullException.ThrowIfNull(render);
+
+		foreach (var player in Game.PlayerInstances)
+		{
+			if (ReferenceEquals(player, except))
+				continue;
+			SendTo(player, render);
+		}
+	}
+
+	/// <summary>
+	/// Sends a line to <paramref name="player"/>, rendering it with their own colour support.
+	/// Does nothing when the player has no session.
+	/// </summary>
+	public void SendTo(Player player, Func<bool, string> render)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+		ArgumentNullException.ThrowIfNull(render);
+
+		if (player.Session is { } session)
+			session.SendExternal(render(session.Connection.SupportsColor));
+	}
+
+	/// <summary>
 	/// Sends <paramref name="line"/> to every other player in <paramref name="room"/>,
 	/// excluding <paramref name="except"/>. Creatures without a session (mobiles) are
 	/// skipped.

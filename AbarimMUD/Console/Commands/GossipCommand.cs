@@ -20,8 +20,12 @@ public sealed class GossipCommand : BaseCommand
 			return;
 		}
 
-		var line = $"{context.Actor.Name} gossips, '{context.Argument}'";
-		context.TellGame(line, context.Actor);
-		context.WriteLine(context.Color($"You gossip, '{context.Argument}'", Ansi.Gray));
+		var message = $"'{context.Argument}'";
+		context.TellGame(context.Actor, supportsColor =>
+			$"{Ansi.Wrap(context.Actor.Name, Ansi.BoldYellow, supportsColor)} gossips, " +
+			$"{Ansi.Wrap(message, Ansi.Yellow, supportsColor)}");
+
+		context.WriteLine(
+			$"{context.Color("You gossip,", Ansi.Gray)} {context.Color(message, Ansi.Yellow)}");
 	}
 }

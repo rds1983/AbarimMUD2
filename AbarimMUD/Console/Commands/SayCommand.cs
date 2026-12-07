@@ -20,8 +20,12 @@ public sealed class SayCommand : BaseCommand
 			return;
 		}
 
-		var line = $"{context.Actor.Name} says, '{context.Argument}'";
-		context.TellRoom(context.CurrentRoom, line, context.Actor);
-		context.WriteLine(context.Color($"You say, '{context.Argument}'", Ansi.Gray));
+		var message = $"'{context.Argument}'";
+		context.TellRoom(context.CurrentRoom, context.Actor, supportsColor =>
+			$"{Ansi.Wrap(context.Actor.Name, Ansi.BoldCyan, supportsColor)} says, " +
+			$"{Ansi.Wrap(message, Ansi.Cyan, supportsColor)}");
+
+		context.WriteLine(
+			$"{context.Color("You say,", Ansi.Gray)} {context.Color(message, Ansi.Cyan)}");
 	}
 }

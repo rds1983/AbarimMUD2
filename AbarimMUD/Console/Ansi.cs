@@ -27,5 +27,9 @@ public static class Ansi
 
 	public static string Wrap(string text, string color) => $"{color}{text}{Reset}";
 
+	/// <summary>Wraps <paramref name="text"/> only when <paramref name="enabled"/> is true.</summary>
+	public static string Wrap(string text, string color, bool enabled) =>
+		enabled ? Wrap(text, color) : text;
+
 	public static string Strip(string text) => Pattern.Replace(text, string.Empty);
 }
