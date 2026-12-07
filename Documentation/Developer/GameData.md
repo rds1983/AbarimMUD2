@@ -383,9 +383,10 @@ that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1
 the bonus). Dead creatures are skipped.
 
 `FightActivity` runs once a second and advances every active fight. Each fight waits
-`FightRoundSeconds` (default 3) after its last round, then runs a round: every living
-member of one side attacks the other (retargeting as foes fall), then the other side
-retaliates. See Fighting below.
+`FightRoundSeconds` (default 3) after its last round, then runs a round in three phases: the
+attacker side makes one opening attack per living member, then the defender side makes all of
+its attacks, then the attacker side makes its remaining attacks (each retargeting as foes
+fall). See Fighting below.
 
 ## Fighting
 

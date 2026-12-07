@@ -3,10 +3,11 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Combat;
 
 /// <summary>
-/// A fight between two groups of creatures. Each round, every living member of one side
-/// attacks the other side, and the fight is over as soon as a side has no living member in
-/// the world. A creature joins an existing fight by attacking one of its members: it takes
-/// the side opposing the creature it attacked. Combat is reported as a stream of
+/// A fight between two groups of creatures. A round runs in three phases: the attacker side's
+/// opening attacks, then all of the defender side's attacks, then the attacker side's
+/// remaining attacks. The fight is over as soon as a side has no living member in the world.
+/// A creature joins an existing fight by attacking one of its members: it takes the side
+/// opposing the creature it attacked. Combat is reported as a stream of
 /// <see cref="FightEvent"/>s which each recipient renders for itself.
 /// </summary>
 public sealed class Fight
@@ -97,23 +98,57 @@ public sealed class Fight
 		ReportDeaths(onEvent);
 	}
 
-	/// <summary>Runs one round: the attacker side acts, then the defender side acts.</summary>
+	/// <summary>
+	/// Runs one round in three phases: the attacker side's opening attacks (one each), then
+	/// all of the defender side's attacks, then the attacker side's remaining attacks.
+	/// </summary>
 	public void RunRound(Action<FightEvent> onEvent)
 	{
 		ArgumentNullException.ThrowIfNull(onEvent);
 
-		Act(_attackerSide, _defenderSide, onEvent);
-		if (HasFighters(_defenderSide))
-			Act(_defenderSide, _attackerSide, onEvent);
+		ActFirst(_attackerSide, _defenderSide, onEvent);
+		if (!HasFighters(_defenderSide))
+		{
+			ReportDeaths(onEvent);
+			return;
+		}
 
+		ActAll(_defenderSide, _attackerSide, onEvent);
+		if (!HasFighters(_attackerSide))
+		{
+			ReportDeaths(onEvent);
+			return;
+		}
+
+		ActRest(_attackerSide, _defenderSide, onEvent);
 		ReportDeaths(onEvent);
 	}
 
-	/// <summary>
-	/// Every living member of <paramref name="acting"/> makes all of its attacks against
-	/// <paramref name="opposing"/>, retargeting to the next foe when one falls.
-	/// </summary>
-	private void Act(
+	/// <summary>Each living member of <paramref name="acting"/> makes its first attack.</summary>
+	private void ActFirst(
+		List<Creature> acting,
+		List<Creature> opposing,
+		Action<FightEvent> onEvent)
+	{
+		foreach (var creature in acting.ToList())
+		{
+			if (!creature.IsAlive || !creature.IsInWorld)
+				continue;
+
+			var attack = creature.CreatureStats.Attacks.FirstOrDefault();
+			if (attack is null)
+				continue;
+
+			var target = FirstFighter(opposing);
+			if (target is null)
+				return;
+
+			ResolveAttack(creature, target, attack, onEvent);
+		}
+	}
+
+	/// <summary>Each living member of <paramref name="acting"/> makes all of its attacks.</summary>
+	private void ActAll(
 		List<Creature> acting,
 		List<Creature> opposing,
 		Action<FightEvent> onEvent)
@@ -127,6 +162,40 @@ public sealed class Fight
 			{
 				for (var i = 0; i < attack.Count; i++)
 				{
+					var target = FirstFighter(opposing);
+					if (target is null)
+						return;
+
+					ResolveAttack(creature, target, attack, onEvent);
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Each living member of <paramref name="acting"/> makes every attack after its first.
+	/// </summary>
+	private void ActRest(
+		List<Creature> acting,
+		List<Creature> opposing,
+		Action<FightEvent> onEvent)
+	{
+		foreach (var creature in acting.ToList())
+		{
+			if (!creature.IsAlive || !creature.IsInWorld)
+				continue;
+
+			var first = true;
+			foreach (var attack in creature.CreatureStats.Attacks)
+			{
+				for (var i = 0; i < attack.Count; i++)
+				{
+					if (first)
+					{
+						first = false;
+						continue;
+					}
+
 					var target = FirstFighter(opposing);
 					if (target is null)
 						return;

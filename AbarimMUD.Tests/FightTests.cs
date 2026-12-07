@@ -215,4 +215,42 @@ public class FightTests
 		Assert.Equal(2, fight.DefenderSide.Count);
 		Assert.True(enemy.IsFighting);
 	}
+
+	[Fact]
+	public void RunRound_RunsOpeningThenAllTargetAttacksThenRemaining()
+	{
+		var room = new Room { Id = 1, Name = "Room", Description = "A room." };
+		var attacker = new MobileInstance(
+			new Mobile
+			{
+				Id = "attacker",
+				ShortName = "attacker",
+				Description = ".",
+				Keywords = { "attacker" },
+				Level = 1,
+				Hitpoints = 1000,
+				Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 1, Count = 2 } },
+			},
+			room);
+		var defender = new MobileInstance(
+			new Mobile
+			{
+				Id = "defender",
+				ShortName = "defender",
+				Description = ".",
+				Keywords = { "defender" },
+				Level = 1,
+				Hitpoints = 1000,
+				Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 1, Count = 1 } },
+			},
+			room);
+
+		var events = new List<FightEvent>();
+		new Fight(attacker, defender).RunRound(events.Add);
+
+		// One opening attack, then the defender's attack, then the attacker's remaining attack.
+		Assert.Equal(
+			new[] { attacker, defender, attacker },
+			events.Select(e => e.Attacker).ToArray());
+	}
 }
