@@ -233,7 +233,7 @@ public sealed class Game
 			}
 		}
 
-		// Skills: resolve the player class each belongs to.
+		// Skills: resolve the player class each belongs to and the abilities they grant.
 		foreach (var skill in _skills.Values)
 		{
 			var classId = skill.Class.Id;
@@ -245,6 +245,22 @@ public sealed class Game
 					$"Skill '{skill.Id}' references unknown class '{classId}'.");
 
 			skill.Class = skillClass;
+
+			foreach (var level in skill.Levels)
+			{
+				var resolved = new Dictionary<Ability, int>();
+				foreach (var (grantedAbility, power) in level.Abilities)
+				{
+					var abilityId = grantedAbility.Id;
+					if (!_abilities.TryGetValue(abilityId, out var ability))
+						throw new GameDataException(
+							$"Skill '{skill.Id}' references unknown ability '{abilityId}'.");
+
+					resolved[ability] = resolved.GetValueOrDefault(ability) + power;
+				}
+
+				level.Abilities = resolved;
+			}
 		}
 	}
 

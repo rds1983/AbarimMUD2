@@ -70,6 +70,16 @@ public sealed class Skill
 					throw new GameDataException(
 						$"Skill '{Id}' level {i + 1} modifier '{modifier}' must not be zero.");
 			}
+
+			if (level.Abilities is null)
+				level.Abilities = new();
+
+			foreach (var ability in level.Abilities.Keys)
+			{
+				if (ability is null || string.IsNullOrWhiteSpace(ability.Id))
+					throw new GameDataException(
+						$"Skill '{Id}' level {i + 1} has an ability with a blank id.");
+			}
 		}
 	}
 }

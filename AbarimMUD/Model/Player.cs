@@ -81,6 +81,36 @@ public sealed class Player : Creature
 
 	private SkillCollection _skills;
 
+	/// <summary>
+	/// Abilities granted by the player's trained skills, with their power summed across all
+	/// reached levels. What a power means depends on the ability (for example kick damage).
+	/// </summary>
+	[JsonIgnore]
+	public IReadOnlyDictionary<Ability, int> KnownAbilities
+	{
+		get
+		{
+			var result = new Dictionary<Ability, int>();
+			foreach (var playerSkill in Skills)
+			{
+				var levels = playerSkill.Skill.Levels;
+				var reached = Math.Clamp(playerSkill.Level, 0, levels.Count);
+				for (var i = 0; i < reached; i++)
+				{
+					foreach (var (ability, power) in levels[i].Abilities)
+					{
+						if (ability is null)
+							continue;
+
+						result[ability] = result.GetValueOrDefault(ability) + power;
+					}
+				}
+			}
+
+			return result;
+		}
+	}
+
 	[JsonIgnore]
 	public Account Account { get; set; } = new();
 

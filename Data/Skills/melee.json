@@ -4,15 +4,15 @@
   "description": "Training in hand-to-hand combat, improving accuracy, toughness and the speed of your blows.",
   "class": "warrior",
   "levels": [
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } }
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } },
+    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 }, "abilities": { "kick": 2 } }
   ]
 }

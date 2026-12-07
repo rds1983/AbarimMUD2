@@ -180,6 +180,27 @@ public sealed class SkillTests
 	}
 
 	[Fact]
+	public void KnownAbilities_PowerStacksAcrossReachedLevels()
+	{
+		var kick = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+		};
+
+		var skill = Melee();
+		foreach (var level in skill.Levels)
+			level.Abilities[kick] = 2;
+
+		var player = CreateWarrior();
+		player.Skills.Add(new PlayerSkill(skill, 4));
+
+		Assert.Equal(8, player.KnownAbilities[kick]);
+	}
+
+	[Fact]
 	public void Skills_RecalculateAfterLevelChange()
 	{
 		var skill = Melee();

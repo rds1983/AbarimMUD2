@@ -1,0 +1,8 @@
+{
+  "id": "kick",
+  "name": "Kick",
+  "description": "A swift, forceful kick that strikes an opponent.",
+  "type": "physical",
+  "manaCost": 0,
+  "mvCost": 0
+}

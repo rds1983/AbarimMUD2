@@ -118,19 +118,10 @@ public sealed class AbilityLoaderTests : IDisposable
 		Assert.Throws<GameDataException>(ability.Validate);
 	}
 
-	[Fact]
-	public void Game_ExposesLoadedAbilities()
-	{
-		var ability = new Ability
-		{
-			Id = "kick",
-			Name = "Kick",
-			Description = "A kick.",
-			Type = AbilityType.Physical,
-			MvCost = 5,
-		};
-
-		var game = new Game(
+	private static Game CreateGame(
+		IEnumerable<Ability>? abilities = null,
+		IEnumerable<Skill>? skills = null) =>
+		new(
 			new World(new[]
 			{
 				new Area
@@ -145,10 +136,78 @@ public sealed class AbilityLoaderTests : IDisposable
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			abilities: new[] { ability });
+			playerClasses: new[]
+			{
+				new PlayerClass
+				{
+					Id = "warrior",
+					Name = "Warrior",
+					Description = "A fighter.",
+					StartingHitpoints = 100,
+					StartingMana = 100,
+					StartingMoves = 100,
+				},
+			},
+			skills: skills,
+			abilities: abilities);
+
+	private static Skill SkillGranting(string abilityId, int power) => new()
+	{
+		Id = "melee",
+		Name = "Melee",
+		Description = "Melee training.",
+		Class = new PlayerClass { Id = "warrior" },
+		Levels =
+		{
+			new SkillLevel
+			{
+				Abilities = { [new Ability { Id = abilityId }] = power },
+			},
+		},
+	};
+
+	[Fact]
+	public void Game_ExposesLoadedAbilities()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+			MvCost = 5,
+		};
+
+		var game = CreateGame(abilities: new[] { ability });
 
 		Assert.True(game.TryGetAbility("KICK", out var found));
 		Assert.Same(ability, found);
 		Assert.Single(game.Abilities);
+	}
+
+	[Fact]
+	public void Game_ResolvesSkillAbilityReferences()
+	{
+		var ability = new Ability
+		{
+			Id = "kick",
+			Name = "Kick",
+			Description = "A kick.",
+			Type = AbilityType.Physical,
+		};
+		var skill = SkillGranting("kick", 2);
+
+		CreateGame(abilities: new[] { ability }, skills: new[] { skill });
+
+		Assert.Single(skill.Levels[0].Abilities);
+		Assert.Equal(2, skill.Levels[0].Abilities[ability]);
+	}
+
+	[Fact]
+	public void Game_RejectsSkillReferencingUnknownAbility()
+	{
+		var skill = SkillGranting("kick", 2);
+
+		Assert.Throws<GameDataException>(() => CreateGame(skills: new[] { skill }));
 	}
 }

@@ -233,9 +233,10 @@ every derived stat. `Game.PlayerClasses` returns the loaded classes and
 Each file in `Data/Skills/` defines one skill. The file name must match the id (for example
 `melee.json`). A skill has an `id`, `name`, `description`, a `class` (the id of the player
 class it belongs to) and an ordered array of `levels`; each `SkillLevel` holds `modifiers` —
-a map from `ModifierType` to integer that the skill grants once that level is reached.
-Modifiers from all reached levels stack. The loader resolves `class` to the canonical
-player class and refuses an unknown id.
+a map from `ModifierType` to integer that the skill grants once that level is reached — and
+`abilities`, a map from ability id to the power that level adds to it. Modifiers and ability
+power from all reached levels stack. The loader resolves `class` and ability ids to the
+canonical objects and refuses an unknown id.
 
 ```json
 {
@@ -244,8 +245,14 @@ player class and refuses an unknown id.
   "description": "Training in hand-to-hand combat.",
   "class": "warrior",
   "levels": [
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 } },
-    { "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 } }
+    {
+      "modifiers": { "weaponAttackBonus": 15, "armorClass": 1, "weaponAttacksCount": 1 },
+      "abilities": { "kick": 2 }
+    },
+    {
+      "modifiers": { "weaponAttackBonus": 15, "armorClass": 1 },
+      "abilities": { "kick": 2 }
+    }
   ]
 }
 ```
@@ -254,7 +261,9 @@ A player trains skills in `Player.Skills` (a list of `PlayerSkill`, each a skill
 level reached). `CreatureStats.SumSkillModifiers` sums a modifier across all reached levels;
 `Player.CreateStats` adds those to its equipment-derived stats. Adding, removing or changing
 a skill's level invalidates the cached stats. A class's `startingSkills` seed a new player
-at level 1. `Game.Skills`/`Game.TryGetSkill(id)` expose the loaded skills.
+at level 1. `Game.Skills`/`Game.TryGetSkill(id)` expose the loaded skills, and
+`Player.KnownAbilities` gives the abilities the player has learned with their summed power.
+What a power means is ability-specific (for example, kick damage).
 
 ## Ability
 
@@ -269,7 +278,7 @@ its id (for example `kick.json`).
   "description": "A quick kick.",
   "type": "physical",
   "manaCost": 0,
-  "mvCost": 5
+  "mvCost": 0
 }
 ```
 
@@ -283,7 +292,8 @@ its id (for example `kick.json`).
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
 
 `Game.Abilities` returns the loaded abilities and `Game.TryGetAbility(id)` looks one up by
-id (case-insensitive).
+id (case-insensitive). Abilities are learned through skill levels (see [Skill](#skill)),
+which also add power to them; power means whatever the ability defines it to mean.
 
 ## Item
 
