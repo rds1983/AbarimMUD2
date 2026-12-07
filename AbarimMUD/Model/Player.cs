@@ -219,6 +219,17 @@ public sealed class Player : Creature
 		+ CreatureStats.SumSkillModifiers(Skills, modifier)
 		+ Class.PrimeModifiers.GetValueOrDefault(modifier);
 
+	/// <summary>
+	/// The largest single value of a modifier across worn equipment, trained skills and class
+	/// bonuses (not their sum). Used where a bigger value replaces rather than stacks.
+	/// </summary>
+	private int Max(ModifierType modifier) =>
+		Math.Max(
+			Math.Max(
+				CreatureStats.MaxWornAffects(Equipment, modifier),
+				CreatureStats.MaxSkillModifiers(Skills, modifier)),
+			Class.PrimeModifiers.GetValueOrDefault(modifier));
+
 	/// <summary>Turns the worn weapon (or bare hands) into the player's attack.</summary>
 	private IReadOnlyList<Attack> BuildAttacks()
 	{
@@ -244,15 +255,21 @@ public sealed class Player : Creature
 		else
 		{
 			// Unarmed: a basic martial-arts strike using the configured bare-handed damage
-			// range, improved by martial-arts modifiers and generic AttacksCount.
+			// range. Minimum/maximum damage modifiers take the largest value rather than
+			// adding, then the additive damage modifiers apply on top.
 			var settings = GameContext.Game.Settings;
+			var baseMinimum = Math.Max(
+				settings.UnarmedMinDamage, Max(ModifierType.MartialArtsMinimumDamage));
+			var baseMaximum = Math.Max(
+				settings.UnarmedMaxDamage, Max(ModifierType.MartialArtsMaximumDamage));
+			baseMaximum = Math.Max(baseMaximum, baseMinimum);
 			attack = new Attack
 			{
 				AttackType = AttackType.Punch,
 				AttackBonus = genericBonus + Total(ModifierType.MartialArtsAttackBonus),
-				MinimumDamage = settings.UnarmedMinDamage + genericDamage
+				MinimumDamage = baseMinimum + genericDamage
 					+ Total(ModifierType.MartialArtsDamage),
-				MaximumDamage = settings.UnarmedMaxDamage + genericDamage
+				MaximumDamage = baseMaximum + genericDamage
 					+ Total(ModifierType.MartialArtsDamage),
 				Count = 1 + genericExtraAttacks + Total(ModifierType.MartialArtsAttacksCount),
 			};

@@ -89,6 +89,42 @@ public sealed class CreatureStats
 	}
 
 	/// <summary>
+	/// The largest single worn effect of <paramref name="modifier"/> across
+	/// <paramref name="equipment"/> (not their sum), or 0 when none applies. Used by modifiers
+	/// where a bigger value replaces rather than stacks (for example unarmed damage bounds).
+	/// </summary>
+	public static int MaxWornAffects(Equipment equipment, ModifierType modifier)
+	{
+		ArgumentNullException.ThrowIfNull(equipment);
+
+		var max = 0;
+		foreach (var item in equipment.WornItems)
+			max = Math.Max(max, item.Definition.WornAffects.GetValueOrDefault(modifier));
+
+		return max;
+	}
+
+	/// <summary>
+	/// The largest single modifier of <paramref name="modifier"/> granted by any reached level
+	/// of <paramref name="skills"/> (not their sum), or 0 when none applies.
+	/// </summary>
+	public static int MaxSkillModifiers(IEnumerable<PlayerSkill> skills, ModifierType modifier)
+	{
+		ArgumentNullException.ThrowIfNull(skills);
+
+		var max = 0;
+		foreach (var playerSkill in skills)
+		{
+			var levels = playerSkill.Skill.Levels;
+			var reached = Math.Clamp(playerSkill.Level, 0, levels.Count);
+			for (var i = 0; i < reached; i++)
+				max = Math.Max(max, levels[i].Modifiers.GetValueOrDefault(modifier));
+		}
+
+		return max;
+	}
+
+	/// <summary>
 	/// Sums the modifiers of <paramref name="modifier"/> granted by <paramref name="skills"/>
 	/// up to each skill's trained level.
 	/// </summary>

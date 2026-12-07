@@ -65,4 +65,16 @@ public enum ModifierType
 
 	/// <summary>Extra backstab attacks per round.</summary>
 	BackstabCount,
+
+	/// <summary>
+	/// Minimum unarmed damage. Unlike additive modifiers, the largest value among the base
+	/// damage and all sources is used.
+	/// </summary>
+	MartialArtsMinimumDamage,
+
+	/// <summary>
+	/// Maximum unarmed damage. Unlike additive modifiers, the largest value among the base
+	/// damage and all sources is used.
+	/// </summary>
+	MartialArtsMaximumDamage,
 }

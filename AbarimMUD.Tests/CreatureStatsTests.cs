@@ -121,6 +121,72 @@ public class CreatureStatsTests
 	}
 
 	[Fact]
+	public void MartialArtsMinMaxModifiers_UseTheLargerValue()
+	{
+		var player = CreateWarrior();
+		var gloves = new ItemInstance(CreateItem(
+			ItemType.EquipmentHands,
+			wornAffects: new()
+			{
+				[ModifierType.MartialArtsMinimumDamage] = 3,
+				[ModifierType.MartialArtsMaximumDamage] = 7,
+			}));
+
+		player.Equip(gloves);
+
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(3, attack.MinimumDamage);
+		Assert.Equal(7, attack.MaximumDamage);
+	}
+
+	[Fact]
+	public void MartialArtsMinMaxModifiers_TakeTheSingleLargestValueNotTheSum()
+	{
+		var player = CreateWarrior();
+		var gloves = new ItemInstance(CreateItem(
+			ItemType.EquipmentHands,
+			wornAffects: new()
+			{
+				[ModifierType.MartialArtsMinimumDamage] = 3,
+				[ModifierType.MartialArtsMaximumDamage] = 7,
+			}));
+		var ring = new ItemInstance(CreateItem(
+			ItemType.EquipmentFinger,
+			wornAffects: new()
+			{
+				[ModifierType.MartialArtsMinimumDamage] = 5,
+				[ModifierType.MartialArtsMaximumDamage] = 4,
+			}));
+
+		player.Equip(gloves);
+		player.Equip(ring);
+
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		// 5 (the larger min) rather than 3+5=8; the max stays the larger of 7 and 4.
+		Assert.Equal(5, attack.MinimumDamage);
+		Assert.Equal(7, attack.MaximumDamage);
+	}
+
+	[Fact]
+	public void MartialArtsMinMaxModifiers_DoNotLowerTheBaseRange()
+	{
+		var player = CreateWarrior();
+		var gloves = new ItemInstance(CreateItem(
+			ItemType.EquipmentHands,
+			wornAffects: new()
+			{
+				[ModifierType.MartialArtsMinimumDamage] = 1,
+				[ModifierType.MartialArtsMaximumDamage] = 2,
+			}));
+
+		player.Equip(gloves);
+
+		var attack = Assert.Single(player.CreatureStats.Attacks);
+		Assert.Equal(1, attack.MinimumDamage);
+		Assert.Equal(4, attack.MaximumDamage);
+	}
+
+	[Fact]
 	public void Stats_RecalculateAfterWearingAndRemoving()
 	{
 		var player = CreateWarrior();
