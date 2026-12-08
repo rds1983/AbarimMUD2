@@ -36,7 +36,9 @@ session.
 Above you is the room: its name and description, anything or anyone present, and the exits.
 Along the bottom is your **status prompt**, for example `200hp 100ma 150mv ->`: your current
 hit points, mana and movement, followed by `->` when the game is ready for your next
-command.
+command. While you are fighting, a percentage of your opponent's remaining hit points is
+shown just before the `->`, for example `200hp 100ma 150mv 63% ->`. The numbers are
+coloured by how full they are, from red (low) through yellow to green (nearly full).
 
 Useful first commands:
 

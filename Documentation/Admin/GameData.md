@@ -434,7 +434,10 @@ directly without a lookup.
 current values to their maximum via `RestoreAll`; abilities spend them, for example
 `TrySpendMana`. `GameSession.Prompt` renders the current values as the status line
 (`PromptRenderer`) and is called on entering the world and after external messages
-(`GameSession.SendExternal`) so the prompt always ends a batch of output. Commands do not
+(`GameSession.SendExternal`) so the prompt always ends a batch of output. While the player
+is fighting a living opponent, `PromptRenderer` also appends that opponent's remaining hit
+points as a percentage before the `->`, coloured on the same scale as the player's own
+values. Commands do not
 prompt themselves: `BaseCommand.Execute` runs the command's `InternalExecute`, then applies
 the command lag the command asked for (`context.DelayNextCommands`) and draws the prompt for
 the actor's session, so a command behaves the same whether it was typed, used automatically
