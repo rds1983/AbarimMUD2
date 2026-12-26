@@ -151,6 +151,79 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void Game_ResolvesAreaMobileClass()
+	{
+		var room = CreateRoom();
+		room.AddAreaMobileSpawn(7);
+		var warrior = new PlayerClass
+		{
+			Id = "warrior",
+			Name = "Warrior",
+			Description = "A fighter.",
+			StartingHitpoints = 100,
+			StartingMana = 100,
+			StartingMoves = 100,
+		};
+		var areaMobile = new AreaMobile
+		{
+			Id = 7,
+			Mobile = new Mobile { Id = "grayWolf" },
+			Class = new PlayerClass { Id = "warrior" },
+		};
+
+		var area = new Area
+		{
+			Name = "Area",
+			Description = "Desc",
+			IdRange = new IdRange(1, 50),
+			RepopPeriodMinutes = 5,
+			Rooms = { room },
+			Mobiles = { areaMobile },
+		};
+
+		new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[] { CreateWolf() },
+			playerClasses: new[] { warrior });
+
+		Assert.Same(warrior, areaMobile.Class);
+	}
+
+	[Fact]
+	public void Game_ThrowsForUnknownAreaMobileClass()
+	{
+		var room = CreateRoom();
+		room.AddAreaMobileSpawn(7);
+		var area = new Area
+		{
+			Name = "Area",
+			Description = "Desc",
+			IdRange = new IdRange(1, 50),
+			RepopPeriodMinutes = 5,
+			Rooms = { room },
+			Mobiles =
+			{
+				new AreaMobile
+				{
+					Id = 7,
+					Mobile = new Mobile { Id = "grayWolf" },
+					Class = new PlayerClass { Id = "nope" },
+				},
+			},
+		};
+
+		Assert.Throws<GameDataException>(() => new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			new[] { CreateWolf() }));
+	}
+
+	[Fact]
 	public void Spawn_ThrowsForUnknownAreaMobile()
 	{
 		var room = CreateRoom();

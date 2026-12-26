@@ -159,13 +159,15 @@ Attack attribute meanings and how an attack resolves are described in the
 ## Area mobile
 
 An area may define its own variants of global mobiles. Each has a numeric id within the
-area's `idRange` and wraps a global mobile, inheriting every stat from it. Only the way it
-*appears* may be overridden — names, description, keywords, sex, and attack type.
+area's `idRange` and wraps a global mobile, inheriting every stat from it. Only how it
+*appears* may be overridden — names, description, keywords, sex and attack type — plus an
+optional `class` naming the player class whose skills a guild master can train.
 
 ```json
 {
   "id": 5,
   "mobile": "grayWolf",
+  "class": "warrior",
   "shortName": "the old gray wolf",
   "longName": "an old gray wolf bares its teeth.",
   "description": "An ancient wolf, grizzled and scarred.",
@@ -178,6 +180,7 @@ area's `idRange` and wraps a global mobile, inheriting every stat from it. Only 
 | --- | --- | --- |
 | `id` | integer | Area-local id, within the area's `idRange` and unique within the area. |
 | `mobile` | string | Id of the global mobile this variant is based on. Required. |
+| `class` | string? | Optional. Id of the player class whose skills this guild master can train. Resolved to the real class at load; unknown ids fail loading. |
 | `shortName` | string? | Overrides the base short name when set. |
 | `longName` | string? | Overrides the base long name when set. |
 | `description` | string? | Overrides the base description when set. |
@@ -274,6 +277,12 @@ a skill's level invalidates the cached stats. A class's `startingSkills` seed a 
 at level 1. `Game.Skills`/`Game.TryGetSkill(id)` expose the loaded skills, and
 `Player.KnownAbilities` gives the abilities the player has learned with their summed power.
 What a power means is ability-specific (for example, kick damage).
+
+The `train` command requires a guild master area mobile (one with a `class`) in the player's
+room. With no argument the guild master tells the player, through the `tell` command, which
+skills belong to its class and the player's current/maximum level in each. `train <skill>`
+spends 1 skill point to learn one of those skills at level 1 or raise its level by one,
+unless it is already at its maximum.
 
 ## Ability
 

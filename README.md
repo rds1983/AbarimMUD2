@@ -71,10 +71,10 @@ non-blank, non-comment total.
 
 | Project | Files | Lines | Blank | Comment | Code | Size |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `AbarimMUD` (engine) | 137 | 10,927 | 1,900 | 1,414 | 7,613 | 316.5 KiB |
-| `AbarimMUD.Tests` | 52 | 8,762 | 1,390 | 61 | 7,311 | 220.9 KiB |
+| `AbarimMUD` (engine) | 138 | 11,110 | 1,927 | 1,426 | 7,757 | 321.8 KiB |
+| `AbarimMUD.Tests` | 53 | 9,109 | 1,438 | 61 | 7,610 | 229.8 KiB |
 | `AbarimMUD.Export` | 3 | 395 | 66 | 31 | 298 | 11.5 KiB |
-| **Total** | **192** | **20,084** | **3,356** | **1,506** | **15,222** | **548.8 KiB** |
+| **Total** | **194** | **20,614** | **3,431** | **1,518** | **15,665** | **563.1 KiB** |
 
 ## License
 

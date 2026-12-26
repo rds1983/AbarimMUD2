@@ -213,6 +213,18 @@ public sealed class Game
 					throw new GameDataException(
 						$"Area '{area.Name}' mobile {areaMobile.Id} references unknown mobile '{baseId}'.");
 				areaMobile.Mobile = baseMobile;
+
+				if (areaMobile.Class is { } classReference && !string.IsNullOrWhiteSpace(classReference.Id))
+				{
+					if (!_playerClasses.TryGetValue(classReference.Id, out var trainerClass))
+						throw new GameDataException(
+							$"Area '{area.Name}' mobile {areaMobile.Id} references unknown class '{classReference.Id}'.");
+					areaMobile.Class = trainerClass;
+				}
+				else
+				{
+					areaMobile.Class = null;
+				}
 			}
 		}
 

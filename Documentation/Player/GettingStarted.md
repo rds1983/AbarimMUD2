@@ -47,6 +47,7 @@ Useful first commands:
 | `look` (`l`) | Redraw the room: description, creatures and exits |
 | `score` | Your class, level, experience toward the next level, skill points, gold, hit points/mana/moves, regeneration, armour and attacks |
 | `skills` | Your trained skills with their level / maximum level |
+| `train` | Ask a guild master which skills they can teach you, or advance one |
 | `abilities` | The abilities you know and their power |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
@@ -54,6 +55,10 @@ Useful first commands:
 
 You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
 one command the game asks which you meant. A few, like `quit`, must be typed in full.
+
+When you are in a guild hall with its guild master, typing `train` asks them which skills
+they can teach you. `train <skill>` spends 1 skill point to learn or advance a skill that
+master teaches.
 
 ## 4. Move around
 

@@ -36,6 +36,7 @@
     {
       "id": 4,
       "mobile": "master",
+      "class": "warrior",
       "shortName": "the warrior guildmaster",
       "longName": "The warrior guildmaster sizes you up from across the hall.",
       "description": "The warrior guildmaster is a scarred, iron-thewed veteran whose bearing speaks of countless battles. A notched blade hangs at his side, and his gaze misses nothing.",
@@ -45,6 +46,7 @@
     {
       "id": 5,
       "mobile": "master",
+      "class": "rogue",
       "shortName": "the rogue guildmaster",
       "longName": "The rogue guildmaster watches you from the shadows of a low table.",
       "description": "The rogue guildmaster is a lithe woman in supple leathers, a thin blade resting within easy reach. Her half-smile never quite reaches her eyes.",
@@ -55,6 +57,7 @@
     {
       "id": 6,
       "mobile": "master",
+      "class": "cleric",
       "shortName": "the cleric guildmaster",
       "longName": "The cleric guildmaster regards you serenely from the altar.",
       "description": "The cleric guildmaster is a tall, quiet man in white vestments, a polished mace held loosely at his side. A calm light seems to linger around him.",
@@ -64,6 +67,7 @@
     {
       "id": 7,
       "mobile": "master",
+      "class": "mage",
       "shortName": "the mage guildmaster",
       "longName": "The mage guildmaster studies you with cool, luminous eyes.",
       "description": "The mage guildmaster is a pale woman in midnight-blue robes, faint sparks drifting from her fingertips. Arcane symbols glitter on the rings she wears.",
@@ -74,6 +78,7 @@
     {
       "id": 8,
       "mobile": "master",
+      "class": "monk",
       "shortName": "the monk guildmaster",
       "longName": "The monk guildmaster waits in stillness, hands folded in his sleeves.",
       "description": "The monk guildmaster is a spare, weathered man with a shaved head, his simple robe belted with rope. His open hands and calm bearing suggest a formidable discipline.",

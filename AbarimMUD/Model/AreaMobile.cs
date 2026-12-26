@@ -8,7 +8,8 @@ namespace AbarimMUD.Model;
 /// within the area's <see cref="Area.IdRange"/>. Everything — level, hit points, armour,
 /// damage and attacks — comes from the base mobile. An area mobile may override only how it
 /// appears: its short and long names, description, keywords, sex, and attack type (which,
-/// when set, replaces the attack type of every one of the base mobile's attacks).
+/// when set, replaces the attack type of every one of the base mobile's attacks). A guild
+/// master may also name the player class whose skills they can train.
 /// </summary>
 public sealed class AreaMobile : IMobile
 {
@@ -39,6 +40,13 @@ public sealed class AreaMobile : IMobile
 			StatsChanged?.Invoke();
 		}
 	}
+
+	/// <summary>
+	/// The player class whose skills this guild master can train. Holds only the id until
+	/// the loader resolves it; <c>null</c> for area mobiles that are not trainers.
+	/// </summary>
+	[JsonConverter(typeof(PlayerClassRefConverter))]
+	public PlayerClass? Class { get; set; }
 
 	private void OnBaseStatsChanged()
 	{
@@ -163,6 +171,9 @@ public sealed class AreaMobile : IMobile
 
 		if (string.IsNullOrWhiteSpace(Mobile?.Id))
 			throw new GameDataException($"Area mobile {Id} must reference a base mobile.");
+
+		if (Class is not null && string.IsNullOrWhiteSpace(Class.Id))
+			throw new GameDataException($"Area mobile {Id} has a blank class id.");
 
 		if (KeywordsOverride is not null)
 		{
