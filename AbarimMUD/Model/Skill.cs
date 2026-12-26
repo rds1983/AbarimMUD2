@@ -4,7 +4,7 @@ using AbarimMUD.Data;
 namespace AbarimMUD.Model;
 
 /// <summary>
-/// A trainable skill definition. Stored one-per-file under <c>Data/Skills/</c>, with the
+/// A trainable skill definition. Stored one-per-file under <c>Data/skills/</c>, with the
 /// file named after the id (for example <c>melee.json</c>).
 /// </summary>
 public sealed class Skill

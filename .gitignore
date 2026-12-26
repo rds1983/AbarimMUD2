@@ -6,6 +6,6 @@ logs/
 .idea/
 .commandcode/
 **/launchSettings.json
-Data/Accounts/
-**/Settings.local.json
+Data/accounts/
+**/settings.local.json
 /Export/

@@ -10,7 +10,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 
 	public PlayerClassLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "PlayerClasses"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerclasses"));
 	}
 
 	public void Dispose()
@@ -20,7 +20,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 	}
 
 	private void WriteClass(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "PlayerClasses", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "playerclasses", fileName), json);
 
 	private const string WarriorJson = """
 		{

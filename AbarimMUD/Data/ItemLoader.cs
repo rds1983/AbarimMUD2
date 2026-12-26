@@ -3,12 +3,12 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads item definitions from <c>Data/Items/</c>, one item per JSON file named after its
-/// id (for example <c>shortSword.json</c>).
+/// Loads item definitions from <c>Data/items/</c>, one item per JSON file named after its
+/// lowercased id (for example <c>ironsword.json</c>).
 /// </summary>
 public sealed class ItemLoader
 {
-	private const string ItemsFolderName = "Items";
+	private const string ItemsFolderName = "items";
 
 	public ItemLoader(string dataDirectory)
 	{

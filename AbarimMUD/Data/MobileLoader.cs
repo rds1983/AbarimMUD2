@@ -3,11 +3,11 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads mobile definitions from <c>Data/Mobiles/</c>, one mobile per JSON file.
+/// Loads mobile definitions from <c>Data/mobiles/</c>, one mobile per JSON file.
 /// </summary>
 public sealed class MobileLoader
 {
-	private const string MobilesFolderName = "Mobiles";
+	private const string MobilesFolderName = "mobiles";
 
 	public MobileLoader(string dataDirectory)
 	{

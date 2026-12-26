@@ -10,8 +10,8 @@ public sealed class AbilityLoaderTests : IDisposable
 
 	public AbilityLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Abilities", "Physical"));
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Abilities", "Spells"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "abilities", "physical"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "abilities", "spells"));
 	}
 
 	public void Dispose()
@@ -22,7 +22,7 @@ public sealed class AbilityLoaderTests : IDisposable
 
 	private void WriteAbility(string folder, string fileName, string body) =>
 		File.WriteAllText(
-			Path.Combine(_dataDirectory, "Abilities", folder, fileName),
+			Path.Combine(_dataDirectory, "abilities", folder, fileName),
 			body);
 
 	private static string AbilityJson(
@@ -44,8 +44,8 @@ public sealed class AbilityLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsPhysicalAbilitiesAndSpells()
 	{
-		WriteAbility("Physical", "kick.json", AbilityJson("kick", "physical", mvCost: 5));
-		WriteAbility("Spells", "fireball.json", AbilityJson("fireball", "spell", manaCost: 12));
+		WriteAbility("physical", "kick.json", AbilityJson("kick", "physical", mvCost: 5));
+		WriteAbility("spells", "fireball.json", AbilityJson("fireball", "spell", manaCost: 12));
 
 		var abilities = new AbilityLoader(_dataDirectory).Load();
 
@@ -78,7 +78,7 @@ public sealed class AbilityLoaderTests : IDisposable
 	[Fact]
 	public void Load_RejectsFileNameNotMatchingId()
 	{
-		WriteAbility("Physical", "wrong.json", AbilityJson("kick", "physical"));
+		WriteAbility("physical", "wrong.json", AbilityJson("kick", "physical"));
 
 		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
 	}
@@ -86,7 +86,7 @@ public sealed class AbilityLoaderTests : IDisposable
 	[Fact]
 	public void Load_RejectsTypeMismatchingTheFolder()
 	{
-		WriteAbility("Physical", "kick.json", AbilityJson("kick", "spell"));
+		WriteAbility("physical", "kick.json", AbilityJson("kick", "spell"));
 
 		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
 	}
@@ -94,8 +94,8 @@ public sealed class AbilityLoaderTests : IDisposable
 	[Fact]
 	public void Load_RejectsDuplicateIdsAcrossFolders()
 	{
-		WriteAbility("Physical", "strike.json", AbilityJson("strike", "physical"));
-		WriteAbility("Spells", "strike.json", AbilityJson("strike", "spell"));
+		WriteAbility("physical", "strike.json", AbilityJson("strike", "physical"));
+		WriteAbility("spells", "strike.json", AbilityJson("strike", "spell"));
 
 		Assert.Throws<GameDataException>(() => new AbilityLoader(_dataDirectory).Load());
 	}
@@ -103,7 +103,7 @@ public sealed class AbilityLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsAbilityFlags()
 	{
-		WriteAbility("Physical", "kick.json", """
+		WriteAbility("physical", "kick.json", """
 			{
 			  "id": "kick",
 			  "name": "Kick",

@@ -10,8 +10,8 @@ public class GameLoaderTests : IDisposable
 
 	public GameLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "PlayerClasses"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "areas"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerclasses"));
 		WriteArea();
 		WriteSettings();
 		WritePlayerClass();
@@ -20,7 +20,7 @@ public class GameLoaderTests : IDisposable
 	}
 
 	private void WritePlayerClass() => File.WriteAllText(
-		Path.Combine(_dataDirectory, "PlayerClasses", "warrior.json"),
+		Path.Combine(_dataDirectory, "playerclasses", "warrior.json"),
 		"""
 		{
 		  "id": "warrior",
@@ -42,7 +42,7 @@ public class GameLoaderTests : IDisposable
 	}
 
 	private void WriteArea() => File.WriteAllText(
-		Path.Combine(_dataDirectory, "Areas", "area.json"),
+		Path.Combine(_dataDirectory, "areas", "area.json"),
 		"""
         {
           "name": "Area",
@@ -57,7 +57,7 @@ public class GameLoaderTests : IDisposable
 
 	private void WriteSettings() =>
 		File.WriteAllText(
-			Path.Combine(_dataDirectory, "Settings.json"),
+			Path.Combine(_dataDirectory, "settings.json"),
 			"""{ "startingRoomId": 1 }""");
 
 	private void WriteAccount(string name, string password)
@@ -100,7 +100,7 @@ public class GameLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsPlayerClasses()
 	{
-		var dir = Path.Combine(_dataDirectory, "PlayerClasses");
+		var dir = Path.Combine(_dataDirectory, "playerclasses");
 		Directory.CreateDirectory(dir);
 		File.WriteAllText(Path.Combine(dir, "warrior.json"), """
 			{
@@ -190,7 +190,7 @@ public class GameLoaderTests : IDisposable
 	[Fact]
 	public void Load_ThrowsWhenSettingsFileMissing()
 	{
-		File.Delete(Path.Combine(_dataDirectory, "Settings.json"));
+		File.Delete(Path.Combine(_dataDirectory, "settings.json"));
 
 		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
 	}
@@ -263,7 +263,7 @@ public class GameLoaderTests : IDisposable
 	}
 
 	private void WriteLocalSettings(string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "Settings.local.json"), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "settings.local.json"), json);
 
 	[Fact]
 	public void Load_UsesSettingsJsonWhenNoLocalFile()
@@ -272,7 +272,7 @@ public class GameLoaderTests : IDisposable
 		var game = loader.Load();
 
 		Assert.Equal(1, game.Settings.StartingRoom.Id);
-		Assert.EndsWith("Settings.json", loader.SettingsFileUsed);
+		Assert.EndsWith("settings.json", loader.SettingsFileUsed);
 	}
 
 	[Fact]
@@ -284,14 +284,14 @@ public class GameLoaderTests : IDisposable
 		var game = loader.Load();
 
 		Assert.Equal(5555, game.Settings.Port);
-		Assert.EndsWith("Settings.local.json", loader.SettingsFileUsed);
+		Assert.EndsWith("settings.local.json", loader.SettingsFileUsed);
 	}
 
 	[Fact]
 	public void Load_LocalSettingsOverrideOnlyTheSettingsTheyDefine()
 	{
 		File.WriteAllText(
-			Path.Combine(_dataDirectory, "Settings.json"),
+			Path.Combine(_dataDirectory, "settings.json"),
 			"""{ "startingRoomId": 1, "port": 4000, "fightRoundSeconds": 9 }""");
 		WriteLocalSettings("""{ "port": 5555 }""");
 
@@ -309,7 +309,7 @@ public class GameLoaderTests : IDisposable
 		var loader = new GameLoader(_dataDirectory);
 		loader.Load();
 
-		Assert.False(File.Exists(Path.Combine(_dataDirectory, "Settings.local.json")));
-		Assert.EndsWith("Settings.json", loader.SettingsFileUsed);
+		Assert.False(File.Exists(Path.Combine(_dataDirectory, "settings.local.json")));
+		Assert.EndsWith("settings.json", loader.SettingsFileUsed);
 	}
 }

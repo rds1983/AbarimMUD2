@@ -6,8 +6,8 @@ namespace AbarimMUD.Data;
 
 public sealed class GameLoader
 {
-	private const string SettingsFileName = "Settings.json";
-	private const string LocalSettingsFileName = "Settings.local.json";
+	private const string SettingsFileName = "settings.json";
+	private const string LocalSettingsFileName = "settings.local.json";
 
 	public GameLoader(string dataDirectory)
 	{
@@ -18,8 +18,8 @@ public sealed class GameLoader
 	public string DataDirectory { get; }
 
 	/// <summary>
-	/// The settings file that supplied the final values: <c>Settings.local.json</c> when it
-	/// exists, otherwise <c>Settings.json</c>.
+	/// The settings file that supplied the final values: <c>settings.local.json</c> when it
+	/// exists, otherwise <c>settings.json</c>.
 	/// </summary>
 	public string? SettingsFileUsed { get; private set; }
 
@@ -48,9 +48,9 @@ public sealed class GameLoader
 	}
 
 	/// <summary>
-	/// Loads the game settings from <c>Settings.json</c>. If a <c>Settings.local.json</c>
+	/// Loads the game settings from <c>settings.json</c>. If a <c>settings.local.json</c>
 	/// exists, it is parsed too and each setting it defines overrides the same setting from
-	/// <c>Settings.json</c>; settings it omits keep their value from <c>Settings.json</c>.
+	/// <c>settings.json</c>; settings it omits keep their value from <c>settings.json</c>.
 	/// </summary>
 	public GameSettings LoadSettings()
 	{

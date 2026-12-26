@@ -9,7 +9,7 @@ public sealed class WorldLoaderTests : IDisposable
 
 	public WorldLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Areas"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "areas"));
 	}
 
 	public void Dispose()
@@ -19,7 +19,7 @@ public sealed class WorldLoaderTests : IDisposable
 	}
 
 	private void WriteArea(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "Areas", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "areas", fileName), json);
 
 	private const string OneRoomArea = """
         {

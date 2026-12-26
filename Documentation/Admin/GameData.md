@@ -26,19 +26,19 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 
 | Path | Contents |
 | --- | --- |
-| `Data/Areas/*.json` | One file per area, including its rooms |
-| `Data/Mobiles/*.json` | One file per mobile (NPC/creature) |
-| `Data/PlayerClasses/*.json` | One file per player class |
-| `Data/Items/*.json` | One file per item, named after its id (for example `shortSword.json`) |
-| `Data/Skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
-| `Data/Abilities/Physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
-| `Data/Abilities/Spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
-| `Data/Settings.json` | Global game settings |
-| `Data/Accounts/<letter>/<account>/account.json` | One account |
-| `Data/Accounts/<letter>/<account>/<player>/player.json` | One player |
-| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player session logs (`<yyyy-MM-dd>.txt`) |
+| `Data/areas/*.json` | One file per area, including its rooms |
+| `Data/mobiles/*.json` | One file per mobile (NPC/creature) |
+| `Data/playerclasses/*.json` | One file per player class |
+| `Data/items/*.json` | One file per item, named after its lowercased id (for example `shortsword.json`) |
+| `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
+| `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
+| `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
+| `Data/settings.json` | Global game settings |
+| `Data/accounts/<letter>/<account>/account.json` | One account |
+| `Data/accounts/<letter>/<account>/<player>/player.json` | One player |
+| `Data/accounts/<letter>/<account>/<player>/logs/` | Per-player session logs (`<yyyy-MM-dd>.txt`) |
 
-Each `*.json` file in `Data/Areas/` is loaded as a single area. File names are free-form;
+Each `*.json` file in `Data/areas/` is loaded as a single area. File names are free-form;
 use lower `kebab-case` (for example `starting-area.json`).
 
 ## Area
@@ -96,7 +96,7 @@ declared to spawn.
 
 ## Mobile
 
-Each file in `Data/Mobiles/` defines one mobile (a creature or NPC). The file name is
+Each file in `Data/mobiles/` defines one mobile (a creature or NPC). The file name is
 free-form; by convention use the mobile id (for example `wolf.json`).
 
 ```json
@@ -186,7 +186,7 @@ from a room's `mobileSpawns` by writing its number instead of a string id.
 
 ## Player class
 
-Each file in `Data/PlayerClasses/` defines one player class. The file name is free-form;
+Each file in `Data/playerclasses/` defines one player class. The file name is free-form;
 by convention use the class id (for example `warrior.json`). The bundled classes are
 `warrior`, `rogue`, `cleric`, `mage` and `monk`.
 
@@ -232,8 +232,9 @@ granted by trained skills. `Game.PlayerClasses` returns the loaded classes and
 
 ## Skill
 
-Each file in `Data/Skills/` defines one skill. The file name must match the id (for example
-`melee.json`). A skill has an `id`, `name`, `description`, a `class` (the id of the player
+Each file in `Data/skills/` defines one skill. The file name must match the id ignoring case
+and is lowercase by convention (for example `martialarts.json`). A skill has an `id`, `name`,
+`description`, a `class` (the id of the player
 class it belongs to) and an ordered array of `levels`; each `SkillLevel` holds `modifiers` —
 a map from `ModifierType` to integer that the skill grants once that level is reached — and
 `abilities`, a map from ability id to the power that level adds to it. Modifiers and ability
@@ -269,9 +270,9 @@ What a power means is ability-specific (for example, kick damage).
 
 ## Ability
 
-Abilities live under `Data/Abilities/`: physical abilities in `Data/Abilities/Physical/` and
-spells in `Data/Abilities/Spells/`. Each file defines one ability and must be named after
-its id (for example `kick.json`).
+Abilities live under `Data/abilities/`: physical abilities in `Data/abilities/physical/` and
+spells in `Data/abilities/spells/`. Each file defines one ability and must be named after
+its lowercased id (for example `kick.json`).
 
 ```json
 {
@@ -297,7 +298,7 @@ its id (for example `kick.json`).
 | `id` | string | Symbolic id, 2–20 letters or digits (for example `kick`). Must match the file name. |
 | `name` | string | Display name, for example "Kick". Required. |
 | `description` | string | Shown when the ability is examined. Required. |
-| `type` | string | `physical` or `spell`. Must match the folder: `Physical` abilities are `physical`, `Spells` are `spell`. |
+| `type` | string | `physical` or `spell`. Must match the folder: abilities in `physical` have type `physical`, abilities in `spells` have type `spell`. |
 | `class` | string? | Optional. Player class id. When set the ability is a **prime ability**: only that class may use it. Resolved to the real class at load. |
 | `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
@@ -323,8 +324,9 @@ which also add power to them; power means whatever the ability defines it to mea
 
 ## Item
 
-Each file in `Data/Items/` defines one item. The file name must match the item id (for
-example `shortSword.json`); the loader refuses a file whose name and `id` disagree.
+Each file in `Data/items/` defines one item. The file name must match the item id ignoring
+case and is the lowercased id by convention (for example `shortsword.json` for id
+`shortSword`); the loader refuses a file whose name and `id` disagree.
 
 ```json
 {
@@ -389,7 +391,7 @@ ids are resolved to real items on load. A new player is seeded with their class'
 
 ## Live mobiles
 
-The JSON under `Data/Mobiles/` defines mobile *types*. Each area keeps a list of
+The JSON under `Data/mobiles/` defines mobile *types*. Each area keeps a list of
 `MobileSpawnSlot`s, one per id in every room's `mobileSpawns`. A slot holds the live
 `MobileInstance` while that mobile is present; when the mobile is removed (for example
 killed) the slot becomes empty and is refilled by a repop.
@@ -576,15 +578,15 @@ example:
 
 ## Game settings
 
-`Data/Settings.json` holds global settings.
+`Data/settings.json` holds global settings.
 
 ```json
 { "startingRoomId": 1, "port": 4000, "defaultPlayer": null }
 ```
 
-If `Data/Settings.local.json` exists, it is merged on top: each setting it defines
-overrides the same setting from `Settings.json`, and omitted settings keep the
-`Settings.json` value. That file is git-ignored for per-machine overrides.
+If `Data/settings.local.json` exists, it is merged on top: each setting it defines
+overrides the same setting from `settings.json`, and omitted settings keep the
+`settings.json` value. That file is git-ignored for per-machine overrides.
 `GameLoader.SettingsFileUsed` reports the file that supplied the final values.
 
 | Field | Type | Description |
@@ -598,7 +600,7 @@ overrides the same setting from `Settings.json`, and omitted settings keep the
 Each account lives in its own directory, bucketed by the first letter of its name:
 
 ```
-Data/Accounts/a/admin/account.json
+Data/accounts/a/admin/account.json
 ```
 
 An account is an authentication identity; one account can own several players.
@@ -631,8 +633,8 @@ Each player lives in a directory named after the player, nested under its owning
 account:
 
 ```
-Data/Accounts/a/admin/hero/player.json
-Data/Accounts/a/admin/hero/logs/
+Data/accounts/a/admin/hero/player.json
+Data/accounts/a/admin/hero/logs/
 ```
 
 ```json

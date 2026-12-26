@@ -68,7 +68,7 @@ dotnet run --project AbarimMUD   # run the engine
 - **Keep README and docs in sync** with any structural changes. When a change affects
   how the game is run, configured, or administered, update the matching doc under
   `Documentation/` — in particular `Documentation/Admin/` for server and settings
-  changes (`Data/Settings.json` fields and their behavior).
+  changes (`Data/settings.json` fields and their behavior).
 - **Update the README code metrics** whenever you add, remove or rename C# files, or
   change a source file's size materially. Recompute the table in `README.md` →
   "Code metrics" (files, lines, blank, comment, code, size) from `AbarimMUD/`,

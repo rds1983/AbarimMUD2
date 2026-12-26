@@ -3,19 +3,19 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads ability definitions from <c>Data/Abilities/Physical/</c> and
-/// <c>Data/Abilities/Spells/</c>, one ability per JSON file named after its id (for example
-/// <c>kick.json</c>). Physical abilities must live in <c>Physical</c> and spells in
-/// <c>Spells</c>.
+/// Loads ability definitions from <c>Data/abilities/physical/</c> and
+/// <c>Data/abilities/spells/</c>, one ability per JSON file named after its id (for example
+/// <c>kick.json</c>). Physical abilities must live in <c>physical</c> and spells in
+/// <c>spells</c>.
 /// </summary>
 public sealed class AbilityLoader
 {
-	private const string AbilitiesFolderName = "Abilities";
+	private const string AbilitiesFolderName = "abilities";
 
 	private static readonly (string Folder, AbilityType Type)[] Categories =
 	{
-		("Physical", AbilityType.Physical),
-		("Spells", AbilityType.Spell),
+		("physical", AbilityType.Physical),
+		("spells", AbilityType.Spell),
 	};
 
 	public AbilityLoader(string dataDirectory)

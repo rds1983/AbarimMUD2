@@ -10,7 +10,7 @@ public sealed class ItemLoaderTests : IDisposable
 
 	public ItemLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Items"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "items"));
 	}
 
 	public void Dispose()
@@ -20,7 +20,7 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	private void WriteItem(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "Items", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "items", fileName), json);
 
 	[Fact]
 	public void Load_ReadsOneItemPerFile()

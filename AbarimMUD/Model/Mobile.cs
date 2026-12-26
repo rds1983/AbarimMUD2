@@ -4,7 +4,7 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// A mobile (non-player creature or NPC) definition. Stored one-per-file under
-/// <c>Data/Mobiles/</c>.
+/// <c>Data/mobiles/</c>.
 /// </summary>
 public sealed class Mobile : IMobile
 {

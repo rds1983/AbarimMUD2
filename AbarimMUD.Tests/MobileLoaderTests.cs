@@ -15,7 +15,7 @@ public sealed class MobileLoaderTests : IDisposable
 
 	public MobileLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Mobiles"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "mobiles"));
 	}
 
 	public void Dispose()
@@ -25,7 +25,7 @@ public sealed class MobileLoaderTests : IDisposable
 	}
 
 	private void WriteMobile(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "Mobiles", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "mobiles", fileName), json);
 
 	[Fact]
 	public void Load_ReadsOneMobilePerFile()
@@ -92,7 +92,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReturnsEmptyWhenNoMobilesFolder()
 	{
-		Directory.Delete(Path.Combine(_dataDirectory, "Mobiles"));
+		Directory.Delete(Path.Combine(_dataDirectory, "mobiles"));
 
 		var mobiles = new MobileLoader(_dataDirectory).Load();
 

@@ -22,7 +22,7 @@ Press `Ctrl+C` in the server console to shut down cleanly.
 
 ## Game settings
 
-Global settings live in `Data/Settings.json`. The server reads them at startup, so
+Global settings live in `Data/settings.json`. The server reads them at startup, so
 changes require a restart.
 
 ```json
@@ -43,16 +43,16 @@ changes require a restart.
 
 ### Local settings overrides
 
-If a file named `Settings.local.json` exists in the data directory, it is loaded on top
-of `Settings.json`: every setting it defines overrides the same setting from
-`Settings.json`, and any setting it omits keeps its `Settings.json` value. This is meant
-for your own machine: `Settings.local.json` is git-ignored, so you can point the server
+If a file named `settings.local.json` exists in the data directory, it is loaded on top
+of `settings.json`: every setting it defines overrides the same setting from
+`settings.json`, and any setting it omits keeps its `settings.json` value. This is meant
+for your own machine: `settings.local.json` is git-ignored, so you can point the server
 at a different port (or set a `defaultPlayer`) without committing those changes.
 
 The server logs which file supplied the final values:
 
 ```
-Using settings file .../Data/Settings.local.json.
+Using settings file .../Data/settings.local.json.
 ```
 
 The local file may be partial; it only needs the settings you want to change.
@@ -114,11 +114,11 @@ touch:
 
 | Path | Contents |
 | --- | --- |
-| `Data/Settings.json` | Server and game settings (above) |
-| `Data/Areas/*.json` | Areas and their rooms |
-| `Data/Accounts/<letter>/<account>/account.json` | Accounts, with hashed passwords |
-| `Data/Accounts/<letter>/<account>/<player>/player.json` | Players and their roles |
-| `Data/Accounts/<letter>/<account>/<player>/logs/` | Per-player session logs |
+| `Data/settings.json` | Server and game settings (above) |
+| `Data/areas/*.json` | Areas and their rooms |
+| `Data/accounts/<letter>/<account>/account.json` | Accounts, with hashed passwords |
+| `Data/accounts/<letter>/<account>/<player>/player.json` | Players and their roles |
+| `Data/accounts/<letter>/<account>/<player>/logs/` | Per-player session logs |
 
 See the [data reference](GameData.md) for the full JSON shapes.
 
@@ -128,7 +128,7 @@ When a player enters the game, the server starts recording their session to a da
 log file:
 
 ```
-Data/Accounts/<letter>/<account>/<player>/logs/<year-month-day>.txt
+Data/accounts/<letter>/<account>/<player>/logs/<year-month-day>.txt
 ```
 
 Each line is prefixed with a `[HH:mm:ss]` timestamp. Player input is logged with a
@@ -201,4 +201,4 @@ new session, not as both a disconnect and an entry.
 - **"Failed to load game data"** — read the logged exception; it names the file or
   field that is invalid (for example a starting room or exit that points at a missing
   room).
-- **"Port must be between 1 and 65535"** — fix `port` in `Settings.json`.
+- **"Port must be between 1 and 65535"** — fix `port` in `settings.json`.

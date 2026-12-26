@@ -5,7 +5,8 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// An item definition (weapon, armour, potion, scroll...). Stored one-per-file under
-/// <c>Data/Items/</c>, with the file named after the id (for example <c>shortSword.json</c>).
+/// <c>Data/items/</c>, with the file named after the lowercased id (for example
+/// <c>ironsword.json</c>).
 /// </summary>
 public sealed class Item
 {

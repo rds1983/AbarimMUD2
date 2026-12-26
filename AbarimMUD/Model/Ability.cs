@@ -5,7 +5,7 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// A usable ability definition. Physical abilities live under
-/// <c>Data/Abilities/Physical/</c> and spells under <c>Data/Abilities/Spells/</c>, one file
+/// <c>Data/abilities/physical/</c> and spells under <c>Data/abilities/spells/</c>, one file
 /// per ability named after its id (for example <c>kick.json</c>).
 /// </summary>
 public sealed class Ability

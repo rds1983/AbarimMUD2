@@ -12,7 +12,7 @@ public class AccountPathsTests
 		var path = AccountPaths.GetAccountFilePath(DataDirectory, "admin");
 
 		Assert.Equal(
-			Path.Combine("root", "Data", "Accounts", "a", "admin", "account.json"),
+			Path.Combine("root", "Data", "accounts", "a", "admin", "account.json"),
 			path);
 	}
 
@@ -22,7 +22,7 @@ public class AccountPathsTests
 		var path = AccountPaths.GetPlayerFilePath(DataDirectory, "admin", "Hero");
 
 		Assert.Equal(
-			Path.Combine("root", "Data", "Accounts", "a", "admin", "hero", "player.json"),
+			Path.Combine("root", "Data", "accounts", "a", "admin", "hero", "player.json"),
 			path);
 	}
 
@@ -32,7 +32,7 @@ public class AccountPathsTests
 		var directory = AccountPaths.GetPlayerLogsDirectory(DataDirectory, "admin", "Hero");
 
 		Assert.Equal(
-			Path.Combine("root", "Data", "Accounts", "a", "admin", "hero", "logs"),
+			Path.Combine("root", "Data", "accounts", "a", "admin", "hero", "logs"),
 			directory);
 	}
 
@@ -43,7 +43,7 @@ public class AccountPathsTests
 			DataDirectory, "admin", "Hero", new DateOnly(2026, 12, 2));
 
 		Assert.Equal(
-			Path.Combine("root", "Data", "Accounts", "a", "admin", "hero", "logs", "2026-12-02.txt"),
+			Path.Combine("root", "Data", "accounts", "a", "admin", "hero", "logs", "2026-12-02.txt"),
 			path);
 	}
 

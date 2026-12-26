@@ -10,7 +10,7 @@ dotnet run --project AbarimMUD -- <data-directory>
 ```
 
 The server loads game data, then listens for TCP connections on the port from
-`Data/Settings.json`. Press `Ctrl+C` to shut down cleanly.
+`Data/settings.json`. Press `Ctrl+C` to shut down cleanly.
 
 Game data is read by the loaders in `AbarimMUD/Data/` (namespace `AbarimMUD.Data`):
 `GameLoader` drives the rest, using `WorldLoader` (areas), `MobileLoader` (mobiles) and

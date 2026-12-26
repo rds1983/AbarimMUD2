@@ -12,12 +12,12 @@ public sealed class MapExporterCacheTests : IDisposable
 
 	public MapExporterCacheTests()
 	{
-		Directory.CreateDirectory(Path.Combine(DataDirectory, "Areas"));
-		Directory.CreateDirectory(Path.Combine(DataDirectory, "Mobiles"));
+		Directory.CreateDirectory(Path.Combine(DataDirectory, "areas"));
+		Directory.CreateDirectory(Path.Combine(DataDirectory, "mobiles"));
 		Directory.CreateDirectory(OutputDirectory);
 
 		File.WriteAllText(
-			Path.Combine(DataDirectory, "Settings.json"),
+			Path.Combine(DataDirectory, "settings.json"),
 			"""{ "startingRoomId": 1 }""");
 
 		WriteArea("Eldwood", 101);
@@ -42,10 +42,10 @@ public sealed class MapExporterCacheTests : IDisposable
 			  ]
 			}
 			""";
-		File.WriteAllText(Path.Combine(DataDirectory, "Areas", name + ".json"), json);
+		File.WriteAllText(Path.Combine(DataDirectory, "areas", name + ".json"), json);
 	}
 
-	private string AreaFile => Path.Combine(DataDirectory, "Areas", "Eldwood.json");
+	private string AreaFile => Path.Combine(DataDirectory, "areas", "Eldwood.json");
 	private string CacheFile => Path.Combine(OutputDirectory, "maps", "Eldwood.json");
 	private string PngFile => Path.Combine(OutputDirectory, "maps", "Eldwood.png");
 

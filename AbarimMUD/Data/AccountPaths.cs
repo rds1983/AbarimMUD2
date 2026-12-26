@@ -2,7 +2,7 @@ namespace AbarimMUD.Data;
 
 public static class AccountPaths
 {
-	public const string AccountsFolderName = "Accounts";
+	public const string AccountsFolderName = "accounts";
 	public const string AccountFileName = "account.json";
 	public const string PlayerFileName = "player.json";
 	public const string LogsFolderName = "logs";

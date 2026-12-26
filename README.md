@@ -41,7 +41,7 @@ The first argument is the path to the data directory (for example `Data`).
 A local `AbarimMUD/Properties/launchSettings.json` (git-ignored) can point at your
 own data folder for IDE and `dotnet run` launches.
 
-The engine runs a telnet server on the port configured in `Data/Settings.json`
+The engine runs a telnet server on the port configured in `Data/settings.json`
 (default 4000). Connect with any telnet client:
 
 ```sh

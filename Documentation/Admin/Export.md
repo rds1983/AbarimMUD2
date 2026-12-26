@@ -12,7 +12,7 @@ Both arguments are required:
 
 | Argument | Meaning |
 | --- | --- |
-| `data-directory` | Folder containing `Areas/*.json` (the same data folder the engine uses) |
+| `data-directory` | Folder containing `areas/*.json` (the same data folder the engine uses) |
 | `output-directory` | Folder where generated files are written |
 
 For each area a PNG is written to:
@@ -60,7 +60,7 @@ The exporter colors rooms so important places stand out:
 
 | Room | Highlight |
 | --- | --- |
-| Spawn room (`startingRoomId` from `Settings.json`) | Green frame |
+| Spawn room (`startingRoomId` from `settings.json`) | Green frame |
 | Rooms with `"isSpecial": true` | Gold text |
 | Mobile spawns | Listed inside the room in dark red, by short name |
 | Exits into another area | A blue placeholder box labelled `To <area> #<roomId>` |
@@ -70,8 +70,8 @@ stand-in room with the name `To <area> #<roomId>` (for example `To Eldwood #122`
 connects it, instead of leaving a dangling exit to a room not on this map. Repeated
 exits to the same foreign room share one placeholder.
 
-The exporter loads settings the same way as the engine: `Settings.json`, with
-`Settings.local.json` (if present) overriding the settings it defines.
+The exporter loads settings the same way as the engine: `settings.json`, with
+`settings.local.json` (if present) overriding the settings it defines.
 `isSpecial` is a per-room flag in the area JSON; mark guilds, shops, taverns and other
 points of interest with it. See the [game data reference](GameData.md#room).
 

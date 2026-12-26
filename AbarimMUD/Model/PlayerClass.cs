@@ -5,7 +5,7 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// A player class definition (for example Warrior or Mage). Stored one-per-file under
-/// <c>Data/PlayerClasses/</c>.
+/// <c>Data/playerclasses/</c>.
 /// </summary>
 public sealed class PlayerClass
 {

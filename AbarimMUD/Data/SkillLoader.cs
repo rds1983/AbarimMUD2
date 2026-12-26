@@ -3,12 +3,12 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads skill definitions from <c>Data/Skills/</c>, one skill per JSON file named after its
+/// Loads skill definitions from <c>Data/skills/</c>, one skill per JSON file named after its
 /// id (for example <c>melee.json</c>).
 /// </summary>
 public sealed class SkillLoader
 {
-	private const string SkillsFolderName = "Skills";
+	private const string SkillsFolderName = "skills";
 
 	public SkillLoader(string dataDirectory)
 	{

@@ -3,11 +3,11 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads player class definitions from <c>Data/PlayerClasses/</c>, one class per JSON file.
+/// Loads player class definitions from <c>Data/playerclasses/</c>, one class per JSON file.
 /// </summary>
 public sealed class PlayerClassLoader
 {
-	private const string PlayerClassesFolderName = "PlayerClasses";
+	private const string PlayerClassesFolderName = "playerclasses";
 
 	public PlayerClassLoader(string dataDirectory)
 	{

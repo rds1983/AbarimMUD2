@@ -38,7 +38,7 @@ public sealed class MapExporter
 	/// </summary>
 	public IReadOnlyList<string> ExportAll()
 	{
-		var areasDirectory = Path.Combine(_dataDirectory, "Areas");
+		var areasDirectory = Path.Combine(_dataDirectory, "areas");
 		if (!Directory.Exists(areasDirectory))
 			throw new GameDataException($"Areas directory '{areasDirectory}' does not exist.");
 

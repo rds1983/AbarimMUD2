@@ -4,7 +4,7 @@ namespace AbarimMUD.Data;
 
 public sealed class WorldLoader
 {
-	private const string AreasFolderName = "Areas";
+	private const string AreasFolderName = "areas";
 
 	public WorldLoader(string dataDirectory)
 	{

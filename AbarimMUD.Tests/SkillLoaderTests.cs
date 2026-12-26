@@ -10,7 +10,7 @@ public sealed class SkillLoaderTests : IDisposable
 
 	public SkillLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "Skills"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "skills"));
 	}
 
 	public void Dispose()
@@ -20,7 +20,7 @@ public sealed class SkillLoaderTests : IDisposable
 	}
 
 	private void WriteSkill(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "Skills", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "skills", fileName), json);
 
 	[Fact]
 	public void Load_ReadsOneSkillPerFile()
