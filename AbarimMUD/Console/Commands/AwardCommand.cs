@@ -21,13 +21,6 @@ public sealed class AwardCommand : BaseCommand
 
 	protected override void InternalExecute(CommandContext context)
 	{
-		var callerRole = (context.Actor as Player)?.Role ?? Role.Player;
-		if (!IsAvailableTo(callerRole))
-		{
-			context.WriteLine(context.Color("You are not powerful enough to award anything.", Ansi.Red));
-			return;
-		}
-
 		var parts = context.Argument.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 		if (parts.Length != 3)
 		{

@@ -9,6 +9,9 @@ namespace AbarimMUD.Console;
 /// </summary>
 public static class CommandResolver
 {
+	public const string UnknownCommandMessage =
+		"Unknown command. Type 'help' for a list of commands.";
+
 	public readonly record struct Result(BaseCommand? Command, IReadOnlyList<BaseCommand> Ambiguous)
 	{
 		public bool IsAmbiguous => Ambiguous.Count > 1;

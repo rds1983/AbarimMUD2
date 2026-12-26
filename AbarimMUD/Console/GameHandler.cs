@@ -55,7 +55,7 @@ public sealed class GameHandler : Handler
 			}
 			else
 			{
-				SendLine(Color("Unknown command. Type 'help' for a list of commands.", Ansi.Red));
+				SendLine(Color(CommandResolver.UnknownCommandMessage, Ansi.Red));
 			}
 
 			Session.Prompt();

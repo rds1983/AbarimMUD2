@@ -270,4 +270,34 @@ public class CommandTests
 		actor.RestoreAll();
 	}
 
+	[Theory]
+	[InlineData(Role.Player, 4)]
+	[InlineData(Role.Builder, 5)]
+	[InlineData(Role.Admin, 6)]
+	[InlineData(Role.Owner, 6)]
+	public void HelpCommand_HidesCommandsTheCallerCannotUse(Role role, int expectedLineCount)
+	{
+		var commands = new List<BaseCommand>
+		{
+			new LookCommand(),
+			new SpawnCommand(),
+			new AwardCommand(),
+		};
+		var help = new HelpCommand(commands);
+		commands.Add(help);
+
+		var (context, output) = CreateContextCore(
+			null,
+			"help",
+			false,
+			string.Empty,
+			Array.Empty<Mobile>(),
+			Array.Empty<Player>(),
+			role);
+
+		help.Execute(context);
+
+		Assert.Equal(expectedLineCount, output.Count);
+	}
+
 }

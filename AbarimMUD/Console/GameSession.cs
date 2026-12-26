@@ -88,6 +88,7 @@ public sealed class GameSession
 		};
 
 		commands.Add(new AwardCommand());
+		commands.Add(new SpawnCommand());
 		commands.Add(new ForceCommand(commands));
 		commands.Add(new HelpCommand(commands));
 		return commands;

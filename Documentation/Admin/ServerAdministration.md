@@ -171,13 +171,14 @@ The first player ever created in a game becomes the `owner`.
 
 ### Staff commands
 
-Some commands are limited by role and are hidden from players who do not qualify (they do
-not appear in their `help`, and typing them is rejected).
+Some commands are limited by role and are hidden from players who do not qualify: they do
+not appear in their `help`, and typing them behaves like an unknown command.
 
 | Command | Minimum role | Effect |
 | --- | --- | --- |
 | `award xp\|sp\|gold <amount> <player>` | `admin` | Grants experience (`xp`), skill points (`sp`) or gold (`gold`) to the named player (online or offline), for example `award xp 10000 rds`, `award sp 2 rds` or `award gold 50 rds`. Applies any level ups, saves the player, and tells the target if they are online. |
 | `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. You are told "You forced ... to do ...", while the command's own output goes to the target (a player target is also told that you forced them). Refused when the target is you or outranks you. |
+| `spawn mobile <mobileId>` | `builder` | Spawns a mobile in your current room. Use a global mobile id like `spawn mobile grayWolf`, or an area-mobile numeric id like `spawn mobile 4` for the current area. |
 
 ### Connection notifications
 

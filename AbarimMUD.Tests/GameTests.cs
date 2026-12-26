@@ -164,6 +164,34 @@ public class GameTests
 	}
 
 	[Fact]
+	public void SpawnMobile_AddsAndRemovesTrackedInstance()
+	{
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>());
+		var room = game.World.GetRoom(1);
+		var mobile = new Mobile
+		{
+			Id = "grayWolf",
+			ShortName = "a gray wolf",
+			Description = "A wolf.",
+			Keywords = { "wolf" },
+			Attacks = { new Attack { AttackType = AttackType.Bite, MinimumDamage = 1, MaximumDamage = 1 } },
+		};
+
+		var instance = game.SpawnMobile(mobile, room);
+
+		Assert.Same(instance, Assert.Single(game.MobileInstances));
+		Assert.Same(room, instance.CurrentRoom);
+		Assert.Contains(instance, game.GetRoomCreatures(room));
+
+		Assert.True(game.RemoveMobile(instance));
+		Assert.Empty(game.MobileInstances);
+	}
+
+	[Fact]
 	public void GetAccount_ReturnsLinkedAccount()
 	{
 		var player = new Player { Name = "Alice", Account = new Account { Name = "account" } };

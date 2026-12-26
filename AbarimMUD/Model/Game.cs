@@ -652,6 +652,17 @@ public sealed class Game
 			RespawnArea(area, now);
 	}
 
+	/// <summary>Creates and tracks a live mobile in <paramref name="room"/>.</summary>
+	public MobileInstance SpawnMobile(IMobile definition, Room room)
+	{
+		ArgumentNullException.ThrowIfNull(definition);
+		ArgumentNullException.ThrowIfNull(room);
+
+		var instance = new MobileInstance(definition, room);
+		_mobileInstances.Add(instance);
+		return instance;
+	}
+
 	/// <summary>
 	/// Resolves the mobile a spawn slot refers to — a global mobile or an area mobile —
 	/// caching the effective definition on the slot.

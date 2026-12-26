@@ -435,6 +435,8 @@ listens to the definition's `StatsChanged` event and discards its cached `Creatu
 those stats change; the subscription is removed when the instance is taken out of the world
 (for example when it dies).
 
+- `Game.SpawnMobile(definition, room)` creates and tracks a live mobile in a room; the
+  builder command `spawn mobile <mobileId>` uses it for global and area mobiles.
 - `Game.GetRoomMobiles(room)` returns the instances currently in a room.
 - `Game.MobileInstances` returns every instance in the world.
 - `Game.TryMoveMobile(instance, direction)` moves an instance through an exit of its

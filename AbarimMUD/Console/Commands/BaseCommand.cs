@@ -61,7 +61,15 @@ public abstract class BaseCommand
 	{
 		ArgumentNullException.ThrowIfNull(context);
 
-		InternalExecute(context);
+		var role = (context.Actor as Player)?.Role ?? Role.Player;
+		if (!IsAvailableTo(role))
+		{
+			context.WriteLine(context.Color(Console.CommandResolver.UnknownCommandMessage, Ansi.Red));
+		}
+		else
+		{
+			InternalExecute(context);
+		}
 
 		// A mobile has no session, so it is neither delayed nor prompted.
 		if (context.Actor is not Player { Session: { } session })

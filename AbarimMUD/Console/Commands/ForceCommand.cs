@@ -28,12 +28,6 @@ public sealed class ForceCommand : BaseCommand
 	{
 		var callerRole = (context.Actor as Player)?.Role ?? Role.Player;
 
-		if (!IsAvailableTo(callerRole))
-		{
-			context.WriteLine(context.Color("You are not powerful enough to force anyone.", Ansi.Red));
-			return;
-		}
-
 		var spaceIndex = context.Argument.IndexOf(' ');
 		if (spaceIndex <= 0 || spaceIndex == context.Argument.Length - 1)
 		{
@@ -69,7 +63,8 @@ public sealed class ForceCommand : BaseCommand
 		var subWord = (subSpace < 0 ? commandLine : commandLine[..subSpace]).ToLowerInvariant();
 		var subArgument = subSpace < 0 ? string.Empty : commandLine[(subSpace + 1)..].Trim();
 
-		var subCommand = Console.CommandResolver.Resolve(_commands, subWord).Command;
+		var targetCommands = _commands.Where(command => command.IsAvailableTo(targetRole)).ToList();
+		var subCommand = Console.CommandResolver.Resolve(targetCommands, subWord).Command;
 		if (subCommand is null)
 		{
 			context.WriteLine(context.Color($"Force {target.Name} to do what? Unknown command '{subWord}'.", Ansi.Red));
