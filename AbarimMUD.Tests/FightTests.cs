@@ -189,6 +189,23 @@ public class FightTests
 
 		Assert.Equal(500, player.Experience);
 		Assert.Equal(0, ally.Experience);
+		Assert.Contains(events, e =>
+			e.Kind == FightEventKind.Experience
+			&& ReferenceEquals(e.Attacker, player)
+			&& ReferenceEquals(e.Defender, wolf)
+			&& e.Experience == 500);
+	}
+
+	[Fact]
+	public void ExperienceEvent_RendersOnlyForTheKiller()
+	{
+		var (game, player, _) = CreateWorld();
+		var wolf = Wolf(game);
+		var experienceEvent = new FightEvent(
+			FightEventKind.Experience, player, wolf, default, 0, 500);
+
+		Assert.NotEmpty(FightRenderer.Render(experienceEvent, player, supportsColor: false));
+		Assert.Empty(FightRenderer.Render(experienceEvent, wolf, supportsColor: false));
 	}
 
 	[Fact]

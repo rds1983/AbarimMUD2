@@ -9,15 +9,18 @@ public enum FightEventKind
 	Hit,
 	Death,
 	Bury,
+	Experience,
 }
 
 /// <summary>
 /// One event of a fight. Recipients render it from their own point of view (the attacker
-/// sees "you hit", the victim sees "hits you", onlookers see "hits them").
+/// sees "you hit", the victim sees "hits you", onlookers see "hits them"). The extra
+/// <see cref="Experience"/> value is set on <see cref="FightEventKind.Experience"/> events.
 /// </summary>
 public readonly record struct FightEvent(
 	FightEventKind Kind,
 	Creature Attacker,
 	Creature Defender,
 	AttackType AttackType,
-	int Damage);
+	int Damage,
+	long Experience = 0);

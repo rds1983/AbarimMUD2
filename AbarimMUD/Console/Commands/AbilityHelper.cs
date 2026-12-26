@@ -252,8 +252,12 @@ public static class AbilityHelper
 			_ => (ability.HitToUser, ability.HitToRoom),
 		};
 
-		var burials = (events ?? Array.Empty<FightEvent>())
+		var allEvents = events ?? Array.Empty<FightEvent>();
+		var burials = allEvents
 			.Where(e => e.Kind == FightEventKind.Bury)
+			.ToList();
+		var feedback = allEvents
+			.Where(e => e.Kind is FightEventKind.Bury or FightEventKind.Experience)
 			.ToList();
 
 		var userText = RichText.Render(
@@ -261,8 +265,12 @@ public static class AbilityHelper
 			context.Connection.SupportsColor);
 		if (userText.Length > 0)
 			context.WriteLine(userText);
-		foreach (var burial in burials)
-			context.WriteLine(FightRenderer.Render(burial, player, context.Connection.SupportsColor));
+		foreach (var followUp in feedback)
+		{
+			var line = FightRenderer.Render(followUp, player, context.Connection.SupportsColor);
+			if (line.Length > 0)
+				context.WriteLine(line);
+		}
 
 		if (player.CurrentRoom is not { } room)
 			return;

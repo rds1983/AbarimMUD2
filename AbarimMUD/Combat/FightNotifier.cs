@@ -42,7 +42,10 @@ public static class FightNotifier
 
 			var lines = events
 				.Select(e => FightRenderer.Render(e, recipient, session.Connection.SupportsColor))
+				.Where(line => line.Length > 0)
 				.ToList();
+			if (lines.Count == 0)
+				continue;
 
 			session.SendExternalBatch(lines, prompt: !ReferenceEquals(session, suppressPromptFor));
 		}

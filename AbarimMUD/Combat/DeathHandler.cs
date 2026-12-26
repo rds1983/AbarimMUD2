@@ -22,8 +22,18 @@ public static class DeathHandler
 
 		if (victim is MobileInstance mobile)
 		{
-			if (killer is Player killerPlayer)
-				killerPlayer.Experience += mobile.Definition.Experience;
+			var experience = mobile.Definition.Experience;
+			if (killer is Player killerPlayer && experience > 0)
+			{
+				killerPlayer.Experience += experience;
+				onEvent(new FightEvent(
+					FightEventKind.Experience,
+					killer,
+					victim,
+					default,
+					0,
+					experience));
+			}
 
 			GameContext.Game.RemoveMobile(mobile);
 			onEvent(new FightEvent(FightEventKind.Bury, killer, victim, default, 0));

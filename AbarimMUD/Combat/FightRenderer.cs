@@ -1,3 +1,4 @@
+using System.Globalization;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Combat;
@@ -27,6 +28,9 @@ public static class FightRenderer
 		var damage = Paint(
 			fightEvent.Damage.ToString(),
 			isAttacker ? Console.Ansi.BoldGreen : Console.Ansi.Red);
+		var experience = Paint(
+			fightEvent.Experience.ToString("N0", CultureInfo.InvariantCulture),
+			Console.Ansi.BoldGreen);
 
 		switch (fightEvent.Kind)
 		{
@@ -57,6 +61,11 @@ public static class FightRenderer
 					: isDefender
 						? Plain($"{attacker} buries your corpse.")
 						: Plain($"{attacker} buries the corpse of ") + defenderName + Plain(".");
+
+			case FightEventKind.Experience:
+				return isAttacker
+					? Plain("You gain ") + experience + Plain(" experience.")
+					: string.Empty;
 
 			default:
 				return string.Empty;
