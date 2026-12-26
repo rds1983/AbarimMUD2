@@ -271,10 +271,10 @@ public class CommandTests
 	}
 
 	[Theory]
-	[InlineData(Role.Player, 4)]
-	[InlineData(Role.Builder, 5)]
-	[InlineData(Role.Admin, 6)]
-	[InlineData(Role.Owner, 6)]
+	[InlineData(Role.Player, 6)]
+	[InlineData(Role.Builder, 9)]
+	[InlineData(Role.Admin, 12)]
+	[InlineData(Role.Owner, 12)]
 	public void HelpCommand_HidesCommandsTheCallerCannotUse(Role role, int expectedLineCount)
 	{
 		var commands = new List<BaseCommand>

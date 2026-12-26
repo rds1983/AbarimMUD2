@@ -24,11 +24,18 @@ public sealed class HelpCommand : BaseCommand
 		context.WriteLine(string.Empty);
 		context.WriteLine(context.Color("Available commands:", Ansi.BoldCyan));
 
-		foreach (var command in _allCommands
-			.Where(c => c.IsAvailableTo(role))
-			.OrderBy(c => c.Usage, StringComparer.Ordinal))
+		var groups = _allCommands
+			.Where(command => command.IsAvailableTo(role))
+			.GroupBy(command => command.MinRole)
+			.OrderByDescending(group => group.Key);
+
+		foreach (var group in groups)
 		{
-			context.WriteLine($"  {command.Usage,-44}- {command.Description}");
+			context.WriteLine(string.Empty);
+			context.WriteLine(context.Color($"{group.Key} commands:", Ansi.BoldYellow));
+
+			foreach (var command in group.OrderBy(c => c.Usage, StringComparer.Ordinal))
+				context.WriteLine($"  {command.Usage,-44}- {command.Description}");
 		}
 	}
 }
