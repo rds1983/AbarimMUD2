@@ -90,6 +90,16 @@ public sealed class TrainCommand : BaseCommand
 			return;
 		}
 
+		var nextLevel = playerSkill is null ? 1 : playerSkill.Level + 1;
+		var requiredLevel = skill.GetRequiredPlayerLevel(nextLevel, player.Class);
+		if (player.Level < requiredLevel)
+		{
+			context.WriteLine(context.Color(
+				$"You must be at least level {requiredLevel} to train {skill.Name} to level {nextLevel}.",
+				Ansi.Red));
+			return;
+		}
+
 		if (player.SkillPoints < 1)
 		{
 			context.WriteLine(context.Color("You do not have a skill point to spend.", Ansi.Red));

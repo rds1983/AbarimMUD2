@@ -297,4 +297,72 @@ public sealed class SkillTests
 
 		Assert.Equal(3, player.CreatureStats.ArmorClass);
 	}
+
+	private static Skill SkillWithLevels(int count, string classId = "warrior")
+	{
+		var skill = new Skill
+		{
+			Id = "skill",
+			Name = "Skill",
+			Description = "A skill.",
+			Class = new PlayerClass { Id = classId },
+		};
+
+		for (var i = 0; i < count; i++)
+			skill.Levels.Add(new SkillLevel());
+
+		return skill;
+	}
+
+	[Fact]
+	public void GetRequiredPlayerLevel_DistributesFiveLevels()
+	{
+		var skill = SkillWithLevels(5);
+		var warrior = new PlayerClass { Id = "warrior" };
+		var rogue = new PlayerClass { Id = "rogue" };
+
+		var otherClass = Enumerable.Range(1, 5)
+			.Select(level => skill.GetRequiredPlayerLevel(level, rogue))
+			.ToArray();
+		var primaryClass = Enumerable.Range(1, 5)
+			.Select(level => skill.GetRequiredPlayerLevel(level, warrior))
+			.ToArray();
+
+		Assert.Equal(new[] { 1, 10, 20, 30, 40 }, otherClass);
+		Assert.Equal(new[] { 1, 5, 10, 15, 20 }, primaryClass);
+	}
+
+	[Fact]
+	public void GetRequiredPlayerLevel_SpreadsLongerSkillsFromOneToForty()
+	{
+		var skill = SkillWithLevels(10);
+		var warrior = new PlayerClass { Id = "warrior" };
+		var rogue = new PlayerClass { Id = "rogue" };
+
+		var otherClass = Enumerable.Range(1, 10)
+			.Select(level => skill.GetRequiredPlayerLevel(level, rogue))
+			.ToArray();
+		var primaryClass = Enumerable.Range(1, 10)
+			.Select(level => skill.GetRequiredPlayerLevel(level, warrior))
+			.ToArray();
+
+		Assert.Equal(1, otherClass[0]);
+		Assert.Equal(40, otherClass[^1]);
+		Assert.Equal(1, primaryClass[0]);
+		Assert.Equal(20, primaryClass[^1]);
+		Assert.True(otherClass.SequenceEqual(otherClass.OrderBy(level => level)));
+		Assert.True(primaryClass.SequenceEqual(primaryClass.OrderBy(level => level)));
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(0)]
+	[InlineData(6)]
+	public void GetRequiredPlayerLevel_RejectsInvalidSkillLevel(int skillLevel)
+	{
+		var skill = SkillWithLevels(5);
+
+		Assert.Throws<ArgumentOutOfRangeException>(
+			() => skill.GetRequiredPlayerLevel(skillLevel, new PlayerClass { Id = "warrior" }));
+	}
 }

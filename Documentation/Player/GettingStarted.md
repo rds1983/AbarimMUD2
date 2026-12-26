@@ -46,7 +46,7 @@ Useful first commands:
 | --- | --- |
 | `look` (`l`) | Redraw the room: description, creatures and exits |
 | `score` | Your class, level, experience toward the next level, skill points, gold, hit points/mana/moves, regeneration, armour and attacks |
-| `skills` | Your trained skills with their level / maximum level |
+| `skills` | Your trained skills with their level / maximum level, and the level needed for the next rank when it is above your current level |
 | `train` | Ask a guild master which skills they can teach you, or advance one |
 | `abilities` | The abilities you know and their power |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
@@ -58,7 +58,9 @@ one command the game asks which you meant. A few, like `quit`, must be typed in 
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you. `train <skill>` spends 1 skill point to learn or advance a skill that
-master teaches.
+master teaches. Higher skill levels require a higher character level — the first level is
+open to everyone and the last requires level 40, with the levels in between spread evenly;
+skills of your own class have their requirements halved.
 
 ## 4. Move around
 

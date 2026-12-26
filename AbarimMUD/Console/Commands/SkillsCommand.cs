@@ -9,7 +9,7 @@ public sealed class SkillsCommand : BaseCommand
 
 	public override string Usage => "skills";
 
-	public override string Description => "show your trained skills and their levels";
+	public override string Description => "show your trained skills, their levels and next training levels";
 
 	protected override void InternalExecute(CommandContext context)
 	{
@@ -34,9 +34,20 @@ public sealed class SkillsCommand : BaseCommand
 
 		foreach (var playerSkill in skills)
 		{
-			context.WriteLine(
+			var level = playerSkill.Level;
+			var maxLevel = playerSkill.Skill.Levels.Count;
+			var line =
 				$" {context.Color(playerSkill.Skill.Name, Ansi.BoldYellow)}" +
-				$" {context.Color($"{playerSkill.Level}/{playerSkill.Skill.Levels.Count}", Ansi.Green)}");
+				$" {context.Color($"{level}/{maxLevel}", Ansi.Green)}";
+
+			if (level < maxLevel)
+			{
+				var requiredLevel = playerSkill.Skill.GetRequiredPlayerLevel(level + 1, player.Class);
+				if (requiredLevel > player.Level)
+					line += context.Color($" (next at level {requiredLevel})", Ansi.Gray);
+			}
+
+			context.WriteLine(line);
 		}
 	}
 }

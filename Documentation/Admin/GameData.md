@@ -284,6 +284,12 @@ skills belong to its class and the player's current/maximum level in each. `trai
 spends 1 skill point to learn one of those skills at level 1 or raise its level by one,
 unless it is already at its maximum.
 
+Skill levels also require a minimum character level: the first level is available at any
+level, the last requires character level 40, and the intermediate levels are distributed
+evenly between them (a five-level skill requires levels 1, 10, 20, 30 and 40). For a skill
+belonging to the player's primary class the requirements are halved, rounded up (so that
+same five-level skill requires levels 1, 5, 10, 15 and 20).
+
 ## Ability
 
 Abilities live under `Data/abilities/`: physical abilities in `Data/abilities/physical/` and

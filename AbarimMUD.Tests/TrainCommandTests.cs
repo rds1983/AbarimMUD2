@@ -30,7 +30,7 @@ public sealed class TrainCommandTests
 		Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 1 } },
 	};
 
-	private static Skill CreateSkill(string id, string name, string classId, int levels = 3)
+	private static Skill CreateSkill(string id, string name, string classId, int levels = 5)
 	{
 		var skill = new Skill
 		{
@@ -49,6 +49,7 @@ public sealed class TrainCommandTests
 	private static (Game Game, Room Room, Player Player) CreateGame(
 		string trainerClassId = "warrior",
 		bool withTrainer = true,
+		string playerClassId = "warrior",
 		params Skill[] skills)
 	{
 		var room = new Room { Id = 1, Name = "Guild Hall", Description = "A guild hall." };
@@ -93,7 +94,7 @@ public sealed class TrainCommandTests
 		{
 			Name = "Aragorn",
 			Account = new Account { Name = "acct" },
-			Class = new PlayerClass { Id = "warrior" },
+			Class = new PlayerClass { Id = playerClassId },
 			SkillPoints = 1,
 		};
 		game.AddPlayerInstance(player, room);
@@ -158,6 +159,7 @@ public sealed class TrainCommandTests
 		var melee = CreateSkill("melee", "Melee", "warrior");
 		var (game, _, player) = CreateGame(skills: melee);
 		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 5;
 
 		var (output, _) = Execute(player, "melee");
 
@@ -170,12 +172,76 @@ public sealed class TrainCommandTests
 	public void Train_MatchesSkillByNamePrefix()
 	{
 		var martialArts = CreateSkill("martialArts", "Martial Arts", "monk");
-		var (game, _, player) = CreateGame(trainerClassId: "monk", skills: martialArts);
+		var (game, _, player) = CreateGame(
+			trainerClassId: "monk",
+			playerClassId: "monk",
+			skills: martialArts);
 		player.Skills.Add(new PlayerSkill(game.Skills["martialArts"], 1));
+		player.Level = 5;
 
 		Execute(player, "martial");
 
 		Assert.Equal(2, player.Skills[0].Level);
+		Assert.Equal(0, player.SkillPoints);
+	}
+
+	[Fact]
+	public void Train_HalvesLevelRequirementForPrimaryClassSkill()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 4;
+
+		Execute(player, "melee");
+
+		Assert.Equal(1, player.Skills[0].Level);
+		Assert.Equal(1, player.SkillPoints);
+
+		player.Level = 5;
+		Execute(player, "melee");
+
+		Assert.Equal(2, player.Skills[0].Level);
+		Assert.Equal(0, player.SkillPoints);
+	}
+
+	[Fact]
+	public void Train_RequiresFullLevelForOtherClassSkill()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(playerClassId: "rogue", skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 9;
+
+		Execute(player, "melee");
+
+		Assert.Equal(1, player.Skills[0].Level);
+		Assert.Equal(1, player.SkillPoints);
+
+		player.Level = 10;
+		Execute(player, "melee");
+
+		Assert.Equal(2, player.Skills[0].Level);
+		Assert.Equal(0, player.SkillPoints);
+	}
+
+	[Fact]
+	public void Train_RequiresLevel40ForFinalSkillLevelOfOtherClass()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(playerClassId: "rogue", skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 4));
+		player.Level = 39;
+
+		Execute(player, "melee");
+
+		Assert.Equal(4, player.Skills[0].Level);
+		Assert.Equal(1, player.SkillPoints);
+
+		player.Level = 40;
+		Execute(player, "melee");
+
+		Assert.Equal(5, player.Skills[0].Level);
 		Assert.Equal(0, player.SkillPoints);
 	}
 
@@ -200,6 +266,7 @@ public sealed class TrainCommandTests
 		var melee = CreateSkill("melee", "Melee", "warrior");
 		var (game, _, player) = CreateGame(skills: melee);
 		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 5;
 		player.SkillPoints = 0;
 
 		var (output, _) = Execute(player, "melee");
@@ -255,6 +322,7 @@ public sealed class TrainCommandTests
 			var melee = CreateSkill("melee", "Melee", "warrior");
 			var (game, _, player) = CreateGame(skills: melee);
 			player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+			player.Level = 5;
 
 			Execute(player, "melee");
 
