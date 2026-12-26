@@ -30,6 +30,9 @@ public sealed class PlayerClass
 	/// <summary>Movement points a new member of this class starts with.</summary>
 	public int StartingMoves { get; set; }
 
+	/// <summary>Skill points a new member of this class starts with.</summary>
+	public int StartingSkillPoints { get; set; }
+
 	/// <summary>Hit points gained per level.</summary>
 	public int HitpointsPerLevel { get; set; }
 
@@ -99,6 +102,10 @@ public sealed class PlayerClass
 		if (StartingMoves < MinStartingAttribute)
 			throw new GameDataException(
 				$"Player class '{Id}' starting moves must be at least {MinStartingAttribute}.");
+
+		if (StartingSkillPoints < 0)
+			throw new GameDataException(
+				$"Player class '{Id}' starting skill points must be non-negative.");
 
 		if (HitpointsPerLevel < 0)
 			throw new GameDataException($"Player class '{Id}' hitpoints per level must be non-negative.");

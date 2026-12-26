@@ -40,6 +40,7 @@ public static class PlayerService
 				Account = account,
 				Class = resolved,
 				Sex = sex,
+				SkillPoints = resolved.StartingSkillPoints,
 				CreationDateTime = DateTime.UtcNow,
 			};
 

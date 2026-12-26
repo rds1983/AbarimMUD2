@@ -176,7 +176,7 @@ not appear in their `help`, and typing them is rejected).
 
 | Command | Minimum role | Effect |
 | --- | --- | --- |
-| `award xp <amount> <player>` | `admin` | Grants experience to the named player (online or offline), for example `award xp 10000 rds`. Applies any level ups, saves the player when a store is available, and tells the target if they are online. |
+| `award xp\|sp <amount> <player>` | `admin` | Grants experience (`xp`) or skill points (`sp`) to the named player (online or offline), for example `award xp 10000 rds` or `award sp 2 rds`. Applies any level ups, saves the player, and tells the target if they are online. |
 | `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. You are told "You forced ... to do ...", while the command's own output goes to the target (a player target is also told that you forced them). Refused when the target is you or outranks you. |
 
 ### Connection notifications

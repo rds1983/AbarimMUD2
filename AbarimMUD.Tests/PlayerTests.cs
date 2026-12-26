@@ -155,16 +155,27 @@ public class PlayerTests
 		Assert.Throws<GameDataException>(player.Validate);
 	}
 
-	private static Game CreateLevelingGame() => new(
+	[Fact]
+	public void Player_RejectsNegativeSkillPoints()
+	{
+		var player = CreatePlayer("Aragorn");
+		player.SkillPoints = -1;
+
+		Assert.Throws<GameDataException>(player.Validate);
+	}
+
+	private static Game CreateLevelingGame(params LevelCost[] levelCosts) => new(
 		CreateWorld(CreateRoom(1, "Meadow")),
 		new GameSettings { StartingRoom = new Room { Id = 1 } },
 		Array.Empty<Account>(),
 		Array.Empty<Player>(),
-		levelCosts: new[]
-		{
-			new LevelCost { Level = 2, Experience = 2000 },
-			new LevelCost { Level = 3, Experience = 4000 },
-		});
+		levelCosts: levelCosts.Length > 0
+			? levelCosts
+			: new[]
+			{
+				new LevelCost { Level = 2, Experience = 2000 },
+				new LevelCost { Level = 3, Experience = 4000 },
+			});
 
 	private static Player CreateLevelingPlayer(Game game)
 	{
@@ -195,7 +206,8 @@ public class PlayerTests
 
 		Assert.Equal(2, player.Level);
 		Assert.Equal(2000, player.Experience);
-		Assert.Equal(new LevelUpGain(2, 12, 5, 8), Assert.Single(gains));
+		Assert.Equal(1, player.SkillPoints);
+		Assert.Equal(new LevelUpGain(2, 12, 5, 8, 1), Assert.Single(gains));
 		Assert.Equal(212, player.MaxHitpoints);
 		Assert.Equal(150, player.CurrentHitpoints);
 		Assert.Equal(105, player.MaxMana);
@@ -216,6 +228,7 @@ public class PlayerTests
 		Assert.Empty(gains);
 		Assert.Equal(1, player.Level);
 		Assert.Equal(500, player.Experience);
+		Assert.Equal(0, player.SkillPoints);
 		Assert.Equal(200, player.MaxHitpoints);
 		Assert.Equal(200, player.CurrentHitpoints);
 	}
@@ -231,16 +244,32 @@ public class PlayerTests
 
 		Assert.Equal(3, player.Level);
 		Assert.Equal(4000, player.Experience);
+		Assert.Equal(2, player.SkillPoints);
 		Assert.Collection(
 			gains,
-			gain => Assert.Equal(new LevelUpGain(2, 12, 5, 8), gain),
-			gain => Assert.Equal(new LevelUpGain(3, 12, 5, 8), gain));
+			gain => Assert.Equal(new LevelUpGain(2, 12, 5, 8, 1), gain),
+			gain => Assert.Equal(new LevelUpGain(3, 12, 5, 8, 1), gain));
 		Assert.Equal(224, player.MaxHitpoints);
 		Assert.Equal(200, player.CurrentHitpoints);
 		Assert.Equal(110, player.MaxMana);
 		Assert.Equal(100, player.CurrentMana);
 		Assert.Equal(166, player.MaxMoves);
 		Assert.Equal(150, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void GainExperience_AwardsBonusSkillPointAtTenthLevel()
+	{
+		var game = CreateLevelingGame(new LevelCost { Level = 10, Experience = 500 });
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+		player.Level = 9;
+
+		var gains = player.GainExperience(500);
+
+		Assert.Equal(10, player.Level);
+		Assert.Equal(2, player.SkillPoints);
+		Assert.Equal(new LevelUpGain(10, 12, 5, 8, 2), Assert.Single(gains));
 	}
 
 	[Fact]

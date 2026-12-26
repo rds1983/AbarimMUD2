@@ -86,15 +86,18 @@ public static class FightRenderer
 
 		var hitpointsUnit = gain.Hitpoints == 1 ? "hit point" : "hit points";
 		var movesUnit = gain.Moves == 1 ? "move" : "moves";
+		var skillPointsUnit = gain.SkillPoints == 1 ? "skill point" : "skill points";
 		return Plain("You have reached level ")
 			+ Paint(LongJsonConverter.Format(gain.Level), Console.Ansi.BoldYellow)
 			+ Plain("! You gain ")
 			+ Paint(LongJsonConverter.Format(gain.Hitpoints), Console.Ansi.BoldGreen)
 			+ Plain($" {hitpointsUnit}, ")
 			+ Paint(LongJsonConverter.Format(gain.Mana), Console.Ansi.BoldGreen)
-			+ Plain(" mana and ")
+			+ Plain(" mana, ")
 			+ Paint(LongJsonConverter.Format(gain.Moves), Console.Ansi.BoldGreen)
-			+ Plain($" {movesUnit}.");
+			+ Plain($" {movesUnit} and ")
+			+ Paint(LongJsonConverter.Format(gain.SkillPoints), Console.Ansi.BoldGreen)
+			+ Plain($" {skillPointsUnit}.");
 	}
 
 	/// <summary>

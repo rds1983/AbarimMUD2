@@ -6,15 +6,16 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// Grants experience to a player: <c>award xp 10000 rds</c>. Only admins and above may use it.
+/// Grants experience or skill points to a player: <c>award xp 10000 rds</c> or
+/// <c>award sp 2 rds</c>. Only admins and above may use it.
 /// </summary>
 public sealed class AwardCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "award" };
 
-	public override string Usage => "award xp 10000 rds";
+	public override string Usage => "award xp|sp <amount> <player>";
 
-	public override string Description => "grant experience to a player";
+	public override string Description => "grant experience or skill points to a player";
 
 	public override Role MinRole => Role.Admin;
 
@@ -23,7 +24,7 @@ public sealed class AwardCommand : BaseCommand
 		var callerRole = (context.Actor as Player)?.Role ?? Role.Player;
 		if (!IsAvailableTo(callerRole))
 		{
-			context.WriteLine(context.Color("You are not powerful enough to award experience.", Ansi.Red));
+			context.WriteLine(context.Color("You are not powerful enough to award anything.", Ansi.Red));
 			return;
 		}
 
@@ -34,7 +35,8 @@ public sealed class AwardCommand : BaseCommand
 			return;
 		}
 
-		if (!string.Equals(parts[0], "xp", StringComparison.OrdinalIgnoreCase))
+		var awardType = parts[0].ToLowerInvariant();
+		if (awardType is not ("xp" or "sp"))
 		{
 			context.WriteLine(context.Color($"Unknown award type '{parts[0]}'. Usage: {Usage}.", Ansi.Red));
 			return;
@@ -58,31 +60,64 @@ public sealed class AwardCommand : BaseCommand
 			return;
 		}
 
-		var levelUps = target.GainExperience(amount);
+		if (awardType == "xp")
+		{
+			var levelUps = target.GainExperience(amount);
+			var amountText = LongJsonConverter.Format(amount);
+			Deliver(
+				context,
+				target,
+				levelUps,
+				$"You award yourself {amountText} experience.",
+				$"You award {amountText} experience to {target.Name}.",
+				$"{context.Actor.Name} awards you {amountText} experience.");
+			return;
+		}
 
+		if (amount > int.MaxValue)
+		{
+			context.WriteLine(context.Color("The amount must fit in a 32-bit integer.", Ansi.Red));
+			return;
+		}
+
+		var points = (int)amount;
+		target.SkillPoints += points;
+		target.Save();
+
+		var unit = points == 1 ? "skill point" : "skill points";
+		Deliver(
+			context,
+			target,
+			Array.Empty<LevelUpGain>(),
+			$"You award yourself {points} {unit}.",
+			$"You award {points} {unit} to {target.Name}.",
+			$"{context.Actor.Name} awards you {points} {unit}.");
+	}
+
+	private static void Deliver(
+		CommandContext context,
+		Player target,
+		IReadOnlyList<LevelUpGain> levelUps,
+		string selfMessage,
+		string otherMessage,
+		string targetMessage)
+	{
 		if (ReferenceEquals(target, context.Actor))
 		{
-			context.WriteLine(context.Color(
-				$"You award yourself {LongJsonConverter.Format(amount)} experience.",
-				Ansi.Green));
+			context.WriteLine(context.Color(selfMessage, Ansi.Green));
 			foreach (var levelUp in levelUps)
 				context.WriteLine(FightRenderer.RenderLevelUp(levelUp, context.Connection.SupportsColor));
 			return;
 		}
 
-		context.WriteLine(context.Color(
-			$"You award {LongJsonConverter.Format(amount)} experience to {target.Name}.",
-			Ansi.Green));
+		context.WriteLine(context.Color(otherMessage, Ansi.Green));
 
 		if (target.Session is not { } session)
 			return;
 
 		var lines = new List<string>
 		{
-			Ansi.Wrap(
-				$"{context.Actor.Name} awards you {LongJsonConverter.Format(amount)} experience.",
-				Ansi.Green,
-				session.Connection.SupportsColor),
+			Ansi.Wrap(targetMessage, Ansi.Green, session.Connection.SupportsColor),
 		};
 
 		foreach (var levelUp in levelUps)

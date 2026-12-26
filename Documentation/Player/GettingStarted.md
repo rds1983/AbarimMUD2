@@ -45,7 +45,7 @@ Useful first commands:
 | Command | What it tells you |
 | --- | --- |
 | `look` (`l`) | Redraw the room: description, creatures and exits |
-| `score` | Your class, level, experience toward the next level, hit points/mana/moves, regeneration, armour and attacks |
+| `score` | Your class, level, experience toward the next level, skill points, hit points/mana/moves, regeneration, armour and attacks |
 | `skills` | Your trained skills with their level / maximum level |
 | `abilities` | The abilities you know and their power |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
@@ -79,7 +79,8 @@ hits and damage are worked out.
 
 Defeating mobiles earns experience. When you reach the experience needed for the next level
 — shown in `score` — your level rises, increasing your maximum hit points, mana and moves
-by your class's per-level gains.
+by your class's per-level gains and awarding skill points (an extra point on every 10th
+level).
 
 ## 6. Talk to people
 

@@ -39,6 +39,9 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(
 			$" {context.Color("Experience: ", Ansi.Gray)}{experience}");
 
+		context.WriteLine(
+			$" {context.Color("Skill points: ", Ansi.Gray)}{player.SkillPoints}");
+
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));

@@ -231,9 +231,10 @@ public class FightTests
 		DeathHandler.Process(wolf, player, events.Add);
 
 		Assert.Equal(2, player.Level);
+		Assert.Equal(1, player.SkillPoints);
 		var levelUp = Assert.Single(events, e => e.Kind == FightEventKind.LevelUp);
 		Assert.NotNull(levelUp.LevelUp);
-		Assert.Equal(new LevelUpGain(2, 12, 5, 8), levelUp.LevelUp.Value);
+		Assert.Equal(new LevelUpGain(2, 12, 5, 8, 1), levelUp.LevelUp.Value);
 		Assert.NotEmpty(FightRenderer.Render(levelUp, player, supportsColor: false));
 		Assert.Empty(FightRenderer.Render(levelUp, wolf, supportsColor: false));
 	}

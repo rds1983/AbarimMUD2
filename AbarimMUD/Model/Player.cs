@@ -42,6 +42,9 @@ public sealed class Player : Creature
 	/// <summary>Total experience points earned (stored as a 64-bit integer).</summary>
 	public long Experience { get; set; }
 
+	/// <summary>Unspent skill points, at least 0.</summary>
+	public int SkillPoints { get; set; }
+
 	/// <summary>
 	/// Adds experience and applies every level up it earns, returning the gains for each
 	/// level reached. Level ups change the level (invalidating cached stats so maximum
@@ -63,11 +66,15 @@ public sealed class Player : Creature
 		{
 			Level++;
 
+			var skillPoints = 1 + (Level % 10 == 0 ? 1 : 0);
+			SkillPoints += skillPoints;
+
 			levelUps.Add(new LevelUpGain(
 				Level,
 				Class.HitpointsPerLevel,
 				Class.ManaPerLevel,
-				Class.MovesPerLevel));
+				Class.MovesPerLevel,
+				skillPoints));
 		}
 
 		Save();
@@ -329,5 +336,8 @@ public sealed class Player : Creature
 
 		if (Experience < 0)
 			throw new GameDataException($"Player '{Name}' experience must be non-negative.");
+
+		if (SkillPoints < 0)
+			throw new GameDataException($"Player '{Name}' skill points must be non-negative.");
 	}
 }

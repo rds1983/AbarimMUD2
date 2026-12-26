@@ -201,6 +201,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "startingHitpoints": 200,
   "startingMana": 100,
   "startingMoves": 150,
+  "startingSkillPoints": 1,
   "hitpointsPerLevel": 12,
   "manaPerLevel": 0,
   "movesPerLevel": 8,
@@ -219,6 +220,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `startingHitpoints` | integer | Hit points a new member starts with. At least 100. |
 | `startingMana` | integer | Mana a new member starts with. At least 100. |
 | `startingMoves` | integer | Movement points a new member starts with. At least 100. |
+| `startingSkillPoints` | integer | Skill points a new member starts with. At least 0. Defaults to 0. |
 | `hitpointsPerLevel` | integer | Hit points gained per level. At least 0. |
 | `manaPerLevel` | integer | Mana gained per level. At least 0. |
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |
@@ -596,10 +598,12 @@ including mobile experience rewards and player experience.
 When a player earns enough experience to meet the next level's cost, `Player.GainExperience`
 raises their level — possibly more than once — invalidating cached stats so maximum
 attributes recompute from the class and new level (`hitpointsPerLevel`, `manaPerLevel` and
-`movesPerLevel`); current attributes stay unchanged. Each level up returns a `LevelUpGain`
-and emits a killer-only `LevelUp` fight event reporting the new level and the attribute
-gains. Every experience gain also calls `Player.Save()`, which writes through
-`GameContext.Store` when a store is configured.
+`movesPerLevel`); current attributes stay unchanged. Each level up also awards one skill
+point, plus one extra skill point when the new level is a multiple of 10. Each level up
+returns a `LevelUpGain` (including the skill points gained) and emits a killer-only `LevelUp`
+fight event reporting the new level, attribute gains and skill points. Every experience gain
+also calls `Player.Save()`, which writes through `GameContext.Store` when a store is
+configured.
 
 ## Game settings
 
@@ -669,6 +673,7 @@ Data/accounts/a/admin/hero/logs/
   "sex": "male",
   "level": 1,
   "experience": "12,500",
+  "skillPoints": 1,
   "class": "warrior",
   "creationDateTime": "2026-12-06T12:00:00Z",
   "lastLoginDateTime": "2026-12-06T12:34:56Z"
@@ -682,6 +687,7 @@ Data/accounts/a/admin/hero/logs/
 | `sex` | string | `male` or `female`. Defaults to `male`. |
 | `level` | integer | Player level, at least 1. Defaults to 1. |
 | `experience` | string | Total experience points earned. A 64-bit integer formatted with thousands separators (for example `"1,000,000"`); at least 0. Defaults to 0. |
+| `skillPoints` | integer | Unspent skill points. At least 0. Defaults to 0. |
 | `creationDateTime` | string | UTC timestamp when the player was created. |
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |

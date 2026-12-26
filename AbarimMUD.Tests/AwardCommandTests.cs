@@ -104,7 +104,7 @@ public sealed class AwardCommandTests
 		Assert.False(command.IsAvailableTo(Role.Builder));
 		Assert.True(command.IsAvailableTo(Role.Admin));
 		Assert.True(command.IsAvailableTo(Role.Owner));
-		Assert.Equal("award xp 10000 rds", command.Usage);
+		Assert.Equal("award xp|sp <amount> <player>", command.Usage);
 	}
 
 	[Fact]
@@ -119,8 +119,26 @@ public sealed class AwardCommandTests
 
 		Assert.Equal(10000L, target.Experience);
 		Assert.Equal(3, target.Level);
+		Assert.Equal(2, target.SkillPoints);
 		Assert.Equal(224, target.MaxHitpoints);
 		Assert.Equal(200, target.CurrentHitpoints);
+		Assert.NotEmpty(output);
+		Assert.NotEmpty(targetOutput.ToString());
+	}
+
+	[Fact]
+	public void AwardCommand_AdminAwardsSkillPoints()
+	{
+		var (_, actor, target) = CreateGame(Role.Admin);
+		var targetOutput = new StringWriter();
+		target.Session = new GameSession(
+			new TextConnection(new StringReader(""), targetOutput));
+
+		var output = Execute(actor, "sp 2 rds");
+
+		Assert.Equal(2, target.SkillPoints);
+		Assert.Equal(0L, target.Experience);
+		Assert.Equal(1, target.Level);
 		Assert.NotEmpty(output);
 		Assert.NotEmpty(targetOutput.ToString());
 	}
@@ -138,6 +156,7 @@ public sealed class AwardCommandTests
 			var (_, actor, target) = CreateGame(Role.Admin);
 
 			Execute(actor, "xp 10000 rds");
+			Execute(actor, "sp 2 rds");
 
 			var path = AccountPaths.GetPlayerFilePath(
 				dataDirectory, target.Account.Name, target.Name);
@@ -145,6 +164,7 @@ public sealed class AwardCommandTests
 			var saved = GameDataSerializer.DeserializePlayer(File.ReadAllText(path));
 			Assert.Equal(10000L, saved.Experience);
 			Assert.Equal(3, saved.Level);
+			Assert.Equal(4, saved.SkillPoints);
 		}
 		finally
 		{
@@ -186,6 +206,10 @@ public sealed class AwardCommandTests
 	[InlineData("xp 0 rds")]
 	[InlineData("xp -5 rds")]
 	[InlineData("gold 100 rds")]
+	[InlineData("sp zero rds")]
+	[InlineData("sp 0 rds")]
+	[InlineData("sp -2 rds")]
+	[InlineData("sp 2 nobody")]
 	[InlineData("xp 100 nobody")]
 	[InlineData("xp 100 rds extra")]
 	public void AwardCommand_RejectsInvalidArguments(string argument)

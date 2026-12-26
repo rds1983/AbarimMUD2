@@ -32,6 +32,7 @@ public sealed class ServicesTests : IDisposable
 		HitpointsPerLevel = 12,
 		ManaPerLevel = 0,
 		MovesPerLevel = 8,
+		StartingSkillPoints = 1,
 		StartingEquipment = new List<Item>(),
 	};
 
@@ -304,6 +305,16 @@ public sealed class ServicesTests : IDisposable
 
 		Assert.Same(_warrior, player.Class);
 		Assert.Equal(Sex.Female, player.Sex);
+	}
+
+	[Fact]
+	public void CreatePlayer_GrantsStartingSkillPoints()
+	{
+		var account = AccountService.Register("hero", "secret");
+
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
+
+		Assert.Equal(1, player.SkillPoints);
 	}
 
 	[Fact]

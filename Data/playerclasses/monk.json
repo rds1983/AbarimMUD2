@@ -5,6 +5,7 @@
   "startingHitpoints": 130,
   "startingMana": 120,
   "startingMoves": 180,
+  "startingSkillPoints": 1,
   "hitpointsPerLevel": 8,
   "manaPerLevel": 8,
   "movesPerLevel": 11,
