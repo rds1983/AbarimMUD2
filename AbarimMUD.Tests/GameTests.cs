@@ -68,6 +68,37 @@ public class GameTests
 	}
 
 	[Fact]
+	public void Constructor_IndexesLevelCosts()
+	{
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			levelCosts: new[] { new LevelCost { Level = 2, Experience = 2000 } });
+
+		Assert.Single(game.LevelCosts);
+		Assert.True(game.TryGetLevelCost(2, out var levelCost));
+		Assert.Equal(2000L, levelCost.Experience);
+		Assert.False(game.TryGetLevelCost(3, out _));
+	}
+
+	[Fact]
+	public void Constructor_ThrowsOnDuplicateLevelCost()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			levelCosts: new[]
+			{
+				new LevelCost { Level = 2, Experience = 2000 },
+				new LevelCost { Level = 2, Experience = 3000 },
+			}));
+	}
+
+	[Fact]
 	public void Constructor_IndexesAccountsAndPlayers()
 	{
 		var game = new Game(

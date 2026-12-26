@@ -5,6 +5,7 @@
   "description": "A massive grey bear, scarred and old, with claws like daggers. It guards its territory fiercely.",
   "keywords": [ "bear", "greybear", "graybear", "grey", "gray" ],
   "level": 9,
+  "experience": "10,000",
   "hitpoints": 850,
   "armorClass": 18,
   "damageReduction": 20,

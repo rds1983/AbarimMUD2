@@ -5,6 +5,7 @@
   "description": "A hulking black bear with glossy fur and small, clever eyes. It could crush a man with one swipe of its paw.",
   "keywords": [ "bear", "blackbear", "black" ],
   "level": 6,
+  "experience": "2,500",
   "hitpoints": 550,
   "armorClass": 14,
   "damageReduction": 10,

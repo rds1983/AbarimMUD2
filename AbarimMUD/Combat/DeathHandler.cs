@@ -4,8 +4,8 @@ namespace AbarimMUD.Combat;
 
 /// <summary>
 /// The single place that processes a creature's death: reports it, takes the creature out of
-/// its fight, removes a dead mobile from the world, and reports the burial. Rewards such as
-/// experience and loot belong here too.
+/// its fight, removes a dead mobile from the world, reports the burial, and awards the
+/// mobile's experience to the creature that dealt the killing blow. Loot belongs here too.
 /// </summary>
 public static class DeathHandler
 {
@@ -22,10 +22,11 @@ public static class DeathHandler
 
 		if (victim is MobileInstance mobile)
 		{
+			if (killer is Player killerPlayer)
+				killerPlayer.Experience += mobile.Definition.Experience;
+
 			GameContext.Game.RemoveMobile(mobile);
 			onEvent(new FightEvent(FightEventKind.Bury, killer, victim, default, 0));
-
-			// Future: grant experience, drop loot and leave a corpse here.
 		}
 
 		victim.ActiveFight?.Remove(victim);

@@ -13,6 +13,7 @@ public class AreaMobileTests
 		Description = "A wolf.",
 		Keywords = { "wolf", "gray" },
 		Level = 3,
+		Experience = 500,
 		Hitpoints = 50,
 		ArmorClass = 1,
 		DamageReduction = 5,
@@ -62,6 +63,7 @@ public class AreaMobileTests
 		// Inherited appearance and every stat.
 		Assert.Equal(baseWolf.LongName, definition.LongName);
 		Assert.Equal(baseWolf.Level, definition.Level);
+		Assert.Equal(baseWolf.Experience, definition.Experience);
 		Assert.Equal(baseWolf.Hitpoints, definition.Hitpoints);
 		Assert.Equal(baseWolf.ArmorClass, definition.ArmorClass);
 		Assert.Equal(baseWolf.DamageReduction, definition.DamageReduction);

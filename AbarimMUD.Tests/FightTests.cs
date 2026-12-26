@@ -15,6 +15,7 @@ public class FightTests
 		Description = "A wolf.",
 		Keywords = { "wolf" },
 		Level = 3,
+		Experience = 500,
 		Hitpoints = 50,
 		ArmorClass = 1,
 		Attacks = { new Attack { AttackType = AttackType.Bite, AttackBonus = 100, MinimumDamage = 1, MaximumDamage = 2 } },
@@ -127,6 +128,7 @@ public class FightTests
 		Assert.False(wolf.IsAlive);
 		// The dead mobile is removed from the world and buried.
 		Assert.Empty(game.MobileInstances);
+		Assert.Equal(500, player.Experience);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Death);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Bury);
 	}
@@ -171,6 +173,22 @@ public class FightTests
 		Assert.Empty(game.MobileInstances);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Death && ReferenceEquals(e.Defender, wolf));
 		Assert.Contains(events, e => e.Kind == FightEventKind.Bury && ReferenceEquals(e.Defender, wolf));
+	}
+
+	[Fact]
+	public void DeathHandler_AwardsExperienceToTheKiller()
+	{
+		var (game, player, room) = CreateWorld();
+		var wolf = Wolf(game);
+		var ally = CreatePlayer("Boromir");
+		game.AddPlayerInstance(ally, room);
+		wolf.TakeDamage(wolf.CurrentHitpoints);
+
+		var events = new List<FightEvent>();
+		DeathHandler.Process(wolf, player, events.Add);
+
+		Assert.Equal(500, player.Experience);
+		Assert.Equal(0, ally.Experience);
 	}
 
 	[Fact]

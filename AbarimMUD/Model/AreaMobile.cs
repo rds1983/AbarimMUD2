@@ -103,6 +103,9 @@ public sealed class AreaMobile : IMobile
 	public int Level => Mobile.Level;
 
 	[JsonIgnore]
+	public long Experience => Mobile.Experience;
+
+	[JsonIgnore]
 	public int Hitpoints => Mobile.Hitpoints;
 
 	[JsonIgnore]

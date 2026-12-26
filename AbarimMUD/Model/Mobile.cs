@@ -33,6 +33,12 @@ public sealed class Mobile : IMobile
 
 	private int _level = 1;
 
+	/// <summary>
+	/// Experience awarded to the creature that deals the killing blow (stored as a 64-bit
+	/// integer and serialized with comma thousands separators).
+	/// </summary>
+	public long Experience { get; set; }
+
 	/// <summary>Mobile level, at least 1.</summary>
 	public int Level
 	{
@@ -180,6 +186,9 @@ public sealed class Mobile : IMobile
 
 		if (Level < 1)
 			throw new GameDataException($"Mobile '{Id}' must have a level of at least 1.");
+
+		if (Experience < 0)
+			throw new GameDataException($"Mobile '{Id}' experience reward must be non-negative.");
 
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");

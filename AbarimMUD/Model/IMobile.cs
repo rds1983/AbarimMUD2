@@ -28,6 +28,9 @@ public interface IMobile
 
 	int Level { get; }
 
+	/// <summary>Experience awarded to the creature that deals the killing blow.</summary>
+	long Experience { get; }
+
 	/// <summary>Maximum hit points.</summary>
 	int Hitpoints { get; }
 

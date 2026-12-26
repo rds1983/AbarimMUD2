@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
 
@@ -174,5 +175,68 @@ public class GameDataSerializerTests
 
 		Assert.Equal(Sex.Female, roundTripped.Sex);
 		Assert.Equal("ranger", roundTripped.Class.Id);
+	}
+
+	[Fact]
+	public void Long_SerializesWithThousandsSeparators()
+	{
+		var json = JsonSerializer.Serialize(1_234_567L, GameDataSerializer.Options);
+
+		Assert.Equal("\"1,234,567\"", json);
+	}
+
+	[Fact]
+	public void Long_ReadsFormattedStringAndPlainNumber()
+	{
+		Assert.Equal(
+			1_234_567L,
+			JsonSerializer.Deserialize<long>("\"1,234,567\"", GameDataSerializer.Options));
+		Assert.Equal(
+			1_234_567L,
+			JsonSerializer.Deserialize<long>("1234567", GameDataSerializer.Options));
+	}
+
+	[Theory]
+	[InlineData("\"1,23\"")]
+	[InlineData("\"12,34,567\"")]
+	[InlineData("\"abc\"")]
+	public void Long_RejectsMalformedValues(string json)
+	{
+		Assert.Throws<JsonException>(
+			() => JsonSerializer.Deserialize<long>(json, GameDataSerializer.Options));
+	}
+
+	[Fact]
+	public void MobileExperience_SerializesWithThousandsSeparatorsAndRoundTrips()
+	{
+		var original = new Mobile
+		{
+			Id = "grayWolf",
+			ShortName = "a gray wolf",
+			Description = "A wolf.",
+			Keywords = { "wolf" },
+			Experience = 1_234_567,
+		};
+
+		var json = GameDataSerializer.SerializeMobile(original);
+
+		Assert.Contains("\"experience\": \"1,234,567\"", json);
+		Assert.Equal(1_234_567, GameDataSerializer.DeserializeMobile(json).Experience);
+	}
+
+	[Fact]
+	public void PlayerExperience_SerializesWithThousandsSeparatorsAndRoundTrips()
+	{
+		var original = new Player
+		{
+			Name = "Aragorn",
+			Account = new Account { Name = "acct" },
+			Experience = 12_345,
+		};
+
+		var json = GameDataSerializer.SerializePlayer(original);
+
+		Assert.Contains("\"experience\": \"12,345\"", json);
+		Assert.Equal(12_345, GameDataSerializer.DeserializePlayer(json).Experience);
 	}
 }

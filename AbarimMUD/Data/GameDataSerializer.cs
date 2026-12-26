@@ -20,6 +20,7 @@ public static class GameDataSerializer
 		};
 
 		options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+		options.Converters.Add(new LongJsonConverter());
 
 		return options;
 	}
@@ -61,6 +62,11 @@ public static class GameDataSerializer
 	public static Ability DeserializeAbility(string json) => Deserialize<Ability>(json, "Ability");
 
 	public static string SerializeAbility(Ability ability) => Serialize(ability);
+
+	public static List<LevelCost> DeserializeLevelCosts(string json) =>
+		Deserialize<List<LevelCost>>(json, "Level costs");
+
+	public static string SerializeLevelCosts(List<LevelCost> levelCosts) => Serialize(levelCosts);
 
 	private static T Deserialize<T>(string json, string label)
 	{

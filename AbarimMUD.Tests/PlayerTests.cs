@@ -145,4 +145,13 @@ public class PlayerTests
 		Assert.False(player.TrySpendMana(100));
 		Assert.Equal(65, player.CurrentMana);
 	}
+
+	[Fact]
+	public void Player_RejectsNegativeExperience()
+	{
+		var player = CreatePlayer("Aragorn");
+		player.Experience = -1;
+
+		Assert.Throws<GameDataException>(player.Validate);
+	}
 }

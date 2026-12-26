@@ -33,6 +33,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
 | `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
+| `Data/levelCosts.json` | Experience required for each level, from 2 through 100 |
 | `Data/settings.json` | Global game settings |
 | `Data/accounts/<letter>/<account>/account.json` | One account |
 | `Data/accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -107,6 +108,7 @@ free-form; by convention use the mobile id (for example `wolf.json`).
   "description": "A lean gray wolf with matted fur and yellow eyes.",
   "keywords": [ "wolf", "gray", "graywolf" ],
   "level": 3,
+  "experience": "500",
   "hitpoints": 25,
   "armorClass": 9,
   "damageReduction": 0,
@@ -125,6 +127,7 @@ free-form; by convention use the mobile id (for example `wolf.json`).
 | `description` | string | Shown when the mobile is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the mobile. At least one required. |
 | `level` | integer | Mobile level, at least 1. Defaults to 1. |
+| `experience` | string | Experience reward for the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"2,500"`); at least 0. Defaults to 0. |
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
@@ -180,9 +183,9 @@ area's `idRange` and wraps a global mobile, inheriting every stat from it. Only 
 | `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 
-Everything else — level, hit points, armour class, damage reduction, and the attacks with
-their bonus, penetration, damage and count — comes from the base mobile. Spawn an area mobile
-from a room's `mobileSpawns` by writing its number instead of a string id.
+Everything else — level, experience reward, hit points, armour class, damage reduction, and
+the attacks with their bonus, penetration, damage and count — comes from the base mobile.
+Spawn an area mobile from a room's `mobileSpawns` by writing its number instead of a string id.
 
 ## Player class
 
@@ -539,9 +542,10 @@ batch, so a recipient sees a single status prompt after the whole round.
 its maximum hit points; `look` shows it.
 
 A fight is over once a side has no living member left in the world. A defeated mobile is
-removed from the world (an area repop restores it) and buried; a defeated player stays in the
-world but is out of the fight. `FightActivity` ends fights whose sides have collapsed. In the
-room view a fighting creature is shown as "X is fighting Y" (listing its living opponents)
+removed from the world (an area repop restores it) and buried, and its `experience` reward
+is granted to the player who dealt the killing blow; a defeated player stays in the world
+but is out of the fight. `FightActivity` ends fights whose sides have collapsed. In the room
+view a fighting creature is shown as "X is fighting Y" (listing its living opponents)
 instead of its usual idle description.
 
 `CombatEstimator` predicts a fight without running it: it plays many duels with the same
@@ -572,9 +576,22 @@ example:
 - an exit names an unknown direction, repeats a direction, or points at a room that
   does not exist;
 - a mobile is missing its short name, description or keywords, or has a level or
-  hitpoints below 1, a negative armor class, a `damageReduction` outside 0–100, no
-  attacks, an unknown `attackType`, a non-positive `count`, a negative `penetration` or
-  `minimumDamage`, or a `maximumDamage` below its `minimumDamage`.
+  hitpoints below 1, a negative `experience` reward, a negative armor class, a
+  `damageReduction` outside 0–100, no attacks, an unknown `attackType`, a non-positive
+  `count`, a negative `penetration` or `minimumDamage`, or a `maximumDamage` below its
+  `minimumDamage`.
+
+## Level costs
+
+`Data/levelCosts.json` lists the experience required to reach each level, as an array of
+`{ "level", "experience" }` pairs covering levels 2 through 100. Each value is the total
+experience needed for that level: a level-1 character progresses toward level 2's 2,000, a
+level-2 character toward level 3's 4,000, and so on. The `score` command shows the player's
+current experience followed by the next level's requirement (for example `500/2,000`); at
+the highest configured level only the current experience is shown. Experience is stored as
+a comma-formatted string (for example `"2,000"`) because JSON numbers cannot contain
+thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
+including mobile experience rewards and player experience.
 
 ## Game settings
 
@@ -643,6 +660,7 @@ Data/accounts/a/admin/hero/logs/
   "role": "owner",
   "sex": "male",
   "level": 1,
+  "experience": "12,500",
   "class": "warrior",
   "creationDateTime": "2026-12-06T12:00:00Z",
   "lastLoginDateTime": "2026-12-06T12:34:56Z"
@@ -655,6 +673,7 @@ Data/accounts/a/admin/hero/logs/
 | `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
 | `sex` | string | `male` or `female`. Defaults to `male`. |
 | `level` | integer | Player level, at least 1. Defaults to 1. |
+| `experience` | string | Total experience points earned. A 64-bit integer formatted with thousands separators (for example `"1,000,000"`); at least 0. Defaults to 0. |
 | `creationDateTime` | string | UTC timestamp when the player was created. |
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |

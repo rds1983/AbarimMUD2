@@ -6,6 +6,7 @@
   "keywords": [ "master", "guildmaster", "shopkeeper", "smith", "merchant", "keeper", "elder" ],
   "sex": "male",
   "level": 100,
+  "experience": "100,000,000",
   "hitpoints": 8000,
   "armorClass": 60,
   "damageReduction": 60,

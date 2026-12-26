@@ -14,6 +14,7 @@ public sealed class Game
 	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Skill> _skills = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Ability> _abilities = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<int, LevelCost> _levelCosts = new();
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -26,7 +27,8 @@ public sealed class Game
 		IEnumerable<PlayerClass>? playerClasses = null,
 		IEnumerable<Item>? items = null,
 		IEnumerable<Skill>? skills = null,
-		IEnumerable<Ability>? abilities = null)
+		IEnumerable<Ability>? abilities = null,
+		IEnumerable<LevelCost>? levelCosts = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -106,6 +108,16 @@ public sealed class Game
 			if (!_abilities.TryAdd(ability.Id, ability))
 				throw new GameDataException(
 					$"Ability id '{ability.Id}' is defined more than once.");
+		}
+
+		foreach (var levelCost in levelCosts ?? Array.Empty<LevelCost>())
+		{
+			ArgumentNullException.ThrowIfNull(levelCost);
+			levelCost.Validate();
+
+			if (!_levelCosts.TryAdd(levelCost.Level, levelCost))
+				throw new GameDataException(
+					$"Level cost for level {levelCost.Level} is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -376,6 +388,18 @@ public sealed class Game
 
 		return _abilities.TryGetValue(id.Trim(), out ability);
 	}
+
+	public IReadOnlyDictionary<int, LevelCost> LevelCosts
+	{
+		get
+		{
+			return new ReadOnlyDictionary<int, LevelCost>(
+				new Dictionary<int, LevelCost>(_levelCosts));
+		}
+	}
+
+	public bool TryGetLevelCost(int level, [NotNullWhen(true)] out LevelCost? levelCost) =>
+		_levelCosts.TryGetValue(level, out levelCost);
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles
 	{

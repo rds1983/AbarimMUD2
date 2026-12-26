@@ -39,6 +39,9 @@ public sealed class Player : Creature
 
 	private int _level = 1;
 
+	/// <summary>Total experience points earned (stored as a 64-bit integer).</summary>
+	public long Experience { get; set; }
+
 	/// <summary>When the player was created, in UTC.</summary>
 	public DateTime CreationDateTime { get; set; }
 
@@ -297,5 +300,8 @@ public sealed class Player : Creature
 
 		if (Level < 1)
 			throw new GameDataException($"Player '{Name}' must have a level of at least 1.");
+
+		if (Experience < 0)
+			throw new GameDataException($"Player '{Name}' experience must be non-negative.");
 	}
 }

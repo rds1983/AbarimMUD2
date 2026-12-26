@@ -7,6 +7,7 @@ you join the side opposing it, so a brawl can grow into a group fight. Attacking
 player only works on servers that have player killing enabled — by default `kill` targets
 mobiles. You cannot move while fighting, but `recall` will pull you away and drop you from
 the fight. Use `consider <target>` to estimate your odds before committing to a fight.
+Defeating a mobile awards its experience reward to the creature that deals the killing blow.
 
 ## Abilities
 

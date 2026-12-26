@@ -15,6 +15,7 @@ public class GameLoaderTests : IDisposable
 		WriteArea();
 		WriteSettings();
 		WritePlayerClass();
+		WriteLevelCosts();
 		WriteAccount("account", "secret");
 		WritePlayer("account", "Hero", Role.Owner);
 	}
@@ -60,6 +61,16 @@ public class GameLoaderTests : IDisposable
 			Path.Combine(_dataDirectory, "settings.json"),
 			"""{ "startingRoomId": 1 }""");
 
+	private void WriteLevelCosts() =>
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "levelCosts.json"),
+			"""
+			[
+			  { "level": 2, "experience": "2,000" },
+			  { "level": 3, "experience": "4,000" }
+			]
+			""");
+
 	private void WriteAccount(string name, string password)
 	{
 		var account = new Account { Name = name };
@@ -95,6 +106,19 @@ public class GameLoaderTests : IDisposable
 		Assert.Single(game.Accounts);
 		Assert.True(game.Accounts["account"].VerifyPassword("secret"));
 		Assert.Equal(Role.Owner, game.Players["hero"].Role);
+	}
+
+	[Fact]
+	public void Load_ReadsLevelCosts()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.Equal(2, game.LevelCosts.Count);
+		Assert.True(game.TryGetLevelCost(2, out var level2));
+		Assert.Equal(2000L, level2.Experience);
+		Assert.True(game.TryGetLevelCost(3, out var level3));
+		Assert.Equal(4000L, level3.Experience);
+		Assert.False(game.TryGetLevelCost(4, out _));
 	}
 
 	[Fact]

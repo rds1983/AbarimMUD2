@@ -1,10 +1,11 @@
+using System.Globalization;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// Shows a summary of the player's character: name, class, level, sex, role, the current
-/// and maximum attributes with their regeneration per minute, and account details.
+/// Shows a summary of the player's character: name, class, level, experience, sex, role,
+/// the current and maximum attributes with their regeneration per minute, and account details.
 /// </summary>
 public sealed class ScoreCommand : BaseCommand
 {
@@ -31,6 +32,13 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(
 			$" {context.Color(player.Class.Name, Ansi.BoldYellow)}, level {player.Level}" +
 			$" ({player.Sex.ToString().ToLowerInvariant()}, {player.Role.ToString().ToLowerInvariant()})");
+
+		var experience = FormatExperience(player.Experience);
+		if (game.TryGetLevelCost(player.Level + 1, out var nextLevelCost))
+			experience += $"/{FormatExperience(nextLevelCost.Experience)}";
+		context.WriteLine(
+			$" {context.Color("Experience: ", Ansi.Gray)}{experience}");
+
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));
@@ -93,6 +101,9 @@ public sealed class ScoreCommand : BaseCommand
 			$" {context.Color("Last login: ", Ansi.Gray)}" +
 			(account.LastLoginDateTime is { } login ? $"{login:yyyy-MM-dd HH:mm} UTC" : "never"));
 	}
+
+	private static string FormatExperience(long value) =>
+		value.ToString("N0", CultureInfo.InvariantCulture);
 
 	private static void WriteAttribute(
 		CommandContext context,
