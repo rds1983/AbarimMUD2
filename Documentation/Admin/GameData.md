@@ -593,6 +593,14 @@ a comma-formatted string (for example `"2,000"`) because JSON numbers cannot con
 thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
 including mobile experience rewards and player experience.
 
+When a player earns enough experience to meet the next level's cost, `Player.GainExperience`
+raises their level — possibly more than once — invalidating cached stats so maximum
+attributes recompute from the class and new level (`hitpointsPerLevel`, `manaPerLevel` and
+`movesPerLevel`); current attributes stay unchanged. Each level up returns a `LevelUpGain`
+and emits a killer-only `LevelUp` fight event reporting the new level and the attribute
+gains. Every experience gain also calls `Player.Save()`, which writes through
+`GameContext.Store` when a store is configured.
+
 ## Game settings
 
 `Data/settings.json` holds global settings.

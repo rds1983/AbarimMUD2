@@ -1,4 +1,4 @@
-using System.Globalization;
+using AbarimMUD.Data;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Console.Commands;
@@ -33,9 +33,9 @@ public sealed class ScoreCommand : BaseCommand
 			$" {context.Color(player.Class.Name, Ansi.BoldYellow)}, level {player.Level}" +
 			$" ({player.Sex.ToString().ToLowerInvariant()}, {player.Role.ToString().ToLowerInvariant()})");
 
-		var experience = FormatExperience(player.Experience);
+		var experience = LongJsonConverter.Format(player.Experience);
 		if (game.TryGetLevelCost(player.Level + 1, out var nextLevelCost))
-			experience += $"/{FormatExperience(nextLevelCost.Experience)}";
+			experience += $"/{LongJsonConverter.Format(nextLevelCost.Experience)}";
 		context.WriteLine(
 			$" {context.Color("Experience: ", Ansi.Gray)}{experience}");
 
@@ -101,9 +101,6 @@ public sealed class ScoreCommand : BaseCommand
 			$" {context.Color("Last login: ", Ansi.Gray)}" +
 			(account.LastLoginDateTime is { } login ? $"{login:yyyy-MM-dd HH:mm} UTC" : "never"));
 	}
-
-	private static string FormatExperience(long value) =>
-		value.ToString("N0", CultureInfo.InvariantCulture);
 
 	private static void WriteAttribute(
 		CommandContext context,

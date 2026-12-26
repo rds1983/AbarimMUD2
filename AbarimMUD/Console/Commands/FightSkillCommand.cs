@@ -35,7 +35,7 @@ public sealed class FightSkillCommand : BaseCommand
 		if (string.Equals(argument, "off", StringComparison.OrdinalIgnoreCase))
 		{
 			player.FightSkill = null;
-			Save(player);
+			player.Save();
 			context.WriteLine(context.Color("Fight skill cleared.", Ansi.Green));
 			return;
 		}
@@ -60,10 +60,7 @@ public sealed class FightSkillCommand : BaseCommand
 		}
 
 		player.FightSkill = ability;
-		Save(player);
+		player.Save();
 		context.WriteLine(context.Color($"Fight skill set to {ability.Name}.", Ansi.Green));
 	}
-
-	private static void Save(Player player) =>
-		GameContext.StoreOrDefault?.SavePlayer(player.Account.Name, player);
 }

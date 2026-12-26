@@ -56,7 +56,7 @@ public static class PlayerService
 				player.Skills.Add(new PlayerSkill(skill, 1));
 
 			GameContext.Game.AddPlayer(player);
-			GameContext.Store.SavePlayer(account.Name, player);
+			player.Save();
 			return player;
 		}
 	}

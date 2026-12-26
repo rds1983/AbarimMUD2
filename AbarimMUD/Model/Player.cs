@@ -42,6 +42,41 @@ public sealed class Player : Creature
 	/// <summary>Total experience points earned (stored as a 64-bit integer).</summary>
 	public long Experience { get; set; }
 
+	/// <summary>
+	/// Adds experience and applies every level up it earns, returning the gains for each
+	/// level reached. Level ups change the level (invalidating cached stats so maximum
+	/// attributes recompute from the class and new level); current attributes stay as they are.
+	/// </summary>
+	public IReadOnlyList<LevelUpGain> GainExperience(long amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Experience must be non-negative.");
+
+		if (amount == 0)
+			return Array.Empty<LevelUpGain>();
+
+		Experience += amount;
+		var game = GameContext.Game;
+		var levelUps = new List<LevelUpGain>();
+
+		while (game.TryGetLevelCost(Level + 1, out var nextLevel) && Experience >= nextLevel.Experience)
+		{
+			Level++;
+
+			levelUps.Add(new LevelUpGain(
+				Level,
+				Class.HitpointsPerLevel,
+				Class.ManaPerLevel,
+				Class.MovesPerLevel));
+		}
+
+		Save();
+		return levelUps;
+	}
+
+	/// <summary>Persists this player through the configured store, when one is set.</summary>
+	public void Save() => GameContext.StoreOrDefault?.SavePlayer(Account.Name, this);
+
 	/// <summary>When the player was created, in UTC.</summary>
 	public DateTime CreationDateTime { get; set; }
 

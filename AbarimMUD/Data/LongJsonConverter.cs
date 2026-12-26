@@ -55,6 +55,10 @@ public sealed class LongJsonConverter : JsonConverter<long>
 		return value;
 	}
 
+	/// <summary>Formats <paramref name="value"/> with comma thousands separators.</summary>
+	public static string Format(long value) =>
+		value.ToString("N0", CultureInfo.InvariantCulture);
+
 	public override void Write(Utf8JsonWriter writer, long value, JsonSerializerOptions options) =>
-		writer.WriteStringValue(value.ToString("N0", CultureInfo.InvariantCulture));
+		writer.WriteStringValue(Format(value));
 }

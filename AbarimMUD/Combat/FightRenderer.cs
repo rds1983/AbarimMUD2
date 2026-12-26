@@ -1,4 +1,4 @@
-using System.Globalization;
+using AbarimMUD.Data;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Combat;
@@ -29,7 +29,7 @@ public static class FightRenderer
 			fightEvent.Damage.ToString(),
 			isAttacker ? Console.Ansi.BoldGreen : Console.Ansi.Red);
 		var experience = Paint(
-			fightEvent.Experience.ToString("N0", CultureInfo.InvariantCulture),
+			LongJsonConverter.Format(fightEvent.Experience),
 			Console.Ansi.BoldGreen);
 
 		switch (fightEvent.Kind)
@@ -67,9 +67,34 @@ public static class FightRenderer
 					? Plain("You gain ") + experience + Plain(" experience.")
 					: string.Empty;
 
+			case FightEventKind.LevelUp:
+				return isAttacker && fightEvent.LevelUp is { } gain
+					? RenderLevelUp(gain, supportsColor)
+					: string.Empty;
+
 			default:
 				return string.Empty;
 		}
+	}
+
+	/// <summary>Renders a level-up message for the player who gained the level.</summary>
+	public static string RenderLevelUp(LevelUpGain gain, bool supportsColor)
+	{
+		string Paint(string text, string color) =>
+			supportsColor ? Console.Ansi.Wrap(text, color) : text;
+		string Plain(string text) => Paint(text, Console.Ansi.White);
+
+		var hitpointsUnit = gain.Hitpoints == 1 ? "hit point" : "hit points";
+		var movesUnit = gain.Moves == 1 ? "move" : "moves";
+		return Plain("You have reached level ")
+			+ Paint(LongJsonConverter.Format(gain.Level), Console.Ansi.BoldYellow)
+			+ Plain("! You gain ")
+			+ Paint(LongJsonConverter.Format(gain.Hitpoints), Console.Ansi.BoldGreen)
+			+ Plain($" {hitpointsUnit}, ")
+			+ Paint(LongJsonConverter.Format(gain.Mana), Console.Ansi.BoldGreen)
+			+ Plain(" mana and ")
+			+ Paint(LongJsonConverter.Format(gain.Moves), Console.Ansi.BoldGreen)
+			+ Plain($" {movesUnit}.");
 	}
 
 	/// <summary>

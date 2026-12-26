@@ -86,6 +86,7 @@ public sealed class GameSession
 			new QuitCommand(),
 		};
 
+		commands.Add(new AwardCommand());
 		commands.Add(new ForceCommand(commands));
 		commands.Add(new HelpCommand(commands));
 		return commands;
@@ -198,7 +199,7 @@ public sealed class GameSession
 		Player = Game.AddPlayerInstance(player, room);
 		player.Session = this;
 		player.LastLoginDateTime = DateTime.UtcNow;
-		GameContext.Store.SavePlayer(player.Account.Name, player);
+		player.Save();
 
 		Log = new PlayerLog(GameContext.Store.DataDirectory, player.Account.Name, player.Name);
 		Log.WriteOutput($"=== {player.Name} entered the game ===");

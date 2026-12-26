@@ -77,6 +77,10 @@ a mobile clears it from the world until the area repopulates. If you are defeate
 ends for you and you recover as you regenerate. See the [combat guide](Combat.md) for how
 hits and damage are worked out.
 
+Defeating mobiles earns experience. When you reach the experience needed for the next level
+— shown in `score` — your level rises, increasing your maximum hit points, mana and moves
+by your class's per-level gains.
+
 ## 6. Talk to people
 
 - `say <message>` — everyone in your room.

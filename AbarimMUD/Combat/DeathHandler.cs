@@ -25,7 +25,7 @@ public static class DeathHandler
 			var experience = mobile.Definition.Experience;
 			if (killer is Player killerPlayer && experience > 0)
 			{
-				killerPlayer.Experience += experience;
+				var levelUps = killerPlayer.GainExperience(experience);
 				onEvent(new FightEvent(
 					FightEventKind.Experience,
 					killer,
@@ -33,6 +33,18 @@ public static class DeathHandler
 					default,
 					0,
 					experience));
+
+				foreach (var levelUp in levelUps)
+				{
+					onEvent(new FightEvent(
+						FightEventKind.LevelUp,
+						killer,
+						victim,
+						default,
+						0,
+						0,
+						levelUp));
+				}
 			}
 
 			GameContext.Game.RemoveMobile(mobile);

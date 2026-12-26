@@ -34,7 +34,7 @@ public class FightTests
 		},
 	};
 
-	private static (Game Game, Player Player, Room Room) CreateWorld()
+	private static (Game Game, Player Player, Room Room) CreateWorld(params LevelCost[] levelCosts)
 	{
 		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
 		room.AddMobileSpawn("grayWolf");
@@ -54,7 +54,8 @@ public class FightTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() });
+			new[] { CreateWolf() },
+			levelCosts: levelCosts);
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();
@@ -206,6 +207,35 @@ public class FightTests
 
 		Assert.NotEmpty(FightRenderer.Render(experienceEvent, player, supportsColor: false));
 		Assert.Empty(FightRenderer.Render(experienceEvent, wolf, supportsColor: false));
+	}
+
+	[Fact]
+	public void DeathHandler_EmitsLevelUpEventWithAttributeGains()
+	{
+		var (game, player, _) = CreateWorld(new LevelCost { Level = 2, Experience = 500 });
+		player.Class = new PlayerClass
+		{
+			Id = "warrior",
+			StartingHitpoints = 200,
+			StartingMana = 100,
+			StartingMoves = 150,
+			HitpointsPerLevel = 12,
+			ManaPerLevel = 5,
+			MovesPerLevel = 8,
+		};
+		player.RestoreAll();
+		var wolf = Wolf(game);
+		wolf.TakeDamage(wolf.CurrentHitpoints);
+
+		var events = new List<FightEvent>();
+		DeathHandler.Process(wolf, player, events.Add);
+
+		Assert.Equal(2, player.Level);
+		var levelUp = Assert.Single(events, e => e.Kind == FightEventKind.LevelUp);
+		Assert.NotNull(levelUp.LevelUp);
+		Assert.Equal(new LevelUpGain(2, 12, 5, 8), levelUp.LevelUp.Value);
+		Assert.NotEmpty(FightRenderer.Render(levelUp, player, supportsColor: false));
+		Assert.Empty(FightRenderer.Render(levelUp, wolf, supportsColor: false));
 	}
 
 	[Fact]

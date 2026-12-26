@@ -154,4 +154,102 @@ public class PlayerTests
 
 		Assert.Throws<GameDataException>(player.Validate);
 	}
+
+	private static Game CreateLevelingGame() => new(
+		CreateWorld(CreateRoom(1, "Meadow")),
+		new GameSettings { StartingRoom = new Room { Id = 1 } },
+		Array.Empty<Account>(),
+		Array.Empty<Player>(),
+		levelCosts: new[]
+		{
+			new LevelCost { Level = 2, Experience = 2000 },
+			new LevelCost { Level = 3, Experience = 4000 },
+		});
+
+	private static Player CreateLevelingPlayer(Game game)
+	{
+		var player = CreatePlayer("Aragorn");
+		player.Class = new PlayerClass
+		{
+			Id = "warrior",
+			StartingHitpoints = 200,
+			StartingMana = 100,
+			StartingMoves = 150,
+			HitpointsPerLevel = 12,
+			ManaPerLevel = 5,
+			MovesPerLevel = 8,
+		};
+		game.AddPlayerInstance(player, game.World.GetRoom(1));
+		return player;
+	}
+
+	[Fact]
+	public void GainExperience_LevelsUpAndGrantsAttributeGains()
+	{
+		var game = CreateLevelingGame();
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+		player.TakeDamage(50);
+
+		var gains = player.GainExperience(2000);
+
+		Assert.Equal(2, player.Level);
+		Assert.Equal(2000, player.Experience);
+		Assert.Equal(new LevelUpGain(2, 12, 5, 8), Assert.Single(gains));
+		Assert.Equal(212, player.MaxHitpoints);
+		Assert.Equal(150, player.CurrentHitpoints);
+		Assert.Equal(105, player.MaxMana);
+		Assert.Equal(100, player.CurrentMana);
+		Assert.Equal(158, player.MaxMoves);
+		Assert.Equal(150, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void GainExperience_BelowThresholdDoesNotLevelUp()
+	{
+		var game = CreateLevelingGame();
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+
+		var gains = player.GainExperience(500);
+
+		Assert.Empty(gains);
+		Assert.Equal(1, player.Level);
+		Assert.Equal(500, player.Experience);
+		Assert.Equal(200, player.MaxHitpoints);
+		Assert.Equal(200, player.CurrentHitpoints);
+	}
+
+	[Fact]
+	public void GainExperience_CanCrossMultipleLevels()
+	{
+		var game = CreateLevelingGame();
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+
+		var gains = player.GainExperience(4000);
+
+		Assert.Equal(3, player.Level);
+		Assert.Equal(4000, player.Experience);
+		Assert.Collection(
+			gains,
+			gain => Assert.Equal(new LevelUpGain(2, 12, 5, 8), gain),
+			gain => Assert.Equal(new LevelUpGain(3, 12, 5, 8), gain));
+		Assert.Equal(224, player.MaxHitpoints);
+		Assert.Equal(200, player.CurrentHitpoints);
+		Assert.Equal(110, player.MaxMana);
+		Assert.Equal(100, player.CurrentMana);
+		Assert.Equal(166, player.MaxMoves);
+		Assert.Equal(150, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void GainExperience_RejectsNegativeAmount()
+	{
+		var game = CreateLevelingGame();
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => player.GainExperience(-1));
+	}
 }

@@ -257,7 +257,9 @@ public static class AbilityHelper
 			.Where(e => e.Kind == FightEventKind.Bury)
 			.ToList();
 		var feedback = allEvents
-			.Where(e => e.Kind is FightEventKind.Bury or FightEventKind.Experience)
+			.Where(e => e.Kind is FightEventKind.Bury
+				or FightEventKind.Experience
+				or FightEventKind.LevelUp)
 			.ToList();
 
 		var userText = RichText.Render(

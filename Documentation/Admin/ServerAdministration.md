@@ -171,11 +171,12 @@ The first player ever created in a game becomes the `owner`.
 
 ### Staff commands
 
-Some commands are only available to builders and above and are hidden from everyone
-else (they do not appear in an ordinary player's `help`, and typing them is rejected).
+Some commands are limited by role and are hidden from players who do not qualify (they do
+not appear in their `help`, and typing them is rejected).
 
 | Command | Minimum role | Effect |
 | --- | --- | --- |
+| `award xp <amount> <player>` | `admin` | Grants experience to the named player (online or offline), for example `award xp 10000 rds`. Applies any level ups, saves the player when a store is available, and tells the target if they are online. |
 | `force <creature> <command>` | `builder` | Makes a creature in your current room run a command, e.g. `force guard east` or `force rds look`. You are told "You forced ... to do ...", while the command's own output goes to the target (a player target is also told that you forced them). Refused when the target is you or outranks you. |
 
 ### Connection notifications
