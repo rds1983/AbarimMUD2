@@ -99,6 +99,41 @@ public class GameTests
 	}
 
 	[Fact]
+	public void GetSkillCost_ClampsAboveHighestConfiguredPoints()
+	{
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			skillCosts: new[]
+			{
+				new SkillCost { PointsSpent = 0, Gold = 10 },
+				new SkillCost { PointsSpent = 100, Gold = 1000 },
+			});
+
+		Assert.Equal(10L, game.GetSkillCost(0).Gold);
+		Assert.Equal(1000L, game.GetSkillCost(100).Gold);
+		Assert.Equal(1000L, game.GetSkillCost(250).Gold);
+		Assert.Throws<ArgumentOutOfRangeException>(() => game.GetSkillCost(-1));
+	}
+
+	[Fact]
+	public void Constructor_ThrowsOnDuplicateSkillCost()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1  }},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			skillCosts: new[]
+			{
+				new SkillCost { PointsSpent = 0, Gold = 10 },
+				new SkillCost { PointsSpent = 0, Gold = 20 },
+			}));
+	}
+
+	[Fact]
 	public void Constructor_IndexesAccountsAndPlayers()
 	{
 		var game = new Game(

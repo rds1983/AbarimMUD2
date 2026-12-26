@@ -15,6 +15,7 @@ public sealed class Game
 	private readonly Dictionary<string, Skill> _skills = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Ability> _abilities = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<int, LevelCost> _levelCosts = new();
+	private readonly Dictionary<int, SkillCost> _skillCosts = new();
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -28,7 +29,8 @@ public sealed class Game
 		IEnumerable<Item>? items = null,
 		IEnumerable<Skill>? skills = null,
 		IEnumerable<Ability>? abilities = null,
-		IEnumerable<LevelCost>? levelCosts = null)
+		IEnumerable<LevelCost>? levelCosts = null,
+		IEnumerable<SkillCost>? skillCosts = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -118,6 +120,16 @@ public sealed class Game
 			if (!_levelCosts.TryAdd(levelCost.Level, levelCost))
 				throw new GameDataException(
 					$"Level cost for level {levelCost.Level} is defined more than once.");
+		}
+
+		foreach (var skillCost in skillCosts ?? Array.Empty<SkillCost>())
+		{
+			ArgumentNullException.ThrowIfNull(skillCost);
+			skillCost.Validate();
+
+			if (!_skillCosts.TryAdd(skillCost.PointsSpent, skillCost))
+				throw new GameDataException(
+					$"Skill cost for {skillCost.PointsSpent} spent points is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -412,6 +424,39 @@ public sealed class Game
 
 	public bool TryGetLevelCost(int level, [NotNullWhen(true)] out LevelCost? levelCost) =>
 		_levelCosts.TryGetValue(level, out levelCost);
+
+	public IReadOnlyDictionary<int, SkillCost> SkillCosts
+	{
+		get
+		{
+			return new ReadOnlyDictionary<int, SkillCost>(
+				new Dictionary<int, SkillCost>(_skillCosts));
+		}
+	}
+
+	/// <summary>
+	/// The gold training cost for a player who has spent <paramref name="pointsSpent"/>
+	/// total skill points. Amounts past the highest configured entry use that highest entry.
+	/// </summary>
+	public SkillCost GetSkillCost(int pointsSpent)
+	{
+		if (pointsSpent < 0)
+			throw new ArgumentOutOfRangeException(nameof(pointsSpent), "Spent skill points must be non-negative.");
+
+		SkillCost? best = null;
+		foreach (var cost in _skillCosts.Values)
+		{
+			if (cost.PointsSpent <= pointsSpent
+				&& (best is null || cost.PointsSpent > best.PointsSpent))
+			{
+				best = cost;
+			}
+		}
+
+		return best
+			?? throw new GameDataException(
+				$"No skill cost is defined for {pointsSpent} spent skill points.");
+	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles
 	{

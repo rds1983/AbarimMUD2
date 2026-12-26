@@ -16,6 +16,7 @@ public class GameLoaderTests : IDisposable
 		WriteSettings();
 		WritePlayerClass();
 		WriteLevelCosts();
+		WriteSkillCosts();
 		WriteAccount("account", "secret");
 		WritePlayer("account", "Hero", Role.Owner);
 	}
@@ -71,6 +72,16 @@ public class GameLoaderTests : IDisposable
 			]
 			""");
 
+	private void WriteSkillCosts() =>
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "skillCosts.json"),
+			"""
+			[
+			  { "pointsSpent": 0, "gold": "10" },
+			  { "pointsSpent": 100, "gold": "1,000" }
+			]
+			""");
+
 	private void WriteAccount(string name, string password)
 	{
 		var account = new Account { Name = name };
@@ -119,6 +130,17 @@ public class GameLoaderTests : IDisposable
 		Assert.True(game.TryGetLevelCost(3, out var level3));
 		Assert.Equal(4000L, level3.Experience);
 		Assert.False(game.TryGetLevelCost(4, out _));
+	}
+
+	[Fact]
+	public void Load_ReadsSkillCosts()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.Equal(2, game.SkillCosts.Count);
+		Assert.Equal(10L, game.GetSkillCost(0).Gold);
+		Assert.Equal(1000L, game.GetSkillCost(100).Gold);
+		Assert.Equal(1000L, game.GetSkillCost(150).Gold);
 	}
 
 	[Fact]

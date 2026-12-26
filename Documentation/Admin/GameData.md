@@ -34,6 +34,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
 | `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
 | `Data/levelCosts.json` | Experience required for each level, from 2 through 100 |
+| `Data/skillCosts.json` | Gold required for training by total skill points spent, from 0 through 100 |
 | `Data/settings.json` | Global game settings |
 | `Data/accounts/<letter>/<account>/account.json` | One account |
 | `Data/accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -207,6 +208,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "startingMana": 100,
   "startingMoves": 150,
   "startingSkillPoints": 1,
+  "startingGold": "1,000",
   "hitpointsPerLevel": 12,
   "manaPerLevel": 0,
   "movesPerLevel": 8,
@@ -226,6 +228,7 @@ by convention use the class id (for example `warrior.json`). The bundled classes
 | `startingMana` | integer | Mana a new member starts with. At least 100. |
 | `startingMoves` | integer | Movement points a new member starts with. At least 100. |
 | `startingSkillPoints` | integer | Skill points a new member starts with. At least 0. Defaults to 0. |
+| `startingGold` | string | Gold a new member starts with. A 64-bit integer formatted with thousands separators (for example `"1,000"`); at least 0. Defaults to 0. |
 | `hitpointsPerLevel` | integer | Hit points gained per level. At least 0. |
 | `manaPerLevel` | integer | Mana gained per level. At least 0. |
 | `movesPerLevel` | integer | Movement points gained per level. At least 0. |
@@ -289,6 +292,14 @@ level, the last requires character level 40, and the intermediate levels are dis
 evenly between them (a five-level skill requires levels 1, 10, 20, 30 and 40). For a skill
 belonging to the player's primary class the requirements are halved, rounded up (so that
 same five-level skill requires levels 1, 5, 10, 15 and 20).
+
+Training also costs gold. `Data/skillCosts.json` lists an array of
+`{ "pointsSpent", "gold" }` pairs for total skill points spent 0 through 100, with gold
+stored as a comma-formatted string (for example `"100"`). The cost is looked up using
+`Player.SkillPointsSpent`; amounts above 100 use the 100-point entry. The guild master
+tells the player the current cost when listing trainable skills, a successful training
+deducts the gold and increases `SkillPointsSpent` by 1, and `skills` shows the next
+training cost.
 
 ## Ability
 
@@ -610,7 +621,7 @@ current experience followed by the next level's requirement (for example `500/2,
 the highest configured level only the current experience is shown. Experience is stored as
 a comma-formatted string (for example `"2,000"`) because JSON numbers cannot contain
 thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
-including mobile experience and gold rewards and player experience and gold.
+including mobile experience and gold rewards, player experience and gold, and skill costs.
 
 When a player earns enough experience to meet the next level's cost, `Player.GainExperience`
 raises their level — possibly more than once — invalidating cached stats so maximum
@@ -691,6 +702,7 @@ Data/accounts/a/admin/hero/logs/
   "level": 1,
   "experience": "12,500",
   "skillPoints": 1,
+  "skillPointsSpent": 0,
   "gold": "50",
   "class": "warrior",
   "creationDateTime": "2026-12-06T12:00:00Z",
@@ -706,6 +718,7 @@ Data/accounts/a/admin/hero/logs/
 | `level` | integer | Player level, at least 1. Defaults to 1. |
 | `experience` | string | Total experience points earned. A 64-bit integer formatted with thousands separators (for example `"1,000,000"`); at least 0. Defaults to 0. |
 | `skillPoints` | integer | Unspent skill points. At least 0. Defaults to 0. |
+| `skillPointsSpent` | integer | Total skill points spent on training. At least 0. Defaults to 0. |
 | `gold` | string | Gold carried. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. |
 | `creationDateTime` | string | UTC timestamp when the player was created. |
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |

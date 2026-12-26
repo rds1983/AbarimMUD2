@@ -6,6 +6,7 @@
   "startingMana": 100,
   "startingMoves": 200,
   "startingSkillPoints": 1,
+  "startingGold": "1,000",
   "hitpointsPerLevel": 8,
   "manaPerLevel": 0,
   "movesPerLevel": 12,

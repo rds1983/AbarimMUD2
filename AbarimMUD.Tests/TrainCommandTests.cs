@@ -50,6 +50,7 @@ public sealed class TrainCommandTests
 		string trainerClassId = "warrior",
 		bool withTrainer = true,
 		string playerClassId = "warrior",
+		SkillCost[]? skillCosts = null,
 		params Skill[] skills)
 	{
 		var room = new Room { Id = 1, Name = "Guild Hall", Description = "A guild hall." };
@@ -84,7 +85,14 @@ public sealed class TrainCommandTests
 			Array.Empty<Player>(),
 			new[] { CreateMaster() },
 			playerClasses: new[] { CreateClass("warrior"), CreateClass("rogue"), CreateClass("monk") },
-			skills: skills);
+			skills: skills,
+			skillCosts: skillCosts ?? Enumerable.Range(0, 101)
+				.Select(points => new SkillCost
+				{
+					PointsSpent = points,
+					Gold = (points + 1) * 10L,
+				})
+				.ToArray());
 
 		GameContext.Game = game;
 		game.World.Areas[0].BuildSpawnSlots();
@@ -96,6 +104,7 @@ public sealed class TrainCommandTests
 			Account = new Account { Name = "acct" },
 			Class = new PlayerClass { Id = playerClassId },
 			SkillPoints = 1,
+			Gold = 100,
 		};
 		game.AddPlayerInstance(player, room);
 		return (game, room, player);
@@ -165,6 +174,8 @@ public sealed class TrainCommandTests
 
 		Assert.Equal(2, player.Skills[0].Level);
 		Assert.Equal(0, player.SkillPoints);
+		Assert.Equal(1, player.SkillPointsSpent);
+		Assert.Equal(90L, player.Gold);
 		Assert.NotEmpty(output);
 	}
 
@@ -183,6 +194,8 @@ public sealed class TrainCommandTests
 
 		Assert.Equal(2, player.Skills[0].Level);
 		Assert.Equal(0, player.SkillPoints);
+		Assert.Equal(1, player.SkillPointsSpent);
+		Assert.Equal(90L, player.Gold);
 	}
 
 	[Fact]
@@ -306,7 +319,79 @@ public sealed class TrainCommandTests
 		var learned = Assert.Single(player.Skills, skill => skill.Skill.Id == "strength");
 		Assert.Equal(1, learned.Level);
 		Assert.Equal(0, player.SkillPoints);
+		Assert.Equal(1, player.SkillPointsSpent);
+		Assert.Equal(90L, player.Gold);
 		Assert.NotEmpty(output);
+	}
+
+	[Fact]
+	public void Train_RequiresGoldToTrain()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 5;
+		player.Gold = 9;
+
+		var (output, _) = Execute(player, "melee");
+
+		Assert.Equal(1, player.Skills[0].Level);
+		Assert.Equal(1, player.SkillPoints);
+		Assert.Equal(0, player.SkillPointsSpent);
+		Assert.Equal(9L, player.Gold);
+		Assert.NotEmpty(output);
+	}
+
+	[Fact]
+	public void Train_GoldCostIncreasesWithSpentSkillPoints()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(
+			skillCosts: new[]
+			{
+				new SkillCost { PointsSpent = 0, Gold = 10 },
+				new SkillCost { PointsSpent = 1, Gold = 50 },
+				new SkillCost { PointsSpent = 2, Gold = 100 },
+			},
+			skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 10;
+		player.SkillPoints = 2;
+
+		Execute(player, "melee");
+
+		Assert.Equal(2, player.Skills[0].Level);
+		Assert.Equal(90L, player.Gold);
+		Assert.Equal(1, player.SkillPointsSpent);
+
+		Execute(player, "melee");
+
+		Assert.Equal(3, player.Skills[0].Level);
+		Assert.Equal(40L, player.Gold);
+		Assert.Equal(2, player.SkillPointsSpent);
+	}
+
+	[Fact]
+	public void Train_UsesHighestCostBeyondHundredSpentPoints()
+	{
+		var melee = CreateSkill("melee", "Melee", "warrior");
+		var (game, _, player) = CreateGame(
+			skillCosts: new[]
+			{
+				new SkillCost { PointsSpent = 0, Gold = 10 },
+				new SkillCost { PointsSpent = 100, Gold = 500 },
+			},
+			skills: melee);
+		player.Skills.Add(new PlayerSkill(game.Skills["melee"], 1));
+		player.Level = 5;
+		player.SkillPointsSpent = 150;
+		player.Gold = 500;
+
+		Execute(player, "melee");
+
+		Assert.Equal(2, player.Skills[0].Level);
+		Assert.Equal(151, player.SkillPointsSpent);
+		Assert.Equal(0L, player.Gold);
 	}
 
 	[Fact]
@@ -331,6 +416,8 @@ public sealed class TrainCommandTests
 			Assert.True(File.Exists(path));
 			var saved = GameDataSerializer.DeserializePlayer(File.ReadAllText(path));
 			Assert.Equal(0, saved.SkillPoints);
+			Assert.Equal(1, saved.SkillPointsSpent);
+			Assert.Equal(90L, saved.Gold);
 			Assert.Equal(2, Assert.Single(saved.Skills).Level);
 		}
 		finally

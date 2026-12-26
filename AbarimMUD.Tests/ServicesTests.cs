@@ -33,6 +33,7 @@ public sealed class ServicesTests : IDisposable
 		ManaPerLevel = 0,
 		MovesPerLevel = 8,
 		StartingSkillPoints = 1,
+		StartingGold = 1000,
 		StartingEquipment = new List<Item>(),
 	};
 
@@ -315,6 +316,16 @@ public sealed class ServicesTests : IDisposable
 		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
 
 		Assert.Equal(1, player.SkillPoints);
+	}
+
+	[Fact]
+	public void CreatePlayer_GrantsStartingGold()
+	{
+		var account = AccountService.Register("hero", "secret");
+
+		var player = PlayerService.CreatePlayer(account, "Aragorn", _warrior, Sex.Male);
+
+		Assert.Equal(1000L, player.Gold);
 	}
 
 	[Fact]

@@ -45,6 +45,9 @@ public sealed class Player : Creature
 	/// <summary>Unspent skill points, at least 0.</summary>
 	public int SkillPoints { get; set; }
 
+	/// <summary>Total skill points spent on training, at least 0.</summary>
+	public int SkillPointsSpent { get; set; }
+
 	/// <summary>Gold carried, stored as a 64-bit integer.</summary>
 	public long Gold { get; set; }
 
@@ -98,6 +101,22 @@ public sealed class Player : Creature
 
 		Gold += amount;
 		Save();
+	}
+
+	/// <summary>
+	/// Spends <paramref name="amount"/> gold, returning false and spending nothing when the
+	/// player does not have enough.
+	/// </summary>
+	public bool TrySpendGold(long amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Gold cost must be non-negative.");
+
+		if (Gold < amount)
+			return false;
+
+		Gold -= amount;
+		return true;
 	}
 
 	/// <summary>When the player was created, in UTC.</summary>
@@ -355,6 +374,9 @@ public sealed class Player : Creature
 
 		if (SkillPoints < 0)
 			throw new GameDataException($"Player '{Name}' skill points must be non-negative.");
+
+		if (SkillPointsSpent < 0)
+			throw new GameDataException($"Player '{Name}' spent skill points must be non-negative.");
 
 		if (Gold < 0)
 			throw new GameDataException($"Player '{Name}' gold must be non-negative.");

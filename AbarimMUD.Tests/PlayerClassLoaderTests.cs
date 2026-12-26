@@ -31,6 +31,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 		  "startingMana": 100,
 		  "startingMoves": 150,
 		  "startingSkillPoints": 1,
+		  "startingGold": "1,000",
 		  "hitpointsPerLevel": 12,
 		  "manaPerLevel": 0,
 		  "movesPerLevel": 8
@@ -62,6 +63,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 		Assert.Equal("Warrior", warrior.Name);
 		Assert.Equal(200, warrior.StartingHitpoints);
 		Assert.Equal(1, warrior.StartingSkillPoints);
+		Assert.Equal(1000L, warrior.StartingGold);
 		Assert.Equal(12, warrior.HitpointsPerLevel);
 	}
 
@@ -148,6 +150,23 @@ public sealed class PlayerClassLoaderTests : IDisposable
 			StartingMana = 100,
 			StartingMoves = 100,
 			StartingSkillPoints = -1,
+		};
+
+		Assert.Throws<GameDataException>(warrior.Validate);
+	}
+
+	[Fact]
+	public void Validate_RejectsNegativeStartingGold()
+	{
+		var warrior = new PlayerClass
+		{
+			Id = "warrior",
+			Name = "Warrior",
+			Description = "A fighter.",
+			StartingHitpoints = 100,
+			StartingMana = 100,
+			StartingMoves = 100,
+			StartingGold = -1,
 		};
 
 		Assert.Throws<GameDataException>(warrior.Validate);

@@ -1,3 +1,4 @@
+using AbarimMUD.Data;
 using AbarimMUD.Model;
 
 namespace AbarimMUD.Console.Commands;
@@ -8,6 +9,8 @@ namespace AbarimMUD.Console.Commands;
 /// </summary>
 public sealed class TrainCommand : BaseCommand
 {
+	public const int SkillPointCost = 1;
+
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "train" };
 
 	public override string Usage => "train [skill]";
@@ -100,13 +103,23 @@ public sealed class TrainCommand : BaseCommand
 			return;
 		}
 
-		if (player.SkillPoints < 1)
+		if (player.SkillPoints < SkillPointCost)
 		{
 			context.WriteLine(context.Color("You do not have a skill point to spend.", Ansi.Red));
 			return;
 		}
 
-		player.SkillPoints--;
+		var goldCost = context.Game.GetSkillCost(player.SkillPointsSpent).Gold;
+		if (!player.TrySpendGold(goldCost))
+		{
+			context.WriteLine(context.Color(
+				$"You need {LongJsonConverter.Format(goldCost)} gold to train {skill.Name}.",
+				Ansi.Red));
+			return;
+		}
+
+		player.SkillPoints -= SkillPointCost;
+		player.SkillPointsSpent++;
 		int newLevel;
 		if (playerSkill is null)
 		{
@@ -121,8 +134,11 @@ public sealed class TrainCommand : BaseCommand
 
 		player.Save();
 
+		var costText = goldCost == 0
+			? "for free"
+			: $"for {SkillPointCost} skill point and {LongJsonConverter.Format(goldCost)} gold";
 		context.WriteLine(context.Color(
-			$"You train {skill.Name} to level {newLevel}.",
+			$"You train {skill.Name} to level {newLevel} {costText}.",
 			Ansi.Green));
 	}
 
@@ -142,10 +158,16 @@ public sealed class TrainCommand : BaseCommand
 			.OrderBy(entry => entry.Skill.Name, StringComparer.OrdinalIgnoreCase)
 			.ToList();
 
+		var goldCost = context.Game.GetSkillCost(player.SkillPointsSpent).Gold;
+		var costSentence = goldCost == 0
+			? $"Training costs {SkillPointCost} skill point."
+			: $"Training costs {SkillPointCost} skill point and {LongJsonConverter.Format(goldCost)} gold.";
+
 		var message = trainable.Count == 0
 			? "I have nothing to teach you."
 			: "I can train you in: " + string.Join(", ", trainable.Select(entry =>
-				$"{entry.Skill.Name} ({entry.Trained?.Level ?? 0}/{entry.Skill.Levels.Count})")) + ".";
+				$"{entry.Skill.Name} ({entry.Trained?.Level ?? 0}/{entry.Skill.Levels.Count})"))
+				+ ". " + costSentence;
 
 		// The guild master speaks through the usual tell command so the player sees it
 		// as a message from them.

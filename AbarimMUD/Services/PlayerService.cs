@@ -41,6 +41,7 @@ public static class PlayerService
 				Class = resolved,
 				Sex = sex,
 				SkillPoints = resolved.StartingSkillPoints,
+				Gold = resolved.StartingGold,
 				CreationDateTime = DateTime.UtcNow,
 			};
 

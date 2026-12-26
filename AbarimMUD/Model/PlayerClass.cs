@@ -33,6 +33,9 @@ public sealed class PlayerClass
 	/// <summary>Skill points a new member of this class starts with.</summary>
 	public int StartingSkillPoints { get; set; }
 
+	/// <summary>Gold a new member of this class starts with.</summary>
+	public long StartingGold { get; set; }
+
 	/// <summary>Hit points gained per level.</summary>
 	public int HitpointsPerLevel { get; set; }
 
@@ -106,6 +109,10 @@ public sealed class PlayerClass
 		if (StartingSkillPoints < 0)
 			throw new GameDataException(
 				$"Player class '{Id}' starting skill points must be non-negative.");
+
+		if (StartingGold < 0)
+			throw new GameDataException(
+				$"Player class '{Id}' starting gold must be non-negative.");
 
 		if (HitpointsPerLevel < 0)
 			throw new GameDataException($"Player class '{Id}' hitpoints per level must be non-negative.");

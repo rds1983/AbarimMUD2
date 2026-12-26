@@ -68,6 +68,11 @@ public static class GameDataSerializer
 
 	public static string SerializeLevelCosts(List<LevelCost> levelCosts) => Serialize(levelCosts);
 
+	public static List<SkillCost> DeserializeSkillCosts(string json) =>
+		Deserialize<List<SkillCost>>(json, "Skill costs");
+
+	public static string SerializeSkillCosts(List<SkillCost> skillCosts) => Serialize(skillCosts);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

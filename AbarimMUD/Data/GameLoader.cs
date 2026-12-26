@@ -33,6 +33,7 @@ public sealed class GameLoader
 		var skills = new SkillLoader(DataDirectory).Load();
 		var abilities = new AbilityLoader(DataDirectory).Load();
 		var levelCosts = new LevelCostLoader(DataDirectory).Load();
+		var skillCosts = new SkillCostLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
@@ -55,7 +56,8 @@ public sealed class GameLoader
 			items,
 			skills,
 			abilities,
-			levelCosts);
+			levelCosts,
+			skillCosts);
 	}
 
 	/// <summary>
