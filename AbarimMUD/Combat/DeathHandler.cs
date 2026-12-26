@@ -23,27 +23,45 @@ public static class DeathHandler
 		if (victim is MobileInstance mobile)
 		{
 			var experience = mobile.Definition.Experience;
-			if (killer is Player killerPlayer && experience > 0)
+			var gold = mobile.Definition.Gold;
+			if (killer is Player killerPlayer)
 			{
-				var levelUps = killerPlayer.GainExperience(experience);
-				onEvent(new FightEvent(
-					FightEventKind.Experience,
-					killer,
-					victim,
-					default,
-					0,
-					experience));
-
-				foreach (var levelUp in levelUps)
+				if (experience > 0)
 				{
+					var levelUps = killerPlayer.GainExperience(experience);
 					onEvent(new FightEvent(
-						FightEventKind.LevelUp,
+						FightEventKind.Experience,
+						killer,
+						victim,
+						default,
+						0,
+						experience));
+
+					foreach (var levelUp in levelUps)
+					{
+						onEvent(new FightEvent(
+							FightEventKind.LevelUp,
+							killer,
+							victim,
+							default,
+							0,
+							0,
+							levelUp));
+					}
+				}
+
+				if (gold > 0)
+				{
+					killerPlayer.GainGold(gold);
+					onEvent(new FightEvent(
+						FightEventKind.Gold,
 						killer,
 						victim,
 						default,
 						0,
 						0,
-						levelUp));
+						null,
+						gold));
 				}
 			}
 

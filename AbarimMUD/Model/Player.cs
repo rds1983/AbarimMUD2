@@ -45,6 +45,9 @@ public sealed class Player : Creature
 	/// <summary>Unspent skill points, at least 0.</summary>
 	public int SkillPoints { get; set; }
 
+	/// <summary>Gold carried, stored as a 64-bit integer.</summary>
+	public long Gold { get; set; }
+
 	/// <summary>
 	/// Adds experience and applies every level up it earns, returning the gains for each
 	/// level reached. Level ups change the level (invalidating cached stats so maximum
@@ -83,6 +86,19 @@ public sealed class Player : Creature
 
 	/// <summary>Persists this player through the configured store, when one is set.</summary>
 	public void Save() => GameContext.StoreOrDefault?.SavePlayer(Account.Name, this);
+
+	/// <summary>Adds gold and saves the player.</summary>
+	public void GainGold(long amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Gold must be non-negative.");
+
+		if (amount == 0)
+			return;
+
+		Gold += amount;
+		Save();
+	}
 
 	/// <summary>When the player was created, in UTC.</summary>
 	public DateTime CreationDateTime { get; set; }
@@ -339,5 +355,8 @@ public sealed class Player : Creature
 
 		if (SkillPoints < 0)
 			throw new GameDataException($"Player '{Name}' skill points must be non-negative.");
+
+		if (Gold < 0)
+			throw new GameDataException($"Player '{Name}' gold must be non-negative.");
 	}
 }

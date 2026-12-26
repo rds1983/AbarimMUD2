@@ -16,6 +16,7 @@ public class FightTests
 		Keywords = { "wolf" },
 		Level = 3,
 		Experience = 500,
+		Gold = 50,
 		Hitpoints = 50,
 		ArmorClass = 1,
 		Attacks = { new Attack { AttackType = AttackType.Bite, AttackBonus = 100, MinimumDamage = 1, MaximumDamage = 2 } },
@@ -130,6 +131,7 @@ public class FightTests
 		// The dead mobile is removed from the world and buried.
 		Assert.Empty(game.MobileInstances);
 		Assert.Equal(500, player.Experience);
+		Assert.Equal(50, player.Gold);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Death);
 		Assert.Contains(events, e => e.Kind == FightEventKind.Bury);
 	}
@@ -189,12 +191,19 @@ public class FightTests
 		DeathHandler.Process(wolf, player, events.Add);
 
 		Assert.Equal(500, player.Experience);
+		Assert.Equal(50, player.Gold);
 		Assert.Equal(0, ally.Experience);
+		Assert.Equal(0, ally.Gold);
 		Assert.Contains(events, e =>
 			e.Kind == FightEventKind.Experience
 			&& ReferenceEquals(e.Attacker, player)
 			&& ReferenceEquals(e.Defender, wolf)
 			&& e.Experience == 500);
+		Assert.Contains(events, e =>
+			e.Kind == FightEventKind.Gold
+			&& ReferenceEquals(e.Attacker, player)
+			&& ReferenceEquals(e.Defender, wolf)
+			&& e.Gold == 50);
 	}
 
 	[Fact]
@@ -207,6 +216,18 @@ public class FightTests
 
 		Assert.NotEmpty(FightRenderer.Render(experienceEvent, player, supportsColor: false));
 		Assert.Empty(FightRenderer.Render(experienceEvent, wolf, supportsColor: false));
+	}
+
+	[Fact]
+	public void GoldEvent_RendersOnlyForTheKiller()
+	{
+		var (game, player, _) = CreateWorld();
+		var wolf = Wolf(game);
+		var goldEvent = new FightEvent(
+			FightEventKind.Gold, player, wolf, default, 0, 0, null, 50);
+
+		Assert.NotEmpty(FightRenderer.Render(goldEvent, player, supportsColor: false));
+		Assert.Empty(FightRenderer.Render(goldEvent, wolf, supportsColor: false));
 	}
 
 	[Fact]

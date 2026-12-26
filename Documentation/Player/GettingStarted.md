@@ -45,7 +45,7 @@ Useful first commands:
 | Command | What it tells you |
 | --- | --- |
 | `look` (`l`) | Redraw the room: description, creatures and exits |
-| `score` | Your class, level, experience toward the next level, skill points, hit points/mana/moves, regeneration, armour and attacks |
+| `score` | Your class, level, experience toward the next level, skill points, gold, hit points/mana/moves, regeneration, armour and attacks |
 | `skills` | Your trained skills with their level / maximum level |
 | `abilities` | The abilities you know and their power |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |

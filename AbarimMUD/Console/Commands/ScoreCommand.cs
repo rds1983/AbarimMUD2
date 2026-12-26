@@ -42,6 +42,9 @@ public sealed class ScoreCommand : BaseCommand
 		context.WriteLine(
 			$" {context.Color("Skill points: ", Ansi.Gray)}{player.SkillPoints}");
 
+		context.WriteLine(
+			$" {context.Color("Gold: ", Ansi.Gray)}{LongJsonConverter.Format(player.Gold)}");
+
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Attributes", Ansi.BoldCyan));

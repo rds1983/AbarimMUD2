@@ -164,6 +164,25 @@ public class PlayerTests
 		Assert.Throws<GameDataException>(player.Validate);
 	}
 
+	[Fact]
+	public void GainGold_AddsGold()
+	{
+		var player = CreatePlayer("Aragorn");
+
+		player.GainGold(50);
+
+		Assert.Equal(50L, player.Gold);
+	}
+
+	[Fact]
+	public void Player_RejectsNegativeGold()
+	{
+		var player = CreatePlayer("Aragorn");
+		player.Gold = -1;
+
+		Assert.Throws<GameDataException>(player.Validate);
+	}
+
 	private static Game CreateLevelingGame(params LevelCost[] levelCosts) => new(
 		CreateWorld(CreateRoom(1, "Meadow")),
 		new GameSettings { StartingRoom = new Room { Id = 1 } },

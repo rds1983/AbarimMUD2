@@ -104,7 +104,7 @@ public sealed class AwardCommandTests
 		Assert.False(command.IsAvailableTo(Role.Builder));
 		Assert.True(command.IsAvailableTo(Role.Admin));
 		Assert.True(command.IsAvailableTo(Role.Owner));
-		Assert.Equal("award xp|sp <amount> <player>", command.Usage);
+		Assert.Equal("award xp|sp|gold <amount> <player>", command.Usage);
 	}
 
 	[Fact]
@@ -144,6 +144,23 @@ public sealed class AwardCommandTests
 	}
 
 	[Fact]
+	public void AwardCommand_AdminAwardsGold()
+	{
+		var (_, actor, target) = CreateGame(Role.Admin);
+		var targetOutput = new StringWriter();
+		target.Session = new GameSession(
+			new TextConnection(new StringReader(""), targetOutput));
+
+		var output = Execute(actor, "gold 50 rds");
+
+		Assert.Equal(50L, target.Gold);
+		Assert.Equal(0L, target.Experience);
+		Assert.Equal(0, target.SkillPoints);
+		Assert.NotEmpty(output);
+		Assert.NotEmpty(targetOutput.ToString());
+	}
+
+	[Fact]
 	public void AwardCommand_SavesTargetPlayer()
 	{
 		var dataDirectory = Path.Combine(
@@ -157,6 +174,7 @@ public sealed class AwardCommandTests
 
 			Execute(actor, "xp 10000 rds");
 			Execute(actor, "sp 2 rds");
+			Execute(actor, "gold 50 rds");
 
 			var path = AccountPaths.GetPlayerFilePath(
 				dataDirectory, target.Account.Name, target.Name);
@@ -165,6 +183,8 @@ public sealed class AwardCommandTests
 			Assert.Equal(10000L, saved.Experience);
 			Assert.Equal(3, saved.Level);
 			Assert.Equal(4, saved.SkillPoints);
+			Assert.Equal(50L, saved.Gold);
+			Assert.Contains("\"gold\": \"50\"", File.ReadAllText(path));
 		}
 		finally
 		{
@@ -205,11 +225,14 @@ public sealed class AwardCommandTests
 	[InlineData("xp zero rds")]
 	[InlineData("xp 0 rds")]
 	[InlineData("xp -5 rds")]
-	[InlineData("gold 100 rds")]
+	[InlineData("silver 100 rds")]
 	[InlineData("sp zero rds")]
 	[InlineData("sp 0 rds")]
 	[InlineData("sp -2 rds")]
 	[InlineData("sp 2 nobody")]
+	[InlineData("gold 0 rds")]
+	[InlineData("gold -5 rds")]
+	[InlineData("gold 5 nobody")]
 	[InlineData("xp 100 nobody")]
 	[InlineData("xp 100 rds extra")]
 	public void AwardCommand_RejectsInvalidArguments(string argument)
@@ -219,6 +242,8 @@ public sealed class AwardCommandTests
 		var output = Execute(actor, argument);
 
 		Assert.Equal(0L, target.Experience);
+		Assert.Equal(0, target.SkillPoints);
+		Assert.Equal(0L, target.Gold);
 		Assert.Equal(1, target.Level);
 		Assert.NotEmpty(output);
 	}

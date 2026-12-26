@@ -6,16 +6,16 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// Grants experience or skill points to a player: <c>award xp 10000 rds</c> or
-/// <c>award sp 2 rds</c>. Only admins and above may use it.
+/// Grants experience, skill points or gold to a player: <c>award xp 10000 rds</c>,
+/// <c>award sp 2 rds</c> or <c>award gold 50 rds</c>. Only admins and above may use it.
 /// </summary>
 public sealed class AwardCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "award" };
 
-	public override string Usage => "award xp|sp <amount> <player>";
+	public override string Usage => "award xp|sp|gold <amount> <player>";
 
-	public override string Description => "grant experience or skill points to a player";
+	public override string Description => "grant experience, skill points or gold to a player";
 
 	public override Role MinRole => Role.Admin;
 
@@ -36,7 +36,7 @@ public sealed class AwardCommand : BaseCommand
 		}
 
 		var awardType = parts[0].ToLowerInvariant();
-		if (awardType is not ("xp" or "sp"))
+		if (awardType is not ("xp" or "sp" or "gold"))
 		{
 			context.WriteLine(context.Color($"Unknown award type '{parts[0]}'. Usage: {Usage}.", Ansi.Red));
 			return;
@@ -71,6 +71,20 @@ public sealed class AwardCommand : BaseCommand
 				$"You award yourself {amountText} experience.",
 				$"You award {amountText} experience to {target.Name}.",
 				$"{context.Actor.Name} awards you {amountText} experience.");
+			return;
+		}
+
+		if (awardType == "gold")
+		{
+			target.GainGold(amount);
+			var amountText = LongJsonConverter.Format(amount);
+			Deliver(
+				context,
+				target,
+				Array.Empty<LevelUpGain>(),
+				$"You award yourself {amountText} gold.",
+				$"You award {amountText} gold to {target.Name}.",
+				$"{context.Actor.Name} awards you {amountText} gold.");
 			return;
 		}
 

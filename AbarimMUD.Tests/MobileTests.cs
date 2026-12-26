@@ -104,6 +104,15 @@ public class MobileTests
 	}
 
 	[Fact]
+	public void Validate_RejectsNegativeGold()
+	{
+		var mobile = CreateValid();
+		mobile.Gold = -1;
+
+		Assert.Throws<GameDataException>(mobile.Validate);
+	}
+
+	[Fact]
 	public void Validate_RejectsBadHitpoints()
 	{
 		var mobile = CreateValid();

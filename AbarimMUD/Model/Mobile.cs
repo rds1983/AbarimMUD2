@@ -39,6 +39,9 @@ public sealed class Mobile : IMobile
 	/// </summary>
 	public long Experience { get; set; }
 
+	/// <summary>Gold awarded to the creature that deals the killing blow.</summary>
+	public long Gold { get; set; }
+
 	/// <summary>Mobile level, at least 1.</summary>
 	public int Level
 	{
@@ -189,6 +192,9 @@ public sealed class Mobile : IMobile
 
 		if (Experience < 0)
 			throw new GameDataException($"Mobile '{Id}' experience reward must be non-negative.");
+
+		if (Gold < 0)
+			throw new GameDataException($"Mobile '{Id}' gold reward must be non-negative.");
 
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");

@@ -7,11 +7,11 @@ you join the side opposing it, so a brawl can grow into a group fight. Attacking
 player only works on servers that have player killing enabled — by default `kill` targets
 mobiles. You cannot move while fighting, but `recall` will pull you away and drop you from
 the fight. Use `consider <target>` to estimate your odds before committing to a fight.
-Defeating a mobile awards its experience reward to the creature that deals the killing blow
-and tells that killer how much experience they gained. Once you have enough experience for
-the next level, your level rises, your maximum hit points, mana and moves increase by your
-class's per-level gains, and you gain skill points; the game tells you the new level and the
-gains.
+Defeating a mobile awards its experience reward — and any gold it carries — to the creature
+that deals the killing blow, and tells that killer what was gained. Once you have enough
+experience for the next level, your level rises, your maximum hit points, mana and moves
+increase by your class's per-level gains, and you gain skill points; the game tells you the
+new level and the gains.
 
 ## Abilities
 

@@ -31,6 +31,9 @@ public interface IMobile
 	/// <summary>Experience awarded to the creature that deals the killing blow.</summary>
 	long Experience { get; }
 
+	/// <summary>Gold awarded to the creature that deals the killing blow.</summary>
+	long Gold { get; }
+
 	/// <summary>Maximum hit points.</summary>
 	int Hitpoints { get; }
 

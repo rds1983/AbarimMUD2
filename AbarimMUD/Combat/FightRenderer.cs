@@ -31,6 +31,9 @@ public static class FightRenderer
 		var experience = Paint(
 			LongJsonConverter.Format(fightEvent.Experience),
 			Console.Ansi.BoldGreen);
+		var gold = Paint(
+			LongJsonConverter.Format(fightEvent.Gold),
+			Console.Ansi.BoldYellow);
 
 		switch (fightEvent.Kind)
 		{
@@ -70,6 +73,11 @@ public static class FightRenderer
 			case FightEventKind.LevelUp:
 				return isAttacker && fightEvent.LevelUp is { } gain
 					? RenderLevelUp(gain, supportsColor)
+					: string.Empty;
+
+			case FightEventKind.Gold:
+				return isAttacker
+					? Plain("You get ") + gold + Plain(" coins from the corpse of ") + defenderName + Plain(".")
 					: string.Empty;
 
 			default:

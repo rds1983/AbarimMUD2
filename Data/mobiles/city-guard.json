@@ -6,6 +6,7 @@
   "sex": "male",
   "level": 8,
   "experience": "5,000",
+  "gold": "50",
   "hitpoints": 240,
   "armorClass": 48,
   "damageReduction": 20,

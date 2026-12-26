@@ -109,6 +109,7 @@ free-form; by convention use the mobile id (for example `wolf.json`).
   "keywords": [ "wolf", "gray", "graywolf" ],
   "level": 3,
   "experience": "500",
+  "gold": "50",
   "hitpoints": 25,
   "armorClass": 9,
   "damageReduction": 0,
@@ -128,6 +129,7 @@ free-form; by convention use the mobile id (for example `wolf.json`).
 | `keywords` | string[] | Words a player can use to refer to the mobile. At least one required. |
 | `level` | integer | Mobile level, at least 1. Defaults to 1. |
 | `experience` | string | Experience reward for the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"2,500"`); at least 0. Defaults to 0. |
+| `gold` | string | Gold awarded to the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. Omit it for mobiles that carry no gold. |
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
@@ -183,7 +185,7 @@ area's `idRange` and wraps a global mobile, inheriting every stat from it. Only 
 | `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 
-Everything else — level, experience reward, hit points, armour class, damage reduction, and
+Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
 the attacks with their bonus, penetration, damage and count — comes from the base mobile.
 Spawn an area mobile from a room's `mobileSpawns` by writing its number instead of a string id.
 
@@ -578,7 +580,7 @@ example:
 - an exit names an unknown direction, repeats a direction, or points at a room that
   does not exist;
 - a mobile is missing its short name, description or keywords, or has a level or
-  hitpoints below 1, a negative `experience` reward, a negative armor class, a
+  hitpoints below 1, a negative `experience` or `gold` reward, a negative armor class, a
   `damageReduction` outside 0–100, no attacks, an unknown `attackType`, a non-positive
   `count`, a negative `penetration` or `minimumDamage`, or a `maximumDamage` below its
   `minimumDamage`.
@@ -593,7 +595,7 @@ current experience followed by the next level's requirement (for example `500/2,
 the highest configured level only the current experience is shown. Experience is stored as
 a comma-formatted string (for example `"2,000"`) because JSON numbers cannot contain
 thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
-including mobile experience rewards and player experience.
+including mobile experience and gold rewards and player experience and gold.
 
 When a player earns enough experience to meet the next level's cost, `Player.GainExperience`
 raises their level — possibly more than once — invalidating cached stats so maximum
@@ -674,6 +676,7 @@ Data/accounts/a/admin/hero/logs/
   "level": 1,
   "experience": "12,500",
   "skillPoints": 1,
+  "gold": "50",
   "class": "warrior",
   "creationDateTime": "2026-12-06T12:00:00Z",
   "lastLoginDateTime": "2026-12-06T12:34:56Z"
@@ -688,6 +691,7 @@ Data/accounts/a/admin/hero/logs/
 | `level` | integer | Player level, at least 1. Defaults to 1. |
 | `experience` | string | Total experience points earned. A 64-bit integer formatted with thousands separators (for example `"1,000,000"`); at least 0. Defaults to 0. |
 | `skillPoints` | integer | Unspent skill points. At least 0. Defaults to 0. |
+| `gold` | string | Gold carried. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. |
 | `creationDateTime` | string | UTC timestamp when the player was created. |
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
