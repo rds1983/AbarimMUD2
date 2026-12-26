@@ -198,27 +198,15 @@ public sealed class Player : Creature
 	[JsonIgnore]
 	public override IReadOnlyList<string> Keywords => new[] { Name };
 
-	/// <summary>Natural hit points for the player's class and level.</summary>
-	[JsonIgnore]
-	public override int NaturalHitpoints =>
-		Class.StartingHitpoints + Class.HitpointsPerLevel * (Level - 1);
-
-	/// <summary>Natural mana for the player's class and level.</summary>
-	[JsonIgnore]
-	public override int NaturalMana =>
-		Class.StartingMana + Class.ManaPerLevel * (Level - 1);
-
-	/// <summary>Natural movement points for the player's class and level.</summary>
-	[JsonIgnore]
-	public override int NaturalMoves =>
-		Class.StartingMoves + Class.MovesPerLevel * (Level - 1);
-
 	/// <summary>The text shown for this player in the room view.</summary>
 	public override string GetRoomDescription() => $"{Name} is here.";
 
 	protected override CreatureStats CreateStats()
 	{
 		var settings = GameContext.Game.Settings;
+		var naturalHitpoints = Class.StartingHitpoints + Class.HitpointsPerLevel * (Level - 1);
+		var naturalMana = Class.StartingMana + Class.ManaPerLevel * (Level - 1);
+		var naturalMoves = Class.StartingMoves + Class.MovesPerLevel * (Level - 1);
 		var bonusHitpoints = Total(ModifierType.Hitpoints);
 		var bonusMana = Total(ModifierType.Mana);
 		var bonusMoves = Total(ModifierType.Moves);
@@ -236,9 +224,12 @@ public sealed class Player : Creature
 		var movesRegenAbsolute = Total(ModifierType.MovesRegenAbsolute);
 
 		return new CreatureStats(
-			NaturalHitpoints + bonusHitpoints,
-			NaturalMana + bonusMana,
-			NaturalMoves + bonusMoves,
+			naturalHitpoints,
+			naturalMana,
+			naturalMoves,
+			naturalHitpoints + bonusHitpoints,
+			naturalMana + bonusMana,
+			naturalMoves + bonusMoves,
 			armorClass,
 			damageReduction,
 			backstabCount,

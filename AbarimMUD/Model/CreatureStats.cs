@@ -8,6 +8,9 @@ namespace AbarimMUD.Model;
 public sealed class CreatureStats
 {
 	public CreatureStats(
+		int naturalHitpoints,
+		int naturalMana,
+		int naturalMoves,
 		int maxHitpoints,
 		int maxMana,
 		int maxMoves,
@@ -24,6 +27,9 @@ public sealed class CreatureStats
 	{
 		ArgumentNullException.ThrowIfNull(attacks);
 
+		NaturalHitpoints = naturalHitpoints;
+		NaturalMana = naturalMana;
+		NaturalMoves = naturalMoves;
 		MaxHitpoints = maxHitpoints;
 		MaxMana = maxMana;
 		MaxMoves = maxMoves;
@@ -39,10 +45,22 @@ public sealed class CreatureStats
 		Attacks = attacks;
 	}
 
+	/// <summary>Natural maximum hit points, before equipment and skill modifiers.</summary>
+	public int NaturalHitpoints { get; }
+
+	/// <summary>Natural maximum mana, before equipment and skill modifiers.</summary>
+	public int NaturalMana { get; }
+
+	/// <summary>Natural maximum movement points, before equipment and skill modifiers.</summary>
+	public int NaturalMoves { get; }
+
+	/// <summary>Effective maximum hit points: natural value plus modifiers.</summary>
 	public int MaxHitpoints { get; }
 
+	/// <summary>Effective maximum mana: natural value plus modifiers.</summary>
 	public int MaxMana { get; }
 
+	/// <summary>Effective maximum movement points: natural value plus modifiers.</summary>
 	public int MaxMoves { get; }
 
 	public int ArmorClass { get; }

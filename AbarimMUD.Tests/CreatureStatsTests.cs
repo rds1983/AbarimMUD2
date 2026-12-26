@@ -63,14 +63,18 @@ public class CreatureStatsTests
 	public void Stats_UseNaturalValuesWithNoEquipment()
 	{
 		var player = CreateWarrior();
+		var stats = player.CreatureStats;
 
-		Assert.Equal(100, player.CreatureStats.MaxHitpoints);
-		Assert.Equal(50, player.CreatureStats.MaxMana);
-		Assert.Equal(60, player.CreatureStats.MaxMoves);
-		Assert.Equal(0, player.CreatureStats.ArmorClass);
+		Assert.Equal(100, stats.NaturalHitpoints);
+		Assert.Equal(50, stats.NaturalMana);
+		Assert.Equal(60, stats.NaturalMoves);
+		Assert.Equal(100, stats.MaxHitpoints);
+		Assert.Equal(50, stats.MaxMana);
+		Assert.Equal(60, stats.MaxMoves);
+		Assert.Equal(0, stats.ArmorClass);
 		// Unarmed, the player still has a basic martial-arts strike.
-		Assert.Single(player.CreatureStats.Attacks);
-		Assert.Equal(AttackType.Punch, player.CreatureStats.Attacks[0].AttackType);
+		Assert.Single(stats.Attacks);
+		Assert.Equal(AttackType.Punch, stats.Attacks[0].AttackType);
 	}
 
 	[Fact]
@@ -83,8 +87,10 @@ public class CreatureStatsTests
 
 		player.Equip(helm);
 
-		Assert.Equal(130, player.CreatureStats.MaxHitpoints);
-		Assert.Equal(5, player.CreatureStats.ArmorClass);
+		var stats = player.CreatureStats;
+		Assert.Equal(100, stats.NaturalHitpoints);
+		Assert.Equal(130, stats.MaxHitpoints);
+		Assert.Equal(5, stats.ArmorClass);
 	}
 
 	[Fact]
@@ -209,10 +215,12 @@ public class CreatureStatsTests
 	public void Stats_RecalculateAfterLevelChange()
 	{
 		var player = CreateWarrior();
+		Assert.Equal(100, player.CreatureStats.NaturalHitpoints);
 		Assert.Equal(100, player.CreatureStats.MaxHitpoints);
 
 		player.Level = 3;
 
+		Assert.Equal(120, player.CreatureStats.NaturalHitpoints);
 		Assert.Equal(120, player.CreatureStats.MaxHitpoints);
 	}
 

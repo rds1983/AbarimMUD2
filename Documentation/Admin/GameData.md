@@ -461,13 +461,13 @@ movement:
   there is no exit that way.
 - `Creature.Name` and `Creature.GetRoomDescription()` — filled in per subtype.
 - `Creature.Equipment` — what the creature wears; persisted per creature (see items).
-- `Creature.NaturalHitpoints` / `NaturalMana` / `NaturalMoves` — the natural maximums,
-  abstract: a player computes them from class and level, a mobile from its definition.
-- `Creature.CreatureStats` — the derived combat stats (`MaxHitpoints`, `MaxMana`,
-  `MaxMoves`, `ArmorClass`, `DamageReduction`, `Attacks`), computed lazily by an abstract
-  `CreateStats()`. Any change that affects them (`Equip`, `Remove`, a level up, ...) calls
-  `InvalidateStats` so the next read recomputes. `MaxHitpoints`/`MaxMana`/`MaxMoves` read
-  from it.
+- `Creature.CreatureStats` — the derived combat stats (`NaturalHitpoints`, `NaturalMana`,
+  `NaturalMoves`, `MaxHitpoints`, `MaxMana`, `MaxMoves`, `ArmorClass`, `DamageReduction`,
+  `Attacks`), computed lazily by an abstract `CreateStats()`. The `Natural*` values are the
+  unmodified bases (a player's class and level, or a mobile's definition); the `Max*` values
+  add worn and skill modifiers. Any change that affects them (`Equip`, `Remove`, a level up,
+  ...) calls `InvalidateStats` so the next read recomputes. `Creature.MaxHitpoints`/`MaxMana`/
+  `MaxMoves` read from it, and regeneration uses the natural values.
 - `Creature.CurrentHitpoints` / `CurrentMana` / `CurrentMoves` — the current values, each
   with a fractional remainder `...Frac`. `RestoreAll` fills them to the maximum;
   `TrySpendMana` spends mana; `Regenerate(hp, mana, moves)` adds the per-second amounts,

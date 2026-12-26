@@ -47,15 +47,15 @@ public sealed class ScoreCommand : BaseCommand
 		var stats = player.CreatureStats;
 		WriteAttribute(context, "Hit points", "hp",
 			player.CurrentHitpoints, player.MaxHitpoints,
-			Regeneration.PerMinute(player.NaturalHitpoints,
+			Regeneration.PerMinute(stats.NaturalHitpoints,
 				stats.HitpointsRegenPercent, stats.HitpointsRegenAbsolute, regenMultiplier));
 		WriteAttribute(context, "Mana", "ma",
 			player.CurrentMana, player.MaxMana,
-			Regeneration.PerMinute(player.NaturalMana,
+			Regeneration.PerMinute(stats.NaturalMana,
 				stats.ManaRegenPercent, stats.ManaRegenAbsolute, regenMultiplier));
 		WriteAttribute(context, "Moves", "mv",
 			player.CurrentMoves, player.MaxMoves,
-			Regeneration.PerMinute(player.NaturalMoves,
+			Regeneration.PerMinute(stats.NaturalMoves,
 				stats.MovesRegenPercent, stats.MovesRegenAbsolute, regenMultiplier));
 		context.WriteLine(
 			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");

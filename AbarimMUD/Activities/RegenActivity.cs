@@ -27,17 +27,17 @@ public sealed class RegenActivity : BaseActivity
 
 			creature.Regenerate(
 				Regeneration.PerSecond(
-					creature.NaturalHitpoints,
+					stats.NaturalHitpoints,
 					stats.HitpointsRegenPercent,
 					stats.HitpointsRegenAbsolute,
 					multiplier),
 				Regeneration.PerSecond(
-					creature.NaturalMana,
+					stats.NaturalMana,
 					stats.ManaRegenPercent,
 					stats.ManaRegenAbsolute,
 					multiplier),
 				Regeneration.PerSecond(
-					creature.NaturalMoves,
+					stats.NaturalMoves,
 					stats.MovesRegenPercent,
 					stats.MovesRegenAbsolute,
 					multiplier));

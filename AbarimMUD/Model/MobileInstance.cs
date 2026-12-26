@@ -38,21 +38,13 @@ public sealed class MobileInstance : Creature
 	/// <summary>The mobile's description, shown when it is examined.</summary>
 	public override string? LookDescription => Definition.Description;
 
-	/// <summary>Maximum hit points from the definition.</summary>
-	public override int NaturalHitpoints => Definition.Hitpoints;
-
-	/// <summary>Mobiles have no mana by default.</summary>
-	public override int NaturalMana => 0;
-
-	/// <summary>Mobiles have no movement points by default.</summary>
-	public override int NaturalMoves => 0;
-
 	/// <summary>The text shown for this mobile in the room view.</summary>
 	public override string GetRoomDescription() => Definition.GetRoomDescription();
 
 	protected override CreatureStats CreateStats()
 	{
 		var settings = GameContext.Game.Settings;
+		var naturalHitpoints = Definition.Hitpoints;
 		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
 		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
 		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
@@ -70,9 +62,12 @@ public sealed class MobileInstance : Creature
 		var movesRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenAbsolute);
 
 		return new CreatureStats(
-			NaturalHitpoints + bonusHitpoints,
-			NaturalMana + bonusMana,
-			NaturalMoves + bonusMoves,
+			naturalHitpoints,
+			0,
+			0,
+			naturalHitpoints + bonusHitpoints,
+			bonusMana,
+			bonusMoves,
 			Definition.ArmorClass + armorClassBonus,
 			Definition.DamageReduction + damageReductionBonus,
 			backstabCount,

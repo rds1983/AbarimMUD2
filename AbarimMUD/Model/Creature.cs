@@ -146,18 +146,6 @@ public abstract class Creature
 		return true;
 	}
 
-	/// <summary>
-	/// The creature's natural maximum hit points, independent of equipment or spells.
-	/// Regeneration is a percentage of this value, so later boosts never speed it up.
-	/// </summary>
-	public abstract int NaturalHitpoints { get; }
-
-	/// <summary>The creature's natural maximum mana. See <see cref="NaturalHitpoints"/>.</summary>
-	public abstract int NaturalMana { get; }
-
-	/// <summary>The creature's natural maximum movement points.</summary>
-	public abstract int NaturalMoves { get; }
-
 	/// <summary>The effective maximum hit points (natural value plus worn effects).</summary>
 	[JsonIgnore]
 	public int MaxHitpoints => CreatureStats.MaxHitpoints;
