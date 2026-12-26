@@ -1,456 +1,320 @@
 {
   "name": "Freeport",
-  "description": "A walled medieval city of cobbled streets, market stalls and guildhalls, with gates west, north and east and a busy harbor to the south.",
+  "description": "A walled harbor city of straight cobbled streets, guildhalls and crowded quays, built around a broad market square with an old stone well at its heart.",
   "idRange": { "from": 1, "to": 100 },
   "repopPeriodMinutes": 20,
   "mobiles": [
-    { "id": 1, "mobile": "citizen", "sex": "male", "shortName": "a male citizen", "description": "An ordinary male citizen of Freeport, dressed in simple woolen clothes. He hurries about the streets, keeping to himself.", "keywords": [ "citizen", "commoner", "man", "male", "person" ] },
-    { "id": 2, "mobile": "citizen", "sex": "female", "shortName": "a female citizen", "description": "An ordinary female citizen of Freeport, dressed in simple woolen clothes. She hurries about the streets, keeping to herself.", "keywords": [ "citizen", "commoner", "woman", "female", "person" ] },
-    { "id": 3, "mobile": "master", "shortName": "the blacksmith", "description": "The city's blacksmith: soot-stained and iron-thewed, with arms like tree trunks and a hammer never far from hand.", "keywords": [ "blacksmith", "smith", "master" ], "attackType": "bash" },
-    { "id": 4, "mobile": "master", "shortName": "the alchemist", "description": "The alchemist of Freeport, whose shelves of reagents and bubbling flasks hide a surprisingly dangerous mastery of the craft.", "keywords": [ "alchemist", "master" ], "attackType": "hit" },
-    { "id": 5, "mobile": "master", "shortName": "the magic shop owner", "description": "The owner of the magic shop, wrapped in robes and surrounded by wands, rings and enchanted trinkets.", "keywords": [ "owner", "shopkeeper", "magicshop", "master" ], "attackType": "sting" },
-    { "id": 6, "mobile": "master", "shortName": "the warrior guildmaster", "description": "The warrior guildmaster, scarred and battle-hardened, who has trained a hundred champions.", "keywords": [ "guildmaster", "warrior", "master" ], "attackType": "slash" },
-    { "id": 7, "mobile": "master", "shortName": "the monk guildmaster", "description": "The monk guildmaster, calm and still, whose open hands have ended countless fights.", "keywords": [ "guildmaster", "monk", "master" ], "attackType": "hit" },
-    { "id": 8, "mobile": "master", "shortName": "the rogue guildmaster", "description": "The rogue guildmaster, half-seen in the smoke, with a knife always within reach.", "keywords": [ "guildmaster", "rogue", "master" ], "attackType": "stab" },
-    { "id": 9, "mobile": "master", "shortName": "the mage guildmaster", "description": "The mage guildmaster, robed in dark cloth and crackling faintly with arcane power.", "keywords": [ "guildmaster", "mage", "master" ], "attackType": "sting" },
-    { "id": 10, "mobile": "master", "shortName": "the cleric guildmaster", "description": "The cleric guildmaster, serene and radiant, whose mace and faith are equally unyielding.", "keywords": [ "guildmaster", "cleric", "master" ], "attackType": "bash" }
+    {
+      "id": 1,
+      "mobile": "master",
+      "shortName": "the blacksmith",
+      "longName": "The blacksmith looks up from the glowing forge, hammer in hand.",
+      "description": "Soot-streaked and broad-shouldered, the blacksmith of Freeport shapes iron with practiced, powerful strokes. A heavy leather apron shields him from the sparks.",
+      "keywords": [ "blacksmith", "smith", "forge", "master" ],
+      "attackType": "bash"
+    },
+    {
+      "id": 2,
+      "mobile": "master",
+      "shortName": "the alchemist",
+      "longName": "The alchemist watches you over a bubbling flask.",
+      "description": "A sharp-eyed woman in stained robes, the alchemist of Freeport works among racks of herbs, powders and strange distillations. Her hands move with a precision born of long practice.",
+      "keywords": [ "alchemist", "apothecary", "potionmaker", "master" ],
+      "sex": "female",
+      "attackType": "hit"
+    },
+    {
+      "id": 3,
+      "mobile": "master",
+      "shortName": "the magic shop owner",
+      "longName": "The magic shop owner watches you from behind a counter of glittering trinkets.",
+      "description": "A silver-haired woman draped in dark robes, the owner of Freeport's magic shop seems to know far more than she lets on. Wands, rings and curious charms surround her on every side.",
+      "keywords": [ "owner", "shopkeeper", "magic", "magicshop", "shop", "master" ],
+      "sex": "female",
+      "attackType": "sting"
+    },
+    {
+      "id": 4,
+      "mobile": "master",
+      "shortName": "the warrior guildmaster",
+      "longName": "The warrior guildmaster sizes you up from across the hall.",
+      "description": "The warrior guildmaster is a scarred, iron-thewed veteran whose bearing speaks of countless battles. A notched blade hangs at his side, and his gaze misses nothing.",
+      "keywords": [ "guildmaster", "warrior", "master" ],
+      "attackType": "slash"
+    },
+    {
+      "id": 5,
+      "mobile": "master",
+      "shortName": "the rogue guildmaster",
+      "longName": "The rogue guildmaster watches you from the shadows of a low table.",
+      "description": "The rogue guildmaster is a lithe woman in supple leathers, a thin blade resting within easy reach. Her half-smile never quite reaches her eyes.",
+      "keywords": [ "guildmaster", "rogue", "master" ],
+      "sex": "female",
+      "attackType": "stab"
+    },
+    {
+      "id": 6,
+      "mobile": "master",
+      "shortName": "the cleric guildmaster",
+      "longName": "The cleric guildmaster regards you serenely from the altar.",
+      "description": "The cleric guildmaster is a tall, quiet man in white vestments, a polished mace held loosely at his side. A calm light seems to linger around him.",
+      "keywords": [ "guildmaster", "cleric", "priest", "master" ],
+      "attackType": "bash"
+    },
+    {
+      "id": 7,
+      "mobile": "master",
+      "shortName": "the mage guildmaster",
+      "longName": "The mage guildmaster studies you with cool, luminous eyes.",
+      "description": "The mage guildmaster is a pale woman in midnight-blue robes, faint sparks drifting from her fingertips. Arcane symbols glitter on the rings she wears.",
+      "keywords": [ "guildmaster", "mage", "wizard", "master" ],
+      "sex": "female",
+      "attackType": "sting"
+    },
+    {
+      "id": 8,
+      "mobile": "master",
+      "shortName": "the monk guildmaster",
+      "longName": "The monk guildmaster waits in stillness, hands folded in his sleeves.",
+      "description": "The monk guildmaster is a spare, weathered man with a shaved head, his simple robe belted with rope. His open hands and calm bearing suggest a formidable discipline.",
+      "keywords": [ "guildmaster", "monk", "master" ],
+      "attackType": "hit"
+    },
+    {
+      "id": 9,
+      "mobile": "citizen",
+      "shortName": "a townsman",
+      "description": "A Freeport townsman in a patched wool tunic, hurrying about his errands with a bundle under one arm.",
+      "keywords": [ "townsman", "citizen", "man", "person" ]
+    },
+    {
+      "id": 10,
+      "mobile": "citizen",
+      "shortName": "a townswoman",
+      "longName": "A townswoman pauses to glance at the market stalls.",
+      "description": "A Freeport townswoman wrapped in a faded blue shawl, carrying a basket of fresh bread from the market.",
+      "keywords": [ "townswoman", "citizen", "woman", "person" ],
+      "sex": "female"
+    }
   ],
   "rooms": [
     {
       "id": 1,
-      "name": "West Wall South",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 22, "west": 60, "north": 4 },
-      "mobileSpawns": [  ]
+      "name": "Market Square",
+      "description": "A broad cobbled square lies at the heart of Freeport, where four straight streets meet. In the middle stands an old stone well, its bucket creaking on a weather-beaten rope while market stalls and townsfolk gather around its rim.",
+      "exits": { "north": 8, "south": 13, "east": 5, "west": 2 },
+      "mobileSpawns": [ 9, 10, "cityGuard" ]
     },
     {
       "id": 2,
-      "name": "Port",
-      "description": "The harbor of Freeport, where the docks meet the quays and salt-bitten sailors unload cargo from moored ships.",
-      "exits": { "east": 24, "west": 23, "north": 5 },
-      "mobileSpawns": [ "cityGuard" ]
+      "name": "King's Road West",
+      "description": "The wide, straight length of King's Road runs east toward Market Square and west beneath the shadow of the walls. Tall timber houses and shopfronts line both sides.",
+      "exits": { "east": 1, "west": 3 },
+      "mobileSpawns": [ 9 ]
     },
     {
       "id": 3,
-      "name": "East Wall South",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "west": 25, "north": 6 },
-      "mobileSpawns": [  ]
+      "name": "Guild Crossing",
+      "description": "A straight crossroad where King's Road meets Guild Row. The main street runs east and west along the city's axis, while Guild Row climbs north toward the guildhalls.",
+      "exits": { "east": 2, "west": 4, "north": 16 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 4,
-      "name": "Southwest Lane",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 58, "west": 40, "north": 7, "south": 1 },
-      "mobileSpawns": [  ]
+      "name": "West Street",
+      "description": "King's Road continues straight west here, narrowing as it approaches the West Gate. The city wall rises at the end of the street.",
+      "exits": { "east": 3, "west": 10 },
+      "mobileSpawns": []
     },
     {
       "id": 5,
-      "name": "Harbor Road",
-      "description": "A busy road running north from the harbor between warehouses and ships chandlers.",
-      "exits": { "east": 59, "west": 35, "north": 8, "south": 2 },
-      "mobileSpawns": [ 1 ]
+      "name": "King's Road East",
+      "description": "King's Road runs straight east from Market Square, broad and busy, with carts rattling over the cobbles toward the eastern quarter.",
+      "exits": { "west": 1, "east": 6 },
+      "mobileSpawns": [ 10 ]
     },
     {
       "id": 6,
-      "name": "Southeast Lane",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 61, "west": 47, "north": 9, "south": 3 },
-      "mobileSpawns": [  ]
+      "name": "Craftsmen's Crossing",
+      "description": "A crossing on King's Road where Craftsmen's Row branches north between the workshops. The main street continues straight east and west.",
+      "exits": { "west": 5, "east": 7, "north": 19 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 7,
-      "name": "Guild Row",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 38, "west": 54, "north": 10, "south": 4 },
-      "mobileSpawns": [ 2 ]
+      "name": "East Street",
+      "description": "King's Road runs straight toward the East Gate here, lined with tall houses whose upper stories lean over the street.",
+      "exits": { "west": 6, "east": 11 },
+      "mobileSpawns": []
     },
     {
       "id": 8,
-      "name": "South Market",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 46, "west": 36, "north": 11, "south": 5 },
-      "mobileSpawns": [ 1 ]
+      "name": "North Street",
+      "description": "Merchant's Way runs straight north from Market Square between the guild quarter to the west and the workshops to the east.",
+      "exits": { "south": 1, "north": 9 },
+      "mobileSpawns": [ 9 ]
     },
     {
       "id": 9,
-      "name": "Mages Way",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 37, "west": 34, "north": 12, "south": 6 },
-      "mobileSpawns": [ 2 ]
+      "name": "North Road",
+      "description": "Merchant's Way continues straight north toward the North Gate, quieter here as the houses give way to storehouses.",
+      "exits": { "south": 8, "north": 12 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 10,
       "name": "West Gate",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "north": 13, "south": 7, "west": 101 },
+      "description": "The West Gate of Freeport opens onto the road leading out toward the Eldwood. A city guard stands watch beneath the portcullis, and the forest's dark edge can be seen to the west.",
+      "exits": { "east": 4, "west": 101 },
       "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 11,
-      "name": "Market Cross",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 55, "west": 45, "north": 14, "south": 8 },
-      "mobileSpawns": [ 1, 2 ]
+      "name": "East Gate",
+      "description": "The East Gate stands at the eastern end of King's Road, its iron-bound doors barred against the road beyond. A city guard keeps watch from the gatehouse.",
+      "exits": { "west": 7 },
+      "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 12,
-      "name": "East Gate",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "north": 15, "south": 9 },
+      "name": "North Gate",
+      "description": "The North Gate closes the northern end of Merchant's Way, flanked by two watchtowers. A city guard is posted before the heavy timber gate.",
+      "exits": { "south": 9 },
       "mobileSpawns": [ "cityGuard" ]
     },
     {
       "id": 13,
-      "name": "Smithy Street",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 39, "west": 30, "north": 16, "south": 10 },
-      "mobileSpawns": [ 1 ]
+      "name": "South Street",
+      "description": "Merchant's Way runs straight south from Market Square, sloping gently toward the harbor and the smell of salt air.",
+      "exits": { "north": 1, "south": 14 },
+      "mobileSpawns": [ 10 ]
     },
     {
       "id": 14,
-      "name": "North Market",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 48, "west": 33, "north": 17, "south": 11 },
-      "mobileSpawns": [ 2 ]
+      "name": "Harbor Street",
+      "description": "Merchant's Way continues straight south to the quays, where warehouses crowd the road and gulls wheel overhead.",
+      "exits": { "north": 13, "south": 15 },
+      "mobileSpawns": []
     },
     {
       "id": 15,
-      "name": "Tanners Row",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 53, "west": 52, "north": 18, "south": 12 },
-      "mobileSpawns": [ 1 ]
+      "name": "Port",
+      "description": "The port of Freeport opens along the southern waterfront, its stone quays crowded with moored ships, cargo nets and barrels. The straight street behind you leads north into the city.",
+      "exits": { "north": 14, "west": 21, "east": 22 },
+      "mobileSpawns": [ 9, 10, "cityGuard" ]
     },
     {
       "id": 16,
-      "name": "Northwest Lane",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 51, "west": 41, "north": 19, "south": 13 },
-      "mobileSpawns": [  ]
+      "name": "Guild Row",
+      "description": "Guild Row runs straight north from King's Road, its flagstones polished by generations of feet. The guildhalls of the city face one another across the narrow street.",
+      "exits": { "south": 3, "north": 17, "west": 23, "east": 24 },
+      "mobileSpawns": []
     },
     {
       "id": 17,
-      "name": "North Road",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 32, "west": 31, "north": 20, "south": 14 },
-      "mobileSpawns": [  ]
+      "name": "Guild Row North",
+      "description": "Guild Row continues straight north, where the last guildhalls stand close together and the noise of the markets fades behind.",
+      "exits": { "south": 16, "north": 18, "west": 25, "east": 26 },
+      "mobileSpawns": []
     },
     {
       "id": 18,
-      "name": "Northeast Lane",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "east": 57, "west": 49, "north": 21, "south": 15 },
-      "mobileSpawns": [  ]
+      "name": "Guild Row End",
+      "description": "Guild Row ends here before the northern wall, the paving giving way to worn stone steps. The Mage Guild looms on the western side of the lane.",
+      "exits": { "south": 17, "west": 27 },
+      "mobileSpawns": []
     },
     {
       "id": 19,
-      "name": "West Wall North",
-      "description": "A street along the western wall of Freeport.",
-      "exits": { "east": 26, "south": 16 },
-      "mobileSpawns": [  ]
+      "name": "Craftsmen's Row",
+      "description": "Craftsmen's Row runs straight north from King's Road, ringing with hammer blows and the hiss of forges. The blacksmith and alchemist keep their shops on either side of the lane.",
+      "exits": { "south": 6, "north": 20, "west": 28, "east": 29 },
+      "mobileSpawns": []
     },
     {
       "id": 20,
-      "name": "North Gate",
-      "description": "One of the main streets running through the heart of Freeport.",
-      "exits": { "east": 28, "west": 27, "south": 17 },
-      "mobileSpawns": [ "cityGuard" ]
+      "name": "Craftsmen's Row North",
+      "description": "The northern end of Craftsmen's Row narrows between the last workshops and the city wall. The Magic Shop stands on the western side of the lane.",
+      "exits": { "south": 19, "west": 30 },
+      "mobileSpawns": []
     },
     {
       "id": 21,
-      "name": "East Wall North",
-      "description": "A street along the eastern wall of Freeport.",
-      "exits": { "west": 29, "south": 18 },
-      "mobileSpawns": [  ]
+      "name": "West Quay",
+      "description": "West Quay stretches along the waterfront west of the port, where fishing boats bob against the stone wharf and nets hang to dry.",
+      "exits": { "east": 15 },
+      "mobileSpawns": [ 9 ]
     },
     {
       "id": 22,
-      "name": "Quayside West",
-      "description": "The western stretch of the waterfront road along the harbor.",
-      "exits": { "east": 23, "west": 1, "north": 58, "south": 42 },
-      "mobileSpawns": [ 2 ]
+      "name": "East Quay",
+      "description": "East Quay runs along the harbor east of the port, lined with merchant vessels and the cranes that unload their cargo.",
+      "exits": { "west": 15 },
+      "mobileSpawns": [ 10 ]
     },
     {
       "id": 23,
-      "name": "Quayside East",
-      "description": "The eastern stretch of the waterfront road along the harbor.",
-      "exits": { "east": 2, "west": 22, "north": 35, "south": 43 },
-      "mobileSpawns": [  ]
+      "name": "Warrior Guild",
+      "description": "The Warrior Guild is a stout stone hall hung with banners and old shields. Weapon racks line the walls, and the ring of steel rises from the training yard beyond.",
+      "isSpecial": true,
+      "exits": { "east": 16 },
+      "mobileSpawns": [ 4 ]
     },
     {
       "id": 24,
-      "name": "South Arcade",
-      "description": "An arched arcade sheltering shops from sun and rain.",
-      "exits": { "east": 25, "west": 2, "north": 59, "south": 44 },
-      "mobileSpawns": [ 1 ]
+      "name": "Monk Guild",
+      "description": "The Monk Guild is a low, serene hall of pale stone, open to a garden courtyard where wind chimes sound softly. Students practice slow, deliberate forms in silence.",
+      "isSpecial": true,
+      "exits": { "west": 16 },
+      "mobileSpawns": [ 8 ]
     },
     {
       "id": 25,
-      "name": "South Arcade East",
-      "description": "The eastern end of the sheltered arcade.",
-      "exits": { "east": 3, "west": 24, "north": 47 },
-      "mobileSpawns": [  ]
+      "name": "Rogue Guild",
+      "description": "The Rogue Guild hides behind a plain, weathered door, its interior dim and thick with pipe smoke. Coins and knives turn over in the shadows of its low tables.",
+      "isSpecial": true,
+      "exits": { "east": 17 },
+      "mobileSpawns": [ 5 ]
     },
     {
       "id": 26,
-      "name": "North Arcade West",
-      "description": "The western end of the northern arcade.",
-      "exits": { "east": 27, "west": 19, "north": 56, "south": 51 },
-      "mobileSpawns": [  ]
+      "name": "Cleric Guild",
+      "description": "The Cleric Guild is a quiet chapel of white stone, lit by tall stained-glass windows and smelling of incense. Rows of simple wooden pews face a sunlit altar.",
+      "isSpecial": true,
+      "exits": { "west": 17 },
+      "mobileSpawns": [ 6 ]
     },
     {
       "id": 27,
-      "name": "North Arcade",
-      "description": "A quiet arcade of shops beneath the northern wall.",
-      "exits": { "east": 20, "west": 26, "north": 50, "south": 31 },
-      "mobileSpawns": [ 2 ]
+      "name": "Mage Guild",
+      "description": "The Mage Guild is a crooked stone tower whose narrow windows glow faintly with arcane light. Strange symbols are carved around the archway, and the air hums with power.",
+      "isSpecial": true,
+      "exits": { "east": 18 },
+      "mobileSpawns": [ 7 ]
     },
     {
       "id": 28,
-      "name": "Guild Square",
-      "description": "An open square before the guild halls of the north.",
-      "exits": { "east": 29, "west": 20, "south": 32 },
+      "name": "Blacksmith",
+      "description": "The blacksmith's forge blazes in a stone hearth, throwing sparks across the floor. Racks of iron blades, horseshoes and half-finished armour crowd the smoky shop.",
+      "isSpecial": true,
+      "exits": { "east": 19 },
       "mobileSpawns": [ 1 ]
     },
     {
       "id": 29,
-      "name": "Guild Square East",
-      "description": "The eastern side of Guild Square.",
-      "exits": { "east": 21, "west": 28, "south": 49 },
-      "mobileSpawns": [  ]
+      "name": "Alchemist",
+      "description": "The alchemist's shop is cramped and cluttered, its shelves packed with jars of herbs, powdered minerals and oils of every colour. A bubbling alembic hisses on the counter.",
+      "isSpecial": true,
+      "exits": { "west": 19 },
+      "mobileSpawns": [ 2 ]
     },
     {
       "id": 30,
-      "name": "Blacksmith",
-      "description": "Heat rolls from the forge where the blacksmith shapes iron. Racks of swords, axes and shields line the walls.",
-      "isSpecial": true,
-      "exits": { "east": 13 },
-      "mobileSpawns": [ 3 ]
-    },
-    {
-      "id": 31,
-      "name": "Warrior Guild",
-      "description": "Trophies of past battles hang on the walls of the warriors hall. The clash of blades echoes from the training yard.",
-      "isSpecial": true,
-      "exits": { "east": 17, "north": 27 },
-      "mobileSpawns": [ 6 ]
-    },
-    {
-      "id": 32,
-      "name": "Monk Guild",
-      "description": "Quiet gardens surround a low stone hall where monks train body and mind in silence.",
-      "isSpecial": true,
-      "exits": { "west": 17, "north": 28 },
-      "mobileSpawns": [ 7 ]
-    },
-    {
-      "id": 33,
-      "name": "Cleric Guild",
-      "description": "Stained-glass windows cast colored light across the clerics chapel, thick with the scent of incense.",
-      "isSpecial": true,
-      "exits": { "east": 14 },
-      "mobileSpawns": [ 10 ]
-    },
-    {
-      "id": 34,
-      "name": "Mage Guild",
-      "description": "An imposing tower of dark stone where the citys mages study the arcane arts.",
-      "isSpecial": true,
-      "exits": { "east": 9 },
-      "mobileSpawns": [ 9 ]
-    },
-    {
-      "id": 35,
-      "name": "Rogue Guild",
-      "description": "A smoky, dimly lit den where the citys rogues gather. Knives glint in the shadows.",
-      "isSpecial": true,
-      "exits": { "east": 5, "south": 23 },
-      "mobileSpawns": [ 8 ]
-    },
-    {
-      "id": 36,
-      "name": "Alchemist",
-      "description": "Jars of strange reagents and bubbling flasks fill the shelves of the alchemists cluttered shop.",
-      "isSpecial": true,
-      "exits": { "east": 8 },
-      "mobileSpawns": [ 4 ]
-    },
-    {
-      "id": 37,
       "name": "Magic Shop",
-      "description": "Scrolls, wands, rings and enchanted trinkets fill every surface of this dim, dusty shop.",
+      "description": "The Magic Shop is a dim, dusty room crowded with wands, crystal phials, rings and musty scrolls. Enchanted trinkets glimmer faintly from the shelves as you pass.",
       "isSpecial": true,
-      "exits": { "west": 9 },
-      "mobileSpawns": [ 5 ]
-    },
-    {
-      "id": 38,
-      "name": "The Lantern Tavern",
-      "description": "A warm, crowded tavern lit by hanging lanterns. The smell of ale, stew and woodsmoke fills the air while a bard strums in the corner.",
-      "isSpecial": true,
-      "exits": { "west": 7 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 39,
-      "name": "Armourers Shop",
-      "description": "A small shop crowded with helms, greaves and shirts of mail.",
-      "exits": { "west": 13 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 40,
-      "name": "Guard Barracks",
-      "description": "A cramped barracks beside the West Gate, smelling of coal, leather and oiled steel.",
-      "exits": { "east": 4 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 41,
-      "name": "Stable Yard",
-      "description": "The stamp of hooves and the smell of hay fill the citys stable yard.",
-      "exits": { "east": 16 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 42,
-      "name": "Coach House",
-      "description": "Hired coaches and their drivers wait in this dusty yard by the harbor.",
-      "exits": { "north": 22 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 43,
-      "name": "Toll House",
-      "description": "The harbor clerk collects dues here from merchants bringing goods into the city.",
-      "exits": { "north": 23 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 44,
-      "name": "Harbor Watch",
-      "description": "The city watch keeps a small post here, watching all who come and go along the waterfront.",
-      "exits": { "north": 24 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 45,
-      "name": "Coopers Yard",
-      "description": "Rows of barrels, casks and buckets are stacked high around this busy yard.",
-      "exits": { "east": 11 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 46,
-      "name": "Chapel of the Dawn",
-      "description": "A small chapel where priestesses tend candles and offer blessings to travelers.",
-      "exits": { "west": 8 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 47,
-      "name": "Fletchers Shop",
-      "description": "Bundles of arrows and fine yew bows are displayed outside the fletchers workshop.",
-      "exits": { "east": 6, "south": 25 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 48,
-      "name": "Temple of the Dawn",
-      "description": "A grand domed temple where priests tend the eternal flame of the Dawn.",
-      "exits": { "west": 14 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 49,
-      "name": "Clocktower",
-      "description": "The great clocktower looms above, its bell marking the hours across the city.",
-      "exits": { "east": 18, "north": 29 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 50,
-      "name": "North Gate Tower",
-      "description": "The tall tower above the North Gate, commanding a view of the hills.",
-      "exits": { "south": 27 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 51,
-      "name": "Pilgrims Rest",
-      "description": "A modest inn for travelers, its common room quiet and clean.",
-      "exits": { "west": 16, "north": 26 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 52,
-      "name": "Merchants Guild",
-      "description": "Ledgers, scales and strongboxes fill the halls of the merchants guild.",
-      "exits": { "east": 15 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 53,
-      "name": "Cartwright",
-      "description": "Carts and wagons in various states of repair crowd this workshop.",
-      "exits": { "west": 15 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 54,
-      "name": "Candlemaker",
-      "description": "Tallow candles of every size are stacked in the candlemakers narrow shop.",
-      "exits": { "east": 7 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 55,
-      "name": "Jeweler",
-      "description": "Gems and gold gleam behind the iron grill of the jewelers shop.",
-      "exits": { "west": 11 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 56,
-      "name": "Apothecary",
-      "description": "Bundles of dried herbs and rows of labeled bottles line the apothecarys walls.",
-      "exits": { "south": 26 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 57,
-      "name": "Potter",
-      "description": "Rows of glazed pots and jugs dry on the shelves of the potters shop.",
-      "exits": { "west": 18 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 58,
-      "name": "City Hall",
-      "description": "Magistrates and clerks conduct the business of Freeport in this grand hall.",
-      "exits": { "west": 4, "south": 22 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 59,
-      "name": "Public Baths",
-      "description": "Steam rises from the warm pools of the citys public baths.",
-      "exits": { "west": 5, "south": 24 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 60,
-      "name": "Weaponsmith",
-      "description": "Fine blades and polearms of every description hang in this weaponsmith shop.",
-      "exits": { "east": 1 },
-      "mobileSpawns": [  ]
-    },
-    {
-      "id": 61,
-      "name": "Bowyer",
-      "description": "Longbows and crossbows of rare woods are crafted in this workshop.",
-      "exits": { "west": 6 },
-      "mobileSpawns": [  ]
+      "exits": { "east": 20 },
+      "mobileSpawns": [ 3 ]
     }
   ]
 }
