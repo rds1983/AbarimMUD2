@@ -35,7 +35,8 @@ public sealed class WearCommand : BaseCommand
 			return;
 		}
 
-		TryWear(context, player, item);
+		if (TryWear(context, player, item))
+			player.Save();
 	}
 
 	/// <summary>

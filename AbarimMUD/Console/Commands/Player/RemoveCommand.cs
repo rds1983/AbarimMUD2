@@ -35,7 +35,8 @@ public sealed class RemoveCommand : BaseCommand
 			return;
 		}
 
-		RemoveWorn(context, player, worn.Type);
+		if (RemoveWorn(context, player, worn.Type) is not null)
+			player.Save();
 	}
 
 	/// <summary>

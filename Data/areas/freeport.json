@@ -111,6 +111,7 @@
     {
       "id": 12,
       "mobile": "master",
+      "flags": "sentinel",
       "shop": "secondHandShop",
       "shortName": "the second hand shop keeper",
       "longName": "The second hand shop keeper sorts through a heap of old wares.",
