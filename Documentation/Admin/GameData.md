@@ -616,12 +616,13 @@ example:
 ## Level costs
 
 `Data/levelCosts.json` lists the experience required to reach each level, as an array of
-`{ "level", "experience" }` pairs covering levels 2 through 100. Each value is the total
-experience needed for that level: a level-1 character progresses toward level 2's 2,000, a
+`{ "level", "experience" }` pairs covering levels 2 through 100, from 1,000 at level 2 to
+10,000,000 at level 100. Each value is the total
+experience needed for that level: a level-1 character progresses toward level 2's 1,000, a
 level-2 character toward level 3's 4,000, and so on. The `score` command shows the player's
-current experience followed by the next level's requirement (for example `500/2,000`); at
+current experience followed by the next level's requirement (for example `500/1,000`); at
 the highest configured level only the current experience is shown. Experience is stored as
-a comma-formatted string (for example `"2,000"`) because JSON numbers cannot contain
+a comma-formatted string (for example `"1,000"`) because JSON numbers cannot contain
 thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
 including mobile experience and gold rewards, player experience and gold, and skill costs.
 
