@@ -30,9 +30,10 @@
       "mobile": "master",
       "shortName": "the magic shop owner",
       "longName": "The magic shop owner watches you from behind a counter of glittering trinkets.",
-      "description": "A silver-haired woman draped in dark robes, the owner of Freeport's magic shop seems to know far more than she lets on. Wands, rings and curious charms surround her on every side.",
+      "description": "A silver-haired woman draped in dark robes, the owner of Freeport's magic shop seems to know far more than she lets on. Wands, rings and curious charms surround her on every side, and she offers to enchant equipment for those who bring the right stones.",
       "keywords": [ "owner", "shopkeeper", "magic", "magicshop", "shop", "master" ],
       "sex": "female",
+      "flags": "sentinel, enchanter",
       "attackType": "sting"
     },
     {

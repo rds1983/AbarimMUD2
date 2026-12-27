@@ -217,7 +217,7 @@ public sealed class AreaMobile : IMobile
 			throw new GameDataException($"Area mobile {Id} has an unknown sex '{sex}'.");
 
 		if (FlagsOverride is { } flags
-			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive)) != 0)
+			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter)) != 0)
 			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
 
 		if (ShopOverride is not null && string.IsNullOrWhiteSpace(ShopOverride.Id))

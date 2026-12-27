@@ -1,0 +1,10 @@
+{
+  "id": "stamina",
+  "name": "stamina",
+  "keywords": [ "stamina" ],
+  "enchantmentStones": 2,
+  "price": 1000,
+  "affects": { "moves": 5 },
+  "slotTypes": [],
+  "materials": []
+}

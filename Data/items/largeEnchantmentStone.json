@@ -1,0 +1,8 @@
+{
+  "id": "largeEnchantmentStone",
+  "shortName": "a large enchantment stone",
+  "description": "A broad, dark stone streaked with bright veins of concentrated magic.",
+  "keywords": [ "large", "enchantment", "stone", "largeenchantmentstone" ],
+  "type": "enchant4",
+  "price": 100000
+}

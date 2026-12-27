@@ -50,6 +50,18 @@ public sealed class Item
 	public int Price { get; set; } = 100;
 
 	/// <summary>
+	/// Material the item is made from (for example <c>iron</c> or <c>leather</c>). Some
+	/// enchantments only apply to particular materials when worn equipment sets it.
+	/// </summary>
+	public string? Material { get; set; }
+
+	/// <summary>
+	/// Enchantment tier from 1 to 5, or <c>null</c> when the item cannot be enchanted.
+	/// The tier selects which kind of enchantment stones are consumed.
+	/// </summary>
+	public int? EnchantmentTier { get; set; }
+
+	/// <summary>
 	/// Flat bonuses this item grants while worn, keyed by the value they modify. Only
 	/// meaningful for equipment; non-equipment items must leave it empty.
 	/// </summary>
@@ -100,6 +112,28 @@ public sealed class Item
 
 		if (Price < 0)
 			throw new GameDataException($"Item '{Id}' price must be non-negative but was {Price}.");
+
+		if (Material is not null)
+		{
+			Material = Material.Trim();
+			if (Material.Length == 0)
+				throw new GameDataException($"Item '{Id}' material must not be blank.");
+
+			if (!Type.IsEquipment())
+				throw new GameDataException(
+					$"Item '{Id}' has a material but is not equipment.");
+		}
+
+		if (EnchantmentTier is { } enchantmentTier)
+		{
+			if (enchantmentTier is < 1 or > 5)
+				throw new GameDataException(
+					$"Item '{Id}' enchantment tier must be between 1 and 5 but was {enchantmentTier}.");
+
+			if (!Type.IsEquipment())
+				throw new GameDataException(
+					$"Item '{Id}' has an enchantment tier but is not equipment.");
+		}
 
 		var isWeapon = Type == ItemType.EquipmentWeapon;
 

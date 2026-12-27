@@ -6,9 +6,9 @@ namespace AbarimMUD.Data;
 
 /// <summary>
 /// Serializes <see cref="Equipment"/> as a map from slot name to item id, for example
-/// <c>{ "head": "ironHelm", "weapon": "ironAxe" }</c>. Deserializing produces slots whose
-/// items are stubs holding only the id; <see cref="Model.Game"/> resolves them to real
-/// definitions.
+/// <c>{ "head": "ironHelm", "weapon": "ironAxe" }</c>. An enchanted item is written as
+/// <c>{ "item": id, "enchantment": id }</c> instead of a plain id. Deserializing produces
+/// slots whose items are stubs holding only ids; <see cref="Model.Game"/> resolves them.
 /// </summary>
 public sealed class EquipmentJsonConverter : JsonConverter<Equipment>
 {
@@ -34,9 +34,42 @@ public sealed class EquipmentJsonConverter : JsonConverter<Equipment>
 			var slot = ParseSlot(slotName);
 
 			reader.Read();
-			var id = reader.GetString();
+			string? id = null;
+			string? enchantmentId = null;
+			if (reader.TokenType == JsonTokenType.String)
+			{
+				id = reader.GetString();
+			}
+			else if (reader.TokenType == JsonTokenType.StartObject)
+			{
+				while (reader.Read())
+				{
+					if (reader.TokenType == JsonTokenType.EndObject)
+						break;
+
+					var propertyName = reader.GetString();
+					reader.Read();
+					if (string.Equals(propertyName, "item", StringComparison.OrdinalIgnoreCase))
+						id = reader.GetString();
+					else if (string.Equals(propertyName, "enchantment", StringComparison.OrdinalIgnoreCase))
+						enchantmentId = reader.GetString();
+					else if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+						reader.Skip();
+				}
+			}
+			else
+			{
+				throw new JsonException(
+					$"Equipment slot '{slotName}' must be an item id or an object.");
+			}
+
 			if (!string.IsNullOrWhiteSpace(id))
-				equipment.SetResolved(slot, new ItemInstance(new Item { Id = id }));
+			{
+				var instance = new ItemInstance(new Item { Id = id });
+				if (!string.IsNullOrWhiteSpace(enchantmentId))
+					instance.Enchantment = new Enchantment { Id = enchantmentId };
+				equipment.SetResolved(slot, instance);
+			}
 		}
 
 		throw new JsonException("Unexpected end of equipment object.");
@@ -49,7 +82,20 @@ public sealed class EquipmentJsonConverter : JsonConverter<Equipment>
 	{
 		writer.WriteStartObject();
 		foreach (var (slot, item) in value.Slots)
-			writer.WriteString(ToSlotName(slot), item.Definition.Id);
+		{
+			writer.WritePropertyName(ToSlotName(slot));
+			if (item.Enchantment is null)
+			{
+				writer.WriteStringValue(item.Definition.Id);
+				continue;
+			}
+
+			writer.WriteStartObject();
+			writer.WriteString("item", item.Definition.Id);
+			writer.WriteString("enchantment", item.Enchantment.Id);
+			writer.WriteEndObject();
+		}
+
 		writer.WriteEndObject();
 	}
 

@@ -4,6 +4,8 @@
   "description": "Sturdy leather leggings that guard the legs without weighing the wearer down.",
   "keywords": [ "leggings", "leatherleggings", "pants" ],
   "type": "equipmentLegs",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 800,
   "wornAffects": { "armorClass": 4 }
 }

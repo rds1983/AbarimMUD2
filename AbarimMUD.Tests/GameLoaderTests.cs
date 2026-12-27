@@ -12,9 +12,11 @@ public class GameLoaderTests : IDisposable
 	{
 		Directory.CreateDirectory(Path.Combine(_dataDirectory, "areas"));
 		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerClasses"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "enchantments"));
 		WriteArea();
 		WriteSettings();
 		WritePlayerClass();
+		WriteEnchantment();
 		WriteLevelCosts();
 		WriteSkillCosts();
 		WriteMoveCosts();
@@ -57,6 +59,19 @@ public class GameLoaderTests : IDisposable
           ]
         }
         """);
+
+	private void WriteEnchantment() => File.WriteAllText(
+		Path.Combine(_dataDirectory, "enchantments", "accuracy.json"),
+		"""
+		{
+		  "id": "accuracy",
+		  "name": "accuracy",
+		  "keywords": [ "accuracy" ],
+		  "enchantmentStones": 4,
+		  "price": 1000,
+		  "affects": { "attackBonus": 10 }
+		}
+		""");
 
 	private void WriteSettings() =>
 		File.WriteAllText(
@@ -128,6 +143,17 @@ public class GameLoaderTests : IDisposable
 		Assert.Single(game.Accounts);
 		Assert.True(game.Accounts["account"].VerifyPassword("secret"));
 		Assert.Equal(Role.Owner, game.Players["hero"].Role);
+	}
+
+	[Fact]
+	public void Load_ReadsEnchantments()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.Single(game.Enchantments);
+		Assert.True(game.TryGetEnchantment("accuracy", out var accuracy));
+		Assert.Equal(4, accuracy!.EnchantmentStones);
+		Assert.Equal(10, accuracy.Affects[ModifierType.AttackBonus]);
 	}
 
 	[Fact]

@@ -4,6 +4,8 @@
   "description": "Light iron plates that guard the forearms from wrist to elbow without weighing the wearer down.",
   "keywords": [ "vambraces", "ironvambraces", "bracers" ],
   "type": "equipmentArms",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 400,
   "wornAffects": { "armorClass": 1 }
 }

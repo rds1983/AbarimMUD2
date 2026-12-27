@@ -4,6 +4,8 @@
   "description": "Segmented iron leggings, cold and heavy but hard to pierce.",
   "keywords": [ "leggings", "ironleggings", "greaves" ],
   "type": "equipmentLegs",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 800,
   "wornAffects": { "armorClass": 8 }
 }

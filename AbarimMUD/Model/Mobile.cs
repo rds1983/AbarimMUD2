@@ -210,7 +210,7 @@ public sealed class Mobile : IMobile
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");
 
-		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive)) != 0)
+		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter)) != 0)
 			throw new GameDataException($"Mobile '{Id}' has unknown flags '{Flags}'.");
 
 		if (Shop is not null && string.IsNullOrWhiteSpace(Shop.Id))

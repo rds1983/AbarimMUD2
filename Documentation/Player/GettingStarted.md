@@ -57,6 +57,7 @@ Useful first commands:
 | `buy <number\|keyword>` | Buy an item from the local shopkeeper |
 | `sell <item>` | Sell a carried item to the local shopkeeper |
 | `make list\|<number\|item>` | List a shopkeeper's crafting options or craft an item from components and gold |
+| `enchant list\|<item> <number\|name>` | List an enchanter's options or enchant a carried item |
 | `help` (`h`, `?`) | List every command |
 
 You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
@@ -76,6 +77,12 @@ Some shopkeepers also craft items. Use `make list` to see their recipes, then `m
 or `make <item keyword>` to craft one; crafting consumes the listed components and gold before
 giving you the result. For example, the alchemist turns harvested rabbit, wolf and deer hearts
 into novice potions, while the blacksmith works leather skins into leather belts.
+
+Enchanters such as Freeport's Magic Shop owner make equipment stronger. `enchant list` shows
+their enchantments, then `enchant <item keyword> <number|enchantment>` applies one to a
+carried item. You need the matching kind of enchantment stone and the listed gold, and the
+item must be eligible for that enchantment; enchanted equipment gains an "of <name>" suffix
+and its bonus applies while worn.
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you and how much gold training costs. `train <skill>` spends 1 skill point

@@ -4,5 +4,7 @@
   "description": "Close-fitting leather bracers that keep the forearms snug and the wrists supple.",
   "keywords": [ "bracers", "leatherbracers" ],
   "type": "equipmentArms",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 200
 }

@@ -1,0 +1,10 @@
+{
+  "id": "magic",
+  "name": "magic",
+  "keywords": [ "magic" ],
+  "enchantmentStones": 2,
+  "price": 1000,
+  "affects": { "mana": 5 },
+  "slotTypes": [],
+  "materials": []
+}

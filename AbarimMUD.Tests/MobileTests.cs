@@ -97,7 +97,7 @@ public class MobileTests
 	public void Validate_AcceptsBehaviorFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Aggressive;
+		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter;
 
 		mobile.Validate();
 	}
@@ -106,7 +106,7 @@ public class MobileTests
 	public void Validate_RejectsUnknownFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = (MobileFlags)4;
+		mobile.Flags = (MobileFlags)8;
 
 		Assert.Throws<GameDataException>(mobile.Validate);
 	}

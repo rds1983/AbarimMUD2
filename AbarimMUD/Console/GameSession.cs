@@ -84,6 +84,7 @@ public sealed class GameSession
 			new BuyCommand(),
 			new SellCommand(),
 			new MakeCommand(),
+			new EnchantCommand(),
 			new WearCommand(),
 			new RemoveCommand(),
 			new NameCommand(),

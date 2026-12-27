@@ -36,6 +36,7 @@ public sealed class GameLoader
 		var skillCosts = new SkillCostLoader(DataDirectory).Load();
 		var moveCosts = new MoveCostLoader(DataDirectory).Load();
 		var shops = new ShopLoader(DataDirectory).Load();
+		var enchantments = new EnchantmentLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
@@ -61,7 +62,8 @@ public sealed class GameLoader
 			levelCosts,
 			skillCosts,
 			moveCosts,
-			shops);
+			shops,
+			enchantments);
 	}
 
 	/// <summary>

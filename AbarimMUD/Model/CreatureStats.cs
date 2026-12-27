@@ -107,8 +107,8 @@ public sealed class CreatureStats
 	public IReadOnlyList<Attack> Attacks { get; }
 
 	/// <summary>
-	/// Sums the worn effects of <paramref name="equipment"/> for <paramref name="modifier"/>,
-	/// across every worn item.
+	/// Sums the worn effects and enchantments of <paramref name="equipment"/> for
+	/// <paramref name="modifier"/>, across every worn item.
 	/// </summary>
 	public static int SumWornAffects(Equipment equipment, ModifierType modifier)
 	{
@@ -116,15 +116,20 @@ public sealed class CreatureStats
 
 		var total = 0;
 		foreach (var item in equipment.WornItems)
+		{
 			total += item.Definition.WornAffects.GetValueOrDefault(modifier);
+			if (item.Enchantment?.Affects is { } affects)
+				total += affects.GetValueOrDefault(modifier);
+		}
 
 		return total;
 	}
 
 	/// <summary>
-	/// The largest single worn effect of <paramref name="modifier"/> across
-	/// <paramref name="equipment"/> (not their sum), or 0 when none applies. Used by modifiers
-	/// where a bigger value replaces rather than stacks (for example unarmed damage bounds).
+	/// The largest single worn effect or enchantment of <paramref name="modifier"/> across
+	/// <paramref name="equipment"/> (not their sum), or 0 when none applies. Used by
+	/// modifiers where a bigger value replaces rather than stacks (for example unarmed damage
+	/// bounds).
 	/// </summary>
 	public static int MaxWornAffects(Equipment equipment, ModifierType modifier)
 	{
@@ -132,7 +137,14 @@ public sealed class CreatureStats
 
 		var max = 0;
 		foreach (var item in equipment.WornItems)
+		{
 			max = Math.Max(max, item.Definition.WornAffects.GetValueOrDefault(modifier));
+			if (item.Enchantment?.Affects is { } affects
+				&& affects.TryGetValue(modifier, out var enchantmentValue))
+			{
+				max = Math.Max(max, enchantmentValue);
+			}
+		}
 
 		return max;
 	}

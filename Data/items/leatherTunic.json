@@ -4,6 +4,8 @@
   "description": "A layered tunic of boiled leather, stitched and reinforced to turn aside glancing blows.",
   "keywords": [ "tunic", "leathertunic", "armor" ],
   "type": "equipmentBody",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 1000,
   "wornAffects": { "armorClass": 9 }
 }

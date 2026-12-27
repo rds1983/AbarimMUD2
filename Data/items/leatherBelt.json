@@ -4,5 +4,7 @@
   "description": "A sturdy strip of cured leather cut to be wrapped around the waist. It has no special properties yet, but it keeps a traveler's gear secure.",
   "keywords": [ "belt", "leatherbelt", "leather" ],
   "type": "equipmentWaist",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 200
 }

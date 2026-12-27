@@ -4,6 +4,8 @@
   "description": "Soft leather boots that keep the feet dry and the step light.",
   "keywords": [ "boots", "leatherboots" ],
   "type": "equipmentFeet",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 400,
   "wornAffects": { "armorClass": 1 }
 }

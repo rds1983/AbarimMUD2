@@ -1,0 +1,8 @@
+{
+  "id": "tinyEnchantmentStone",
+  "shortName": "a tiny enchantment stone",
+  "description": "A small, faintly humming stone that enchanters use to bind magic into equipment.",
+  "keywords": [ "tiny", "enchantment", "stone", "tinyenchantmentstone" ],
+  "type": "enchant1",
+  "price": 1000
+}

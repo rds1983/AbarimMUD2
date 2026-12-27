@@ -141,6 +141,27 @@ public class EquipmentTests
 	}
 
 	[Fact]
+	public void Player_RoundTripsEnchantedEquipmentAndInventory()
+	{
+		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
+		var helm = CreateItem(ItemType.EquipmentHead, "ironHelm");
+		helm.Enchantment = new Enchantment { Id = "accuracy" };
+		player.Equipment.Head = helm;
+		var potion = CreateItem(ItemType.Potion, "novicePotionOfHealing");
+		potion.Enchantment = new Enchantment { Id = "health" };
+		player.Inventory.Add(potion, 1);
+
+		var json = GameDataSerializer.SerializePlayer(player);
+		var roundTripped = GameDataSerializer.DeserializePlayer(json);
+
+		Assert.Equal("accuracy", roundTripped.Equipment.Head!.Enchantment!.Id);
+		var entry = Assert.Single(roundTripped.Inventory.Entries);
+		Assert.Equal("health", entry.Item.Enchantment!.Id);
+		Assert.Contains("\"enchantment\": \"accuracy\"", json);
+		Assert.Contains("\"enchantment\": \"health\"", json);
+	}
+
+	[Fact]
 	public void Player_PersistsOnlyPersistentData()
 	{
 		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };

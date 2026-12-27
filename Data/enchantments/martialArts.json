@@ -1,0 +1,10 @@
+{
+  "id": "martialArts",
+  "name": "martial arts",
+  "keywords": [ "martial", "arts" ],
+  "enchantmentStones": 8,
+  "price": 4000,
+  "affects": { "martialArtsDamage": 2 },
+  "slotTypes": [ "equipmentBody", "equipmentWaist", "equipmentHands" ],
+  "materials": [ "leather" ]
+}

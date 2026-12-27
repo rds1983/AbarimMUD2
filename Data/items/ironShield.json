@@ -4,6 +4,8 @@
   "description": "A broad shield of banded iron, its face polished to a dull sheen.",
   "keywords": [ "shield", "ironshield" ],
   "type": "equipmentShield",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 400,
   "wornAffects": { "armorClass": 5 }
 }

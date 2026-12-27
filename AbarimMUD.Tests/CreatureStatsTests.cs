@@ -79,6 +79,32 @@ public class CreatureStatsTests
 	}
 
 	[Fact]
+	public void Stats_IncludeWornEnchantmentAffects()
+	{
+		var player = CreateWarrior();
+		var helm = new ItemInstance(CreateItem(
+			ItemType.EquipmentHead,
+			new Dictionary<ModifierType, int> { [ModifierType.ArmorClass] = 2 }))
+		{
+			Enchantment = new Enchantment
+			{
+				Id = "health",
+				Affects =
+				{
+					[ModifierType.Hitpoints] = 5,
+					[ModifierType.AttackBonus] = 3,
+				},
+			},
+		};
+		player.Equip(helm);
+		var stats = player.CreatureStats;
+
+		Assert.Equal(105, stats.MaxHitpoints);
+		Assert.Equal(2, stats.ArmorClass);
+		Assert.Equal(3, stats.Attacks[0].AttackBonus);
+	}
+
+	[Fact]
 	public void Stats_IncludeWornAffects()
 	{
 		var player = CreateWarrior();

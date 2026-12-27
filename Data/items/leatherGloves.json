@@ -4,6 +4,8 @@
   "description": "Thin leather gloves that leave the fingers nimble.",
   "keywords": [ "gloves", "leathergloves" ],
   "type": "equipmentHands",
+  "material": "leather",
+  "enchantmentTier": 1,
   "price": 400,
   "wornAffects": { "armorClass": 1 }
 }

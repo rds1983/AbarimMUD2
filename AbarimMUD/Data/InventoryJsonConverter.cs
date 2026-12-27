@@ -16,6 +16,8 @@ public sealed class InventoryJsonConverter : JsonConverter<Inventory>
 		public string Item { get; set; } = string.Empty;
 
 		public int Quantity { get; set; }
+
+		public string? Enchantment { get; set; }
 	}
 
 	public override Inventory Read(
@@ -39,7 +41,12 @@ public sealed class InventoryJsonConverter : JsonConverter<Inventory>
 				?? throw new JsonException("Inventory entry was empty.");
 
 			if (!string.IsNullOrWhiteSpace(entry.Item) && entry.Quantity > 0)
-				inventory.Add(new ItemInstance(new Item { Id = entry.Item }), entry.Quantity);
+			{
+				var instance = new ItemInstance(new Item { Id = entry.Item });
+				if (!string.IsNullOrWhiteSpace(entry.Enchantment))
+					instance.Enchantment = new Enchantment { Id = entry.Enchantment };
+				inventory.Add(instance, entry.Quantity);
+			}
 		}
 
 		throw new JsonException("Unexpected end of inventory array.");
@@ -56,6 +63,8 @@ public sealed class InventoryJsonConverter : JsonConverter<Inventory>
 			writer.WriteStartObject();
 			writer.WriteString("item", entry.Item.Definition.Id);
 			writer.WriteNumber("quantity", entry.Quantity);
+			if (entry.Item.Enchantment is not null)
+				writer.WriteString("enchantment", entry.Item.Enchantment.Id);
 			writer.WriteEndObject();
 		}
 		writer.WriteEndArray();

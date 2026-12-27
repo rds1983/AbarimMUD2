@@ -4,6 +4,8 @@
   "description": "A heavy iron mace. Its weight makes it seldom miss, though it strikes with less bite than an axe.",
   "keywords": [ "mace", "ironmace" ],
   "type": "equipmentWeapon",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 800,
   "attackType": "bash",
   "damageRange": "2-8",

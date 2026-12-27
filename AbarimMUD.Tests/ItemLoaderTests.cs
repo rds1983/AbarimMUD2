@@ -102,6 +102,29 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsMaterialAndEnchantmentTier()
+	{
+		WriteItem("ironSword.json", """
+			{
+			  "id": "ironSword",
+			  "shortName": "an iron sword",
+			  "description": "An iron sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "material": "iron",
+			  "enchantmentTier": 1,
+			  "attackType": "slash",
+			  "damageRange": "2-8"
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		Assert.Equal("iron", item.Material);
+		Assert.Equal(1, item.EnchantmentTier);
+	}
+
+	[Fact]
 	public void Load_ReadsItemAbilityReference()
 	{
 		WriteItem("novicePotionOfHealing.json", """
@@ -485,6 +508,41 @@ public sealed class ItemValidationTests
 		item.Validate();
 	}
 
+	[Theory]
+	[InlineData(0)]
+	[InlineData(6)]
+	public void Item_RejectsInvalidEnchantmentTier(int tier)
+	{
+		var item = CreateValid();
+		item.EnchantmentTier = tier;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsMaterialOnNonEquipment()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = null;
+		item.DamageRange = null;
+		item.Material = "leather";
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsEnchantmentTierOnNonEquipment()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = null;
+		item.DamageRange = null;
+		item.EnchantmentTier = 1;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
 	[Fact]
 	public void Item_RejectsNegativeAbilityPower()
 	{
@@ -535,6 +593,8 @@ public sealed class ItemValidationTests
 	[InlineData(ItemType.Scroll, false)]
 	[InlineData(ItemType.AlchemicalComponent, false)]
 	[InlineData(ItemType.CraftingMaterial, false)]
+	[InlineData(ItemType.Enchant1, false)]
+	[InlineData(ItemType.Enchant5, false)]
 	public void ItemType_IsEquipment(ItemType type, bool expected)
 	{
 		Assert.Equal(expected, type.IsEquipment());

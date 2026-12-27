@@ -1,0 +1,10 @@
+{
+  "id": "health",
+  "name": "health",
+  "keywords": [ "health" ],
+  "enchantmentStones": 2,
+  "price": 1000,
+  "affects": { "hitpoints": 5 },
+  "slotTypes": [],
+  "materials": []
+}

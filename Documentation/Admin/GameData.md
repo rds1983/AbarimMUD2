@@ -30,6 +30,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/playerClasses/*.json` | One file per player class |
 | `Data/items/*.json` | One file per item, named after its id ignoring case (for example `novicePotionOfHealing.json`) |
+| `Data/enchantments/*.json` | One file per enchantment, named after its id (for example `accuracy.json`) |
 | `Data/shops/*.json` | One file per shop, named after its id (for example `smithy.json`) |
 | `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
@@ -138,7 +139,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
-| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `aggressive` makes it attack ordinary players who enter its room. Optional, defaults to none. |
+| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, `aggressive` makes it attack ordinary players who enter its room, and `enchanter` lets it apply enchantments for players. Optional, defaults to none. |
 | `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
 | `loot` | array? | Items that may drop when a player kills this mobile. Each entry is `{ "item": id, "percentage": 0-100 }`; entries roll independently and dropped items go to the player killer's inventory. Item ids are resolved at load; percentages must be between 0 and 100. Optional, defaults to empty. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
@@ -442,7 +443,9 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
 | `shortName` | string | Name shown to players, for example "a short sword". Required. |
 | `description` | string | Shown when the item is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
-| `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`, `alchemicalComponent`, `craftingMaterial`. |
+| `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`, `alchemicalComponent`, `craftingMaterial`, `enchant1`, `enchant2`, `enchant3`, `enchant4`, `enchant5`. |
+| `material` | string? | Optional material of equipment (for example `iron` or `leather`). Some enchantments only apply to items made of particular materials. Forbidden on non-equipment. |
+| `enchantmentTier` | integer? | Optional enchantment tier from 1 to 5. Only equipment with a tier can be enchanted; the tier selects which stone item type (`enchant1` through `enchant5`) is consumed. Forbidden on non-equipment. |
 | `price` | integer | Base value in gold. Shops sell at this price and buy at 50% of it. At least 0. Defaults to 100. |
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
@@ -457,7 +460,9 @@ returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-inse
 
 An `Item` is a shared definition. An `ItemInstance` wraps one definition (`Definition`,
 `Name`, `Type`, `MatchesKeyword`) and represents the individual object a creature carries
-or wears.
+or wears. It may also hold an `Enchantment`; while enchanted its `Name` is the item's
+`shortName` followed by `of <enchantment name>`, and that enchantment's affects are added to
+the creature's stats while the item is worn.
 
 `Equipment` holds one slot per equipment item type (`Light`, `Finger`, `Neck`, `Head`,
 `Cloak`, `Body`, `Legs`, `Feet`, `Arms`, `Hands`, `Waist`, `Weapon`, `Shield`). Assign an
@@ -468,22 +473,24 @@ potions/scrolls have no slot. `WornItems` lists everything worn.
 
 Every `Creature` (players and mobiles alike) has its own `Equipment`, and it is persisted
 per creature: `EquipmentJsonConverter` writes it as a map of slot name to item id (for
-example `{ "head": "ironHelm", "weapon": "ironAxe" }`) and reads it back. A new player is
-seeded with their class's `startingEquipment` at creation, and those ids are resolved to
-real items when the game loads.
+example `{ "head": "ironHelm", "weapon": "ironAxe" }`). An enchanted worn item is written as
+`{ "item": id, "enchantment": enchantmentId }`; the enchantment id is resolved on load. A new
+player is seeded with their class's `startingEquipment` at creation, and those ids are
+resolved to real items when the game loads.
 
 ### Inventory
 
 `Inventory` is what a creature carries. It keeps one `InventoryEntry` (an `ItemInstance`
 and a `Quantity`) per distinct item, so `Add(item, quantity)` (quantity may be negative)
 changes an existing line's quantity instead of adding a duplicate; a line that reaches
-zero is removed. Items are grouped by `ItemInstance.IsSameAs`, which currently compares
-their definitions (later distinctions such as enchantments will refine it). `GetQuantity`
-reports how many of an item are held, and `Entries` lists every line.
+zero is removed. Items are grouped by `ItemInstance.IsSameAs`, which compares both their
+definitions and their enchantments (unenchanted and enchanted copies of the same item stay
+on separate lines, while copies with the same enchantment stack). `GetQuantity` reports how
+many of an item are held, and `Entries` lists every line.
 
-It is persisted per creature as a list of `{ "item": id, "quantity": n }` entries, whose
-ids are resolved to real items on load. A new player is seeded with their class's
-`startingInventory` at creation.
+It is persisted per creature as a list of `{ "item": id, "quantity": n }` entries, with an
+optional `"enchantment": id` on enchanted items; item and enchantment ids are resolved on
+load. A new player is seeded with their class's `startingInventory` at creation.
 
 ## Shops
 
@@ -522,6 +529,44 @@ components and gold price. `make <number>` or `make <item keyword>` checks that 
 every required component and enough gold, then consumes the components, charges the gold and
 adds the result to the player's inventory. If the components or gold are missing, nothing is
 consumed; an ambiguous keyword reports the matching recipes.
+
+## Enchantments
+
+Each file in `Data/enchantments/` defines one enchantment. The file name must match the id
+ignoring case (for example `accuracy.json`). A mobile with the `enchanter` flag applies
+enchantments to items players carry:
+
+```json
+{
+  "id": "accuracy",
+  "name": "accuracy",
+  "keywords": [ "accuracy" ],
+  "enchantmentStones": 4,
+  "price": 1000,
+  "affects": { "attackBonus": 10 },
+  "slotTypes": [],
+  "materials": [ "leather" ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–32 letters or digits. Also the file name. Unique across enchantments. |
+| `name` | string | Name appended to enchanted items as "<item> of <name>". Required. |
+| `keywords` | string[] | Words a player can use to choose the enchantment. At least one required. |
+| `enchantmentStones` | integer | Number of stones consumed when applying; at least 0. Defaults to 4. |
+| `price` | integer | Gold charged in addition to the stones; at least 0. Defaults to 1000. |
+| `affects` | object | Map from `ModifierType` to integer added while an item bearing this enchantment is worn. At least one, values non-zero. |
+| `slotTypes` | string[]? | Equipment `ItemType`s the enchantment may be applied to. Optional; empty means any equipment slot. |
+| `materials` | string[]? | Item materials the enchantment may be applied to. Optional; empty means any material (including items with no `material`). |
+
+`enchant list` shows every enchantment, numbered in id order. `enchant <item keyword>
+<number|enchantment keyword>` checks that the item is carried, not already enchanted, is
+equipment with an `enchantmentTier`, passes the enchantment's slot and material filters, and
+that the player has enough of the matching stone item type plus the gold. Success consumes
+the stones and gold, adds the enchantment to one copy of the item, changes its name, and
+saves the player. Missing stones/gold, invalid slots/materials, unknown names and ambiguous
+keywords change nothing.
 
 ## Live mobiles
 

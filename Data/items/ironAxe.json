@@ -4,6 +4,8 @@
   "description": "A broad-bladed iron axe. It cleaves deep when it lands, though its weight makes it harder to bring to bear than a sword.",
   "keywords": [ "axe", "ironaxe" ],
   "type": "equipmentWeapon",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 800,
   "attackType": "chop",
   "damageRange": "2-8",

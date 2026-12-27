@@ -12,6 +12,7 @@ public sealed class Game
 	private readonly Dictionary<string, Mobile> _mobiles = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, PlayerClass> _playerClasses = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Item> _items = new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, Enchantment> _enchantments = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Skill> _skills = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, Ability> _abilities = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<int, LevelCost> _levelCosts = new();
@@ -34,7 +35,8 @@ public sealed class Game
 		IEnumerable<LevelCost>? levelCosts = null,
 		IEnumerable<SkillCost>? skillCosts = null,
 		IEnumerable<MoveCost>? moveCosts = null,
-		IEnumerable<Shop>? shops = null)
+		IEnumerable<Shop>? shops = null,
+		IEnumerable<Enchantment>? enchantments = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -94,6 +96,16 @@ public sealed class Game
 			if (!_items.TryAdd(item.Id, item))
 				throw new GameDataException(
 					$"Item id '{item.Id}' is defined more than once.");
+		}
+
+		foreach (var enchantment in enchantments ?? Array.Empty<Enchantment>())
+		{
+			ArgumentNullException.ThrowIfNull(enchantment);
+			enchantment.Validate();
+
+			if (!_enchantments.TryAdd(enchantment.Id, enchantment))
+				throw new GameDataException(
+					$"Enchantment id '{enchantment.Id}' is defined more than once.");
 		}
 
 		foreach (var skill in skills ?? Array.Empty<Skill>())
@@ -202,25 +214,13 @@ public sealed class Game
 				player.Class = playerClass;
 			}
 
-			// Resolve the player's worn items to their real definitions.
+			// Resolve the player's worn items to their real definitions and enchantments.
 			foreach (var (slot, instance) in player.Equipment.Slots)
-			{
-				var id = instance.Definition.Id;
-				if (!_items.TryGetValue(id, out var item))
-					throw new GameDataException(
-						$"Player '{player.Name}' wears unknown item '{id}'.");
-				instance.Definition = item;
-			}
+				ResolveItemInstance(instance, $"Player '{player.Name}'");
 
-			// Resolve the player's carried items to their real definitions.
+			// Resolve the player's carried items to their real definitions and enchantments.
 			foreach (var entry in player.Inventory.Entries)
-			{
-				var id = entry.Item.Definition.Id;
-				if (!_items.TryGetValue(id, out var item))
-					throw new GameDataException(
-						$"Player '{player.Name}' carries unknown item '{id}'.");
-				entry.Item.Definition = item;
-			}
+				ResolveItemInstance(entry.Item, $"Player '{player.Name}'");
 
 			foreach (var playerSkill in player.Skills)
 			{
@@ -454,6 +454,27 @@ public sealed class Game
 		return resolved;
 	}
 
+	private void ResolveItemInstance(ItemInstance instance, string owner)
+	{
+		var id = instance.Definition.Id;
+		if (!_items.TryGetValue(id, out var item))
+			throw new GameDataException($"{owner} references unknown item '{id}'.");
+
+		instance.Definition = item;
+
+		if (instance.Enchantment is not { } enchantmentReference)
+			return;
+
+		if (string.IsNullOrWhiteSpace(enchantmentReference.Id))
+			throw new GameDataException($"{owner} carries an item with a blank enchantment.");
+
+		if (!_enchantments.TryGetValue(enchantmentReference.Id, out var enchantment))
+			throw new GameDataException(
+				$"{owner} carries an item with unknown enchantment '{enchantmentReference.Id}'.");
+
+		instance.Enchantment = enchantment;
+	}
+
 	private void ResolveShopInventory(Inventory inventory, string owner)
 	{
 		foreach (var entry in inventory.Entries)
@@ -505,6 +526,24 @@ public sealed class Game
 			return false;
 
 		return _items.TryGetValue(id.Trim(), out item);
+	}
+
+	public IReadOnlyDictionary<string, Enchantment> Enchantments
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, Enchantment>(
+				new Dictionary<string, Enchantment>(_enchantments, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetEnchantment(string id, [NotNullWhen(true)] out Enchantment? enchantment)
+	{
+		enchantment = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _enchantments.TryGetValue(id.Trim(), out enchantment);
 	}
 
 	public IReadOnlyDictionary<string, Skill> Skills

@@ -1,0 +1,10 @@
+{
+  "id": "accuracy",
+  "name": "accuracy",
+  "keywords": [ "accuracy" ],
+  "enchantmentStones": 4,
+  "price": 1000,
+  "affects": { "attackBonus": 10 },
+  "slotTypes": [],
+  "materials": [ "leather" ]
+}

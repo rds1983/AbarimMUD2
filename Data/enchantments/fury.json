@@ -1,0 +1,10 @@
+{
+  "id": "fury",
+  "name": "fury",
+  "keywords": [ "fury" ],
+  "enchantmentStones": 10,
+  "price": 10000,
+  "affects": { "attackBonus": 20, "damage": 2 },
+  "slotTypes": [ "equipmentWeapon" ],
+  "materials": []
+}

@@ -4,6 +4,8 @@
   "description": "Plated iron gauntlets that protect the hands while still allowing a grip.",
   "keywords": [ "gauntlets", "irongauntlets" ],
   "type": "equipmentHands",
+  "material": "iron",
+  "enchantmentTier": 1,
   "price": 400,
   "wornAffects": { "armorClass": 2 }
 }

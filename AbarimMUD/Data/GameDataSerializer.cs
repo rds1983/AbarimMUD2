@@ -82,6 +82,11 @@ public static class GameDataSerializer
 
 	public static string SerializeShop(Shop shop) => Serialize(shop);
 
+	public static Enchantment DeserializeEnchantment(string json) =>
+		Deserialize<Enchantment>(json, "Enchantment");
+
+	public static string SerializeEnchantment(Enchantment enchantment) => Serialize(enchantment);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

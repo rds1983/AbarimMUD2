@@ -1,0 +1,10 @@
+{
+  "id": "damage",
+  "name": "damage",
+  "keywords": [ "damage" ],
+  "enchantmentStones": 8,
+  "price": 4000,
+  "affects": { "damage": 1 },
+  "slotTypes": [ "equipmentBody", "equipmentArms", "equipmentHands" ],
+  "materials": [ "leather" ]
+}
