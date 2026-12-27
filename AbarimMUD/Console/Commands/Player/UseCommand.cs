@@ -61,9 +61,15 @@ public sealed class UseCommand : BaseCommand
 		if (item.Definition.Ability is not null)
 			context.UseAbilityNoChecks(item.Definition.Ability);
 
-		context.WriteLine(context.Color($"You use {item.Name}.", Ansi.Gray));
+		var (verb, thirdPersonVerb) = item.Type switch
+		{
+			ItemType.Potion => ("quaff", "quaffs"),
+			_ => ("use", "uses"),
+		};
+
+		context.WriteLine(context.Color($"You {verb} {item.Name}.", Ansi.Gray));
 		context.TellRoom(context.CurrentRoom, context.Actor, supportsColor =>
-			$"{Ansi.Wrap(context.Actor.Name, Ansi.BoldCyan, supportsColor)} uses " +
+			$"{Ansi.Wrap(context.Actor.Name, Ansi.BoldCyan, supportsColor)} {thirdPersonVerb} " +
 			$"{Ansi.Wrap(item.Name, Ansi.BoldYellow, supportsColor)}.");
 
 		player.Save();
