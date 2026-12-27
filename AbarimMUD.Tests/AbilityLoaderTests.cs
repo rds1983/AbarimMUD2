@@ -189,9 +189,83 @@ public sealed class AbilityLoaderTests : IDisposable
 		Assert.Throws<GameDataException>(ability.Validate);
 	}
 
+	[Fact]
+	public void Load_ReadsAbilityAffects()
+	{
+		WriteAbility("spells", "potionOfHealing.json", """
+			{
+			  "id": "potionOfHealing",
+			  "name": "potion of healing",
+			  "description": "A healing potion.",
+			  "type": "spell",
+			  "affects": {
+			    "values": { "hitpointsRegenAbsolute2": "power" },
+			    "durationInSeconds": 60
+			  }
+			}
+			""");
+
+		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
+
+		Assert.NotNull(ability.Affects);
+		Assert.Equal(60, ability.Affects.DurationInSeconds);
+		Assert.True(ability.Affects.Values.TryGetValue(
+			ModifierType.HitpointsRegenAbsolute2, out var affect));
+		Assert.Equal(ModifierType.HitpointsRegenAbsolute2, affect!.Type);
+		Assert.Null(affect.Value);
+	}
+
+	[Fact]
+	public void Load_ReadsNumericAffectValues()
+	{
+		WriteAbility("spells", "armor.json", """
+			{
+			  "id": "armor",
+			  "name": "armor",
+			  "description": "An armour spell.",
+			  "type": "spell",
+			  "affects": {
+			    "values": { "armorClass": 10 },
+			    "durationInSeconds": 30
+			  }
+			}
+			""");
+
+		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
+
+		Assert.Equal(30, ability.Affects!.DurationInSeconds);
+		Assert.Equal(10, ability.Affects.Values[ModifierType.ArmorClass].Value);
+	}
+
+	[Theory]
+	[InlineData(0, null)]
+	[InlineData(60, 0)]
+	public void Ability_RejectsInvalidAffects(int duration, int? value)
+	{
+		var ability = new Ability
+		{
+			Id = "potionOfHealing",
+			Name = "potion of healing",
+			Description = "A potion.",
+			Type = AbilityType.Spell,
+			Affects = new AbilityAffects
+			{
+				DurationInSeconds = duration,
+				Values =
+				{
+					[ModifierType.HitpointsRegenAbsolute2] =
+						new Affect(ModifierType.HitpointsRegenAbsolute2, value),
+				},
+			},
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
 	private static Game CreateGame(
 		IEnumerable<Ability>? abilities = null,
-		IEnumerable<Skill>? skills = null) =>
+		IEnumerable<Skill>? skills = null,
+		IEnumerable<Item>? items = null) =>
 		new(
 			new World(new[]
 			{
@@ -221,6 +295,7 @@ public sealed class AbilityLoaderTests : IDisposable
 			},
 			skills: skills,
 			abilities: abilities,
+			items: items,
 			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 	private static Skill SkillGranting(string abilityId, int power) => new()
@@ -281,5 +356,65 @@ public sealed class AbilityLoaderTests : IDisposable
 		var skill = SkillGranting("kick", 2);
 
 		Assert.Throws<GameDataException>(() => CreateGame(skills: new[] { skill }));
+	}
+
+	[Fact]
+	public void Game_ResolvesItemAbilityReferences()
+	{
+		var ability = new Ability
+		{
+			Id = "potionOfHealing",
+			Name = "potion of healing",
+			Description = "A potion.",
+			Type = AbilityType.Spell,
+			Affects = new AbilityAffects
+			{
+				DurationInSeconds = 60,
+				Values =
+				{
+					[ModifierType.HitpointsRegenAbsolute2] =
+						new Affect(ModifierType.HitpointsRegenAbsolute2, null),
+				},
+			},
+		};
+		var potion = new Item
+		{
+			Id = "novicePotionOfHealing",
+			ShortName = "a novice potion of healing",
+			Description = "A potion.",
+			Keywords = { "potion", "healing" },
+			Type = ItemType.Potion,
+			Ability = new AbilityPower
+			{
+				Ability = new Ability { Id = "potionOfHealing" },
+				Power = 60,
+			},
+		};
+
+		CreateGame(abilities: new[] { ability }, items: new[] { potion });
+
+		Assert.Same(ability, potion.Ability.Ability);
+		Assert.Equal(60, potion.Ability.Power);
+	}
+
+	[Fact]
+	public void Game_RejectsItemReferencingUnknownAbility()
+	{
+		var potion = new Item
+		{
+			Id = "novicePotionOfHealing",
+			ShortName = "a novice potion of healing",
+			Description = "A potion.",
+			Keywords = { "potion" },
+			Type = ItemType.Potion,
+			Ability = new AbilityPower
+			{
+				Ability = new Ability { Id = "missing" },
+				Power = 60,
+			},
+		};
+
+		Assert.Throws<GameDataException>(
+			() => CreateGame(abilities: Array.Empty<Ability>(), items: new[] { potion }));
 	}
 }

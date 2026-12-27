@@ -4,6 +4,7 @@ public static class NameRules
 {
 	public const int MinLength = 2;
 	public const int MaxLength = 20;
+	public const int MaxIdentifierLength = 32;
 
 	public static string Normalize(string? name) => name?.Trim() ?? string.Empty;
 
@@ -14,6 +15,16 @@ public static class NameRules
 
 		var trimmed = name.Trim();
 		return trimmed.Length is >= MinLength and <= MaxLength
+			&& trimmed.All(char.IsAsciiLetterOrDigit);
+	}
+
+	public static bool IsValidIdentifier(string? id)
+	{
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		var trimmed = id.Trim();
+		return trimmed.Length is >= MinLength and <= MaxIdentifierLength
 			&& trimmed.All(char.IsAsciiLetterOrDigit);
 	}
 

@@ -51,10 +51,15 @@ Useful first commands:
 | `abilities` | The abilities you know and their power |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
+| `use <item>` | Use a potion from your inventory, for example `use healing` |
 | `help` (`h`, `?`) | List every command |
 
 You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
 one command the game asks which you meant. A few, like `quit`, must be typed in full.
+
+New characters start with five novice potions each of healing, mana and moves. Using one
+consumes it and grants a one-minute regeneration boost for that attribute; if a keyword
+matches more than one potion the game asks which one you mean.
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you and how much gold training costs. `train <skill>` spends 1 skill point

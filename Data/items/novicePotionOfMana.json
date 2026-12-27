@@ -1,0 +1,8 @@
+{
+  "id": "novicePotionOfMana",
+  "shortName": "a novice potion of mana",
+  "description": "A small vial of pale azure liquid that hums faintly, said to calm the mind and restore spent power.",
+  "keywords": [ "novice", "potion", "mana" ],
+  "type": "potion",
+  "ability": "potionOfMana:60"
+}

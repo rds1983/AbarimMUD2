@@ -50,6 +50,16 @@ public abstract class Creature
 
 	private CreatureStats? _creatureStats;
 
+	private readonly Dictionary<string, TemporaryAffect> _temporaryAffects =
+		new(StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>
+	/// Timed affects currently active on the creature, keyed by the ability id that granted
+	/// them.
+	/// </summary>
+	[JsonIgnore]
+	public IReadOnlyDictionary<string, TemporaryAffect> TemporaryAffects => _temporaryAffects;
+
 	/// <summary>The fight this creature is currently in, or <c>null</c> when not fighting.</summary>
 	[JsonIgnore]
 	public Fight? ActiveFight { get; internal set; }
@@ -78,6 +88,73 @@ public abstract class Creature
 
 	/// <summary>Computes this creature's stats from its current state.</summary>
 	protected abstract CreatureStats CreateStats();
+
+	/// <summary>
+	/// Applies <paramref name="abilityPower"/> as a temporary affect, replacing any existing
+	/// affect from the same ability and invalidating cached stats.
+	/// </summary>
+	public void AddTemporaryAffect(AbilityPower abilityPower, DateTime? started = null)
+	{
+		ArgumentNullException.ThrowIfNull(abilityPower);
+
+		if (abilityPower.Ability is null || string.IsNullOrWhiteSpace(abilityPower.Ability.Id))
+			throw new ArgumentException("Ability power must reference an ability.", nameof(abilityPower));
+
+		_temporaryAffects[abilityPower.Ability.Id] = new TemporaryAffect(abilityPower, started);
+		InvalidateStats();
+	}
+
+	/// <summary>
+	/// Removes the temporary affect granted by <paramref name="abilityId"/> and invalidates
+	/// cached stats. Returns false when no such affect was active.
+	/// </summary>
+	public bool RemoveTemporaryAffect(string abilityId)
+	{
+		if (string.IsNullOrWhiteSpace(abilityId))
+			return false;
+
+		if (!_temporaryAffects.Remove(abilityId))
+			return false;
+
+		InvalidateStats();
+		return true;
+	}
+
+	/// <summary>Sum of active temporary affects for <paramref name="modifier"/>.</summary>
+	protected int SumTemporaryAffects(ModifierType modifier)
+	{
+		var total = 0;
+		foreach (var temporaryAffect in _temporaryAffects.Values)
+		{
+			var abilityPower = temporaryAffect.AbilityPower;
+			var affects = abilityPower.Ability.Affects;
+			if (affects is not null
+				&& affects.Values.TryGetValue(modifier, out var affect))
+			{
+				total += affect.Value ?? abilityPower.Power;
+			}
+		}
+
+		return total;
+	}
+
+	/// <summary>The largest active temporary affect for <paramref name="modifier"/>.</summary>
+	protected int MaxTemporaryAffects(ModifierType modifier)
+	{
+		var max = 0;
+		foreach (var temporaryAffect in _temporaryAffects.Values)
+		{
+			var abilityPower = temporaryAffect.AbilityPower;
+			var affects = abilityPower.Ability.Affects;
+			if (affects is not null
+				&& affects.Values.TryGetValue(modifier, out var affect))
+			{
+				max = Math.Max(max, affect.Value ?? abilityPower.Power);
+			}
+		}
+
+		return max;
+	}
 
 	/// <summary>
 	/// Wears <paramref name="item"/> in its slot and invalidates the cached stats.

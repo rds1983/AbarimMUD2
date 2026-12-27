@@ -257,6 +257,35 @@ public class CreatureStatsTests
 	}
 
 	[Fact]
+	public void Stats_IncludeTemporaryAffectsAndRecalculateWhenRemoved()
+	{
+		var player = CreateWarrior();
+		var ability = new Ability
+		{
+			Id = "potionOfHealing",
+			Name = "potion of healing",
+			Description = "A potion.",
+			Type = AbilityType.Spell,
+			Affects = new AbilityAffects
+			{
+				DurationInSeconds = 60,
+				Values =
+				{
+					[ModifierType.HitpointsRegenAbsolute2] =
+						new Affect(ModifierType.HitpointsRegenAbsolute2, null),
+				},
+			},
+		};
+
+		Assert.Equal(0, player.CreatureStats.HitpointsRegenAbsolute2);
+		player.AddTemporaryAffect(new AbilityPower(ability, 60));
+		Assert.Equal(60, player.CreatureStats.HitpointsRegenAbsolute2);
+
+		Assert.True(player.RemoveTemporaryAffect("potionOfHealing"));
+		Assert.Equal(0, player.CreatureStats.HitpointsRegenAbsolute2);
+	}
+
+	[Fact]
 	public void Stats_BuildAnAttackFromTheWornWeapon()
 	{
 		var player = CreateWarrior();

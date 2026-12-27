@@ -45,21 +45,39 @@ public sealed class MobileInstance : Creature
 	{
 		var settings = GameContext.Game.Settings;
 		var naturalHitpoints = Definition.Hitpoints;
-		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints);
-		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana);
-		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves);
-		var armorClassBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass);
-		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction);
-		var backstabCount = CreatureStats.SumWornAffects(Equipment, ModifierType.BackstabCount);
+		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints)
+			+ SumTemporaryAffects(ModifierType.Hitpoints);
+		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana)
+			+ SumTemporaryAffects(ModifierType.Mana);
+		var bonusMoves = CreatureStats.SumWornAffects(Equipment, ModifierType.Moves)
+			+ SumTemporaryAffects(ModifierType.Moves);
+		var armorClassBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.ArmorClass)
+			+ SumTemporaryAffects(ModifierType.ArmorClass);
+		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction)
+			+ SumTemporaryAffects(ModifierType.DamageReduction);
+		var backstabCount = CreatureStats.SumWornAffects(Equipment, ModifierType.BackstabCount)
+			+ SumTemporaryAffects(ModifierType.BackstabCount);
 		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
-			+ CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenPercent);
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenPercent)
+			+ SumTemporaryAffects(ModifierType.HitpointsRegenPercent);
 		var manaRegenPercent = settings.ManaRegenPercentPerMinute
-			+ CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenPercent);
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenPercent)
+			+ SumTemporaryAffects(ModifierType.ManaRegenPercent);
 		var movesRegenPercent = settings.MovesRegenPercentPerMinute
-			+ CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenPercent);
-		var hitpointsRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenAbsolute);
-		var manaRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenAbsolute);
-		var movesRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenAbsolute);
+			+ CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenPercent)
+			+ SumTemporaryAffects(ModifierType.MovesRegenPercent);
+		var hitpointsRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenAbsolute)
+			+ SumTemporaryAffects(ModifierType.HitpointsRegenAbsolute);
+		var manaRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenAbsolute)
+			+ SumTemporaryAffects(ModifierType.ManaRegenAbsolute);
+		var movesRegenAbsolute = CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenAbsolute)
+			+ SumTemporaryAffects(ModifierType.MovesRegenAbsolute);
+		var hitpointsRegenAbsolute2 = CreatureStats.SumWornAffects(Equipment, ModifierType.HitpointsRegenAbsolute2)
+			+ SumTemporaryAffects(ModifierType.HitpointsRegenAbsolute2);
+		var manaRegenAbsolute2 = CreatureStats.SumWornAffects(Equipment, ModifierType.ManaRegenAbsolute2)
+			+ SumTemporaryAffects(ModifierType.ManaRegenAbsolute2);
+		var movesRegenAbsolute2 = CreatureStats.SumWornAffects(Equipment, ModifierType.MovesRegenAbsolute2)
+			+ SumTemporaryAffects(ModifierType.MovesRegenAbsolute2);
 
 		return new CreatureStats(
 			naturalHitpoints,
@@ -77,6 +95,9 @@ public sealed class MobileInstance : Creature
 			hitpointsRegenAbsolute,
 			manaRegenAbsolute,
 			movesRegenAbsolute,
+			hitpointsRegenAbsolute2,
+			manaRegenAbsolute2,
+			movesRegenAbsolute2,
 			Definition.Attacks);
 	}
 }

@@ -36,10 +36,10 @@ public sealed class ItemLoaderTests : IDisposable
 			  "damageRange": "3-7"
 			}
 			""");
-		WriteItem("healingPotion.json", """
+		WriteItem("novicePotionOfHealing.json", """
 			{
-			  "id": "healingPotion",
-			  "shortName": "a healing potion",
+			  "id": "novicePotionOfHealing",
+			  "shortName": "a novice potion of healing",
 			  "description": "A vial of crimson liquid.",
 			  "keywords": [ "potion" ],
 			  "type": "potion"
@@ -55,10 +55,31 @@ public sealed class ItemLoaderTests : IDisposable
 		Assert.Equal(AttackType.Slash, sword.AttackType);
 		Assert.Equal(new ValueRange(3, 7), sword.DamageRange);
 
-		var potion = Assert.Single(items, i => i.Id == "healingPotion");
+		var potion = Assert.Single(items, i => i.Id == "novicePotionOfHealing");
 		Assert.Equal(ItemType.Potion, potion.Type);
 		Assert.Null(potion.AttackType);
 		Assert.Null(potion.DamageRange);
+	}
+
+	[Fact]
+	public void Load_ReadsItemAbilityReference()
+	{
+		WriteItem("novicePotionOfHealing.json", """
+			{
+			  "id": "novicePotionOfHealing",
+			  "shortName": "a novice potion of healing",
+			  "description": "A potion.",
+			  "keywords": [ "potion", "healing" ],
+			  "type": "potion",
+			  "ability": "potionOfHealing:60"
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		Assert.NotNull(item.Ability);
+		Assert.Equal("potionOfHealing", item.Ability.Ability.Id);
+		Assert.Equal(60, item.Ability.Power);
 	}
 
 	[Fact]
@@ -402,6 +423,49 @@ public sealed class ItemValidationTests
 		item.WornAffects[ModifierType.ArmorClass] = -2;
 
 		item.Validate();
+	}
+
+	[Fact]
+	public void Item_RejectsNegativeAbilityPower()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = null;
+		item.DamageRange = null;
+		item.Ability = new AbilityPower
+		{
+			Ability = new Ability { Id = "potionOfHealing" },
+			Power = -1,
+		};
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_AcceptsLongIdentifier()
+	{
+		var item = CreateValid();
+		item.Id = "novicePotionOfHealing";
+
+		item.Validate();
+	}
+
+	[Fact]
+	public void SerializeItem_WritesAbilityReference()
+	{
+		var item = CreateValid();
+		item.Type = ItemType.Potion;
+		item.AttackType = null;
+		item.DamageRange = null;
+		item.Ability = new AbilityPower
+		{
+			Ability = new Ability { Id = "potionOfHealing" },
+			Power = 60,
+		};
+
+		var json = GameDataSerializer.SerializeItem(item);
+
+		Assert.Contains("\"ability\": \"potionOfHealing:60\"", json);
 	}
 
 	[Theory]

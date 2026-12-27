@@ -1,0 +1,14 @@
+{
+  "id": "potionOfMana",
+  "name": "potion of mana",
+  "description": "A restorative draught that gradually restores mana.",
+  "type": "spell",
+  "manaCost": 0,
+  "mvCost": 0,
+  "affects": {
+    "values": {
+      "manaRegenAbsolute2": "power"
+    },
+    "durationInSeconds": 60
+  }
+}

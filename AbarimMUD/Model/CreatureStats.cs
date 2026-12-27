@@ -23,6 +23,9 @@ public sealed class CreatureStats
 		int hitpointsRegenAbsolute,
 		int manaRegenAbsolute,
 		int movesRegenAbsolute,
+		int hitpointsRegenAbsolute2,
+		int manaRegenAbsolute2,
+		int movesRegenAbsolute2,
 		IReadOnlyList<Attack> attacks)
 	{
 		ArgumentNullException.ThrowIfNull(attacks);
@@ -42,6 +45,9 @@ public sealed class CreatureStats
 		HitpointsRegenAbsolute = hitpointsRegenAbsolute;
 		ManaRegenAbsolute = manaRegenAbsolute;
 		MovesRegenAbsolute = movesRegenAbsolute;
+		HitpointsRegenAbsolute2 = hitpointsRegenAbsolute2;
+		ManaRegenAbsolute2 = manaRegenAbsolute2;
+		MovesRegenAbsolute2 = movesRegenAbsolute2;
 		Attacks = attacks;
 	}
 
@@ -88,6 +94,15 @@ public sealed class CreatureStats
 
 	/// <summary>Flat movement points regenerated per minute, before the peace multiplier.</summary>
 	public int MovesRegenAbsolute { get; }
+
+	/// <summary>Flat hit points regenerated per minute, added after the peace multiplier.</summary>
+	public int HitpointsRegenAbsolute2 { get; }
+
+	/// <summary>Flat mana regenerated per minute, added after the peace multiplier.</summary>
+	public int ManaRegenAbsolute2 { get; }
+
+	/// <summary>Flat movement points regenerated per minute, added after the peace multiplier.</summary>
+	public int MovesRegenAbsolute2 { get; }
 
 	public IReadOnlyList<Attack> Attacks { get; }
 

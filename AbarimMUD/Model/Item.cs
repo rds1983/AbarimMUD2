@@ -5,8 +5,8 @@ namespace AbarimMUD.Model;
 
 /// <summary>
 /// An item definition (weapon, armour, potion, scroll...). Stored one-per-file under
-/// <c>Data/items/</c>, with the file named after the lowercased id (for example
-/// <c>ironsword.json</c>).
+/// <c>Data/items/</c>, with the file named after the id (for example
+/// <c>novicePotionOfHealing.json</c>).
 /// </summary>
 public sealed class Item
 {
@@ -50,6 +50,13 @@ public sealed class Item
 	public Dictionary<ModifierType, int> WornAffects { get; set; } = new();
 
 	/// <summary>
+	/// The ability this item invokes when used, if any. Serialized as
+	/// <c>"abilityId:power"</c>; the ability stub is resolved by <see cref="Game"/>.
+	/// </summary>
+	[JsonConverter(typeof(AbilityPowerRefConverter))]
+	public AbilityPower? Ability { get; set; }
+
+	/// <summary>
 	/// True when <paramref name="keyword"/> is the start of one of this item's keywords,
 	/// ignoring case (so "sw" and "short" both match "shortsword").
 	/// </summary>
@@ -63,9 +70,9 @@ public sealed class Item
 		if (string.IsNullOrWhiteSpace(Id))
 			throw new GameDataException("Item id must not be empty.");
 
-		if (!NameRules.IsValid(Id))
+		if (!NameRules.IsValidIdentifier(Id))
 			throw new GameDataException(
-				$"Item id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+				$"Item id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxIdentifierLength} letters or digits.");
 
 		if (string.IsNullOrWhiteSpace(ShortName))
 			throw new GameDataException($"Item '{Id}' must have a short name.");
@@ -125,6 +132,16 @@ public sealed class Item
 
 		if (WornAffects is null)
 			WornAffects = new();
+
+		if (Ability is not null)
+		{
+			if (Ability.Ability is null || string.IsNullOrWhiteSpace(Ability.Ability.Id))
+				throw new GameDataException($"Item '{Id}' has an ability without an id.");
+
+			if (Ability.Power < 0)
+				throw new GameDataException(
+					$"Item '{Id}' ability power must be non-negative but was {Ability.Power}.");
+		}
 
 		foreach (var (modifier, value) in WornAffects)
 		{

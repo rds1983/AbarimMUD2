@@ -4,7 +4,7 @@ namespace AbarimMUD.Data;
 
 /// <summary>
 /// Loads item definitions from <c>Data/items/</c>, one item per JSON file named after its
-/// lowercased id (for example <c>ironsword.json</c>).
+/// id ignoring case (for example <c>novicePotionOfHealing.json</c>).
 /// </summary>
 public sealed class ItemLoader
 {

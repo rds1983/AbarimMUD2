@@ -54,15 +54,18 @@ public sealed class ScoreCommand : BaseCommand
 		WriteAttribute(context, "Hit points", "hp",
 			player.CurrentHitpoints, player.MaxHitpoints,
 			Regeneration.PerMinute(stats.NaturalHitpoints,
-				stats.HitpointsRegenPercent, stats.HitpointsRegenAbsolute, regenMultiplier));
+				stats.HitpointsRegenPercent, stats.HitpointsRegenAbsolute,
+				stats.HitpointsRegenAbsolute2, regenMultiplier));
 		WriteAttribute(context, "Mana", "ma",
 			player.CurrentMana, player.MaxMana,
 			Regeneration.PerMinute(stats.NaturalMana,
-				stats.ManaRegenPercent, stats.ManaRegenAbsolute, regenMultiplier));
+				stats.ManaRegenPercent, stats.ManaRegenAbsolute,
+				stats.ManaRegenAbsolute2, regenMultiplier));
 		WriteAttribute(context, "Moves", "mv",
 			player.CurrentMoves, player.MaxMoves,
 			Regeneration.PerMinute(stats.NaturalMoves,
-				stats.MovesRegenPercent, stats.MovesRegenAbsolute, regenMultiplier));
+				stats.MovesRegenPercent, stats.MovesRegenAbsolute,
+				stats.MovesRegenAbsolute2, regenMultiplier));
 		context.WriteLine(
 			$" {context.Color("Armor class: ", Ansi.Gray)}{player.CreatureStats.ArmorClass}");
 		context.WriteLine(
@@ -90,6 +93,26 @@ public sealed class ScoreCommand : BaseCommand
 		}
 
 		context.WriteLine(string.Empty);
+
+		if (player.TemporaryAffects.Count > 0)
+		{
+			context.WriteLine(context.Color("Affects", Ansi.BoldCyan));
+			var now = DateTime.UtcNow;
+			foreach (var temporaryAffect in player.TemporaryAffects.Values
+				.OrderBy(a => a.AbilityPower.Ability.Name, StringComparer.OrdinalIgnoreCase))
+			{
+				var ability = temporaryAffect.AbilityPower.Ability;
+				var left = Math.Max(
+					0,
+					(ability.Affects?.DurationInSeconds ?? 0)
+					- (int)(now - temporaryAffect.Started).TotalSeconds);
+				context.WriteLine(
+					$" {context.Color(ability.Name, Ansi.BoldYellow)}" +
+					$" {context.Color($"({left}s)", Ansi.Green)}");
+			}
+
+			context.WriteLine(string.Empty);
+		}
 
 		context.WriteLine(
 			$" {context.Color("Fight skill: ", Ansi.Gray)}" +

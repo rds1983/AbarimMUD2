@@ -57,6 +57,15 @@ public enum ModifierType
 	/// <summary>Flat movement points regenerated per minute, before the peace multiplier.</summary>
 	MovesRegenAbsolute,
 
+	/// <summary>Flat hit points regenerated per minute, added after the peace multiplier.</summary>
+	HitpointsRegenAbsolute2,
+
+	/// <summary>Flat mana regenerated per minute, added after the peace multiplier.</summary>
+	ManaRegenAbsolute2,
+
+	/// <summary>Flat movement points regenerated per minute, added after the peace multiplier.</summary>
+	MovesRegenAbsolute2,
+
 	/// <summary>Percentage increase to spell damage.</summary>
 	SpellBonus,
 

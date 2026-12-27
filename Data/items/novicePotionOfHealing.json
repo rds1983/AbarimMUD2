@@ -1,0 +1,8 @@
+{
+  "id": "novicePotionOfHealing",
+  "shortName": "a novice potion of healing",
+  "description": "A small vial of glimmering crimson liquid whose bitter warmth is said to knit flesh and close wounds.",
+  "keywords": [ "novice", "potion", "healing" ],
+  "type": "potion",
+  "ability": "potionOfHealing:60"
+}

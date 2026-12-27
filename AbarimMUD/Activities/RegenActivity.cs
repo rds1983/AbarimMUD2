@@ -19,6 +19,7 @@ public sealed class RegenActivity : BaseActivity
 	{
 		var game = GameContext.Game;
 		var settings = game.Settings;
+		var now = DateTime.UtcNow;
 
 		foreach (var creature in game.AllCreatures)
 		{
@@ -30,17 +31,64 @@ public sealed class RegenActivity : BaseActivity
 					stats.NaturalHitpoints,
 					stats.HitpointsRegenPercent,
 					stats.HitpointsRegenAbsolute,
+					stats.HitpointsRegenAbsolute2,
 					multiplier),
 				Regeneration.PerSecond(
 					stats.NaturalMana,
 					stats.ManaRegenPercent,
 					stats.ManaRegenAbsolute,
+					stats.ManaRegenAbsolute2,
 					multiplier),
 				Regeneration.PerSecond(
 					stats.NaturalMoves,
 					stats.MovesRegenPercent,
 					stats.MovesRegenAbsolute,
+					stats.MovesRegenAbsolute2,
 					multiplier));
+
+			ExpireTemporaryAffects(creature, now);
 		}
+	}
+
+	private static void ExpireTemporaryAffects(Creature creature, DateTime now)
+	{
+		List<string>? expired = null;
+
+		foreach (var (key, temporaryAffect) in creature.TemporaryAffects)
+		{
+			var abilityPower = temporaryAffect.AbilityPower;
+			var ability = abilityPower.Ability;
+			var affects = ability.Affects;
+			if (affects is null)
+				continue;
+
+			var elapsed = (now - temporaryAffect.Started).TotalSeconds;
+			if (affects.DurationInSeconds > 2 * 60
+				&& affects.DurationInSeconds - elapsed <= 60
+				&& !temporaryAffect.WarnedAboutToExpire)
+			{
+				SendToCreature(creature, $"'{ability.Name}' is about to expire.");
+				temporaryAffect.WarnedAboutToExpire = true;
+			}
+
+			if (elapsed >= affects.DurationInSeconds)
+			{
+				expired ??= new List<string>();
+				expired.Add(key);
+				SendToCreature(creature, $"'{ability.Name}' wears off.");
+			}
+		}
+
+		if (expired is null)
+			return;
+
+		foreach (var key in expired)
+			creature.RemoveTemporaryAffect(key);
+	}
+
+	private static void SendToCreature(Creature creature, string line)
+	{
+		if (creature is Player { Session: { } session })
+			session.SendExternal(line);
 	}
 }

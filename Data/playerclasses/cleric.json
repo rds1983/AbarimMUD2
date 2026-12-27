@@ -22,7 +22,11 @@
     "greenLantern",
     "cloakOfTheRookie"
   ],
-  "startingInventory": [ { "item": "healingPotion", "quantity": 5 } ],
+  "startingInventory": [
+    { "item": "novicePotionOfHealing", "quantity": 5 },
+    { "item": "novicePotionOfMana", "quantity": 5 },
+    { "item": "novicePotionOfMoves", "quantity": 5 }
+  ],
   "startingSkills": [ "melee" ],
   "primeModifiers": { "healBonus": 5, "manaRegenAbsolute": 2 }
 }

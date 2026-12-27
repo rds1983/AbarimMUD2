@@ -4,9 +4,9 @@ namespace AbarimMUD.Data;
 
 /// <summary>
 /// Loads ability definitions from <c>Data/abilities/physical/</c> and
-/// <c>Data/abilities/spells/</c>, one ability per JSON file named after its id (for example
-/// <c>kick.json</c>). Physical abilities must live in <c>physical</c> and spells in
-/// <c>spells</c>.
+/// <c>Data/abilities/spells/</c>, one ability per JSON file named after its id ignoring
+/// case (for example <c>potionOfHealing.json</c>). Physical abilities must live in
+/// <c>physical</c> and spells in <c>spells</c>.
 /// </summary>
 public sealed class AbilityLoader
 {

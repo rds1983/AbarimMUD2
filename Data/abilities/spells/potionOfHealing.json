@@ -1,0 +1,14 @@
+{
+  "id": "potionOfHealing",
+  "name": "potion of healing",
+  "description": "A restorative draught that gradually mends wounds.",
+  "type": "spell",
+  "manaCost": 0,
+  "mvCost": 0,
+  "affects": {
+    "values": {
+      "hitpointsRegenAbsolute2": "power"
+    },
+    "durationInSeconds": 60
+  }
+}

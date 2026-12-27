@@ -1,0 +1,8 @@
+{
+  "id": "novicePotionOfMoves",
+  "shortName": "a novice potion of moves",
+  "description": "A small vial of amber liquid with a sharp herbal scent, said to quicken the step and ease tired limbs.",
+  "keywords": [ "novice", "potion", "moves" ],
+  "type": "potion",
+  "ability": "potionOfMoves:60"
+}

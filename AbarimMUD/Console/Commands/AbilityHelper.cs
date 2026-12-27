@@ -63,6 +63,22 @@ public static class AbilityHelper
 	}
 
 	/// <summary>
+	/// Applies <paramref name="abilityPower"/>'s affects to the actor without checks (used by
+	/// items such as potions that invoke an ability on their user).
+	/// </summary>
+	public static void UseAbilityNoChecks(this CommandContext context, AbilityPower abilityPower)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(abilityPower);
+
+		if (abilityPower.Ability is null || string.IsNullOrWhiteSpace(abilityPower.Ability.Id))
+			throw new ArgumentException("Ability power must reference an ability.", nameof(abilityPower));
+
+		if (abilityPower.Ability.Affects is not null)
+			context.Actor.AddTemporaryAffect(abilityPower);
+	}
+
+	/// <summary>
 	/// Uses <paramref name="ability"/> on a target and reports the result. Returns false when the
 	/// ability could not be used. <paramref name="checks"/> gives the success chance of each
 	/// attempt (one attempt by default); <paramref name="damageRoller"/> says how much a hit deals.

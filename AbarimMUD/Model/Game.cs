@@ -267,6 +267,20 @@ public sealed class Game
 				ResolveSpawnDefinition(slot);
 		}
 
+		// Items: resolve the ability an item invokes when used.
+		foreach (var item in _items.Values)
+		{
+			if (item.Ability is null)
+				continue;
+
+			var abilityId = item.Ability.Ability.Id;
+			if (!_abilities.TryGetValue(abilityId, out var itemAbility))
+				throw new GameDataException(
+					$"Item '{item.Id}' references unknown ability '{abilityId}'.");
+
+			item.Ability.Ability = itemAbility;
+		}
+
 		// Player classes: resolve each starting equipment stub to the real item.
 		foreach (var playerClass in _playerClasses.Values)
 		{

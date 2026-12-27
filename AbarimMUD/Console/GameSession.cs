@@ -78,6 +78,7 @@ public sealed class GameSession
 			new TrainCommand(),
 			new EquipmentCommand(),
 			new InventoryCommand(),
+			new UseCommand(),
 			new WearCommand(),
 			new RemoveCommand(),
 			new NameCommand(),

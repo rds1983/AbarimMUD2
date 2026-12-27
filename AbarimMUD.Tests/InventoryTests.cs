@@ -20,7 +20,7 @@ public class InventoryTests
 	public void Add_GroupsSimilarItemsIntoOneEntry()
 	{
 		var inventory = new Inventory();
-		var potion = Instance("healingPotion");
+		var potion = Instance("novicePotionOfHealing");
 
 		inventory.Add(potion, 2);
 		inventory.Add(potion, 3);
@@ -34,7 +34,7 @@ public class InventoryTests
 	{
 		var inventory = new Inventory();
 
-		inventory.Add(Instance("healingPotion"), 1);
+		inventory.Add(Instance("novicePotionOfHealing"), 1);
 		inventory.Add(Instance("ironSword"), 1);
 
 		Assert.Equal(2, inventory.Entries.Count);
@@ -44,7 +44,7 @@ public class InventoryTests
 	public void Add_NegativeQuantityReducesExistingEntry()
 	{
 		var inventory = new Inventory();
-		var potion = Instance("healingPotion");
+		var potion = Instance("novicePotionOfHealing");
 		inventory.Add(potion, 5);
 
 		inventory.Add(potion, -2);
@@ -56,7 +56,7 @@ public class InventoryTests
 	public void Add_RemovesEntryWhenQuantityReachesZero()
 	{
 		var inventory = new Inventory();
-		var potion = Instance("healingPotion");
+		var potion = Instance("novicePotionOfHealing");
 		inventory.Add(potion, 2);
 
 		inventory.Add(potion, -2);
@@ -69,7 +69,7 @@ public class InventoryTests
 	{
 		var inventory = new Inventory();
 
-		inventory.Add(Instance("healingPotion"), -1);
+		inventory.Add(Instance("novicePotionOfHealing"), -1);
 
 		Assert.Empty(inventory.Entries);
 	}
@@ -78,9 +78,9 @@ public class InventoryTests
 	public void GetQuantity_ReturnsHeldAmount()
 	{
 		var inventory = new Inventory();
-		inventory.Add(Instance("healingPotion"), 4);
+		inventory.Add(Instance("novicePotionOfHealing"), 4);
 
-		Assert.Equal(4, inventory.GetQuantity(Instance("healingPotion")));
+		Assert.Equal(4, inventory.GetQuantity(Instance("novicePotionOfHealing")));
 		Assert.Equal(0, inventory.GetQuantity(Instance("ironSword")));
 	}
 
@@ -88,13 +88,13 @@ public class InventoryTests
 	public void Player_RoundTripsInventoryThroughJson()
 	{
 		var player = new Player { Name = "Aragorn", Account = new Account { Name = "acct" } };
-		player.Inventory.Add(Instance("healingPotion"), 4);
+		player.Inventory.Add(Instance("novicePotionOfHealing"), 4);
 		player.Inventory.Add(Instance("ironSword"), 1);
 
 		var roundTripped = GameDataSerializer.DeserializePlayer(
 			GameDataSerializer.SerializePlayer(player));
 
-		Assert.Equal(4, roundTripped.Inventory.GetQuantity(Instance("healingPotion")));
+		Assert.Equal(4, roundTripped.Inventory.GetQuantity(Instance("novicePotionOfHealing")));
 		Assert.Equal(1, roundTripped.Inventory.GetQuantity(Instance("ironSword")));
 	}
 }

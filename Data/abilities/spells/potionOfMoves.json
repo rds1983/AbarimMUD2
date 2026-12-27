@@ -1,0 +1,14 @@
+{
+  "id": "potionOfMoves",
+  "name": "potion of moves",
+  "description": "A restorative draught that gradually restores movement.",
+  "type": "spell",
+  "manaCost": 0,
+  "mvCost": 0,
+  "affects": {
+    "values": {
+      "movesRegenAbsolute2": "power"
+    },
+    "durationInSeconds": 60
+  }
+}

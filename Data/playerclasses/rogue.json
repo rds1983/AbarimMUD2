@@ -21,7 +21,11 @@
     "greenLantern",
     "cloakOfTheRookie"
   ],
-  "startingInventory": [ { "item": "healingPotion", "quantity": 2 } ],
+  "startingInventory": [
+    { "item": "novicePotionOfHealing", "quantity": 5 },
+    { "item": "novicePotionOfMana", "quantity": 5 },
+    { "item": "novicePotionOfMoves", "quantity": 5 }
+  ],
   "startingSkills": [ "melee", "dexterity", "backstab" ],
   "primeModifiers": { "damage": 1 },
   "primeAbilities": { "backstab": 1 }

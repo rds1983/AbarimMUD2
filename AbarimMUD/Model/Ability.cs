@@ -6,7 +6,7 @@ namespace AbarimMUD.Model;
 /// <summary>
 /// A usable ability definition. Physical abilities live under
 /// <c>Data/abilities/physical/</c> and spells under <c>Data/abilities/spells/</c>, one file
-/// per ability named after its id (for example <c>kick.json</c>).
+/// per ability named after its id (for example <c>potionOfHealing.json</c>).
 /// </summary>
 public sealed class Ability
 {
@@ -64,14 +64,19 @@ public sealed class Ability
 	/// </summary>
 	public int CommandLagInMs { get; set; }
 
+	/// <summary>
+	/// Modifiers this ability grants temporarily when used, with their duration.
+	/// </summary>
+	public AbilityAffects? Affects { get; set; }
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
 			throw new GameDataException("Ability id must not be empty.");
 
-		if (!NameRules.IsValid(Id))
+		if (!NameRules.IsValidIdentifier(Id))
 			throw new GameDataException(
-				$"Ability id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxLength} letters or digits.");
+				$"Ability id '{Id}' must be {NameRules.MinLength}-{NameRules.MaxIdentifierLength} letters or digits.");
 
 		if (string.IsNullOrWhiteSpace(Name))
 			throw new GameDataException($"Ability '{Id}' must have a name.");
@@ -107,6 +112,35 @@ public sealed class Ability
 
 		if (CommandLagInMs < 0)
 			throw new GameDataException($"Ability '{Id}' command lag must be non-negative.");
+
+		if (Affects is not null)
+		{
+			if (Affects.DurationInSeconds <= 0)
+				throw new GameDataException(
+					$"Ability '{Id}' affect duration must be positive but was {Affects.DurationInSeconds}.");
+
+			if (Affects.Values is null)
+				throw new GameDataException($"Ability '{Id}' must define an affects values object.");
+
+			foreach (var (modifier, affect) in Affects.Values)
+			{
+				if (!Enum.IsDefined(modifier))
+					throw new GameDataException(
+						$"Ability '{Id}' has an unknown affect modifier '{modifier}'.");
+
+				if (affect is null)
+					throw new GameDataException(
+						$"Ability '{Id}' has a null affect for '{modifier}'.");
+
+				if (affect.Type != modifier)
+					throw new GameDataException(
+						$"Ability '{Id}' affect '{modifier}' names modifier '{affect.Type}'.");
+
+				if (affect.Value == 0)
+					throw new GameDataException(
+						$"Ability '{Id}' affect '{modifier}' must not be zero.");
+			}
+		}
 	}
 
 	private void RequireMessage(string field, string? value)

@@ -264,6 +264,9 @@ public sealed class Player : Creature
 		var hitpointsRegenAbsolute = Total(ModifierType.HitpointsRegenAbsolute);
 		var manaRegenAbsolute = Total(ModifierType.ManaRegenAbsolute);
 		var movesRegenAbsolute = Total(ModifierType.MovesRegenAbsolute);
+		var hitpointsRegenAbsolute2 = Total(ModifierType.HitpointsRegenAbsolute2);
+		var manaRegenAbsolute2 = Total(ModifierType.ManaRegenAbsolute2);
+		var movesRegenAbsolute2 = Total(ModifierType.MovesRegenAbsolute2);
 
 		return new CreatureStats(
 			naturalHitpoints,
@@ -281,6 +284,9 @@ public sealed class Player : Creature
 			hitpointsRegenAbsolute,
 			manaRegenAbsolute,
 			movesRegenAbsolute,
+			hitpointsRegenAbsolute2,
+			manaRegenAbsolute2,
+			movesRegenAbsolute2,
 			BuildAttacks());
 	}
 
@@ -288,7 +294,8 @@ public sealed class Player : Creature
 	private int Total(ModifierType modifier) =>
 		CreatureStats.SumWornAffects(Equipment, modifier)
 		+ CreatureStats.SumSkillModifiers(Skills, modifier)
-		+ Class.PrimeModifiers.GetValueOrDefault(modifier);
+		+ Class.PrimeModifiers.GetValueOrDefault(modifier)
+		+ SumTemporaryAffects(modifier);
 
 	/// <summary>
 	/// The largest single value of a modifier across worn equipment, trained skills and class
@@ -299,7 +306,7 @@ public sealed class Player : Creature
 			Math.Max(
 				CreatureStats.MaxWornAffects(Equipment, modifier),
 				CreatureStats.MaxSkillModifiers(Skills, modifier)),
-			Class.PrimeModifiers.GetValueOrDefault(modifier));
+			Math.Max(Class.PrimeModifiers.GetValueOrDefault(modifier), MaxTemporaryAffects(modifier)));
 
 	/// <summary>Turns the worn weapon (or bare hands) into the player's attack.</summary>
 	private IReadOnlyList<Attack> BuildAttacks()

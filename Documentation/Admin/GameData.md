@@ -29,7 +29,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/areas/*.json` | One file per area, including its rooms |
 | `Data/mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/playerclasses/*.json` | One file per player class |
-| `Data/items/*.json` | One file per item, named after its lowercased id (for example `shortsword.json`) |
+| `Data/items/*.json` | One file per item, named after its id ignoring case (for example `novicePotionOfHealing.json`) |
 | `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
 | `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
@@ -216,7 +216,11 @@ by convention use the class id (for example `warrior.json`). The bundled classes
   "manaPerLevel": 0,
   "movesPerLevel": 8,
   "startingEquipment": [ "ironHelm", "ironCuirass", "ironAxe" ],
-  "startingInventory": [ { "item": "healingPotion", "quantity": 3 } ],
+  "startingInventory": [
+    { "item": "novicePotionOfHealing", "quantity": 5 },
+    { "item": "novicePotionOfMana", "quantity": 5 },
+    { "item": "novicePotionOfMoves", "quantity": 5 }
+  ],
   "startingSkills": [ "melee", "strength", "constitution" ],
   "primeModifiers": { "armorClass": 10, "weaponDamage": 2 }
 }
@@ -308,7 +312,8 @@ training cost.
 
 Abilities live under `Data/abilities/`: physical abilities in `Data/abilities/physical/` and
 spells in `Data/abilities/spells/`. Each file defines one ability and must be named after
-its lowercased id (for example `kick.json`).
+its id ignoring case; new files should use the id's casing (for example
+`potionOfHealing.json`).
 
 ```json
 {
@@ -331,7 +336,7 @@ its lowercased id (for example `kick.json`).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | string | Symbolic id, 2–20 letters or digits (for example `kick`). Must match the file name. |
+| `id` | string | Symbolic id, 2–32 letters or digits (for example `kick`). Must match the file name ignoring case. |
 | `name` | string | Display name, for example "Kick". Required. |
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: abilities in `physical` have type `physical`, abilities in `spells` have type `spell`. |
@@ -343,6 +348,28 @@ its lowercased id (for example `kick.json`).
 | `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
 | `commandLagInMs` | integer | How long the user's next commands are held after using the ability, in milliseconds. Commands entered meanwhile are queued and run in order. At least 0. Defaults to 0. |
+| `affects` | object? | Optional temporary effects. `values` maps a `ModifierType` to a number or `"power"` (use the ability's power), and `durationInSeconds` must be positive. Using the ability adds a temporary affect keyed by its id, replacing any existing one; stats include it until it expires, and `RegenActivity` removes it after its duration. |
+
+For example, the replenishment potion abilities apply a flat regeneration bonus for one
+minute:
+
+```json
+{
+  "id": "potionOfHealing",
+  "name": "potion of healing",
+  "description": "A restorative draught that gradually mends wounds.",
+  "type": "spell",
+  "manaCost": 0,
+  "mvCost": 0,
+  "affects": {
+    "values": { "hitpointsRegenAbsolute2": "power" },
+    "durationInSeconds": 60
+  }
+}
+```
+
+Items such as potions invoke an ability with `AbilityHelper.UseAbilityNoChecks`, which
+applies the ability's affects to the user.
 
 Combat messages are templates. These tokens are replaced (case-insensitively):
 `{user.Name}` / `{target.Name}` (creature name), `{user.pronoun}` / `{target.pronoun}`
@@ -361,8 +388,7 @@ which also add power to them; power means whatever the ability defines it to mea
 ## Item
 
 Each file in `Data/items/` defines one item. The file name must match the item id ignoring
-case and is the lowercased id by convention (for example `shortsword.json` for id
-`shortSword`); the loader refuses a file whose name and `id` disagree.
+case; new files should use the id's casing (for example `novicePotionOfHealing.json`).
 
 ```json
 {
@@ -380,7 +406,7 @@ case and is the lowercased id by convention (for example `shortsword.json` for i
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | string | Symbolic id, 2–20 letters or digits. Also the file name. Unique across all items. |
+| `id` | string | Symbolic id, 2–32 letters or digits. Also the file name. Unique across all items. |
 | `shortName` | string | Name shown to players, for example "a short sword". Required. |
 | `description` | string | Shown when the item is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
@@ -388,7 +414,8 @@ case and is the lowercased id by convention (for example `shortsword.json` for i
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
 | `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
-| `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount`, `backstabCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed); `martialArtsMinimumDamage`, `martialArtsMaximumDamage` (only while unarmed; the largest of these and the configured bare-handed damage is used rather than adding); `hitpointsRegenPercent`, `manaRegenPercent`, `movesRegenPercent`, `hitpointsRegenAbsolute`, `manaRegenAbsolute`, `movesRegenAbsolute`, `spellBonus`, `healBonus`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
+| `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount`, `backstabCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed); `martialArtsMinimumDamage`, `martialArtsMaximumDamage` (only while unarmed; the largest of these and the configured bare-handed damage is used rather than adding); `hitpointsRegenPercent`, `manaRegenPercent`, `movesRegenPercent`, `hitpointsRegenAbsolute`, `manaRegenAbsolute`, `movesRegenAbsolute`, `hitpointsRegenAbsolute2`, `manaRegenAbsolute2`, `movesRegenAbsolute2`, `spellBonus`, `healBonus`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
+| `ability` | string? | Optional ability the item invokes when used, in the form `"abilityId:power"` (for example `"potionOfHealing:60"`). The ability must exist and the power must be at least 0. `use` consumes potions and applies their ability affects. |
 
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
 returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).
@@ -538,9 +565,15 @@ natural attribute plus a flat amount. The percentage is the configured base
 (`HitpointsRegenPercentPerMinute`, `ManaRegenPercentPerMinute` and
 `MovesRegenPercentPerMinute`, 5% by default) plus any `hitpointsRegenPercent`,
 `manaRegenPercent` or `movesRegenPercent` modifiers from skills and gear; the flat part is
-the `hitpointsRegenAbsolute`, `manaRegenAbsolute` or `movesRegenAbsolute` modifiers.
-`Player` and `MobileInstance` fold all of these into `CreatureStats`, so callers just apply
-the rate. So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is
+the `hitpointsRegenAbsolute`, `manaRegenAbsolute` or `movesRegenAbsolute` modifiers. The
+separate `hitpointsRegenAbsolute2`, `manaRegenAbsolute2` or `movesRegenAbsolute2` modifiers
+are added after the peace multiplier, so temporary boosts such as replenishment potions
+recover the same amount whether fighting or at peace. `Player` and `MobileInstance` fold
+all of these into `CreatureStats`, so callers just apply the rate; temporary affects are
+also included and cached stats are invalidated when one is added or removed. `RegenActivity`
+expires temporary affects after their ability's `durationInSeconds`, warning one minute
+before a long effect ends and announcing when it wears off. `score` lists active affects
+with their remaining time. So 100 natural hit points at 5%/min recovers 5/60 each second; the fraction is
 kept in `CurrentHitpointsFrac` and carried into `CurrentHitpoints` once it reaches 1. Using
 the natural maximum (not an equipment boost) keeps the percentage independent of gear. A
 creature that is not fighting regenerates faster by `PeaceRegenMultiplier` (default 2; `1`

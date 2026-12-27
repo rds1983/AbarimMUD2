@@ -215,6 +215,58 @@ public sealed class RegenActivityTests
 	};
 
 	[Fact]
+	public void Run_AppliesTemporaryAffectWithoutPeaceMultiplier()
+	{
+		var game = CreateGame(hitpointsPercent: 0, manaPercent: 0, movesPercent: 0);
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		var ability = CreatePotionAbility("potionOfHealing", ModifierType.HitpointsRegenAbsolute2);
+		player.AddTemporaryAffect(new AbilityPower(ability, 60));
+		player.TakeDamage(50);
+		var before = player.CurrentHitpoints;
+
+		new RegenActivity().Run();
+
+		// 60 flat hit points per minute added after the peace multiplier is 1 a second.
+		Assert.Equal(before + 1, player.CurrentHitpoints);
+	}
+
+	[Fact]
+	public void Run_ExpiresTemporaryAffectAfterItsDuration()
+	{
+		var game = CreateGame(hitpointsPercent: 0, manaPercent: 0, movesPercent: 0);
+		var player = game.AddPlayerInstance(CreatePlayerDefinition(), game.GetStartingRoom());
+		var ability = CreatePotionAbility("potionOfHealing", ModifierType.HitpointsRegenAbsolute2);
+		player.AddTemporaryAffect(
+			new AbilityPower(ability, 60),
+			started: DateTime.UtcNow.AddSeconds(-61));
+		player.TakeDamage(50);
+		var before = player.CurrentHitpoints;
+
+		new RegenActivity().Run();
+
+		Assert.Empty(player.TemporaryAffects);
+		Assert.Equal(before + 1, player.CurrentHitpoints);
+
+		var afterExpiry = player.CurrentHitpoints;
+		new RegenActivity().Run();
+		Assert.Equal(afterExpiry, player.CurrentHitpoints);
+	}
+
+	private static Ability CreatePotionAbility(string id, ModifierType modifier)
+	{
+		var ability = new Ability
+		{
+			Id = id,
+			Name = id,
+			Description = "A replenishing potion.",
+			Type = AbilityType.Spell,
+			Affects = new AbilityAffects { DurationInSeconds = 60 },
+		};
+		ability.Affects.Values[modifier] = new Affect(modifier, null);
+		return ability;
+	}
+
+	[Fact]
 	public void Run_RevivesADeadPlayerOverTime()
 	{
 		var game = CreateGame();
