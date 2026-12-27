@@ -39,7 +39,7 @@ public sealed class Player : Creature
 
 	private int _level = 1;
 
-	/// <summary>Total experience points earned (stored as a 64-bit integer).</summary>
+	/// <summary>Current experience toward the next level, stored as a 64-bit integer.</summary>
 	public long Experience { get; set; }
 
 	/// <summary>Unspent skill points, at least 0.</summary>
@@ -52,8 +52,9 @@ public sealed class Player : Creature
 	public long Gold { get; set; }
 
 	/// <summary>
-	/// Adds experience and applies every level up it earns, returning the gains for each
-	/// level reached. Level ups change the level (invalidating cached stats so maximum
+	/// Adds experience and applies every level up it earns, subtracting each reached level's
+	/// cost and returning the gains for each level reached. Any remainder carries toward the
+	/// next level. Level ups change the level (invalidating cached stats so maximum
 	/// attributes recompute from the class and new level); current attributes stay as they are.
 	/// </summary>
 	public IReadOnlyList<LevelUpGain> GainExperience(long amount)
@@ -70,6 +71,7 @@ public sealed class Player : Creature
 
 		while (game.TryGetLevelCost(Level + 1, out var nextLevel) && Experience >= nextLevel.Experience)
 		{
+			Experience -= nextLevel.Experience;
 			Level++;
 
 			var skillPoints = 1 + (Level % 10 == 0 ? 1 : 0);

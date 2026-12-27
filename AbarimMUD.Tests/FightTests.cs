@@ -253,6 +253,7 @@ public class FightTests
 		DeathHandler.Process(wolf, player, events.Add);
 
 		Assert.Equal(2, player.Level);
+		Assert.Equal(0, player.Experience);
 		Assert.Equal(1, player.SkillPoints);
 		var levelUp = Assert.Single(events, e => e.Kind == FightEventKind.LevelUp);
 		Assert.NotNull(levelUp.LevelUp);

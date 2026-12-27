@@ -3,14 +3,14 @@ using AbarimMUD.Data;
 namespace AbarimMUD.Model;
 
 /// <summary>
-/// The experience required to reach a level. Stored as an entry in
-/// <c>Data/levelCosts.json</c>.
+/// The experience cost to advance to a level. Stored as an entry in
+/// <c>Data/levelCosts.json</c> and subtracted from current experience when the level is gained.
 /// </summary>
 public sealed class LevelCost
 {
 	public int Level { get; set; }
 
-	/// <summary>Experience required for this level, stored as a 64-bit integer.</summary>
+	/// <summary>Experience cost for gaining this level, stored as a 64-bit integer.</summary>
 	public long Experience { get; set; }
 
 	public void Validate()

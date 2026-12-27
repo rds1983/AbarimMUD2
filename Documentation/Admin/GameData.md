@@ -670,19 +670,20 @@ example:
 
 ## Level costs
 
-`Data/levelCosts.json` lists the experience required to reach each level, as an array of
-`{ "level", "experience" }` pairs covering levels 2 through 100, from 1,000 at level 2 to
-10,000,000 at level 100. Each value is the total
-experience needed for that level: a level-1 character progresses toward level 2's 1,000, a
-level-2 character toward level 3's 4,000, and so on. The `score` command shows the player's
-current experience followed by the next level's requirement (for example `500/1,000`); at
+`Data/levelCosts.json` lists the experience cost to advance to each level, as an array of
+`{ "level", "experience" }` pairs covering levels 2 through 100, from 200 at level 2 to
+10,000,000 at level 100. Each value is the cost of that level up: a level-1 character
+needs 200 to reach level 2, a level-2 character needs 500 more for level 3, and so on.
+When the player has enough current experience, that level's cost is subtracted; any
+remainder carries over toward the next level. The `score` command shows the player's
+current experience followed by the next level's requirement (for example `125/200`); at
 the highest configured level only the current experience is shown. Experience is stored as
-a comma-formatted string (for example `"1,000"`) because JSON numbers cannot contain
+a comma-formatted string (for example `"2,000"`) because JSON numbers cannot contain
 thousands separators. The same `LongJsonConverter` reads and writes every 64-bit value,
 including mobile experience and gold rewards, player experience and gold, and skill costs.
 
 When a player earns enough experience to meet the next level's cost, `Player.GainExperience`
-raises their level — possibly more than once — invalidating cached stats so maximum
+subtracts the cost, raises their level — possibly more than once — and invalidates cached stats so maximum
 attributes recompute from the class and new level (`hitpointsPerLevel`, `manaPerLevel` and
 `movesPerLevel`); current attributes stay unchanged. Each level up also awards one skill
 point, plus one extra skill point when the new level is a multiple of 10. Each level up
@@ -797,7 +798,7 @@ Data/accounts/a/admin/hero/logs/
 | `role` | string | One of `player`, `builder`, `admin`, `owner`. Defaults to `player`. |
 | `sex` | string | `male` or `female`. Defaults to `male`. |
 | `level` | integer | Player level, at least 1. Defaults to 1. |
-| `experience` | string | Total experience points earned. A 64-bit integer formatted with thousands separators (for example `"1,000,000"`); at least 0. Defaults to 0. |
+| `experience` | string | Current experience points toward the next level. A 64-bit integer formatted with thousands separators (for example `"12,500"`); at least 0. Defaults to 0. Level-up costs are subtracted as levels are gained. |
 | `skillPoints` | integer | Unspent skill points. At least 0. Defaults to 0. |
 | `skillPointsSpent` | integer | Total skill points spent on training. At least 0. Defaults to 0. |
 | `gold` | string | Gold carried. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. |

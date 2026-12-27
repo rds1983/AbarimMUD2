@@ -118,7 +118,7 @@ public sealed class AwardCommandTests
 
 		var output = Execute(actor, "xp 10000 rds");
 
-		Assert.Equal(10000L, target.Experience);
+		Assert.Equal(4000L, target.Experience);
 		Assert.Equal(3, target.Level);
 		Assert.Equal(2, target.SkillPoints);
 		Assert.Equal(224, target.MaxHitpoints);
@@ -181,7 +181,7 @@ public sealed class AwardCommandTests
 				dataDirectory, target.Account.Name, target.Name);
 			Assert.True(File.Exists(path));
 			var saved = GameDataSerializer.DeserializePlayer(File.ReadAllText(path));
-			Assert.Equal(10000L, saved.Experience);
+			Assert.Equal(4000L, saved.Experience);
 			Assert.Equal(3, saved.Level);
 			Assert.Equal(4, saved.SkillPoints);
 			Assert.Equal(50L, saved.Gold);
@@ -213,7 +213,7 @@ public sealed class AwardCommandTests
 
 		var output = Execute(actor, "xp 10000 rds");
 
-		Assert.Equal(10000L, target.Experience);
+		Assert.Equal(4000L, target.Experience);
 		Assert.Equal(3, target.Level);
 		Assert.Equal(224, target.MaxHitpoints);
 		Assert.NotEmpty(output);

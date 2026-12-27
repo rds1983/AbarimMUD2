@@ -9,9 +9,10 @@ mobiles. You cannot move while fighting, but `recall` will pull you away and dro
 the fight. Use `consider <target>` to estimate your odds before committing to a fight.
 Defeating a mobile awards its experience reward — and any gold it carries — to the creature
 that deals the killing blow, and tells that killer what was gained. Once you have enough
-experience for the next level, your level rises, your maximum hit points, mana and moves
-increase by your class's per-level gains, and you gain skill points; the game tells you the
-new level and the gains.
+experience for the next level, your level rises, the level's experience cost is spent, and
+your maximum hit points, mana and moves increase by your class's per-level gains; you also
+gain skill points, and the game tells you the new level and the gains. Any leftover
+experience carries toward the next level.
 
 ## Abilities
 

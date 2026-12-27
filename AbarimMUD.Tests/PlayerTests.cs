@@ -226,7 +226,7 @@ public class PlayerTests
 		var gains = player.GainExperience(2000);
 
 		Assert.Equal(2, player.Level);
-		Assert.Equal(2000, player.Experience);
+		Assert.Equal(0, player.Experience);
 		Assert.Equal(1, player.SkillPoints);
 		Assert.Equal(new LevelUpGain(2, 12, 5, 8, 1), Assert.Single(gains));
 		Assert.Equal(212, player.MaxHitpoints);
@@ -261,10 +261,10 @@ public class PlayerTests
 		GameContext.Game = game;
 		var player = CreateLevelingPlayer(game);
 
-		var gains = player.GainExperience(4000);
+		var gains = player.GainExperience(6700);
 
 		Assert.Equal(3, player.Level);
-		Assert.Equal(4000, player.Experience);
+		Assert.Equal(700, player.Experience);
 		Assert.Equal(2, player.SkillPoints);
 		Assert.Collection(
 			gains,
@@ -289,8 +289,23 @@ public class PlayerTests
 		var gains = player.GainExperience(500);
 
 		Assert.Equal(10, player.Level);
+		Assert.Equal(0, player.Experience);
 		Assert.Equal(2, player.SkillPoints);
 		Assert.Equal(new LevelUpGain(10, 12, 5, 8, 2), Assert.Single(gains));
+	}
+
+	[Fact]
+	public void GainExperience_CarriesRemainderAfterSubtractingLevelCost()
+	{
+		var game = CreateLevelingGame();
+		GameContext.Game = game;
+		var player = CreateLevelingPlayer(game);
+
+		var gains = player.GainExperience(2700);
+
+		Assert.Equal(2, player.Level);
+		Assert.Equal(700, player.Experience);
+		Assert.Single(gains);
 	}
 
 	[Fact]
