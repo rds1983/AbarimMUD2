@@ -507,7 +507,7 @@ players can use `list`, `buy`, and `sell`.
 | `id` | string | Symbolic id, 2–20 letters or digits. Also the file name. Unique across shops. |
 | `unlimitedItems` | string[]? | Item ids the shop always has for sale. Optional, defaults to empty. |
 | `limitedItems` | inventory | Initial stock of limited items as `{ "item": id, "quantity": n }` entries. Each shopkeeper instance copies this stock and changes it as players buy and sell. Optional, defaults to empty. |
-| `itemTypes` | string[]? | `ItemType`s the shopkeeper will buy from players (for example `potion`, `equipmentWeapon`). Optional, defaults to empty. |
+| `itemTypes` | string[]? | `ItemType`s the shopkeeper will buy from players (for example `potion`, `equipmentWeapon`). Optional: when omitted or `null`, the shopkeeper buys any item type; an empty array buys none. |
 
 A shopkeeper's live limited stock is `MobileInstance.ShopInventory`; buying decrements it and
 selling adds to it. Items listed in `unlimitedItems` never run out and are ignored when sold

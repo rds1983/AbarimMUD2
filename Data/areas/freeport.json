@@ -107,6 +107,17 @@
       "id": 11,
       "mobile": "cityGuard",
       "flags": "sentinel"
+    },
+    {
+      "id": 12,
+      "mobile": "master",
+      "shop": "secondHandShop",
+      "shortName": "the second hand shop keeper",
+      "longName": "The second hand shop keeper sorts through a heap of old wares.",
+      "description": "A shrewd shopkeeper with a keen eye for a bargain, keeping a crowded stall of second-hand goods. Anything of value can find a buyer here.",
+      "keywords": [ "secondhand", "secondhandshop", "shopkeeper", "merchant", "keeper", "master" ],
+      "sex": "female",
+      "attackType": "hit"
     }
   ],
   "rooms": [
@@ -265,9 +276,9 @@
     {
       "id": 20,
       "name": "Craftsmen's Row North",
-      "description": "The northern end of Craftsmen's Row narrows between the last workshops and the city wall. The Magic Shop stands on the western side of the lane.",
+      "description": "The northern end of Craftsmen's Row narrows between the last workshops and the city wall. A magic shop stands on the western side of the lane, while a cluttered second hand shop occupies the eastern side.",
       "type": "street",
-      "exits": { "south": 19, "west": 30 },
+      "exits": { "south": 19, "west": 30, "east": 31 },
       "mobileSpawns": []
     },
     {
@@ -357,6 +368,15 @@
       "isSpecial": true,
       "exits": { "east": 20 },
       "mobileSpawns": [ 3 ]
+    },
+    {
+      "id": 31,
+      "name": "Second Hand Shop",
+      "description": "The second hand shop is a cramped jumble of cast-off goods: dented lanterns, patched cloaks, worn tools and curious trinkets piled in precarious stacks. A scarred counter runs along one wall, and the keeper watches the door with an appraising eye.",
+      "type": "indoor",
+      "isSpecial": true,
+      "exits": { "west": 20 },
+      "mobileSpawns": [ 12 ]
     }
   ]
 }

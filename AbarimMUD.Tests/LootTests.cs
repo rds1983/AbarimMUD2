@@ -126,6 +126,28 @@ public sealed class LootTests
 	}
 
 	[Fact]
+	public void DeathHandler_ReportsEveryDroppedItem()
+	{
+		var heart = CreateItem("rabbitHeart");
+		var skin = CreateItem("leatherSkin", ItemType.CraftingMaterial);
+		var mobile = CreateMobile(
+			"rabbit",
+			new LootEntry { Item = new Item { Id = "rabbitHeart" }, Percentage = 100 },
+			new LootEntry { Item = new Item { Id = "leatherSkin" }, Percentage = 100 });
+		var (_, player, victim) = CreateWorld(mobile, new[] { heart, skin });
+		var events = new List<FightEvent>();
+
+		DeathHandler.Process(victim, player, events.Add);
+
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(heart)));
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(skin)));
+		Assert.Equal(2, events.Count(e => e.Kind == FightEventKind.Loot));
+		Assert.All(
+			events.Where(e => e.Kind == FightEventKind.Loot),
+			e => Assert.NotEmpty(FightRenderer.Render(e, player, supportsColor: false)));
+	}
+
+	[Fact]
 	public void DeathHandler_SkipsLootWithZeroPercentage()
 	{
 		var skin = CreateItem("leatherSkin", ItemType.CraftingMaterial);

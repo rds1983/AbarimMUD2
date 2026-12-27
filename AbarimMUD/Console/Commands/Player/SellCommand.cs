@@ -59,7 +59,7 @@ public sealed class SellCommand : BaseCommand
 
 		var item = matches[0];
 
-		if (!shop.ItemTypes.Contains(item.Type))
+		if (shop.ItemTypes is { } itemTypes && !itemTypes.Contains(item.Type))
 		{
 			context.WriteLine(context.Color("The shopkeeper does not buy that kind of item.", Ansi.Red));
 			return;

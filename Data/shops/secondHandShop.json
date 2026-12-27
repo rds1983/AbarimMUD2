@@ -1,0 +1,9 @@
+{
+  "id": "secondHandShop",
+  "unlimitedItems": [
+    "greenLantern",
+    "cloakOfTheRookie"
+  ],
+  "limitedItems": [],
+  "itemTypes": null
+}

@@ -67,8 +67,9 @@ matches more than one potion the game asks which one you mean.
 
 Shopkeepers sell wares with `list` and `buy`, and buy items with `sell` for half their value.
 `buy` takes a list number or an item keyword, and `sell` takes an item keyword; if a keyword
-matches more than one item the game asks which one you mean. Shops only buy the kinds of
-items their keeper deals in, and limited stock changes as players buy and sell.
+matches more than one item the game asks which one you mean. Most shopkeepers only buy the
+kinds of items they deal in, while general merchants such as Freeport's second hand shop keeper
+buy anything of value; limited stock changes as players buy and sell.
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you and how much gold training costs. `train <skill>` spends 1 skill point

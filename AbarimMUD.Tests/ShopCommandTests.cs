@@ -51,7 +51,7 @@ public sealed class ShopCommandTests
 		{
 			Id = "smithy",
 			UnlimitedItems = { new Item { Id = "ironSword" }, new Item { Id = "novicePotionOfHealing" } },
-			ItemTypes =
+			ItemTypes = new HashSet<ItemType>
 			{
 				ItemType.EquipmentWeapon,
 				ItemType.Potion,
@@ -274,6 +274,22 @@ public sealed class ShopCommandTests
 		Assert.Equal(0, player.Inventory.GetQuantity(new ItemInstance(sword)));
 		Assert.Equal(0, player.Inventory.GetQuantity(new ItemInstance(dagger)));
 		Assert.Equal(3, shopkeeper!.ShopInventory.GetQuantity(new ItemInstance(dagger)));
+	}
+
+	[Fact]
+	public void SellCommand_AcceptsAnyItemTypeWhenShopItemTypesIsNull()
+	{
+		var (game, player, shopkeeper) = CreateGame();
+		var armor = game.Items["ironCuirass"];
+		game.Shops["smithy"].ItemTypes = null;
+		player.Gold = 0;
+		player.Inventory.Add(new ItemInstance(armor), 1);
+
+		new SellCommand().Execute(CreateContext(player, "sell", "armor").Context);
+
+		Assert.Equal(500L, player.Gold);
+		Assert.Equal(0, player.Inventory.GetQuantity(new ItemInstance(armor)));
+		Assert.Equal(1, shopkeeper!.ShopInventory.GetQuantity(new ItemInstance(armor)));
 	}
 
 	[Fact]

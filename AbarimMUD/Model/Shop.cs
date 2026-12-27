@@ -21,8 +21,11 @@ public sealed class Shop
 	[JsonConverter(typeof(InventoryJsonConverter))]
 	public Inventory LimitedItems { get; set; } = new();
 
-	/// <summary>Item types the shopkeeper will buy from players.</summary>
-	public HashSet<ItemType> ItemTypes { get; set; } = new();
+	/// <summary>
+	/// Item types the shopkeeper will buy from players. When <c>null</c>, the shopkeeper buys
+	/// any item type; an empty set buys nothing.
+	/// </summary>
+	public HashSet<ItemType>? ItemTypes { get; set; }
 
 	public void Validate()
 	{
@@ -56,13 +59,13 @@ public sealed class Shop
 				throw new GameDataException($"Shop '{Id}' has a blank limited item id.");
 		}
 
-		if (ItemTypes is null)
-			ItemTypes = new();
-
-		foreach (var type in ItemTypes)
+		if (ItemTypes is not null)
 		{
-			if (!Enum.IsDefined(type))
-				throw new GameDataException($"Shop '{Id}' has an unknown item type '{type}'.");
+			foreach (var type in ItemTypes)
+			{
+				if (!Enum.IsDefined(type))
+					throw new GameDataException($"Shop '{Id}' has an unknown item type '{type}'.");
+			}
 		}
 	}
 }

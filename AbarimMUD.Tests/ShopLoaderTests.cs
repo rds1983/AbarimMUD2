@@ -43,8 +43,26 @@ public sealed class ShopLoaderTests : IDisposable
 		Assert.Equal("ironSword", shop.UnlimitedItems[0].Id);
 		Assert.Equal(2, shop.LimitedItems.Entries.Single().Quantity);
 		Assert.Equal("ironDagger", shop.LimitedItems.Entries.Single().Item.Definition.Id);
+		Assert.NotNull(shop.ItemTypes);
 		Assert.Contains(ItemType.EquipmentWeapon, shop.ItemTypes);
 		Assert.Contains(ItemType.EquipmentShield, shop.ItemTypes);
+	}
+
+	[Fact]
+	public void Load_ReadsNullItemTypesAsAcceptAny()
+	{
+		WriteShop("secondHandShop.json", """
+			{
+			  "id": "secondHandShop",
+			  "unlimitedItems": [],
+			  "limitedItems": [],
+			  "itemTypes": null
+			}
+			""");
+
+		var shop = Assert.Single(new ShopLoader(_dataDirectory).Load());
+
+		Assert.Null(shop.ItemTypes);
 	}
 
 	[Fact]
@@ -153,7 +171,7 @@ public sealed class ShopLoaderTests : IDisposable
 		{
 			Id = "smithy",
 			UnlimitedItems = { new Item { Id = "ironSword" } },
-			ItemTypes = { ItemType.EquipmentWeapon },
+			ItemTypes = new HashSet<ItemType> { ItemType.EquipmentWeapon },
 		};
 		var mobile = new Mobile
 		{

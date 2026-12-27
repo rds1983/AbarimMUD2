@@ -466,7 +466,8 @@ public static class AbilityHelper
 			.Where(e => e.Kind is FightEventKind.Bury
 				or FightEventKind.Experience
 				or FightEventKind.LevelUp
-				or FightEventKind.Gold)
+				or FightEventKind.Gold
+				or FightEventKind.Loot)
 			.ToList();
 
 		var userText = RichText.Render(
