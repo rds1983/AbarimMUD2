@@ -1,6 +1,7 @@
 using System.Globalization;
 using AbarimMUD.Data;
 using AbarimMUD.Model;
+using AbarimMUD.Utility;
 
 namespace AbarimMUD.Console.Commands;
 
@@ -190,6 +191,15 @@ public sealed class EnchantCommand : BaseCommand
 		}
 
 		context.WriteLine(context.Color("The enchanter offers:", Ansi.BoldCyan));
+
+		var table = new AsciiTable(
+			"#",
+			"Name",
+			"Stones",
+			"Gold",
+			"Affects",
+			"Slots",
+			"Materials");
 		for (var i = 0; i < enchantments.Count; i++)
 		{
 			var enchantment = enchantments[i];
@@ -203,12 +213,17 @@ public sealed class EnchantCommand : BaseCommand
 				? string.Join(", ", enchantment.Materials)
 				: "any";
 
-			context.WriteLine(
-				$" {context.Color($"{i + 1}.", Ansi.Gray)} " +
-				$"{context.Color(enchantment.Name, Ansi.BoldYellow)}" +
-				$" - {enchantment.EnchantmentStones} stones, " +
-				$"{LongJsonConverter.Format(enchantment.Price)} gold, " +
-				$"{affects}; slots: {slots}; materials: {materials}");
+			table.AddRow(
+				i + 1,
+				enchantment.Name,
+				enchantment.EnchantmentStones,
+				LongJsonConverter.Format(enchantment.Price),
+				affects,
+				slots,
+				materials);
 		}
+
+		foreach (var line in table.ToLines())
+			context.WriteLine(line);
 	}
 }
