@@ -174,7 +174,8 @@ public sealed class MobileLoaderTests : IDisposable
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new MobileLoader(_dataDirectory).Load());
+			new MobileLoader(_dataDirectory).Load(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Single(game.Mobiles);
 		Assert.True(game.TryGetMobile("graywolf", out var mobile));

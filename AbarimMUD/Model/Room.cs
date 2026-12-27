@@ -12,6 +12,12 @@ public sealed class Room
 	public string Description { get; set; } = string.Empty;
 
 	/// <summary>
+	/// The room's terrain type. Matches an entry in <c>Data/moveCosts.json</c> to
+	/// determine the movement cost of entering the room.
+	/// </summary>
+	public RoomType Type { get; set; } = RoomType.Indoor;
+
+	/// <summary>
 	/// Marks a room of special interest (a shop, guild, tavern and so on). Tools such
 	/// as the map exporter highlight special rooms.
 	/// </summary>
@@ -53,6 +59,9 @@ public sealed class Room
 
 		if (string.IsNullOrWhiteSpace(Description))
 			throw new GameDataException($"Room {Id} must have a description.");
+
+		if (!Enum.IsDefined(Type))
+			throw new GameDataException($"Room {Id} has an invalid type '{Type}'.");
 
 		if (Exits is null)
 			throw new GameDataException($"Room {Id} must define an exits object.");

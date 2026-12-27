@@ -45,7 +45,8 @@ public sealed class SpawnCommandTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() });
+			new[] { CreateWolf() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		GameContext.Game = game;
 		var player = new Player

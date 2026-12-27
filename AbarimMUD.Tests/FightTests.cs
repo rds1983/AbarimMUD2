@@ -56,7 +56,8 @@ public class FightTests
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateWolf() },
-			levelCosts: levelCosts);
+			levelCosts: levelCosts,
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

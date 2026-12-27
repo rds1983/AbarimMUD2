@@ -8,6 +8,7 @@
       "id": 101,
       "name": "Eldwood Trail",
       "description": "A worn trail comes in from the walls of Freeport to the east and fades west into the shadows of the Eldwood.",
+      "type": "woodland",
       "exits": { "west": 102, "east": 10 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -15,6 +16,7 @@
       "id": 102,
       "name": "Trail Bend",
       "description": "The trail bends among leaning birches, their pale bark ghostly in the dim light.",
+      "type": "woodland",
       "exits": { "east": 101, "west": 106, "north": 103, "south": 104 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -22,6 +24,7 @@
       "id": 103,
       "name": "Briar Patch",
       "description": "Thorny brambles snag at your clothes in this choked patch of undergrowth.",
+      "type": "woodland",
       "exits": { "west": 149, "south": 102 },
       "mobileSpawns": [  ]
     },
@@ -29,6 +32,7 @@
       "id": 104,
       "name": "East Thicket",
       "description": "A dense thicket of hazel and blackthorn walls off the eastern edge of the wood.",
+      "type": "woodland",
       "exits": { "north": 102, "south": 105 },
       "mobileSpawns": [  ]
     },
@@ -36,6 +40,7 @@
       "id": 105,
       "name": "East Fringe",
       "description": "The eastern fringe of the wood, tangled and dim.",
+      "type": "woodland",
       "exits": { "north": 104 },
       "mobileSpawns": [  ]
     },
@@ -43,6 +48,7 @@
       "id": 106,
       "name": "Winding Path",
       "description": "A winding path threads between mossy trunks and tangled roots.",
+      "type": "woodland",
       "exits": { "east": 102, "west": 114, "north": 149 },
       "mobileSpawns": [ "grayWolf" ]
     },
@@ -50,6 +56,7 @@
       "id": 107,
       "name": "East Woods",
       "description": "Quiet eastern woods, thick with old mossy trees.",
+      "type": "woodland",
       "exits": { "west": 146, "north": 108, "south": 149 },
       "mobileSpawns": [  ]
     },
@@ -57,6 +64,7 @@
       "id": 108,
       "name": "North Wood",
       "description": "The northern wood grows dark and close.",
+      "type": "woodland",
       "exits": { "east": 110, "west": 145, "north": 109, "south": 107 },
       "mobileSpawns": [ "grayWolf" ]
     },
@@ -64,6 +72,7 @@
       "id": 109,
       "name": "Northern Woods",
       "description": "Deep northern woods, quiet but for the creak of branches.",
+      "type": "woodland",
       "exits": { "west": 148, "south": 108 },
       "mobileSpawns": [  ]
     },
@@ -71,6 +80,7 @@
       "id": 110,
       "name": "North Thicket",
       "description": "A thick tangle of brambles and blackthorn at the northern edge.",
+      "type": "woodland",
       "exits": { "west": 108 },
       "mobileSpawns": [  ]
     },
@@ -78,6 +88,7 @@
       "id": 111,
       "name": "Southern Woods",
       "description": "Scattered woods at the southern edge of the Eldwood.",
+      "type": "woodland",
       "exits": { "west": 122, "south": 112 },
       "mobileSpawns": [  ]
     },
@@ -85,6 +96,7 @@
       "id": 112,
       "name": "Southern Edge",
       "description": "The southernmost edge of the Eldwood, where the trees give way to open land.",
+      "type": "grassland",
       "exits": { "east": 113, "west": 123, "north": 111 },
       "mobileSpawns": [  ]
     },
@@ -92,6 +104,7 @@
       "id": 113,
       "name": "Southeast Corner",
       "description": "A neglected corner of the wood where the trees crowd low over marshy ground.",
+      "type": "woodland",
       "exits": { "west": 112 },
       "mobileSpawns": [  ]
     },
@@ -99,6 +112,7 @@
       "id": 114,
       "name": "Forest Heart",
       "description": "The heart of the Eldwood, where the trees grow ancient and vast and the air is cool and still.",
+      "type": "woodland",
       "exits": { "east": 106, "west": 117, "north": 115, "south": 116 },
       "mobileSpawns": [  ]
     },
@@ -106,6 +120,7 @@
       "id": 115,
       "name": "Sunlit Glade",
       "description": "A sunlit glade opens here, bright with ferns and wildflowers.",
+      "type": "grassland",
       "exits": { "east": 149, "west": 118, "north": 146, "south": 114 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -113,6 +128,7 @@
       "id": 116,
       "name": "Stag's Glade",
       "description": "A quiet glade where deer graze, marked by old antler scrapes on the trees.",
+      "type": "grassland",
       "exits": { "west": 119, "north": 114, "south": 121 },
       "mobileSpawns": [ "deer" ]
     },
@@ -120,6 +136,7 @@
       "id": 117,
       "name": "Woodland Path",
       "description": "A soft path of packed leaves runs between the oaks.",
+      "type": "woodland",
       "exits": { "east": 114, "north": 118, "south": 119 },
       "mobileSpawns": [  ]
     },
@@ -127,6 +144,7 @@
       "id": 118,
       "name": "Fern Hollow",
       "description": "A damp hollow carpeted with ferns and fallen leaves.",
+      "type": "woodland",
       "exits": { "east": 115, "north": 141, "south": 117 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -134,6 +152,7 @@
       "id": 119,
       "name": "Mossy Bank",
       "description": "A moss-covered bank slopes gently here, riddled with burrows.",
+      "type": "woodland",
       "exits": { "east": 116, "west": 120, "north": 117, "south": 124 },
       "mobileSpawns": [ "blackBear" ]
     },
@@ -141,6 +160,7 @@
       "id": 120,
       "name": "River's Edge",
       "description": "The trees thin at the edge of the Willow River, whose water glints between the trunks.",
+      "type": "grassland",
       "exits": { "east": 119, "west": 128, "south": 126 },
       "mobileSpawns": [ "deer" ]
     },
@@ -148,6 +168,7 @@
       "id": 121,
       "name": "Southern Path",
       "description": "A path winds south toward the forest edge.",
+      "type": "woodland",
       "exits": { "west": 124, "north": 116, "south": 122 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -155,6 +176,7 @@
       "id": 122,
       "name": "Southern Fringe",
       "description": "The trees begin to thin at the southern fringe of the wood.",
+      "type": "grassland",
       "exits": { "east": 111, "west": 125, "north": 121, "south": 123 },
       "mobileSpawns": [  ]
     },
@@ -162,6 +184,7 @@
       "id": 123,
       "name": "Southern Thicket",
       "description": "A dense thicket of young trees and brambles in the south.",
+      "type": "woodland",
       "exits": { "east": 112, "north": 122 },
       "mobileSpawns": [  ]
     },
@@ -169,6 +192,7 @@
       "id": 124,
       "name": "Deer Meadow",
       "description": "An open meadow where deer graze in the sun.",
+      "type": "grassland",
       "exits": { "east": 121, "west": 126, "north": 119, "south": 125 },
       "mobileSpawns": [ "deer", "deer" ]
     },
@@ -176,6 +200,7 @@
       "id": 125,
       "name": "Deer Meadow South",
       "description": "The meadow slopes gently south, dotted with grazing deer.",
+      "type": "grassland",
       "exits": { "east": 122, "north": 124 },
       "mobileSpawns": [ "deer" ]
     },
@@ -183,6 +208,7 @@
       "id": 126,
       "name": "River Meadow",
       "description": "A grassy meadow beside the river, bright with wildflowers.",
+      "type": "grassland",
       "exits": { "east": 124, "west": 127, "north": 120 },
       "mobileSpawns": [ "elk" ]
     },
@@ -190,6 +216,7 @@
       "id": 127,
       "name": "River Bank",
       "description": "A muddy bank where the river widens and slows.",
+      "type": "grassland",
       "exits": { "east": 126, "north": 128 },
       "mobileSpawns": [ "rabbit" ]
     },
@@ -197,6 +224,7 @@
       "id": 128,
       "name": "Willow River",
       "description": "The shallow Willow River rushes over smooth stones, willows trailing in the current.",
+      "type": "water",
       "exits": { "east": 120, "west": 134, "north": 129, "south": 127 },
       "mobileSpawns": [  ]
     },
@@ -204,6 +232,7 @@
       "id": 129,
       "name": "Ford of the Willow",
       "description": "A shallow ford crosses the Willow River here, stepping stones breaking the current.",
+      "type": "water",
       "exits": { "west": 135, "north": 130, "south": 128 },
       "mobileSpawns": [  ]
     },
@@ -211,6 +240,7 @@
       "id": 130,
       "name": "Willow River",
       "description": "The shallow Willow River rushes over smooth stones, willows trailing in the current.",
+      "type": "water",
       "exits": { "west": 136, "north": 131, "south": 129 },
       "mobileSpawns": [  ]
     },
@@ -218,6 +248,7 @@
       "id": 131,
       "name": "Willow River",
       "description": "The current quickens here, churning past half-sunk boulders.",
+      "type": "water",
       "exits": { "east": 142, "west": 137, "north": 132, "south": 130 },
       "mobileSpawns": [  ]
     },
@@ -225,6 +256,7 @@
       "id": 132,
       "name": "River Bend",
       "description": "The river bends sharply here, carving a deep pool beneath the bank.",
+      "type": "water",
       "exits": { "east": 143, "north": 133, "south": 131 },
       "mobileSpawns": [  ]
     },
@@ -232,6 +264,7 @@
       "id": 133,
       "name": "River Source",
       "description": "The Willow River springs from a mossy cleft here, cold and clear.",
+      "type": "water",
       "exits": { "south": 132 },
       "mobileSpawns": [  ]
     },
@@ -239,6 +272,7 @@
       "id": 134,
       "name": "West Bank",
       "description": "The western bank of the Willow River, thick with reeds.",
+      "type": "grassland",
       "exits": { "east": 128, "north": 135 },
       "mobileSpawns": [  ]
     },
@@ -246,6 +280,7 @@
       "id": 135,
       "name": "West Bank",
       "description": "The western bank of the Willow River, where a deer trail leads inland.",
+      "type": "grassland",
       "exits": { "east": 129, "west": 138, "north": 136, "south": 134 },
       "mobileSpawns": [  ]
     },
@@ -253,6 +288,7 @@
       "id": 136,
       "name": "West Bank",
       "description": "The western bank of the Willow River, shadowed by tall pines.",
+      "type": "grassland",
       "exits": { "east": 130, "west": 139, "north": 137, "south": 135 },
       "mobileSpawns": [  ]
     },
@@ -260,6 +296,7 @@
       "id": 137,
       "name": "Deep Wood",
       "description": "Deep woodland where the canopy closes overhead and little light reaches the floor.",
+      "type": "woodland",
       "exits": { "east": 131, "west": 140, "south": 136 },
       "mobileSpawns": [ "grayWolf" ]
     },
@@ -267,6 +304,7 @@
       "id": 138,
       "name": "Western Path",
       "description": "A faint path winds along the western edge of the wood.",
+      "type": "woodland",
       "exits": { "east": 135, "north": 139 },
       "mobileSpawns": [ "blackBear" ]
     },
@@ -274,6 +312,7 @@
       "id": 139,
       "name": "Western Thicket",
       "description": "An almost impassable thicket of briars guards the western fringe.",
+      "type": "woodland",
       "exits": { "east": 136, "north": 140, "south": 138 },
       "mobileSpawns": [ "elk" ]
     },
@@ -281,6 +320,7 @@
       "id": 140,
       "name": "Western Fringe",
       "description": "The westernmost fringe of the Eldwood, where the trees end abruptly.",
+      "type": "grassland",
       "exits": { "east": 137, "south": 139 },
       "mobileSpawns": [  ]
     },
@@ -288,6 +328,7 @@
       "id": 141,
       "name": "Old Oak Clearing",
       "description": "A broad clearing surrounds an ancient oak of immense girth.",
+      "type": "grassland",
       "exits": { "east": 146, "west": 142, "north": 144, "south": 118 },
       "mobileSpawns": [ "grayWolf" ]
     },
@@ -295,6 +336,7 @@
       "id": 142,
       "name": "Old Oak",
       "description": "The Old Oak, oldest of the Eldwood, its vast trunk knotted and hollow. The air feels watchful here.",
+      "type": "woodland",
       "exits": { "east": 141, "west": 131, "north": 143 },
       "mobileSpawns": [ "greyBear" ]
     },
@@ -302,6 +344,7 @@
       "id": 143,
       "name": "Roots of the Oak",
       "description": "Great roots writhe out from the Old Oak, forming ridges and hollows in the earth.",
+      "type": "woodland",
       "exits": { "east": 144, "west": 132, "south": 142 },
       "mobileSpawns": [  ]
     },
@@ -309,6 +352,7 @@
       "id": 144,
       "name": "Canopy Walk",
       "description": "A tangle of low branches and roots lets you clamber up beside the Old Oak.",
+      "type": "highland",
       "exits": { "east": 145, "west": 143, "north": 147, "south": 141 },
       "mobileSpawns": [  ]
     },
@@ -316,6 +360,7 @@
       "id": 145,
       "name": "Oak Hollow",
       "description": "A hollow beneath the oak roots, dry and sheltered.",
+      "type": "woodland",
       "exits": { "east": 108, "west": 144, "north": 148, "south": 146 },
       "mobileSpawns": [ "greyBear" ]
     },
@@ -323,6 +368,7 @@
       "id": 146,
       "name": "Fallen Log",
       "description": "A huge fallen log lies across the path, rotting and furred with moss.",
+      "type": "woodland",
       "exits": { "east": 107, "west": 141, "north": 145, "south": 115 },
       "mobileSpawns": [ "blackBear" ]
     },
@@ -330,6 +376,7 @@
       "id": 147,
       "name": "High Canopy",
       "description": "Here the ground rises, and you stand among the lower branches of the great trees.",
+      "type": "highland",
       "exits": { "east": 148, "south": 144 },
       "mobileSpawns": [ "elk" ]
     },
@@ -337,6 +384,7 @@
       "id": 148,
       "name": "North Path",
       "description": "A path runs north among old, mossy oaks.",
+      "type": "woodland",
       "exits": { "east": 109, "west": 147, "south": 145 },
       "mobileSpawns": [  ]
     },
@@ -344,6 +392,7 @@
       "id": 149,
       "name": "Whispering Pines",
       "description": "Tall pines stand close here, whispering in the wind.",
+      "type": "woodland",
       "exits": { "east": 103, "west": 115, "north": 107, "south": 106 },
       "mobileSpawns": [ "grayWolf" ]
     }

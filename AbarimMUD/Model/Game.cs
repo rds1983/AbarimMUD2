@@ -16,6 +16,7 @@ public sealed class Game
 	private readonly Dictionary<string, Ability> _abilities = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<int, LevelCost> _levelCosts = new();
 	private readonly Dictionary<int, SkillCost> _skillCosts = new();
+	private readonly Dictionary<RoomType, MoveCost> _moveCosts = new();
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -30,7 +31,8 @@ public sealed class Game
 		IEnumerable<Skill>? skills = null,
 		IEnumerable<Ability>? abilities = null,
 		IEnumerable<LevelCost>? levelCosts = null,
-		IEnumerable<SkillCost>? skillCosts = null)
+		IEnumerable<SkillCost>? skillCosts = null,
+		IEnumerable<MoveCost>? moveCosts = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -130,6 +132,19 @@ public sealed class Game
 			if (!_skillCosts.TryAdd(skillCost.PointsSpent, skillCost))
 				throw new GameDataException(
 					$"Skill cost for {skillCost.PointsSpent} spent points is defined more than once.");
+		}
+
+		if (moveCosts is null)
+			throw new GameDataException("Move costs are not configured.");
+
+		foreach (var moveCost in moveCosts)
+		{
+			ArgumentNullException.ThrowIfNull(moveCost);
+			moveCost.Validate();
+
+			if (!_moveCosts.TryAdd(moveCost.Type, moveCost))
+				throw new GameDataException(
+					$"Move cost for room type '{moveCost.Type}' is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -240,9 +255,14 @@ public sealed class Game
 			}
 		}
 
-		// Room mobile spawns: resolve each slot's mobile (global or area).
+		// Room mobile spawns: resolve each slot's mobile (global or area), and verify the
+		// room's terrain type has a movement cost.
 		foreach (var room in world.Rooms.Values)
 		{
+			if (!_moveCosts.ContainsKey(room.Type))
+				throw new GameDataException(
+					$"Room {room.Id} has unknown type '{room.Type}'.");
+
 			foreach (var slot in room.MobileSpawns)
 				ResolveSpawnDefinition(slot);
 		}
@@ -456,6 +476,26 @@ public sealed class Game
 		return best
 			?? throw new GameDataException(
 				$"No skill cost is defined for {pointsSpent} spent skill points.");
+	}
+
+	public IReadOnlyDictionary<RoomType, MoveCost> MoveCosts
+	{
+		get
+		{
+			return new ReadOnlyDictionary<RoomType, MoveCost>(
+				new Dictionary<RoomType, MoveCost>(_moveCosts));
+		}
+	}
+
+	/// <summary>The movement points needed to enter <paramref name="room"/>.</summary>
+	public int GetMoveCost(Room room)
+	{
+		ArgumentNullException.ThrowIfNull(room);
+
+		if (!_moveCosts.TryGetValue(room.Type, out var moveCost))
+			throw new GameDataException($"Room {room.Id} has unknown type '{room.Type}'.");
+
+		return moveCost.Moves;
 	}
 
 	public IReadOnlyDictionary<string, Mobile> Mobiles

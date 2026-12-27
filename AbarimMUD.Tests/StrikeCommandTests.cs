@@ -86,7 +86,8 @@ public sealed class StrikeCommandTests
 			new[] { monk },
 			Array.Empty<Item>(),
 			new[] { skill },
-			new[] { strike, new Ability { Id = "deathtouch", Name = "Deathtouch", Description = "A deathtouch.", Type = AbilityType.Physical } });
+			new[] { strike, new Ability { Id = "deathtouch", Name = "Deathtouch", Description = "A deathtouch.", Type = AbilityType.Physical } },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

@@ -140,7 +140,8 @@ public class AreaMobileTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() });
+			new[] { CreateWolf() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.RespawnAreas();
 
@@ -187,7 +188,8 @@ public class AreaMobileTests
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			new[] { CreateWolf() },
-			playerClasses: new[] { warrior });
+			playerClasses: new[] { warrior },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Same(warrior, areaMobile.Class);
 	}
@@ -220,7 +222,8 @@ public class AreaMobileTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() }));
+			new[] { CreateWolf() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -243,7 +246,8 @@ public class AreaMobileTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() }));
+			new[] { CreateWolf() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]

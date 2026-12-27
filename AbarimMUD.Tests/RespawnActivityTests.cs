@@ -41,7 +41,8 @@ public sealed class RespawnActivityTests
 			new GameSettings { StartingRoom = new Room { Id = areas[0].Rooms[0].Id  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateWolf() });
+			new[] { CreateWolf() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		GameContext.Game = game;
 		return game;

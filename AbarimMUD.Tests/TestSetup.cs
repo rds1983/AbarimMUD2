@@ -27,6 +27,7 @@ internal static class TestSetup
 			}),
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 	}
 }

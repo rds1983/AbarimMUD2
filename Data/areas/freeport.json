@@ -107,6 +107,7 @@
       "id": 1,
       "name": "Market Square",
       "description": "A broad cobbled square lies at the heart of Freeport, where four straight streets meet. In the middle stands an old stone well, its bucket creaking on a weather-beaten rope while market stalls and townsfolk gather around its rim.",
+      "type": "street",
       "exits": { "north": 8, "south": 13, "east": 5, "west": 2 },
       "mobileSpawns": [ 9, 10, "cityGuard" ]
     },
@@ -114,6 +115,7 @@
       "id": 2,
       "name": "King's Road West",
       "description": "The wide, straight length of King's Road runs east toward Market Square and west beneath the shadow of the walls. Tall timber houses and shopfronts line both sides.",
+      "type": "street",
       "exits": { "east": 1, "west": 3 },
       "mobileSpawns": [ 9 ]
     },
@@ -121,6 +123,7 @@
       "id": 3,
       "name": "Guild Crossing",
       "description": "A straight crossroad where King's Road meets Guild Row. The main street runs east and west along the city's axis, while Guild Row climbs north toward the guildhalls.",
+      "type": "street",
       "exits": { "east": 2, "west": 4, "north": 16 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -128,6 +131,7 @@
       "id": 4,
       "name": "West Street",
       "description": "King's Road continues straight west here, narrowing as it approaches the West Gate. The city wall rises at the end of the street.",
+      "type": "street",
       "exits": { "east": 3, "west": 10 },
       "mobileSpawns": []
     },
@@ -135,6 +139,7 @@
       "id": 5,
       "name": "King's Road East",
       "description": "King's Road runs straight east from Market Square, broad and busy, with carts rattling over the cobbles toward the eastern quarter.",
+      "type": "street",
       "exits": { "west": 1, "east": 6 },
       "mobileSpawns": [ 10 ]
     },
@@ -142,6 +147,7 @@
       "id": 6,
       "name": "Craftsmen's Crossing",
       "description": "A crossing on King's Road where Craftsmen's Row branches north between the workshops. The main street continues straight east and west.",
+      "type": "street",
       "exits": { "west": 5, "east": 7, "north": 19 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -149,6 +155,7 @@
       "id": 7,
       "name": "East Street",
       "description": "King's Road runs straight toward the East Gate here, lined with tall houses whose upper stories lean over the street.",
+      "type": "street",
       "exits": { "west": 6, "east": 11 },
       "mobileSpawns": []
     },
@@ -156,6 +163,7 @@
       "id": 8,
       "name": "North Street",
       "description": "Merchant's Way runs straight north from Market Square between the guild quarter to the west and the workshops to the east.",
+      "type": "street",
       "exits": { "south": 1, "north": 9 },
       "mobileSpawns": [ 9 ]
     },
@@ -163,6 +171,7 @@
       "id": 9,
       "name": "North Road",
       "description": "Merchant's Way continues straight north toward the North Gate, quieter here as the houses give way to storehouses.",
+      "type": "street",
       "exits": { "south": 8, "north": 12 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -170,6 +179,7 @@
       "id": 10,
       "name": "West Gate",
       "description": "The West Gate of Freeport opens onto the road leading out toward the Eldwood. A city guard stands watch beneath the portcullis, and the forest's dark edge can be seen to the west.",
+      "type": "street",
       "exits": { "east": 4, "west": 101 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -177,6 +187,7 @@
       "id": 11,
       "name": "East Gate",
       "description": "The East Gate stands at the eastern end of King's Road, its iron-bound doors barred against the road beyond. A city guard keeps watch from the gatehouse.",
+      "type": "street",
       "exits": { "west": 7 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -184,6 +195,7 @@
       "id": 12,
       "name": "North Gate",
       "description": "The North Gate closes the northern end of Merchant's Way, flanked by two watchtowers. A city guard is posted before the heavy timber gate.",
+      "type": "street",
       "exits": { "south": 9 },
       "mobileSpawns": [ "cityGuard" ]
     },
@@ -191,6 +203,7 @@
       "id": 13,
       "name": "South Street",
       "description": "Merchant's Way runs straight south from Market Square, sloping gently toward the harbor and the smell of salt air.",
+      "type": "street",
       "exits": { "north": 1, "south": 14 },
       "mobileSpawns": [ 10 ]
     },
@@ -198,6 +211,7 @@
       "id": 14,
       "name": "Harbor Street",
       "description": "Merchant's Way continues straight south to the quays, where warehouses crowd the road and gulls wheel overhead.",
+      "type": "street",
       "exits": { "north": 13, "south": 15 },
       "mobileSpawns": []
     },
@@ -205,6 +219,7 @@
       "id": 15,
       "name": "Port",
       "description": "The port of Freeport opens along the southern waterfront, its stone quays crowded with moored ships, cargo nets and barrels. The straight street behind you leads north into the city.",
+      "type": "street",
       "exits": { "north": 14, "west": 21, "east": 22 },
       "mobileSpawns": [ 9, 10, "cityGuard" ]
     },
@@ -212,6 +227,7 @@
       "id": 16,
       "name": "Guild Row",
       "description": "Guild Row runs straight north from King's Road, its flagstones polished by generations of feet. The guildhalls of the city face one another across the narrow street.",
+      "type": "street",
       "exits": { "south": 3, "north": 17, "west": 23, "east": 24 },
       "mobileSpawns": []
     },
@@ -219,6 +235,7 @@
       "id": 17,
       "name": "Guild Row North",
       "description": "Guild Row continues straight north, where the last guildhalls stand close together and the noise of the markets fades behind.",
+      "type": "street",
       "exits": { "south": 16, "north": 18, "west": 25, "east": 26 },
       "mobileSpawns": []
     },
@@ -226,6 +243,7 @@
       "id": 18,
       "name": "Guild Row End",
       "description": "Guild Row ends here before the northern wall, the paving giving way to worn stone steps. The Mage Guild looms on the western side of the lane.",
+      "type": "street",
       "exits": { "south": 17, "west": 27 },
       "mobileSpawns": []
     },
@@ -233,6 +251,7 @@
       "id": 19,
       "name": "Craftsmen's Row",
       "description": "Craftsmen's Row runs straight north from King's Road, ringing with hammer blows and the hiss of forges. The blacksmith and alchemist keep their shops on either side of the lane.",
+      "type": "street",
       "exits": { "south": 6, "north": 20, "west": 28, "east": 29 },
       "mobileSpawns": []
     },
@@ -240,6 +259,7 @@
       "id": 20,
       "name": "Craftsmen's Row North",
       "description": "The northern end of Craftsmen's Row narrows between the last workshops and the city wall. The Magic Shop stands on the western side of the lane.",
+      "type": "street",
       "exits": { "south": 19, "west": 30 },
       "mobileSpawns": []
     },
@@ -247,6 +267,7 @@
       "id": 21,
       "name": "West Quay",
       "description": "West Quay stretches along the waterfront west of the port, where fishing boats bob against the stone wharf and nets hang to dry.",
+      "type": "street",
       "exits": { "east": 15 },
       "mobileSpawns": [ 9 ]
     },
@@ -254,6 +275,7 @@
       "id": 22,
       "name": "East Quay",
       "description": "East Quay runs along the harbor east of the port, lined with merchant vessels and the cranes that unload their cargo.",
+      "type": "street",
       "exits": { "west": 15 },
       "mobileSpawns": [ 10 ]
     },
@@ -261,6 +283,7 @@
       "id": 23,
       "name": "Warrior Guild",
       "description": "The Warrior Guild is a stout stone hall hung with banners and old shields. Weapon racks line the walls, and the ring of steel rises from the training yard beyond.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "east": 16 },
       "mobileSpawns": [ 4 ]
@@ -269,6 +292,7 @@
       "id": 24,
       "name": "Monk Guild",
       "description": "The Monk Guild is a low, serene hall of pale stone, open to a garden courtyard where wind chimes sound softly. Students practice slow, deliberate forms in silence.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "west": 16 },
       "mobileSpawns": [ 8 ]
@@ -277,6 +301,7 @@
       "id": 25,
       "name": "Rogue Guild",
       "description": "The Rogue Guild hides behind a plain, weathered door, its interior dim and thick with pipe smoke. Coins and knives turn over in the shadows of its low tables.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "east": 17 },
       "mobileSpawns": [ 5 ]
@@ -285,6 +310,7 @@
       "id": 26,
       "name": "Cleric Guild",
       "description": "The Cleric Guild is a quiet chapel of white stone, lit by tall stained-glass windows and smelling of incense. Rows of simple wooden pews face a sunlit altar.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "west": 17 },
       "mobileSpawns": [ 6 ]
@@ -293,6 +319,7 @@
       "id": 27,
       "name": "Mage Guild",
       "description": "The Mage Guild is a crooked stone tower whose narrow windows glow faintly with arcane light. Strange symbols are carved around the archway, and the air hums with power.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "east": 18 },
       "mobileSpawns": [ 7 ]
@@ -301,6 +328,7 @@
       "id": 28,
       "name": "Blacksmith",
       "description": "The blacksmith's forge blazes in a stone hearth, throwing sparks across the floor. Racks of iron blades, horseshoes and half-finished armour crowd the smoky shop.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "east": 19 },
       "mobileSpawns": [ 1 ]
@@ -309,6 +337,7 @@
       "id": 29,
       "name": "Alchemist",
       "description": "The alchemist's shop is cramped and cluttered, its shelves packed with jars of herbs, powdered minerals and oils of every colour. A bubbling alembic hisses on the counter.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "west": 19 },
       "mobileSpawns": [ 2 ]
@@ -317,6 +346,7 @@
       "id": 30,
       "name": "Magic Shop",
       "description": "The Magic Shop is a dim, dusty room crowded with wands, crystal phials, rings and musty scrolls. Enchanted trinkets glimmer faintly from the shelves as you pass.",
+      "type": "indoor",
       "isSpecial": true,
       "exits": { "east": 20 },
       "mobileSpawns": [ 3 ]

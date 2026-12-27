@@ -80,7 +80,8 @@ public sealed class DeathtouchCommandTests
 			new[] { monk },
 			Array.Empty<Item>(),
 			new[] { skill },
-			new[] { deathtouch });
+			new[] { deathtouch },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

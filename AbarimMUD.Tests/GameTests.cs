@@ -49,7 +49,8 @@ public class GameTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			playerClasses: new[] { CreateClass("warrior"), CreateClass("mage") });
+			playerClasses: new[] { CreateClass("warrior"), CreateClass("mage") },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Equal(2, game.PlayerClasses.Count);
 		Assert.True(game.TryGetPlayerClass("WARRIOR", out var warrior));
@@ -64,7 +65,58 @@ public class GameTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			playerClasses: new[] { CreateClass("warrior"), CreateClass("WARRIOR") }));
+			playerClasses: new[] { CreateClass("warrior"), CreateClass("WARRIOR") },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
+	}
+
+	[Fact]
+	public void Constructor_ThrowsWhenMoveCostsAreNotConfigured()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>()));
+	}
+
+	[Fact]
+	public void Constructor_ThrowsWhenRoomTypeHasNoMoveCost()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Street, Moves = 1 } }));
+	}
+
+	[Fact]
+	public void Constructor_ThrowsOnDuplicateMoveCost()
+	{
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			moveCosts: new[]
+			{
+				new MoveCost { Type = RoomType.Indoor, Moves = 1 },
+				new MoveCost { Type = RoomType.Indoor, Moves = 2 },
+			}));
+	}
+
+	[Fact]
+	public void GetMoveCost_ReturnsConfiguredRoomTypeCost()
+	{
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 5 } });
+
+		Assert.Equal(5, game.GetMoveCost(game.World.GetRoom(1)));
+		Assert.Equal(5, game.MoveCosts[RoomType.Indoor].Moves);
 	}
 
 	[Fact]
@@ -75,7 +127,8 @@ public class GameTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			levelCosts: new[] { new LevelCost { Level = 2, Experience = 2000 } });
+			levelCosts: new[] { new LevelCost { Level = 2, Experience = 2000 } },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Single(game.LevelCosts);
 		Assert.True(game.TryGetLevelCost(2, out var levelCost));
@@ -95,7 +148,8 @@ public class GameTests
 			{
 				new LevelCost { Level = 2, Experience = 2000 },
 				new LevelCost { Level = 2, Experience = 3000 },
-			}));
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -110,7 +164,8 @@ public class GameTests
 			{
 				new SkillCost { PointsSpent = 0, Gold = 10 },
 				new SkillCost { PointsSpent = 100, Gold = 1000 },
-			});
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Equal(10L, game.GetSkillCost(0).Gold);
 		Assert.Equal(1000L, game.GetSkillCost(100).Gold);
@@ -130,7 +185,8 @@ public class GameTests
 			{
 				new SkillCost { PointsSpent = 0, Gold = 10 },
 				new SkillCost { PointsSpent = 0, Gold = 20 },
-			}));
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -144,7 +200,8 @@ public class GameTests
 			{
 				new Player { Name = "Alice", Account = new Account { Name = "account" }, Role = Role.Player },
 				new Player { Name = "Bob", Account = new Account { Name = "second" }, Role = Role.Admin },
-			});
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Equal(2, game.Accounts.Count);
 		Assert.Equal(2, game.Players.Count);
@@ -158,7 +215,8 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 2  }},
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Equal(2, game.GetStartingRoom().Id);
 	}
@@ -170,7 +228,8 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 		var room = game.World.GetRoom(1);
 		var mobile = new Mobile
 		{
@@ -199,7 +258,8 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount() },
-			new[] { player });
+			new[] { player },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Equal("account", game.GetAccount(player).Name);
 	}
@@ -211,7 +271,8 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 99  }},
 			Array.Empty<Account>(),
-			Array.Empty<Player>()));
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -221,7 +282,8 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount("dup"), CreateAccount("DUP") },
-			Array.Empty<Player>()));
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -235,7 +297,8 @@ public class GameTests
 			{
 				new Player { Name = "Hero", Account = new Account { Name = "account" } },
 				new Player { Name = "hero", Account = new Account { Name = "account" } },
-			}));
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	[Fact]
@@ -245,6 +308,7 @@ public class GameTests
 			CreateWorld(),
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			new[] { CreateAccount() },
-			new[] { new Player { Name = "Ghost", Account = new Account { Name = "nobody" } } }));
+			new[] { new Player { Name = "Ghost", Account = new Account { Name = "nobody" } } },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 }

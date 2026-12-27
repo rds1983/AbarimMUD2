@@ -220,7 +220,8 @@ public sealed class AbilityLoaderTests : IDisposable
 				},
 			},
 			skills: skills,
-			abilities: abilities);
+			abilities: abilities,
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 	private static Skill SkillGranting(string abilityId, int power) => new()
 	{

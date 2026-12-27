@@ -66,7 +66,8 @@ public class MobileInstanceTests
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { wolf });
+			new[] { wolf },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.RespawnAreas();
 		var instance = Assert.Single(game.MobileInstances);

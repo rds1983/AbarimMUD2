@@ -59,7 +59,8 @@ public sealed class ServicesTests : IDisposable
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			playerClasses: new[] { _warrior },
-			items: new[] { _sword });
+			items: new[] { _sword },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 		_store = new GameStore(_dataDirectory);
 		GameContext.Game = _game;
 		GameContext.Store = _store;

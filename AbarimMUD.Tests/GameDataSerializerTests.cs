@@ -17,6 +17,7 @@ public class GameDataSerializerTests
               "id": 1,
               "name": "Hall",
               "description": "A plain stone hall.",
+              "type": "indoor",
               "exits": { "east": 2, "up": 3 }
             },
             {
@@ -59,6 +60,38 @@ public class GameDataSerializerTests
 	}
 
 	[Fact]
+	public void DeserializeArea_ReadsAndRoundTripsRoomType()
+	{
+		var area = GameDataSerializer.DeserializeArea(ValidAreaJson);
+
+		Assert.Equal(RoomType.Indoor, area.Rooms.Single(r => r.Id == 1).Type);
+		Assert.Equal(RoomType.Indoor, area.Rooms.Single(r => r.Id == 2).Type);
+
+		var roundTripped = GameDataSerializer.DeserializeArea(
+			GameDataSerializer.SerializeArea(area));
+		Assert.Equal(RoomType.Indoor, roundTripped.Rooms.Single(r => r.Id == 1).Type);
+	}
+
+	[Fact]
+	public void MoveCosts_RoundTrip()
+	{
+		var costs = new List<MoveCost>
+		{
+			new() { Type = RoomType.Street, Moves = 1 },
+			new() { Type = RoomType.Woodland, Moves = 3 },
+		};
+
+		var roundTripped = GameDataSerializer.DeserializeMoveCosts(
+			GameDataSerializer.SerializeMoveCosts(costs));
+
+		Assert.Equal(2, roundTripped.Count);
+		Assert.Equal(RoomType.Street, roundTripped[0].Type);
+		Assert.Equal(1, roundTripped[0].Moves);
+		Assert.Equal(RoomType.Woodland, roundTripped[1].Type);
+		Assert.Equal(3, roundTripped[1].Moves);
+	}
+
+	[Fact]
 	public void DeserializeArea_IsCaseInsensitiveForDirections()
 	{
 		const string json = """
@@ -78,6 +111,24 @@ public class GameDataSerializerTests
 
 		Assert.Equal(2, area.Rooms[0].Exits[Direction.North].Id);
 		Assert.Equal(1, area.Rooms[1].Exits[Direction.South].Id);
+	}
+
+	[Fact]
+	public void DeserializeArea_ThrowsOnUnknownRoomType()
+	{
+		const string json = """
+            {
+              "name": "Area",
+              "description": "Desc",
+              "idRange": { "from": 1, "to": 5 },
+              "repopPeriodMinutes": 1,
+              "rooms": [
+                { "id": 1, "name": "A", "description": "D", "type": "lava", "exits": {} }
+              ]
+            }
+            """;
+
+		Assert.Throws<GameDataException>(() => GameDataSerializer.DeserializeArea(json));
 	}
 
 	[Fact]

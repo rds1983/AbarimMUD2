@@ -71,7 +71,8 @@ public sealed class AwardCommandTests
 			{
 				new LevelCost { Level = 2, Experience = 2000 },
 				new LevelCost { Level = 3, Experience = 4000 },
-			});
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		GameContext.Game = game;
 		game.AddPlayerInstance(actor, room);

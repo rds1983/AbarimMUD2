@@ -80,7 +80,8 @@ public sealed class CircleStabCommandTests
 			new[] { rogue },
 			Array.Empty<Item>(),
 			new[] { skill },
-			new[] { circlestab });
+			new[] { circlestab },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

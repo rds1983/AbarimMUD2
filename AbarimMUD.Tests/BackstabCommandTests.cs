@@ -90,7 +90,8 @@ public sealed class BackstabCommandTests
 			new[] { rogue },
 			Array.Empty<Item>(),
 			new[] { backstabSkill },
-			new[] { backstab });
+			new[] { backstab },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

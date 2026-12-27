@@ -23,7 +23,8 @@ public sealed class RegenActivityTests
 			}),
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
-			Array.Empty<Player>());
+			Array.Empty<Player>(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 	}
 
 	private static Player CreatePlayerDefinition() => new()
@@ -84,7 +85,8 @@ public sealed class RegenActivityTests
 					Hitpoints = 120,
 					Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 5 } },
 				},
-			});
+			},
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
 		game.RespawnAreas();

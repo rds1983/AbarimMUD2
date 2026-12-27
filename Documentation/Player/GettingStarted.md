@@ -70,6 +70,11 @@ Walk with the compass: `north` (`n`), `south` (`s`), `east` (`e`), `west` (`w`),
 `down` (`d`). Only the exits listed for the room work; anything else leaves you where you
 are. Other players see you leave and arrive.
 
+Entering a room costs movement points based on its terrain: indoor rooms and city streets
+are cheap, while grassland, woodland, highlands and water take more. If you do not have
+enough moves left for the step, you cannot move until your moves regenerate; the attempt
+costs nothing.
+
 ## 5. Find and fight something
 
 Examine anything present with `look <keyword>` — for example `look wolf`. You only need the

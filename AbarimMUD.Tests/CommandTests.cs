@@ -61,7 +61,8 @@ public class CommandTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			accounts,
 			players,
-			mobiles);
+			mobiles,
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		if (mobiles.Length > 0)
 		{
@@ -81,7 +82,18 @@ public class CommandTests
 		var output = new List<string>();
 		var connection = new TextConnection(new StringReader(""), new StringWriter(), supportsColor);
 		var actor = game.AddPlayerInstance(
-			new Player { Name = "Hero", Account = new Account { Name = "acct" }, Role = callerRole },
+			new Player
+			{
+				Name = "Hero",
+				Account = new Account { Name = "acct" },
+				Role = callerRole,
+				Class = new PlayerClass
+				{
+					StartingHitpoints = 100,
+					StartingMana = 100,
+					StartingMoves = 100,
+				},
+			},
 			room ?? world.GetRoom(1));
 		var context = new CommandContext(
 			actor,
@@ -205,6 +217,7 @@ public class CommandTests
 
 		Assert.Equal(2, context.CurrentRoom.Id);
 		Assert.Same(actor, context.Actor);
+		Assert.Equal(0, actor.CurrentMoves);
 	}
 
 	private static Mobile CreateGuard() => new()

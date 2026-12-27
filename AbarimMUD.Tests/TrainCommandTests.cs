@@ -92,7 +92,8 @@ public sealed class TrainCommandTests
 					PointsSpent = points,
 					Gold = (points + 1) * 10L,
 				})
-				.ToArray());
+				.ToArray(),
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		GameContext.Game = game;
 		game.World.Areas[0].BuildSpawnSlots();

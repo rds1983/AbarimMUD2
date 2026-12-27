@@ -33,6 +33,16 @@ public sealed class MoveCommand : BaseCommand
 		{
 			var to = Movement.Move(context.Game.World, from, direction);
 
+			if (actor is Player)
+			{
+				var moveCost = context.Game.GetMoveCost(to);
+				if (!actor.TrySpendMoves(moveCost))
+				{
+					context.WriteLine(context.Color("You are too exhausted to move.", Ansi.Red));
+					return;
+				}
+			}
+
 			context.TellRoom(from, $"{actor.Name} leaves {outward}.", actor);
 			context.CurrentRoom = to;
 			context.TellRoom(to, $"{actor.Name} arrives from {inward}.", actor);

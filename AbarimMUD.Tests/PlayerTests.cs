@@ -24,7 +24,8 @@ public class PlayerTests
 		CreateWorld(rooms),
 		new GameSettings { StartingRoom = new Room { Id = rooms[0].Id  }},
 		Array.Empty<Account>(),
-		Array.Empty<Player>());
+		Array.Empty<Player>(),
+		moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 	private static Player CreatePlayer(string name) =>
 		new() { Name = name, Account = new Account { Name = "account" } };
@@ -194,7 +195,8 @@ public class PlayerTests
 			{
 				new LevelCost { Level = 2, Experience = 2000 },
 				new LevelCost { Level = 3, Experience = 4000 },
-			});
+			},
+		moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 	private static Player CreateLevelingPlayer(Game game)
 	{

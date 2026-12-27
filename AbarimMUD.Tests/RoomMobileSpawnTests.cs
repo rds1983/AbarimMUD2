@@ -83,7 +83,8 @@ public class RoomMobileSpawnTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateMobile() });
+			new[] { CreateMobile() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		Assert.Single(game.Mobiles);
 	}
@@ -99,7 +100,8 @@ public class RoomMobileSpawnTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateMobile() }));
+			new[] { CreateMobile() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
 	}
 
 	private static Game CreateGame(Room[] rooms, params Mobile[] mobiles) => new(
@@ -107,7 +109,8 @@ public class RoomMobileSpawnTests
 		new GameSettings { StartingRoom = new Room { Id = rooms[0].Id  }},
 		Array.Empty<Account>(),
 		Array.Empty<Player>(),
-		mobiles);
+		mobiles,
+		moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 	[Fact]
 	public void Game_DoesNotSpawnMobilesOnConstruction()
@@ -224,7 +227,8 @@ public class RoomMobileSpawnTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateMobile() });
+			new[] { CreateMobile() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		var other = game.RespawnArea(areaTwo).Single();
 		game.RespawnArea(areaOne);
@@ -247,7 +251,8 @@ public class RoomMobileSpawnTests
 			new GameSettings { StartingRoom = new Room { Id = 1  }},
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateMobile() });
+			new[] { CreateMobile() },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.RespawnAreas();
 

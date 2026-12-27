@@ -17,6 +17,7 @@ public class GameLoaderTests : IDisposable
 		WritePlayerClass();
 		WriteLevelCosts();
 		WriteSkillCosts();
+		WriteMoveCosts();
 		WriteAccount("account", "secret");
 		WritePlayer("account", "Hero", Role.Owner);
 	}
@@ -52,7 +53,7 @@ public class GameLoaderTests : IDisposable
           "idRange": { "from": 1, "to": 10 },
           "repopPeriodMinutes": 5,
           "rooms": [
-            { "id": 1, "name": "Start", "description": "Desc.", "exits": {} }
+            { "id": 1, "name": "Start", "description": "Desc.", "type": "indoor", "exits": {} }
           ]
         }
         """);
@@ -79,6 +80,16 @@ public class GameLoaderTests : IDisposable
 			[
 			  { "pointsSpent": 0, "gold": "10" },
 			  { "pointsSpent": 100, "gold": "1,000" }
+			]
+			""");
+
+	private void WriteMoveCosts() =>
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "moveCosts.json"),
+			"""
+			[
+			  { "type": "indoor", "moves": 1 },
+			  { "type": "woodland", "moves": 3 }
 			]
 			""");
 
@@ -130,6 +141,36 @@ public class GameLoaderTests : IDisposable
 		Assert.True(game.TryGetLevelCost(3, out var level3));
 		Assert.Equal(4000L, level3.Experience);
 		Assert.False(game.TryGetLevelCost(4, out _));
+	}
+
+	[Fact]
+	public void Load_ReadsMoveCosts()
+	{
+		var game = new GameLoader(_dataDirectory).Load();
+
+		Assert.Equal(2, game.MoveCosts.Count);
+		Assert.Equal(1, game.GetMoveCost(game.World.GetRoom(1)));
+		Assert.Equal(3, game.MoveCosts[RoomType.Woodland].Moves);
+	}
+
+	[Fact]
+	public void Load_ThrowsWhenRoomTypeHasNoMoveCost()
+	{
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "areas", "area.json"),
+			"""
+        {
+          "name": "Area",
+          "description": "Desc",
+          "idRange": { "from": 1, "to": 10 },
+          "repopPeriodMinutes": 5,
+          "rooms": [
+            { "id": 1, "name": "Start", "description": "Desc.", "type": "water", "exits": {} }
+          ]
+        }
+        """);
+
+		Assert.Throws<GameDataException>(() => new GameLoader(_dataDirectory).Load());
 	}
 
 	[Fact]

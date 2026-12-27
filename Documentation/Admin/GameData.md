@@ -35,6 +35,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
 | `Data/levelCosts.json` | Experience required for each level, from 2 through 100 |
 | `Data/skillCosts.json` | Gold required for training by total skill points spent, from 0 through 100 |
+| `Data/moveCosts.json` | Movement points needed to enter a room of each type |
 | `Data/settings.json` | Global game settings |
 | `Data/accounts/<letter>/<account>/account.json` | One account |
 | `Data/accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -76,6 +77,7 @@ mobiles may share an id.
   "id": 1,
   "name": "Meadow",
   "description": "A wide grassy meadow dotted with wildflowers. A worn path leads east.",
+  "type": "grassland",
   "isSpecial": false,
   "exits": { "east": 2 },
   "mobileSpawns": [ "grayWolf" ]
@@ -87,6 +89,7 @@ mobiles may share an id.
 | `id` | integer | Unique room id, at least 1. |
 | `name` | string | Room name. Required, non-empty. |
 | `description` | string | Room description. Required, non-empty. |
+| `type` | string | Room terrain type: `indoor`, `street`, `grassland`, `woodland`, `highland` or `water`. Optional (default `indoor`). Must match an entry in `Data/moveCosts.json`; moving into the room costs that entry's moves. |
 | `isSpecial` | boolean | Optional (default `false`). Marks a room of interest such as a guild, shop or tavern. The map exporter highlights special rooms. |
 | `exits` | object | Map of direction to destination room id. |
 | `mobileSpawns` | array | Mobile spawns for this room. A **string** names a global mobile (e.g. `grayWolf`); a **number** names an area mobile by its id in the same area. Optional (default empty). Every reference must resolve. |
@@ -607,6 +610,7 @@ example:
 - `repopPeriodMinutes` is not positive;
 - an exit names an unknown direction, repeats a direction, or points at a room that
   does not exist;
+- a room has an unknown `type`, or a `type` has no entry in `Data/moveCosts.json`;
 - a mobile is missing its short name, description or keywords, or has a level or
   hitpoints below 1, a negative `experience` or `gold` reward, a negative armor class, a
   `damageReduction` outside 0–100, no attacks, an unknown `attackType`, a non-positive
@@ -635,6 +639,28 @@ returns a `LevelUpGain` (including the skill points gained) and emits a killer-o
 fight event reporting the new level, attribute gains and skill points. Every experience gain
 also calls `Player.Save()`, which writes through `GameContext.Store` when a store is
 configured.
+
+## Move costs
+
+`Data/moveCosts.json` lists the movement points a player spends when moving into a room
+of each type, as an array of `{ "type", "moves" }` pairs:
+
+```json
+[
+  { "type": "indoor", "moves": 1 },
+  { "type": "street", "moves": 1 },
+  { "type": "grassland", "moves": 2 },
+  { "type": "woodland", "moves": 3 },
+  { "type": "highland", "moves": 4 },
+  { "type": "water", "moves": 4 }
+]
+```
+
+`type` must be unique and `moves` must be at least 1. Every room's `type` must have an
+entry here. When a player moves, the cost is the `moves` value for the destination room's
+type; the player must have enough current moves, and that amount is subtracted on success.
+If they do not have enough, the move is refused and no moves are spent. Mobiles move
+without spending movement points.
 
 ## Game settings
 

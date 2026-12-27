@@ -1,0 +1,8 @@
+[
+  { "type": "indoor", "moves": 1 },
+  { "type": "street", "moves": 1 },
+  { "type": "grassland", "moves": 2 },
+  { "type": "woodland", "moves": 3 },
+  { "type": "highland", "moves": 4 },
+  { "type": "water", "moves": 4 }
+]
