@@ -11,6 +11,7 @@
       "longName": "The blacksmith looks up from the glowing forge, hammer in hand.",
       "description": "Soot-streaked and broad-shouldered, the blacksmith of Freeport shapes iron with practiced, powerful strokes. A heavy leather apron shields him from the sparks.",
       "keywords": [ "blacksmith", "smith", "forge", "master" ],
+      "flags": "sentinel",
       "shop": "smithy",
       "attackType": "bash"
     },
@@ -21,6 +22,7 @@
       "longName": "The alchemist watches you over a bubbling flask.",
       "description": "A sharp-eyed woman in stained robes, the alchemist of Freeport works among racks of herbs, powders and strange distillations. Her hands move with a precision born of long practice.",
       "keywords": [ "alchemist", "apothecary", "potionmaker", "master" ],
+      "flags": "sentinel",
       "shop": "alchemist",
       "sex": "female",
       "attackType": "hit"
@@ -44,6 +46,7 @@
       "longName": "The warrior guildmaster sizes you up from across the hall.",
       "description": "The warrior guildmaster is a scarred, iron-thewed veteran whose bearing speaks of countless battles. A notched blade hangs at his side, and his gaze misses nothing.",
       "keywords": [ "guildmaster", "warrior", "master" ],
+      "flags": "sentinel",
       "attackType": "slash"
     },
     {
@@ -55,6 +58,7 @@
       "description": "The rogue guildmaster is a lithe woman in supple leathers, a thin blade resting within easy reach. Her half-smile never quite reaches her eyes.",
       "keywords": [ "guildmaster", "rogue", "master" ],
       "sex": "female",
+      "flags": "sentinel",
       "attackType": "stab"
     },
     {
@@ -65,6 +69,7 @@
       "longName": "The cleric guildmaster regards you serenely from the altar.",
       "description": "The cleric guildmaster is a tall, quiet man in white vestments, a polished mace held loosely at his side. A calm light seems to linger around him.",
       "keywords": [ "guildmaster", "cleric", "priest", "master" ],
+      "flags": "sentinel",
       "attackType": "bash"
     },
     {
@@ -76,6 +81,7 @@
       "description": "The mage guildmaster is a pale woman in midnight-blue robes, faint sparks drifting from her fingertips. Arcane symbols glitter on the rings she wears.",
       "keywords": [ "guildmaster", "mage", "wizard", "master" ],
       "sex": "female",
+      "flags": "sentinel",
       "attackType": "sting"
     },
     {
@@ -86,6 +92,7 @@
       "longName": "The monk guildmaster waits in stillness, hands folded in his sleeves.",
       "description": "The monk guildmaster is a spare, weathered man with a shaved head, his simple robe belted with rope. His open hands and calm bearing suggest a formidable discipline.",
       "keywords": [ "guildmaster", "monk", "master" ],
+      "flags": "sentinel",
       "attackType": "hit"
     },
     {
