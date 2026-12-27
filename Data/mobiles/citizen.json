@@ -5,7 +5,7 @@
   "keywords": [ "citizen", "commoner", "person", "man", "woman" ],
   "sex": "male",
   "level": 1,
-  "experience": "100",
+  "experience": "20",
   "gold": "10",
   "hitpoints": 140,
   "armorClass": 5,

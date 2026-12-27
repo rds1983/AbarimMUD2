@@ -5,11 +5,11 @@
   "description": "A slender brown deer with large, alert ears. It tenses at every sound, ready to bolt into the trees.",
   "keywords": [ "deer", "doe", "animal" ],
   "level": 2,
-  "experience": "250",
+  "experience": "80",
   "hitpoints": 160,
   "armorClass": 9,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "kick", "attackBonus": 15, "penetration": 0, "minimumDamage": 4, "maximumDamage": 8, "count": 1 }
+    { "attackType": "kick", "attackBonus": 15, "penetration": 0, "minimumDamage": 4, "maximumDamage": 8, "count": 2 }
   ]
 }
