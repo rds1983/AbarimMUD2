@@ -222,7 +222,7 @@ public sealed class Fight
 		}
 
 		var baseDamage = Random.Shared.Next(attack.MinimumDamage, attack.MaximumDamage + 1);
-		var reduction = Math.Max(0, defender.CreatureStats.DamageReduction - attack.Penetration);
+		var reduction = defender.CreatureStats.DamageReduction;
 		var damage = (int)Math.Round(baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
 
 		defender.TakeDamage(damage);
@@ -258,19 +258,30 @@ public sealed class Fight
 	private static bool HasFighters(List<Creature> side) =>
 		side.Any(c => c.IsAlive && c.IsInWorld);
 
+	/// <summary>The offset subtracted from the attack dice plus attack bonus to get the attack roll.</summary>
+	public const int AttackRollOffset = 90;
+
 	/// <summary>
 	/// The hit roll from the combat rules: 1d200, with 10 or less always missing, 190 or more
-	/// always hitting, and otherwise <c>dice + bonus - 100</c> compared against armor class.
+	/// always hitting, and otherwise <c>dice + bonus - 90</c> compared against armor class.
 	/// </summary>
-	public static bool RollsHit(Attack attack, int armorClass)
+	public static bool RollsHit(Attack attack, int armorClass, Random? random = null)
 	{
-		var dice = Random.Shared.Next(1, 201);
+		ArgumentNullException.ThrowIfNull(attack);
+		var dice = (random ?? Random.Shared).Next(1, 201);
+		return RollsHit(dice, attack, armorClass);
+	}
+
+	/// <summary>Resolves whether a specific 1d200 <paramref name="dice"/> result hits.</summary>
+	public static bool RollsHit(int dice, Attack attack, int armorClass)
+	{
+		ArgumentNullException.ThrowIfNull(attack);
 
 		if (dice <= 10)
 			return false;
 		if (dice >= 190)
 			return true;
 
-		return dice + attack.AttackBonus - 100 >= armorClass;
+		return dice + attack.AttackBonus - AttackRollOffset >= armorClass;
 	}
 }

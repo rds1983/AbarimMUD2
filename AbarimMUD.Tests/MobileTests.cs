@@ -22,7 +22,6 @@ public class MobileTests
 			{
 				AttackType = AttackType.Bite,
 				AttackBonus = 2,
-				Penetration = 5,
 				MinimumDamage = 2,
 				MaximumDamage = 5,
 			},
@@ -204,17 +203,17 @@ public class MobileTests
 		{
 			new()
 			{
-				AttackType = AttackType.Claw, AttackBonus = 4, Penetration = 10,
+				AttackType = AttackType.Claw, AttackBonus = 4,
 				MinimumDamage = 4, MaximumDamage = 8,
 			},
 			new()
 			{
-				AttackType = AttackType.Claw, AttackBonus = 4, Penetration = 10,
+				AttackType = AttackType.Claw, AttackBonus = 4,
 				MinimumDamage = 4, MaximumDamage = 8,
 			},
 			new()
 			{
-				AttackType = AttackType.Bite, AttackBonus = 4, Penetration = 10,
+				AttackType = AttackType.Bite, AttackBonus = 4,
 				MinimumDamage = 6, MaximumDamage = 12,
 			},
 		};
@@ -235,12 +234,12 @@ public class MobileTests
 		{
 			new()
 			{
-				AttackType = AttackType.Claw, AttackBonus = 4, Penetration = 10,
+				AttackType = AttackType.Claw, AttackBonus = 4,
 				MinimumDamage = 4, MaximumDamage = 8,
 			},
 			new()
 			{
-				AttackType = AttackType.Claw, AttackBonus = 5, Penetration = 10,
+				AttackType = AttackType.Claw, AttackBonus = 5,
 				MinimumDamage = 4, MaximumDamage = 8,
 			},
 		};

@@ -5,7 +5,7 @@
   "keywords": [ "dagger", "irondagger", "knife", "blade" ],
   "type": "equipmentWeapon",
   "attackType": "stab",
-  "damageRange": "2-4",
+  "damageRange": "1-6",
   "flags": "stab",
-  "wornAffects": { "attackBonus": 30 }
+  "wornAffects": { "weaponAttackBonus": 10, "damage": 1 }
 }

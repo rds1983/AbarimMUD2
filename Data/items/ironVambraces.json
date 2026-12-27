@@ -1,8 +1,8 @@
 {
   "id": "ironVambraces",
   "shortName": "a pair of iron vambraces",
-  "description": "Curved iron plates that guard the forearms from wrist to elbow.",
+  "description": "Light iron plates that guard the forearms from wrist to elbow without weighing the wearer down.",
   "keywords": [ "vambraces", "ironvambraces", "bracers" ],
   "type": "equipmentArms",
-  "wornAffects": { "armorClass": 3 }
+  "wornAffects": { "armorClass": 1 }
 }

@@ -10,6 +10,6 @@
   "armorClass": 6,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "bite", "attackBonus": 0, "penetration": 0, "minimumDamage": 1, "maximumDamage": 2, "count": 1 }
+    { "attackType": "bite", "attackBonus": 0, "minimumDamage": 1, "maximumDamage": 2, "count": 1 }
   ]
 }

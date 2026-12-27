@@ -10,6 +10,6 @@
   "armorClass": 9,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "kick", "attackBonus": 15, "penetration": 0, "minimumDamage": 4, "maximumDamage": 8, "count": 2 }
+    { "attackType": "kick", "attackBonus": 15, "minimumDamage": 4, "maximumDamage": 8, "count": 2 }
   ]
 }

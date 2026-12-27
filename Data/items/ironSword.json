@@ -5,6 +5,6 @@
   "keywords": [ "sword", "ironsword", "blade" ],
   "type": "equipmentWeapon",
   "attackType": "slash",
-  "damageRange": "4-6",
-  "wornAffects": { "attackBonus": 20 }
+  "damageRange": "2-8",
+  "wornAffects": { "weaponAttackBonus": 10, "weaponDamage": 1 }
 }

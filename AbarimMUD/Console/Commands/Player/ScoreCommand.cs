@@ -87,7 +87,7 @@ public sealed class ScoreCommand : BaseCommand
 					context.WriteLine(
 						$" {context.Color(attack.AttackType.ToString().ToLowerInvariant(), Ansi.BoldYellow)} " +
 						$"{attack.MinimumDamage}-{attack.MaximumDamage}" +
-						$"  {context.Color($"(+{attack.AttackBonus} hit, {attack.Penetration} pen)", Ansi.Green)}");
+						$"  {context.Color($"(+{attack.AttackBonus} hit)", Ansi.Green)}");
 				}
 			}
 		}

@@ -27,14 +27,29 @@ public class CombatEstimatorTests
 		return new MobileInstance(mobile, new Room { Id = 1, Name = "Room", Description = "A room." });
 	}
 
-	private static Attack Strike(int min, int max, int bonus = 0, int penetration = 0) => new()
+	private static Attack Strike(int min, int max, int bonus = 0) => new()
 	{
 		AttackType = AttackType.Hit,
 		AttackBonus = bonus,
 		MinimumDamage = min,
 		MaximumDamage = max,
-		Penetration = penetration,
 	};
+
+	[Theory]
+	[InlineData(10, 0, 0, false)]
+	[InlineData(190, 0, 1000, true)]
+	[InlineData(139, 0, 50, false)]
+	[InlineData(140, 0, 50, true)]
+	public void RollsHit_UsesTheEasierAttackRoll(
+		int dice,
+		int attackBonus,
+		int armorClass,
+		bool expected)
+	{
+		var attack = new Attack { AttackBonus = attackBonus };
+
+		Assert.Equal(expected, Fight.RollsHit(dice, attack, armorClass));
+	}
 
 	[Fact]
 	public void Estimate_OverwhelmingAttackerWinsAlmostAlways()
@@ -171,7 +186,7 @@ public class CombatEstimatorTests
 			attacks: new[] { Strike(5, 7, bonus: 15), Strike(5, 7, bonus: 15) });
 		var defender = CreateMobile(
 			"wolf", 110, armorClass: 10,
-			attacks: new[] { Strike(5, 10, bonus: 25, penetration: 10), Strike(3, 6, bonus: 25, penetration: 10) });
+			attacks: new[] { Strike(5, 10, bonus: 25), Strike(3, 6, bonus: 25) });
 
 		var estimate = CombatEstimator.Estimate(attacker, defender, random: new Random(0));
 

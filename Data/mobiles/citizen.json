@@ -11,6 +11,6 @@
   "armorClass": 5,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "hit", "attackBonus": 0, "penetration": 0, "minimumDamage": 2, "maximumDamage": 4, "count": 1 }
+    { "attackType": "hit", "attackBonus": 0, "minimumDamage": 2, "maximumDamage": 4, "count": 1 }
   ]
 }

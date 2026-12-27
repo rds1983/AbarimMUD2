@@ -7,7 +7,7 @@ public sealed class MobileLoaderTests : IDisposable
 {
 	private const string CombatFields = """
 		"level": 3, "hitpoints": 25, "armorClass": 9, "damageReduction": 0,
-		"attacks": [ { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5 } ]
+		"attacks": [ { "attackType": "bite", "attackBonus": 2, "minimumDamage": 2, "maximumDamage": 5 } ]
 		""";
 
 	private readonly string _dataDirectory =
@@ -110,9 +110,9 @@ public sealed class MobileLoaderTests : IDisposable
 			  "armorClass": 9,
 			  "damageReduction": 10,
 			  "attacks": [
-			    { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5 },
-			    { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5 },
-			    { "attackType": "claw", "attackBonus": 2, "penetration": 5, "minimumDamage": 1, "maximumDamage": 3 }
+			    { "attackType": "bite", "attackBonus": 2, "minimumDamage": 2, "maximumDamage": 5 },
+			    { "attackType": "bite", "attackBonus": 2, "minimumDamage": 2, "maximumDamage": 5 },
+			    { "attackType": "claw", "attackBonus": 2, "minimumDamage": 1, "maximumDamage": 3 }
 			  ]
 			}
 			""");

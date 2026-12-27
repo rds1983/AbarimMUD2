@@ -29,7 +29,7 @@ public static class AbilityHelper
 		if (attack is null)
 			return 0;
 
-		var reduction = Math.Max(0, target.CreatureStats.DamageReduction - attack.Penetration);
+		var reduction = target.CreatureStats.DamageReduction;
 		var damage = 0;
 		for (var i = 0; i < power; i++)
 		{

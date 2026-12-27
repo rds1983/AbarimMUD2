@@ -10,8 +10,6 @@ public sealed class Attack
 
 	public int AttackBonus { get; set; }
 
-	public int Penetration { get; set; }
-
 	public int MinimumDamage { get; set; }
 
 	public int MaximumDamage { get; set; }
@@ -27,7 +25,6 @@ public sealed class Attack
 		other is not null &&
 		AttackType == other.AttackType &&
 		AttackBonus == other.AttackBonus &&
-		Penetration == other.Penetration &&
 		MinimumDamage == other.MinimumDamage &&
 		MaximumDamage == other.MaximumDamage;
 }

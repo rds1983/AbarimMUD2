@@ -95,7 +95,7 @@ public static class CombatEstimator
 				if (HitChance(attack, defender.ArmorClass) <= 0)
 					continue;
 
-				var reduction = Math.Max(0, defender.DamageReduction - attack.Penetration);
+				var reduction = defender.DamageReduction;
 				if (reduction >= 100)
 					continue;
 
@@ -108,17 +108,15 @@ public static class CombatEstimator
 	}
 
 	/// <summary>
-	/// The exact hit chance from the combat rules: a 1d200 roll where 10 or less always
-	/// misses, 190 or more always hits, and the rest must beat the armor class.
+	/// The exact hit chance from the combat rules, using the shared <see cref="Fight.RollsHit(int, Attack, int)"/>
+	/// check for every possible 1d200 roll.
 	/// </summary>
 	private static double HitChance(Attack attack, int armorClass)
 	{
 		var hits = 0;
 		for (var dice = 1; dice <= 200; dice++)
 		{
-			if (dice <= 10)
-				continue;
-			if (dice >= 190 || dice + attack.AttackBonus - 100 >= armorClass)
+			if (Fight.RollsHit(dice, attack, armorClass))
 				hits++;
 		}
 
@@ -186,14 +184,11 @@ public static class CombatEstimator
 	private static int Strike(Attack attack, CreatureStats defender, Random random)
 	{
 		var dice = random.Next(1, 201);
-		var hit = dice <= 10
-			? false
-			: dice >= 190 || dice + attack.AttackBonus - 100 >= defender.ArmorClass;
-		if (!hit)
+		if (!Fight.RollsHit(dice, attack, defender.ArmorClass))
 			return 0;
 
 		var baseDamage = random.Next(attack.MinimumDamage, attack.MaximumDamage + 1);
-		var reduction = Math.Max(0, defender.DamageReduction - attack.Penetration);
+		var reduction = defender.DamageReduction;
 		return (int)Math.Round(baseDamage * (100 - reduction) / 100.0, MidpointRounding.ToEven);
 	}
 

@@ -10,6 +10,6 @@
   "armorClass": 11,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "gore", "attackBonus": 25, "penetration": 5, "minimumDamage": 6, "maximumDamage": 12, "count": 2 }
+    { "attackType": "gore", "attackBonus": 25, "minimumDamage": 6, "maximumDamage": 12, "count": 2 }
   ]
 }

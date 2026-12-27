@@ -1,8 +1,8 @@
 {
   "id": "leatherTunic",
   "shortName": "a leather tunic",
-  "description": "A supple tunic of cured leather, stitched to ward off glancing blows.",
+  "description": "A layered tunic of boiled leather, stitched and reinforced to turn aside glancing blows.",
   "keywords": [ "tunic", "leathertunic", "armor" ],
   "type": "equipmentBody",
-  "wornAffects": { "armorClass": 4 }
+  "wornAffects": { "armorClass": 9 }
 }

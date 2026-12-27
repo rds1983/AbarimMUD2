@@ -118,8 +118,8 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
   "armorClass": 9,
   "damageReduction": 0,
   "attacks": [
-    { "attackType": "bite", "attackBonus": 2, "penetration": 5, "minimumDamage": 2, "maximumDamage": 5, "count": 1 },
-    { "attackType": "claw", "attackBonus": 2, "penetration": 5, "minimumDamage": 1, "maximumDamage": 3, "count": 1 }
+    { "attackType": "bite", "attackBonus": 2, "minimumDamage": 2, "maximumDamage": 5, "count": 1 },
+    { "attackType": "claw", "attackBonus": 2, "minimumDamage": 1, "maximumDamage": 3, "count": 1 }
   ]
 }
 ```
@@ -148,7 +148,6 @@ Each attack has the following fields:
 | --- | --- | --- |
 | `attackType` | string | How the attack strikes: `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore` or `trample`. |
 | `attackBonus` | integer | Flat modifier applied to the attack roll; may be negative. |
-| `penetration` | integer | How much of the victim's damage reduction the attack ignores. At least 0. |
 | `minimumDamage` | integer | Lower bound of the attack's base damage. At least 0. |
 | `maximumDamage` | integer | Upper bound of the attack's base damage. Must be at least `minimumDamage`. |
 | `count` | integer | Optional (default `1`). How many times the mobile makes this exact attack each round. |
@@ -196,7 +195,7 @@ can train.
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 
 Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
-the attacks with their bonus, penetration, damage and count — comes from the base mobile.
+the attacks with their bonus, damage and count — comes from the base mobile.
 Spawn an area mobile from a room's `mobileSpawns` by writing its number instead of a string id.
 
 ## Player class
@@ -618,8 +617,8 @@ is on; by default `kill` only targets mobiles for players, while aggressive mobi
 attack players.
 
 Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
-less misses, 190 or more hits, otherwise `dice + attack bonus - 100` vs armor class), then a
-damage roll reduced by the defender's damage reduction (minus penetration). `FightActivity`
+less misses, 190 or more hits, otherwise `dice + attack bonus - 90` vs armor class), then a
+damage roll reduced by the defender's damage reduction. `FightActivity`
 runs the rounds: in each round every living member of one side attacks the other (retargeting
 a new foe when one falls), then the other side retaliates. Each round's lines are sent as one
 batch, so a recipient sees a single status prompt after the whole round.
@@ -666,7 +665,7 @@ example:
 - a mobile is missing its short name, description or keywords, or has a level or
   hitpoints below 1, a negative `experience` or `gold` reward, a negative armor class, a
   `damageReduction` outside 0–100, no attacks, an unknown `attackType`, a non-positive
-  `count`, a negative `penetration` or `minimumDamage`, or a `maximumDamage` below its
+  `count`, a negative `minimumDamage`, or a `maximumDamage` below its
   `minimumDamage`.
 
 ## Level costs

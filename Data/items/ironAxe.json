@@ -1,9 +1,10 @@
 {
   "id": "ironAxe",
   "shortName": "an iron axe",
-  "description": "A broad-bladed iron axe. It cleaves deep when it lands, but is slow enough to often miss.",
+  "description": "A broad-bladed iron axe. It cleaves deep when it lands, though its weight makes it harder to bring to bear than a sword.",
   "keywords": [ "axe", "ironaxe" ],
   "type": "equipmentWeapon",
   "attackType": "chop",
-  "damageRange": "5-7"
+  "damageRange": "2-8",
+  "wornAffects": { "weaponDamage": 2 }
 }

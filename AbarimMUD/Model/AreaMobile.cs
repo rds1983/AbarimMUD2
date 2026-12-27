@@ -149,7 +149,6 @@ public sealed class AreaMobile : IMobile
 			{
 				AttackType = attackType,
 				AttackBonus = attack.AttackBonus,
-				Penetration = attack.Penetration,
 				MinimumDamage = attack.MinimumDamage,
 				MaximumDamage = attack.MaximumDamage,
 				Count = attack.Count,

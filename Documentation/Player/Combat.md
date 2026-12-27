@@ -49,14 +49,13 @@ levels 1, 3 and 5.
 
 ## What an attack is
 
-Every attack has four offensive values:
+Every attack has three offensive values:
 
 | Value | Meaning |
 | --- | --- |
 | Minimum damage | The least base damage the attack can deal. |
 | Maximum damage | The most base damage the attack can deal. |
 | Attack bonus | A flat modifier that helps (or hurts) the attack roll. |
-| Penetration | How much of the defender's damage reduction the attack ignores. |
 
 The defender brings two defensive values:
 
@@ -77,7 +76,7 @@ Roll a 200-sided die (1d200). This roll is the **attack dice**.
 - Anything in between (11 to 189) is compared against the defender's armor class:
 
   ```
-  attack roll = attack dice + attack bonus - 100
+  attack roll = attack dice + attack bonus - 90
   ```
 
   The attack is a **hit** if the attack roll is **at least the defender's armor class**.
@@ -92,22 +91,12 @@ A miss deals no damage. A hit goes on to work out damage:
 
 1. Pick a random base damage between the attack's minimum and maximum damage,
    inclusive.
-2. Work out the defender's effective reduction:
+2. Reduce the damage by the defender's damage reduction percentage, then round to the
+   nearest whole number:
 
    ```
-   reduction = max(0, damage reduction - penetration)
+   final damage = round(base damage * (100 - damage reduction) / 100)
    ```
-
-   Penetration can cancel out a defender's damage reduction completely, but it never
-   turns into extra damage.
-3. Reduce the damage by that percentage, then round to the nearest whole number:
-
-   ```
-   final damage = round(base damage * (100 - reduction) / 100)
-   ```
-
-Because the reduction is a percentage, a defender with enough damage reduction and no
-penetration to overcome can take no damage from a hit at all.
 
 ## Example
 
@@ -117,16 +106,15 @@ has armor class 15 and damage reduction 40.
 | Attack dice | Result | Why |
 | ---: | --- | --- |
 | 7 | Miss | 10 or less is always a miss. |
-| 50 | Miss | Attack roll = 50 + 20 − 100 = −30, below armor class 15. |
-| 100 | Hit | Attack roll = 100 + 20 − 100 = 20, at least armor class 15. |
+| 50 | Miss | Attack roll = 50 + 20 − 90 = −20, below armor class 15. |
+| 100 | Hit | Attack roll = 100 + 20 − 90 = 30, at least armor class 15. |
 | 195 | Hit | 190 or more is always a hit. |
 
-On the attack-dice 100 hit, suppose the attack has penetration 10 and rolls 7 base
-damage:
+On the attack-dice 100 hit, suppose the attack rolls 7 base damage and the defender has
+40% damage reduction:
 
 ```
-reduction    = max(0, 40 - 10) = 30
-final damage = round(7 * (100 - 30) / 100) = round(4.9) = 5
+final damage = round(7 * (100 - 40) / 100) = round(4.2) = 4
 ```
 
 The damage is rounded to the nearest whole number. Exactly halfway values round to the

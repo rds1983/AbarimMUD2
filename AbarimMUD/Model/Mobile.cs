@@ -228,10 +228,6 @@ public sealed class Mobile : IMobile
 				throw new GameDataException(
 					$"Mobile '{Id}' attack count must be at least 1.");
 
-			if (attack.Penetration < 0)
-				throw new GameDataException(
-					$"Mobile '{Id}' attack penetration must be non-negative.");
-
 			if (attack.MinimumDamage < 0)
 				throw new GameDataException(
 					$"Mobile '{Id}' attack minimum damage must be non-negative.");

@@ -10,7 +10,7 @@
   "armorClass": 18,
   "damageReduction": 20,
   "attacks": [
-    { "attackType": "claw", "attackBonus": 35, "penetration": 25, "minimumDamage": 16, "maximumDamage": 26, "count": 2 },
-    { "attackType": "bite", "attackBonus": 35, "penetration": 25, "minimumDamage": 20, "maximumDamage": 32, "count": 1 }
+    { "attackType": "claw", "attackBonus": 35, "minimumDamage": 16, "maximumDamage": 26, "count": 2 },
+    { "attackType": "bite", "attackBonus": 35, "minimumDamage": 20, "maximumDamage": 32, "count": 1 }
   ]
 }
