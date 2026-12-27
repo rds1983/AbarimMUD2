@@ -4,6 +4,6 @@
   "description": "A broad-bladed iron axe. It cleaves deep when it lands, but is slow enough to often miss.",
   "keywords": [ "axe", "ironaxe" ],
   "type": "equipmentWeapon",
-  "attackType": "slash",
+  "attackType": "chop",
   "damageRange": "5-7"
 }

@@ -104,6 +104,26 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsChopAttackType()
+	{
+		WriteItem("ironAxe.json", """
+			{
+			  "id": "ironAxe",
+			  "shortName": "an iron axe",
+			  "description": "An iron axe.",
+			  "keywords": [ "axe" ],
+			  "type": "equipmentWeapon",
+			  "attackType": "chop",
+			  "damageRange": "5-7"
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		Assert.Equal(AttackType.Chop, item.AttackType);
+	}
+
+	[Fact]
 	public void Load_RejectsStabOnNonWeapon()
 	{
 		WriteItem("potion.json", """

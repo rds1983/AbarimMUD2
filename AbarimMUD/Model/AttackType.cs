@@ -9,6 +9,7 @@ public enum AttackType
 	Bite,
 	Claw,
 	Slash,
+	Chop,
 	Stab,
 	Thrust,
 	Bash,

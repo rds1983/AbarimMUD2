@@ -146,7 +146,7 @@ Each attack has the following fields:
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `attackType` | string | How the attack strikes: `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore` or `trample`. |
+| `attackType` | string | How the attack strikes: `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore` or `trample`. |
 | `attackBonus` | integer | Flat modifier applied to the attack roll; may be negative. |
 | `penetration` | integer | How much of the victim's damage reduction the attack ignores. At least 0. |
 | `minimumDamage` | integer | Lower bound of the attack's base damage. At least 0. |
@@ -414,7 +414,7 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
 | `description` | string | Shown when the item is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
 | `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
-| `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
+| `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
 | `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
 | `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount`, `backstabCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed); `martialArtsMinimumDamage`, `martialArtsMaximumDamage` (only while unarmed; the largest of these and the configured bare-handed damage is used rather than adding); `hitpointsRegenPercent`, `manaRegenPercent`, `movesRegenPercent`, `hitpointsRegenAbsolute`, `manaRegenAbsolute`, `movesRegenAbsolute`, `hitpointsRegenAbsolute2`, `manaRegenAbsolute2`, `movesRegenAbsolute2`, `spellBonus`, `healBonus`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
