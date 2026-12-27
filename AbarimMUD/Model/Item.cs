@@ -75,6 +75,16 @@ public sealed class Item
 	public AbilityPower? Ability { get; set; }
 
 	/// <summary>
+	/// Items consumed when a shopkeeper crafts this item. Item ids are resolved to real
+	/// definitions by <see cref="Game"/>.
+	/// </summary>
+	[JsonConverter(typeof(InventoryJsonConverter))]
+	public Inventory CraftingComponents { get; set; } = new();
+
+	/// <summary>Gold charged by a shopkeeper to craft this item; at least 0.</summary>
+	public int CraftingPrice { get; set; }
+
+	/// <summary>
 	/// True when <paramref name="keyword"/> is the start of one of this item's keywords,
 	/// ignoring case (so "sw" and "short" both match "shortsword").
 	/// </summary>
@@ -172,6 +182,20 @@ public sealed class Item
 				throw new GameDataException(
 					$"Item '{Id}' has a damage range but is not a weapon.");
 		}
+
+		if (CraftingComponents is null)
+			CraftingComponents = new();
+
+		foreach (var entry in CraftingComponents.Entries)
+		{
+			if (string.IsNullOrWhiteSpace(entry.Item.Definition.Id))
+				throw new GameDataException(
+					$"Item '{Id}' has a blank crafting component item id.");
+		}
+
+		if (CraftingPrice < 0)
+			throw new GameDataException(
+				$"Item '{Id}' crafting price must be non-negative but was {CraftingPrice}.");
 
 		if (WornAffects is null)
 			WornAffects = new();

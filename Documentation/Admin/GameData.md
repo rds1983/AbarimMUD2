@@ -452,6 +452,8 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
 | `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
 | `wornAffects` | object | Flat bonuses the item grants while worn, as a map from modifier to integer (may be negative). Keys: `hitpoints`, `mana`, `moves`, `armorClass`, `damageReduction`, `attackBonus`, `damage`, `attacksCount`, `backstabCount` (always apply); `weaponAttackBonus`, `weaponDamage`, `weaponAttacksCount` (only while wielding a weapon); `martialArtsAttackBonus`, `martialArtsDamage`, `martialArtsAttacksCount` (only while unarmed); `martialArtsMinimumDamage`, `martialArtsMaximumDamage` (only while unarmed; the largest of these and the configured bare-handed damage is used rather than adding); `hitpointsRegenPercent`, `manaRegenPercent`, `movesRegenPercent`, `hitpointsRegenAbsolute`, `manaRegenAbsolute`, `movesRegenAbsolute`, `hitpointsRegenAbsolute2`, `manaRegenAbsolute2`, `movesRegenAbsolute2`, `spellBonus`, `healBonus`. Only allowed for equipment; each value must be non-zero. Omit or leave empty for none. |
 | `ability` | string? | Optional ability the item invokes when used, in the form `"abilityId:power"` (for example `"potionOfHealing:60"`). The ability must exist and the power must be at least 0. `use` consumes potions and applies their ability affects. |
+| `craftingComponents` | inventory? | Items consumed when a shopkeeper crafts this item, as `{ "item": id, "quantity": n }` entries. Item ids are resolved on load. Optional, defaults to empty. |
+| `craftingPrice` | integer | Gold charged by the shopkeeper in addition to the components. At least 0. Defaults to 0. |
 
 `ValueRange` is written as a compact `"min-max"` string (for example `"3-7"`). `Game.Items`
 returns the loaded items and `Game.TryGetItem(id)` looks one up by id (case-insensitive).
@@ -515,7 +517,7 @@ players can use `list`, `buy`, and `sell`.
 | `unlimitedItems` | string[]? | Item ids the shop always has for sale. Optional, defaults to empty. |
 | `limitedItems` | inventory | Initial stock of limited items as `{ "item": id, "quantity": n }` entries. Each shopkeeper instance copies this stock and changes it as players buy and sell. Optional, defaults to empty. |
 | `itemTypes` | string[]? | `ItemType`s the shopkeeper will buy from players (for example `potion`, `equipmentWeapon`). Optional: when omitted or `null`, the shopkeeper buys any item type; an empty array buys none. |
-| `crafting` | array? | Crafting options offered through `make`. Each entry is `{ "result": id, "components": [ { "item": id, "quantity": n } ], "price": coins }`; result and component item ids are resolved at load, and `price` is non-negative gold. Optional, defaults to empty. |
+| `crafting` | string[]? | Item ids the shopkeeper can craft through `make`. Each result item supplies the consumed components (`craftingComponents`) and gold fee (`craftingPrice`) from its own file. Item ids are resolved at load. Optional, defaults to empty. |
 
 A shopkeeper's live limited stock is `MobileInstance.ShopInventory`; buying decrements it and
 selling adds to it. Items listed in `unlimitedItems` never run out and are ignored when sold
@@ -526,9 +528,10 @@ shop item or carried item, the command reports the ambiguity and changes nothing
 
 `make list` lists the shopkeeper's crafting options with their numbered results, required
 components and gold price. `make <number>` or `make <item keyword>` checks that the player has
-every required component and enough gold, then consumes the components, charges the gold and
-adds the result to the player's inventory. If the components or gold are missing, nothing is
-consumed; an ambiguous keyword reports the matching recipes.
+every required component from the result item's `craftingComponents` and enough gold for its
+`craftingPrice`, then consumes the components, charges the gold and adds the result to the
+player's inventory. If the components or gold are missing, nothing is consumed; an ambiguous
+keyword reports the matching options.
 
 ## Enchantments
 

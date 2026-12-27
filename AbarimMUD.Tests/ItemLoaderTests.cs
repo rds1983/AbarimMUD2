@@ -125,6 +125,31 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsCraftingComponentsAndPrice()
+	{
+		WriteItem("novicePotionOfHealing.json", """
+			{
+			  "id": "novicePotionOfHealing",
+			  "shortName": "a novice potion of healing",
+			  "description": "A potion.",
+			  "keywords": [ "potion", "healing" ],
+			  "type": "potion",
+			  "craftingComponents": [
+			    { "item": "rabbitHeart", "quantity": 2 }
+			  ],
+			  "craftingPrice": 10
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		var component = Assert.Single(item.CraftingComponents.Entries);
+		Assert.Equal("rabbitHeart", component.Item.Definition.Id);
+		Assert.Equal(2, component.Quantity);
+		Assert.Equal(10, item.CraftingPrice);
+	}
+
+	[Fact]
 	public void Load_ReadsItemAbilityReference()
 	{
 		WriteItem("novicePotionOfHealing.json", """
@@ -515,6 +540,15 @@ public sealed class ItemValidationTests
 	{
 		var item = CreateValid();
 		item.EnchantmentTier = tier;
+
+		Assert.Throws<GameDataException>(item.Validate);
+	}
+
+	[Fact]
+	public void Item_RejectsNegativeCraftingPrice()
+	{
+		var item = CreateValid();
+		item.CraftingPrice = -1;
 
 		Assert.Throws<GameDataException>(item.Validate);
 	}

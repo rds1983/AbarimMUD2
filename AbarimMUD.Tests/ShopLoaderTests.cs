@@ -49,7 +49,7 @@ public sealed class ShopLoaderTests : IDisposable
 	}
 
 	[Fact]
-	public void Load_ReadsCraftingRecipes()
+	public void Load_ReadsCraftingItems()
 	{
 		WriteShop("alchemist.json", """
 			{
@@ -57,24 +57,13 @@ public sealed class ShopLoaderTests : IDisposable
 			  "unlimitedItems": [],
 			  "limitedItems": [],
 			  "itemTypes": null,
-			  "crafting": [
-			    {
-			      "result": "novicePotionOfHealing",
-			      "components": [ { "item": "rabbitHeart", "quantity": 2 } ],
-			      "price": 10
-			    }
-			  ]
+			  "crafting": [ "novicePotionOfHealing" ]
 			}
 			""");
 
 		var shop = Assert.Single(new ShopLoader(_dataDirectory).Load());
 
-		var recipe = Assert.Single(shop.Crafting);
-		Assert.Equal("novicePotionOfHealing", recipe.Result.Id);
-		Assert.Equal(10, recipe.Price);
-		var component = Assert.Single(recipe.Components.Entries);
-		Assert.Equal("rabbitHeart", component.Item.Definition.Id);
-		Assert.Equal(2, component.Quantity);
+		Assert.Equal("novicePotionOfHealing", Assert.Single(shop.Crafting).Id);
 	}
 
 	[Fact]
@@ -250,22 +239,25 @@ public sealed class ShopLoaderTests : IDisposable
 	}
 
 	[Fact]
-	public void Game_RejectsCraftingRecipeReferencingUnknownItem()
+	public void Game_RejectsCraftingItemReferencingUnknownItem()
 	{
 		var shop = new Shop
 		{
 			Id = "alchemist",
-			Crafting =
-			{
-				new CraftingRecipe
-				{
-					Result = new Item { Id = "missing" },
-					Price = 10,
-				},
-			},
+			Crafting = { new Item { Id = "missing" } },
 		};
 
 		Assert.Throws<GameDataException>(
 			() => CreateGame(Array.Empty<Item>(), new[] { shop }));
+	}
+
+	[Fact]
+	public void Game_RejectsItemCraftingComponentReferencingUnknownItem()
+	{
+		var potion = CreateItem("novicePotionOfHealing");
+		potion.CraftingComponents.Add(new ItemInstance(new Item { Id = "missing" }), 2);
+
+		Assert.Throws<GameDataException>(
+			() => CreateGame(new[] { potion }));
 	}
 }

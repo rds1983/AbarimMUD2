@@ -5,5 +5,9 @@
   "keywords": [ "novice", "potion", "healing" ],
   "type": "potion",
   "price": 200,
-  "ability": "potionOfHealing:60"
+  "ability": "potionOfHealing:60",
+  "craftingComponents": [
+    { "item": "rabbitHeart", "quantity": 2 }
+  ],
+  "craftingPrice": 10
 }

@@ -278,9 +278,11 @@ public sealed class Game
 				ResolveSpawnDefinition(slot);
 		}
 
-		// Items: resolve the ability an item invokes when used.
+		// Items: resolve the ability an item invokes and any crafting components.
 		foreach (var item in _items.Values)
 		{
+			ResolveShopInventory(item.CraftingComponents, $"Item '{item.Id}' crafting components");
+
 			if (item.Ability is null)
 				continue;
 
@@ -397,11 +399,11 @@ public sealed class Game
 
 			ResolveShopInventory(shop.LimitedItems, $"Shop '{shop.Id}'");
 
-			foreach (var recipe in shop.Crafting)
+			for (var i = 0; i < shop.Crafting.Count; i++)
 			{
-				var owner = $"Shop '{shop.Id}' crafting recipe for '{recipe.Result.Id}'";
-				recipe.Result = ResolveItemReference(recipe.Result, owner);
-				ResolveShopInventory(recipe.Components, owner);
+				shop.Crafting[i] = ResolveItemReference(
+					shop.Crafting[i],
+					$"Shop '{shop.Id}' crafting");
 			}
 		}
 

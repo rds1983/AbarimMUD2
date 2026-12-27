@@ -21,21 +21,6 @@ public sealed class MakeCommandTests
 		Price = 10,
 	};
 
-	private static CraftingRecipe CreateRecipe(
-		string resultId,
-		(string ItemId, int Quantity)[] components,
-		int price)
-	{
-		var recipe = new CraftingRecipe
-		{
-			Result = new Item { Id = resultId },
-			Price = price,
-		};
-		foreach (var (itemId, quantity) in components)
-			recipe.Components.Add(new ItemInstance(new Item { Id = itemId }), quantity);
-		return recipe;
-	}
-
 	private static (Game Game, Player Player, MobileInstance Shopkeeper) CreateGame(
 		bool includeShopkeeper = true)
 	{
@@ -43,16 +28,20 @@ public sealed class MakeCommandTests
 		var wolfHeart = CreateItem("wolfHeart", "a wolf heart", ItemType.AlchemicalComponent, "heart", "wolf");
 		var healing = CreateItem(
 			"novicePotionOfHealing", "a novice potion of healing", ItemType.Potion, "potion", "healing");
+		healing.CraftingComponents.Add(new ItemInstance(new Item { Id = "rabbitHeart" }), 2);
+		healing.CraftingPrice = 10;
 		var mana = CreateItem(
 			"novicePotionOfMana", "a novice potion of mana", ItemType.Potion, "potion", "mana");
+		mana.CraftingComponents.Add(new ItemInstance(new Item { Id = "wolfHeart" }), 1);
+		mana.CraftingPrice = 10;
 
 		var shop = new Shop
 		{
 			Id = "alchemist",
 			Crafting =
 			{
-				CreateRecipe("novicePotionOfHealing", new[] { ("rabbitHeart", 2) }, 10),
-				CreateRecipe("novicePotionOfMana", new[] { ("wolfHeart", 1) }, 10),
+				new Item { Id = "novicePotionOfHealing" },
+				new Item { Id = "novicePotionOfMana" },
 			},
 		};
 
@@ -132,17 +121,17 @@ public sealed class MakeCommandTests
 	}
 
 	[Fact]
-	public void Game_ResolvesCraftingRecipeReferences()
+	public void Game_ResolvesCraftingReferences()
 	{
 		var (game, _, _) = CreateGame();
 		var shop = game.Shops["alchemist"];
-		var recipe = shop.Crafting[0];
+		var healing = game.Items["novicePotionOfHealing"];
 
-		Assert.Same(game.Items["novicePotionOfHealing"], recipe.Result);
-		var component = Assert.Single(recipe.Components.Entries);
+		Assert.Same(healing, shop.Crafting[0]);
+		var component = Assert.Single(healing.CraftingComponents.Entries);
 		Assert.Same(game.Items["rabbitHeart"], component.Item.Definition);
 		Assert.Equal(2, component.Quantity);
-		Assert.Equal(10, recipe.Price);
+		Assert.Equal(10, healing.CraftingPrice);
 	}
 
 	[Fact]

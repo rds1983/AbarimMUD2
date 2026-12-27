@@ -5,5 +5,9 @@
   "keywords": [ "novice", "potion", "mana" ],
   "type": "potion",
   "price": 400,
-  "ability": "potionOfMana:60"
+  "ability": "potionOfMana:60",
+  "craftingComponents": [
+    { "item": "wolfHeart", "quantity": 1 }
+  ],
+  "craftingPrice": 10
 }

@@ -27,8 +27,13 @@ public sealed class Shop
 	/// </summary>
 	public HashSet<ItemType>? ItemTypes { get; set; }
 
-	/// <summary>Crafting options the shopkeeper offers through the <c>make</c> command.</summary>
-	public List<CraftingRecipe> Crafting { get; set; } = new();
+	/// <summary>
+	/// Items the shopkeeper can craft through the <c>make</c> command. Components and gold
+	/// price come from each item's <see cref="Item.CraftingComponents"/> and
+	/// <see cref="Item.CraftingPrice"/>.
+	/// </summary>
+	[JsonConverter(typeof(ItemRefListConverter))]
+	public List<Item> Crafting { get; set; } = new();
 
 	public void Validate()
 	{
@@ -74,12 +79,15 @@ public sealed class Shop
 		if (Crafting is null)
 			Crafting = new();
 
-		foreach (var recipe in Crafting)
+		var craftingIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var item in Crafting)
 		{
-			if (recipe is null)
-				throw new GameDataException($"Shop '{Id}' has a null crafting recipe.");
+			if (item is null || string.IsNullOrWhiteSpace(item.Id))
+				throw new GameDataException($"Shop '{Id}' has a blank crafting item id.");
 
-			recipe.Validate();
+			if (!craftingIds.Add(item.Id))
+				throw new GameDataException(
+					$"Shop '{Id}' lists crafting item '{item.Id}' more than once.");
 		}
 	}
 }

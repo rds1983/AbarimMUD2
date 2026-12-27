@@ -8,20 +8,8 @@
   "limitedItems": [],
   "itemTypes": [ "potion" ],
   "crafting": [
-    {
-      "result": "novicePotionOfHealing",
-      "components": [ { "item": "rabbitHeart", "quantity": 2 } ],
-      "price": 10
-    },
-    {
-      "result": "novicePotionOfMana",
-      "components": [ { "item": "wolfHeart", "quantity": 1 } ],
-      "price": 10
-    },
-    {
-      "result": "novicePotionOfMoves",
-      "components": [ { "item": "deerHeart", "quantity": 1 } ],
-      "price": 10
-    }
+    "novicePotionOfHealing",
+    "novicePotionOfMana",
+    "novicePotionOfMoves"
   ]
 }

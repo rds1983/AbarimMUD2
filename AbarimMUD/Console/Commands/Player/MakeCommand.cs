@@ -30,7 +30,7 @@ public sealed class MakeCommand : BaseCommand
 			return;
 		}
 
-		var recipes = shop.Crafting;
+		var craftable = shop.Crafting;
 		var argument = context.Argument.Trim();
 		if (argument.Length == 0)
 		{
@@ -40,7 +40,7 @@ public sealed class MakeCommand : BaseCommand
 
 		if (string.Equals(argument, "list", StringComparison.OrdinalIgnoreCase))
 		{
-			if (recipes.Count == 0)
+			if (craftable.Count == 0)
 			{
 				context.WriteLine(context.Color("The shopkeeper has nothing they can make.", Ansi.Gray));
 				return;
@@ -48,37 +48,38 @@ public sealed class MakeCommand : BaseCommand
 
 			context.WriteLine(string.Empty);
 			context.WriteLine(context.Color("Crafting options", Ansi.BoldCyan));
-			for (var i = 0; i < recipes.Count; i++)
+			for (var i = 0; i < craftable.Count; i++)
 			{
-				var recipe = recipes[i];
-				var components = recipe.Components.Entries.Count == 0
+				var result = craftable[i];
+				var listComponents = result.CraftingComponents;
+				var componentsText = listComponents.Entries.Count == 0
 					? "no components"
-					: ShopHelper.DescribeItems(recipe.Components);
+					: ShopHelper.DescribeItems(listComponents);
 				context.WriteLine(
 					$" {context.Color($"{i + 1}.", Ansi.Gray)} " +
-					$"{context.Color(recipe.Result.ShortName, Ansi.BoldYellow)}" +
-					$" - {components}" +
-					$" + {LongJsonConverter.Format(recipe.Price)} gold");
+					$"{context.Color(result.ShortName, Ansi.BoldYellow)}" +
+					$" - {componentsText}" +
+					$" + {LongJsonConverter.Format(result.CraftingPrice)} gold");
 			}
 
 			return;
 		}
 
-		CraftingRecipe? chosen;
+		Item? chosen;
 		if (int.TryParse(argument, out var number))
 		{
-			chosen = number >= 1 && number <= recipes.Count
-				? recipes[number - 1]
+			chosen = number >= 1 && number <= craftable.Count
+				? craftable[number - 1]
 				: null;
 		}
 		else
 		{
-			var matches = recipes
-				.Where(recipe => recipe.Result.MatchesKeyword(argument))
+			var matches = craftable
+				.Where(result => result.MatchesKeyword(argument))
 				.ToList();
 			if (matches.Count > 1)
 			{
-				var names = string.Join(", ", matches.Select(match => match.Result.ShortName));
+				var names = string.Join(", ", matches.Select(match => match.ShortName));
 				context.WriteLine(context.Color(
 					$"Which recipe? '{argument}' matches {names}.", Ansi.Red));
 				return;
@@ -93,27 +94,28 @@ public sealed class MakeCommand : BaseCommand
 			return;
 		}
 
-		if (!ShopHelper.HasRequiredItems(player, chosen.Components))
+		var components = chosen.CraftingComponents;
+		if (!ShopHelper.HasRequiredItems(player, components))
 		{
 			context.WriteLine(context.Color(
-				$"You need {ShopHelper.DescribeItems(chosen.Components)} to make {chosen.Result.ShortName}.",
+				$"You need {ShopHelper.DescribeItems(components)} to make {chosen.ShortName}.",
 				Ansi.Red));
 			return;
 		}
 
-		if (!player.TrySpendGold(chosen.Price))
+		if (!player.TrySpendGold(chosen.CraftingPrice))
 		{
 			context.WriteLine(context.Color(
-				$"You need {LongJsonConverter.Format(chosen.Price)} gold to pay the shopkeeper.",
+				$"You need {LongJsonConverter.Format(chosen.CraftingPrice)} gold to pay the shopkeeper.",
 				Ansi.Red));
 			return;
 		}
 
-		ShopHelper.TakeItems(player, chosen.Components);
-		player.Inventory.Add(new ItemInstance(chosen.Result), 1);
+		ShopHelper.TakeItems(player, components);
+		player.Inventory.Add(new ItemInstance(chosen), 1);
 		player.Save();
 
 		context.WriteLine(context.Color(
-			$"The shopkeeper makes {chosen.Result.ShortName} for you.", Ansi.Green));
+			$"The shopkeeper makes {chosen.ShortName} for you.", Ansi.Green));
 	}
 }

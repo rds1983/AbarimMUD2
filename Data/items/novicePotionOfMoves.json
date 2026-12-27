@@ -5,5 +5,9 @@
   "keywords": [ "novice", "potion", "moves" ],
   "type": "potion",
   "price": 200,
-  "ability": "potionOfMoves:60"
+  "ability": "potionOfMoves:60",
+  "craftingComponents": [
+    { "item": "deerHeart", "quantity": 1 }
+  ],
+  "craftingPrice": 10
 }

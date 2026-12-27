@@ -6,5 +6,9 @@
   "type": "equipmentWaist",
   "material": "leather",
   "enchantmentTier": 1,
-  "price": 200
+  "price": 200,
+  "craftingComponents": [
+    { "item": "leatherSkin", "quantity": 2 }
+  ],
+  "craftingPrice": 100
 }
