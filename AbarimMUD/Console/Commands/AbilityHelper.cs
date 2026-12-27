@@ -385,7 +385,9 @@ public static class AbilityHelper
 		if ((ability.Flags & AbilityFlags.TargetFullHp) != 0
 			&& target.CurrentHitpoints < target.MaxHitpoints)
 		{
-			context.WriteLine(context.Color($"{target.Name} is not at full health.", Ansi.Red));
+			context.WriteLine(context.Color(
+				$"{target.Name} is already hurt and wary; {ability.Name} needs a fresh, unwounded target.",
+				Ansi.Red));
 			return false;
 		}
 
