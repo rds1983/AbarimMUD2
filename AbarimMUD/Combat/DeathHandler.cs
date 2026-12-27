@@ -5,11 +5,14 @@ namespace AbarimMUD.Combat;
 /// <summary>
 /// The single place that processes a creature's death: reports it, takes the creature out of
 /// its fight, removes a dead mobile from the world, reports the burial, and awards the
-/// mobile's experience to the creature that dealt the killing blow. Loot belongs here too.
+/// mobile's experience, gold and rolled loot to the creature that dealt the killing blow.
 /// </summary>
 public static class DeathHandler
 {
-	public static void Process(Creature victim, Creature killer, Action<FightEvent> onEvent)
+	public static void Process(
+		Creature victim,
+		Creature killer,
+		Action<FightEvent> onEvent)
 	{
 		ArgumentNullException.ThrowIfNull(victim);
 		ArgumentNullException.ThrowIfNull(killer);
@@ -63,6 +66,26 @@ public static class DeathHandler
 						null,
 						gold));
 				}
+
+				var looted = false;
+				foreach (var loot in mobile.Definition.Loot)
+				{
+					if (!RandomRules.RollPercentage(loot.Percentage))
+						continue;
+
+					killerPlayer.Inventory.Add(new ItemInstance(loot.Item), 1);
+					looted = true;
+					onEvent(new FightEvent(
+						FightEventKind.Loot,
+						killer,
+						victim,
+						default,
+						0,
+						LootItem: loot.Item));
+				}
+
+				if (looted)
+					killerPlayer.Save();
 			}
 
 			GameContext.Game.RemoveMobile(mobile);

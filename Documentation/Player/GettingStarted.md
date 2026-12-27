@@ -105,11 +105,11 @@ a mobile clears it from the world until the area repopulates. If you are defeate
 ends for you and you recover as you regenerate. See the [combat guide](Combat.md) for how
 hits and damage are worked out.
 
-Defeating mobiles earns experience. When you have enough experience for the next level —
-shown in `score` — your level rises and that level's experience cost is spent, increasing
-your maximum hit points, mana and moves by your class's per-level gains and awarding skill
-points (an extra point on every 10th level). Any leftover experience carries toward the next
-level.
+Defeating mobiles earns experience and may yield loot such as alchemical components and
+crafting materials. When you have enough experience for the next level — shown in `score` —
+your level rises and that level's experience cost is spent, increasing your maximum hit points,
+mana and moves by your class's per-level gains and awarding skill points (an extra point on
+every 10th level). Any leftover experience carries toward the next level.
 
 ## 6. Talk to people
 

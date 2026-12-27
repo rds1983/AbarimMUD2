@@ -140,6 +140,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
 | `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `aggressive` makes it attack ordinary players who enter its room. Optional, defaults to none. |
 | `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
+| `loot` | array? | Items that may drop when a player kills this mobile. Each entry is `{ "item": id, "percentage": 0-100 }`; entries roll independently and dropped items go to the player killer's inventory. Item ids are resolved at load; percentages must be between 0 and 100. Optional, defaults to empty. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
 
 ### Attacks
@@ -196,6 +197,7 @@ can train.
 | `flags` | string? | Comma-separated mobile flags; overrides the base mobile's flags entirely when set. Freeport's gate guards use an area mobile with `"flags": "sentinel"` based on `cityGuard` so they stay at their gates while other city guards wander. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 | `shop` | string? | Overrides the base mobile's shop id when set. Resolved to the loaded `Shop`; unknown ids fail loading. |
+| `loot` | array? | Overrides the base mobile's loot list entirely when set (including an empty list). When omitted, the base mobile's loot is inherited. Item ids are resolved at load. |
 
 Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
 the attacks with their bonus, damage and count — comes from the base mobile.
@@ -440,7 +442,7 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
 | `shortName` | string | Name shown to players, for example "a short sword". Required. |
 | `description` | string | Shown when the item is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
-| `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
+| `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`, `alchemicalComponent`, `craftingMaterial`. |
 | `price` | integer | Base value in gold. Shops sell at this price and buy at 50% of it. At least 0. Defaults to 100. |
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |

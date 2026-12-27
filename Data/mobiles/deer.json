@@ -11,5 +11,9 @@
   "damageReduction": 0,
   "attacks": [
     { "attackType": "kick", "attackBonus": 15, "minimumDamage": 4, "maximumDamage": 8, "count": 2 }
+  ],
+  "loot": [
+    { "item": "deerHeart", "percentage": 100 },
+    { "item": "leatherSkin", "percentage": 100 }
   ]
 }

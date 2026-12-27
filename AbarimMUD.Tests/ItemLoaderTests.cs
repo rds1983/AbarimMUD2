@@ -533,6 +533,8 @@ public sealed class ItemValidationTests
 	[InlineData(ItemType.EquipmentWeapon, true)]
 	[InlineData(ItemType.Potion, false)]
 	[InlineData(ItemType.Scroll, false)]
+	[InlineData(ItemType.AlchemicalComponent, false)]
+	[InlineData(ItemType.CraftingMaterial, false)]
 	public void ItemType_IsEquipment(ItemType type, bool expected)
 	{
 		Assert.Equal(expected, type.IsEquipment());

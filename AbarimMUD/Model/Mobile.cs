@@ -67,6 +67,11 @@ public sealed class Mobile : IMobile
 	[JsonConverter(typeof(ShopRefConverter))]
 	public Shop? Shop { get; set; }
 
+	/// <summary>Items that may drop when a player kills this mobile.</summary>
+	public List<LootEntry> Loot { get; set; } = new();
+
+	IReadOnlyList<LootEntry> IMobile.Loot => Loot;
+
 	private int _hitpoints = 1;
 
 	/// <summary>Maximum hit points, at least 1.</summary>
@@ -210,6 +215,17 @@ public sealed class Mobile : IMobile
 
 		if (Shop is not null && string.IsNullOrWhiteSpace(Shop.Id))
 			throw new GameDataException($"Mobile '{Id}' has a blank shop id.");
+
+		if (Loot is null)
+			Loot = new();
+
+		foreach (var loot in Loot)
+		{
+			if (loot is null)
+				throw new GameDataException($"Mobile '{Id}' has a null loot entry.");
+
+			loot.Validate();
+		}
 
 		if (Hitpoints < 1)
 			throw new GameDataException($"Mobile '{Id}' must have at least 1 hitpoint.");

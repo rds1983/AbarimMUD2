@@ -1,0 +1,8 @@
+{
+  "id": "leatherSkin",
+  "shortName": "a leather skin",
+  "description": "A cleaned hide of supple leather, ready to be worked into clothing and armor by a skilled crafter.",
+  "keywords": [ "leather", "skin", "leatherskin" ],
+  "type": "craftingMaterial",
+  "price": 100
+}

@@ -222,7 +222,7 @@ public static class AbilityHelper
 			player.TrySpendMana(ability.ManaCost);
 			player.TrySpendMoves(ability.MvCost);
 
-			if ((chance < 100 && Random.Shared.Next(100) >= chance)
+			if (!RandomRules.RollPercentage(chance)
 				|| attack is null
 				|| !Fight.RollsHit(attack, target.CreatureStats.ArmorClass))
 			{

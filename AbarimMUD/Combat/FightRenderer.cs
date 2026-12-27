@@ -80,6 +80,16 @@ public static class FightRenderer
 					? Plain("You get ") + gold + Plain(" coins from the corpse of ") + defenderName + Plain(".")
 					: string.Empty;
 
+			case FightEventKind.Loot:
+				if (!isAttacker || fightEvent.LootItem is not { } lootItem)
+					return string.Empty;
+
+				return Plain("You take ") +
+					Paint(lootItem.ShortName, Console.Ansi.BoldYellow) +
+					Plain(" from the corpse of ") +
+					defenderName +
+					Plain(".");
+
 			default:
 				return string.Empty;
 		}

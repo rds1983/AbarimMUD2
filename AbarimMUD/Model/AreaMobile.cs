@@ -103,6 +103,14 @@ public sealed class AreaMobile : IMobile
 	[JsonIgnore]
 	public Shop? Shop => ShopOverride ?? Mobile.Shop;
 
+	/// <summary>Overrides the base mobile's loot list entirely when set.</summary>
+	[JsonPropertyName("loot")]
+	public List<LootEntry>? LootOverride { get; set; }
+
+	/// <summary>The loot this area mobile drops.</summary>
+	[JsonIgnore]
+	public IReadOnlyList<LootEntry> Loot => LootOverride ?? Mobile.Loot;
+
 	[JsonIgnore]
 	private IReadOnlyList<Attack>? _attacks;
 
@@ -214,5 +222,16 @@ public sealed class AreaMobile : IMobile
 
 		if (ShopOverride is not null && string.IsNullOrWhiteSpace(ShopOverride.Id))
 			throw new GameDataException($"Area mobile {Id} has a blank shop id.");
+
+		if (LootOverride is not null)
+		{
+			foreach (var loot in LootOverride)
+			{
+				if (loot is null)
+					throw new GameDataException($"Area mobile {Id} has a null loot entry.");
+
+				loot.Validate();
+			}
+		}
 	}
 }

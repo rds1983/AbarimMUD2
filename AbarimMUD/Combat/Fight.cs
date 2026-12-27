@@ -265,10 +265,10 @@ public sealed class Fight
 	/// The hit roll from the combat rules: 1d200, with 10 or less always missing, 190 or more
 	/// always hitting, and otherwise <c>dice + bonus - 90</c> compared against armor class.
 	/// </summary>
-	public static bool RollsHit(Attack attack, int armorClass, Random? random = null)
+	public static bool RollsHit(Attack attack, int armorClass)
 	{
 		ArgumentNullException.ThrowIfNull(attack);
-		var dice = (random ?? Random.Shared).Next(1, 201);
+		var dice = Random.Shared.Next(1, 201);
 		return RollsHit(dice, attack, armorClass);
 	}
 

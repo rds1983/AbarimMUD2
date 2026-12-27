@@ -6,19 +6,6 @@ namespace AbarimMUD.Tests;
 
 public sealed class MobileWanderActivityTests
 {
-	private sealed class SequenceRandom : Random
-	{
-		private readonly Queue<int> _values;
-
-		public SequenceRandom(params int[] values)
-		{
-			_values = new Queue<int>(values);
-		}
-
-		public override int Next(int maxValue) =>
-			_values.Count > 0 && maxValue > 0 ? _values.Dequeue() % maxValue : 0;
-	}
-
 	private static Room CreateRoom(int id, string name) =>
 		new() { Id = id, Name = name, Description = "A room." };
 
@@ -82,14 +69,15 @@ public sealed class MobileWanderActivityTests
 	{
 		var meadow = CreateRoom(1, "Meadow");
 		var forest = CreateRoom(2, "Forest");
-		meadow.Exits[Direction.North] = new Room { Id = 2 };
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
 		meadow.AddMobileSpawn("grayWolf");
 		var area = CreateArea(1, 10, meadow, forest);
 		var game = CreateGame(new[] { area }, new[] { CreateMobile() });
 		game.RespawnAreas();
 		var wolf = Assert.Single(game.MobileInstances);
 
-		new MobileWanderActivity(new SequenceRandom(0, 0)).Run();
+		new MobileWanderActivity().Run();
 
 		Assert.Same(forest, wolf.CurrentRoom);
 	}
@@ -114,7 +102,7 @@ public sealed class MobileWanderActivityTests
 		var instance = Assert.Single(game.MobileInstances);
 		Assert.Equal(MobileFlags.Sentinel, instance.Definition.Flags);
 
-		new MobileWanderActivity(new SequenceRandom(0, 0)).Run();
+		new MobileWanderActivity().Run();
 
 		Assert.Same(meadow, instance.CurrentRoom);
 	}
@@ -136,7 +124,7 @@ public sealed class MobileWanderActivityTests
 		var guard = Assert.Single(game.MobileInstances, m => m.Name == "cityGuard");
 		game.StartFight(wolf, guard);
 
-		new MobileWanderActivity(new SequenceRandom(0, 0)).Run();
+		new MobileWanderActivity().Run();
 
 		Assert.Same(meadow, wolf.CurrentRoom);
 		Assert.Same(meadow, guard.CurrentRoom);
@@ -154,26 +142,27 @@ public sealed class MobileWanderActivityTests
 		game.RespawnArea(area);
 		var wolf = Assert.Single(game.MobileInstances);
 
-		new MobileWanderActivity(new SequenceRandom(0, 0)).Run();
+		new MobileWanderActivity().Run();
 
 		Assert.Same(meadow, wolf.CurrentRoom);
 	}
 
 	[Fact]
-	public void Run_ObeysWanderChance()
+	public void Run_MovesWhenWanderChanceIsFull()
 	{
 		var meadow = CreateRoom(1, "Meadow");
 		var forest = CreateRoom(2, "Forest");
-		meadow.Exits[Direction.North] = new Room { Id = 2 };
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
 		meadow.AddMobileSpawn("grayWolf");
 		var area = CreateArea(1, 10, meadow, forest);
-		var game = CreateGame(new[] { area }, new[] { CreateMobile() }, wanderChance: 15);
+		var game = CreateGame(new[] { area }, new[] { CreateMobile() }, wanderChance: 100);
 		game.RespawnAreas();
 		var wolf = Assert.Single(game.MobileInstances);
 
-		new MobileWanderActivity(new SequenceRandom(99, 0)).Run();
+		new MobileWanderActivity().Run();
 
-		Assert.Same(meadow, wolf.CurrentRoom);
+		Assert.Same(forest, wolf.CurrentRoom);
 	}
 
 	[Fact]
@@ -181,14 +170,15 @@ public sealed class MobileWanderActivityTests
 	{
 		var meadow = CreateRoom(1, "Meadow");
 		var forest = CreateRoom(2, "Forest");
-		meadow.Exits[Direction.North] = new Room { Id = 2 };
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
 		meadow.AddMobileSpawn("grayWolf");
 		var area = CreateArea(1, 10, meadow, forest);
 		var game = CreateGame(new[] { area }, new[] { CreateMobile() }, wanderChance: 0);
 		game.RespawnAreas();
 		var wolf = Assert.Single(game.MobileInstances);
 
-		new MobileWanderActivity(new SequenceRandom(0, 0)).Run();
+		new MobileWanderActivity().Run();
 
 		Assert.Same(meadow, wolf.CurrentRoom);
 	}

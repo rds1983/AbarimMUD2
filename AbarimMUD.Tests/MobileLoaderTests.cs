@@ -97,6 +97,34 @@ public sealed class MobileLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsLootEntries()
+	{
+		WriteMobile("grayWolf.json", """
+			{
+			  "id": "grayWolf",
+			  "shortName": "a gray wolf",
+			  "description": "A lean gray wolf.",
+			  "keywords": [ "wolf" ],
+			  "level": 3,
+			  "hitpoints": 25,
+			  "attacks": [ { "attackType": "bite", "minimumDamage": 2, "maximumDamage": 5 } ],
+			  "loot": [
+			    { "item": "wolfHeart", "percentage": 100 },
+			    { "item": "leatherSkin", "percentage": 75 }
+			  ]
+			}
+			""");
+
+		var wolf = Assert.Single(new MobileLoader(_dataDirectory).Load());
+
+		Assert.Equal(2, wolf.Loot.Count);
+		Assert.Equal("wolfHeart", wolf.Loot[0].Item.Id);
+		Assert.Equal(100, wolf.Loot[0].Percentage);
+		Assert.Equal("leatherSkin", wolf.Loot[1].Item.Id);
+		Assert.Equal(75, wolf.Loot[1].Percentage);
+	}
+
+	[Fact]
 	public void Load_ReadsCombatAttributesAndGroupsAttacks()
 	{
 		WriteMobile("grayWolf.json", """

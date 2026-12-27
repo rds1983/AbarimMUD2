@@ -12,13 +12,14 @@ public enum FightEventKind
 	Experience,
 	LevelUp,
 	Gold,
+	Loot,
 }
 
 /// <summary>
 /// One event of a fight. Recipients render it from their own point of view (the attacker
 /// sees "you hit", the victim sees "hits you", onlookers see "hits them"). The extra
-/// <see cref="Experience"/>, <see cref="LevelUp"/> and <see cref="Gold"/> values are set on
-/// their events.
+/// <see cref="Experience"/>, <see cref="LevelUp"/>, <see cref="Gold"/> and
+/// <see cref="LootItem"/> values are set on their events.
 /// </summary>
 public readonly record struct FightEvent(
 	FightEventKind Kind,
@@ -28,4 +29,5 @@ public readonly record struct FightEvent(
 	int Damage,
 	long Experience = 0,
 	LevelUpGain? LevelUp = null,
-	long Gold = 0);
+	long Gold = 0,
+	Item? LootItem = null);

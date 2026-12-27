@@ -48,6 +48,24 @@ public class PasswordRulesTests
 	}
 }
 
+public class RandomRulesTests
+{
+	[Fact]
+	public void RollPercentage_ZeroAndHundredAreCertain()
+	{
+		Assert.False(RandomRules.RollPercentage(0));
+		Assert.True(RandomRules.RollPercentage(100));
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(101)]
+	public void RollPercentage_RejectsOutOfRange(int percentage)
+	{
+		Assert.Throws<ArgumentOutOfRangeException>(() => RandomRules.RollPercentage(percentage));
+	}
+}
+
 public class DirectionParserTests
 {
 	[Theory]

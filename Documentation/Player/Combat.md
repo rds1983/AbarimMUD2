@@ -8,8 +8,8 @@ player only works on servers that have player killing enabled — by default `ki
 mobiles. You cannot move while fighting, but the `recall` ability will pull you away and drop
 you from the fight for 35 mana. Use `consider <target>` to estimate your odds before
 committing to a fight.
-Defeating a mobile awards its experience reward — and any gold it carries — to the creature
-that deals the killing blow, and tells that killer what was gained. Once you have enough
+Defeating a mobile awards its experience reward — and any gold or loot it carries — to the
+creature that deals the killing blow, and tells that killer what was gained. Once you have enough
 experience for the next level, your level rises, the level's experience cost is spent, and
 your maximum hit points, mana and moves increase by your class's per-level gains; you also
 gain skill points, and the game tells you the new level and the gains. Any leftover

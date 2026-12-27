@@ -393,13 +393,18 @@ public sealed class Game
 		foreach (var shop in _shops.Values)
 		{
 			for (var i = 0; i < shop.UnlimitedItems.Count; i++)
-				shop.UnlimitedItems[i] = ResolveShopItem(shop.UnlimitedItems[i], $"Shop '{shop.Id}'");
+				shop.UnlimitedItems[i] = ResolveItemReference(shop.UnlimitedItems[i], $"Shop '{shop.Id}'");
 
 			ResolveShopInventory(shop.LimitedItems, $"Shop '{shop.Id}'");
 		}
 
 		foreach (var mobile in _mobiles.Values)
+		{
+			foreach (var loot in mobile.Loot)
+				loot.Item = ResolveItemReference(loot.Item, $"Mobile '{mobile.Id}' loot");
+
 			ResolveMobileShops(mobile, $"Mobile '{mobile.Id}'");
+		}
 
 		foreach (var area in world.Areas)
 		{
@@ -411,6 +416,16 @@ public sealed class Game
 						shopReference,
 						$"Area '{area.Name}' mobile {areaMobile.Id}");
 				}
+
+				if (areaMobile.LootOverride is not null)
+				{
+					foreach (var loot in areaMobile.LootOverride)
+					{
+						loot.Item = ResolveItemReference(
+							loot.Item,
+							$"Area '{area.Name}' mobile {areaMobile.Id} loot");
+					}
+				}
 			}
 		}
 	}
@@ -421,7 +436,7 @@ public sealed class Game
 			mobile.Shop = ResolveShopRef(shopReference, owner);
 	}
 
-	private Item ResolveShopItem(Item? item, string owner)
+	private Item ResolveItemReference(Item? item, string owner)
 	{
 		if (item is null || string.IsNullOrWhiteSpace(item.Id))
 			throw new GameDataException($"{owner} has a blank item reference.");
@@ -435,7 +450,7 @@ public sealed class Game
 	private void ResolveShopInventory(Inventory inventory, string owner)
 	{
 		foreach (var entry in inventory.Entries)
-			entry.Item.Definition = ResolveShopItem(entry.Item.Definition, owner);
+			entry.Item.Definition = ResolveItemReference(entry.Item.Definition, owner);
 	}
 
 	private Shop ResolveShopRef(Shop reference, string owner)

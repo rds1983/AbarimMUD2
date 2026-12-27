@@ -137,6 +137,85 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void Resolve_OverridesLootOrInheritsIt()
+	{
+		var heart = new Item
+		{
+			Id = "rabbitHeart",
+			ShortName = "a rabbit heart",
+			Description = "A heart.",
+			Keywords = { "heart" },
+			Type = ItemType.AlchemicalComponent,
+		};
+		var skin = new Item
+		{
+			Id = "leatherSkin",
+			ShortName = "a leather skin",
+			Description = "A skin.",
+			Keywords = { "skin" },
+			Type = ItemType.CraftingMaterial,
+		};
+		var baseWolf = CreateWolf();
+		baseWolf.Loot.Add(new LootEntry { Item = heart, Percentage = 100 });
+		var overrideLoot = new List<LootEntry>
+		{
+			new() { Item = skin, Percentage = 75 },
+		};
+
+		IMobile inherited = new AreaMobile { Id = 7, Mobile = baseWolf };
+		IMobile overridden = new AreaMobile { Id = 8, Mobile = baseWolf, LootOverride = overrideLoot };
+		IMobile cleared = new AreaMobile { Id = 9, Mobile = baseWolf, LootOverride = new List<LootEntry>() };
+
+		Assert.Same(heart, Assert.Single(inherited.Loot).Item);
+		var overriddenEntry = Assert.Single(overridden.Loot);
+		Assert.Same(skin, overriddenEntry.Item);
+		Assert.Equal(75, overriddenEntry.Percentage);
+		Assert.Empty(cleared.Loot);
+	}
+
+	[Fact]
+	public void Game_ResolvesAreaMobileLootOverrideItems()
+	{
+		var heart = new Item
+		{
+			Id = "rabbitHeart",
+			ShortName = "a rabbit heart",
+			Description = "A heart.",
+			Keywords = { "heart" },
+			Type = ItemType.AlchemicalComponent,
+		};
+		var areaMobile = new AreaMobile
+		{
+			Id = 7,
+			Mobile = new Mobile { Id = "grayWolf" },
+			LootOverride = new List<LootEntry>
+			{
+				new() { Item = new Item { Id = "rabbitHeart" }, Percentage = 100 },
+			},
+		};
+		var area = new Area
+		{
+			Name = "Area",
+			Description = "Desc",
+			IdRange = new IdRange(1, 50),
+			RepopPeriodMinutes = 5,
+			Rooms = { CreateRoom() },
+			Mobiles = { areaMobile },
+		};
+
+		new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles: new[] { CreateWolf() },
+			items: new[] { heart },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+
+		Assert.Same(heart, areaMobile.LootOverride![0].Item);
+	}
+
+	[Fact]
 	public void Spawn_ResolvesAreaMobileAndInheritsStats()
 	{
 		var room = CreateRoom();

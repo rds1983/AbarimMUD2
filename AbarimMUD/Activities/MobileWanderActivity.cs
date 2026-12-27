@@ -21,13 +21,6 @@ public sealed class MobileWanderActivity : BaseActivity
 		Direction.Down,
 	};
 
-	private readonly Random _random;
-
-	public MobileWanderActivity(Random? random = null)
-	{
-		_random = random ?? Random.Shared;
-	}
-
 	/// <summary>Runs every 30 seconds.</summary>
 	public override TimeSpan Period => TimeSpan.FromSeconds(30);
 
@@ -49,14 +42,14 @@ public sealed class MobileWanderActivity : BaseActivity
 			if ((mobile.Definition.Flags & MobileFlags.Sentinel) != 0)
 				continue;
 
-			if (_random.Next(100) >= chance)
+			if (!RandomRules.RollPercentage(chance))
 				continue;
 
 			var room = mobile.CurrentRoom;
 			if (room is null)
 				continue;
 
-			var direction = Directions[_random.Next(Directions.Length)];
+			var direction = Directions[Random.Shared.Next(Directions.Length)];
 			if (!room.Exits.TryGetValue(direction, out var destination))
 				continue;
 

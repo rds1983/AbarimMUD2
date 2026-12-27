@@ -55,6 +55,9 @@ public interface IMobile
 	/// <summary>The shop this mobile keeps, if any.</summary>
 	Shop? Shop { get; }
 
+	/// <summary>Items that may drop when a player kills this mobile.</summary>
+	IReadOnlyList<LootEntry> Loot { get; }
+
 	/// <summary>True when <paramref name="keyword"/> starts one of the mobile's keywords.</summary>
 	bool MatchesKeyword(string keyword);
 

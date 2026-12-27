@@ -1,0 +1,8 @@
+{
+  "id": "deerHeart",
+  "shortName": "a deer heart",
+  "description": "A fresh deer heart, prized by alchemists for its steady, vital essence.",
+  "keywords": [ "deer", "heart", "deerheart" ],
+  "type": "alchemicalComponent",
+  "price": 100
+}

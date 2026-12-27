@@ -13,5 +13,9 @@
   "attacks": [
     { "attackType": "bite", "attackBonus": 25, "minimumDamage": 5, "maximumDamage": 10, "count": 1 },
     { "attackType": "claw", "attackBonus": 25, "minimumDamage": 3, "maximumDamage": 6, "count": 1 }
+  ],
+  "loot": [
+    { "item": "wolfHeart", "percentage": 100 },
+    { "item": "leatherSkin", "percentage": 75 }
   ]
 }
