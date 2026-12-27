@@ -28,7 +28,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | --- | --- |
 | `Data/areas/*.json` | One file per area, including its rooms |
 | `Data/mobiles/*.json` | One file per mobile (NPC/creature) |
-| `Data/playerclasses/*.json` | One file per player class |
+| `Data/playerClasses/*.json` | One file per player class |
 | `Data/items/*.json` | One file per item, named after its id ignoring case (for example `novicePotionOfHealing.json`) |
 | `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
@@ -101,8 +101,8 @@ declared to spawn.
 
 ## Mobile
 
-Each file in `Data/mobiles/` defines one mobile (a creature or NPC). The file name is
-free-form; by convention use the mobile id (for example `wolf.json`).
+Each file in `Data/mobiles/` defines one mobile (a creature or NPC). The file name must
+match the mobile's id ignoring case; use the id's casing (for example `grayWolf.json`).
 
 ```json
 {
@@ -198,9 +198,9 @@ Spawn an area mobile from a room's `mobileSpawns` by writing its number instead 
 
 ## Player class
 
-Each file in `Data/playerclasses/` defines one player class. The file name is free-form;
-by convention use the class id (for example `warrior.json`). The bundled classes are
-`warrior`, `rogue`, `cleric`, `mage` and `monk`.
+Each file in `Data/playerClasses/` defines one player class. The file name must match the
+class id ignoring case; use the id's casing (for example `warrior.json`). The bundled
+classes are `warrior`, `rogue`, `cleric`, `mage` and `monk`.
 
 ```json
 {
@@ -253,7 +253,7 @@ granted by trained skills. `Game.PlayerClasses` returns the loaded classes and
 ## Skill
 
 Each file in `Data/skills/` defines one skill. The file name must match the id ignoring case
-and is lowercase by convention (for example `martialarts.json`). A skill has an `id`, `name`,
+and use the id's casing (for example `martialArts.json`). A skill has an `id`, `name`,
 `description`, a `class` (the id of the player
 class it belongs to) and an ordered array of `levels`; each `SkillLevel` holds `modifiers` —
 a map from `ModifierType` to integer that the skill grants once that level is reached — and

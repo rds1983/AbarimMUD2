@@ -11,7 +11,7 @@ public class GameLoaderTests : IDisposable
 	public GameLoaderTests()
 	{
 		Directory.CreateDirectory(Path.Combine(_dataDirectory, "areas"));
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerclasses"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerClasses"));
 		WriteArea();
 		WriteSettings();
 		WritePlayerClass();
@@ -23,7 +23,7 @@ public class GameLoaderTests : IDisposable
 	}
 
 	private void WritePlayerClass() => File.WriteAllText(
-		Path.Combine(_dataDirectory, "playerclasses", "warrior.json"),
+		Path.Combine(_dataDirectory, "playerClasses", "warrior.json"),
 		"""
 		{
 		  "id": "warrior",
@@ -187,7 +187,7 @@ public class GameLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsPlayerClasses()
 	{
-		var dir = Path.Combine(_dataDirectory, "playerclasses");
+		var dir = Path.Combine(_dataDirectory, "playerClasses");
 		Directory.CreateDirectory(dir);
 		File.WriteAllText(Path.Combine(dir, "warrior.json"), """
 			{

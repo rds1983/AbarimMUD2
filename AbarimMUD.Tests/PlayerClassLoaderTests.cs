@@ -10,7 +10,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 
 	public PlayerClassLoaderTests()
 	{
-		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerclasses"));
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "playerClasses"));
 	}
 
 	public void Dispose()
@@ -20,7 +20,7 @@ public sealed class PlayerClassLoaderTests : IDisposable
 	}
 
 	private void WriteClass(string fileName, string json) =>
-		File.WriteAllText(Path.Combine(_dataDirectory, "playerclasses", fileName), json);
+		File.WriteAllText(Path.Combine(_dataDirectory, "playerClasses", fileName), json);
 
 	private const string WarriorJson = """
 		{
@@ -83,10 +83,9 @@ public sealed class PlayerClassLoaderTests : IDisposable
 	}
 
 	[Fact]
-	public void Load_RejectsDuplicateIds()
+	public void Load_RejectsFileNameNotMatchingId()
 	{
-		WriteClass("a.json", WarriorJson);
-		WriteClass("b.json", WarriorJson);
+		WriteClass("wrong.json", WarriorJson);
 
 		Assert.Throws<GameDataException>(() => new PlayerClassLoader(_dataDirectory).Load());
 	}

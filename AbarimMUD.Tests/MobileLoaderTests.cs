@@ -30,7 +30,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsOneMobilePerFile()
 	{
-		WriteMobile("wolf.json", $$"""
+		WriteMobile("grayWolf.json", $$"""
 			{
 			  "id": "grayWolf",
 			  "shortName": "a gray wolf",
@@ -40,7 +40,7 @@ public sealed class MobileLoaderTests : IDisposable
 			  {{CombatFields}}
 			}
 			""");
-		WriteMobile("guard.json", $$"""
+		WriteMobile("cityGuard.json", $$"""
 			{
 			  "id": "cityGuard",
 			  "shortName": "a city guard",
@@ -61,7 +61,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsExperienceRewardWithCommas()
 	{
-		WriteMobile("wolf.json", $$"""
+		WriteMobile("grayWolf.json", $$"""
 			{
 			  "id": "grayWolf",
 			  "shortName": "a gray wolf",
@@ -80,7 +80,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsGoldRewardWithCommas()
 	{
-		WriteMobile("wolf.json", $$"""
+		WriteMobile("grayWolf.json", $$"""
 			{
 			  "id": "grayWolf",
 			  "shortName": "a gray wolf",
@@ -99,7 +99,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Load_ReadsCombatAttributesAndGroupsAttacks()
 	{
-		WriteMobile("wolf.json", """
+		WriteMobile("grayWolf.json", """
 			{
 			  "id": "grayWolf",
 			  "shortName": "a gray wolf",
@@ -138,13 +138,10 @@ public sealed class MobileLoaderTests : IDisposable
 	}
 
 	[Fact]
-	public void Load_ThrowsOnDuplicateIds()
+	public void Load_RejectsFileNameNotMatchingId()
 	{
-		WriteMobile("a.json", $$"""
-			{ "id": "wolf", "shortName": "a wolf", "description": "d", "keywords": [ "wolf" ], {{CombatFields}} }
-			""");
-		WriteMobile("b.json", $$"""
-			{ "id": "WOLF", "shortName": "another wolf", "description": "d", "keywords": [ "wolf" ], {{CombatFields}} }
+		WriteMobile("wrong.json", $$"""
+			{ "id": "grayWolf", "shortName": "a gray wolf", "description": "d", "keywords": [ "wolf" ], {{CombatFields}} }
 			""");
 
 		Assert.Throws<GameDataException>(() => new MobileLoader(_dataDirectory).Load());
@@ -153,7 +150,7 @@ public sealed class MobileLoaderTests : IDisposable
 	[Fact]
 	public void Game_ExposesMobilesById()
 	{
-		WriteMobile("wolf.json", $$"""
+		WriteMobile("grayWolf.json", $$"""
 			{ "id": "grayWolf", "shortName": "a gray wolf", "description": "d", "keywords": [ "wolf" ], {{CombatFields}} }
 			""");
 

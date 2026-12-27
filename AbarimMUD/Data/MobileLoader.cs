@@ -3,7 +3,8 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Data;
 
 /// <summary>
-/// Loads mobile definitions from <c>Data/mobiles/</c>, one mobile per JSON file.
+/// Loads mobile definitions from <c>Data/mobiles/</c>, one mobile per JSON file named after
+/// its id (for example <c>grayWolf.json</c>).
 /// </summary>
 public sealed class MobileLoader
 {
@@ -31,6 +32,11 @@ public sealed class MobileLoader
 			var mobile = GameDataSerializer.DeserializeMobile(File.ReadAllText(file));
 			mobile.GroupAttacks();
 			mobile.Validate();
+
+			var fileName = Path.GetFileNameWithoutExtension(file);
+			if (!string.Equals(fileName, mobile.Id, StringComparison.OrdinalIgnoreCase))
+				throw new GameDataException(
+					$"Mobile file '{fileName}.json' defines mobile '{mobile.Id}'; the file must be named after the id.");
 
 			if (!ids.Add(mobile.Id))
 				throw new GameDataException(
