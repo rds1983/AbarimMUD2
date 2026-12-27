@@ -37,7 +37,7 @@ public sealed class Ability
 	[JsonIgnore]
 	public bool IsPrime => Class is not null && !string.IsNullOrWhiteSpace(Class.Id);
 
-	/// <summary>Ability-specific combat messages, all using the template tokens described on
+	/// <summary>Ability message templates, all using the tokens described on
 	/// <see cref="AbilityMessageTemplate"/>. Each event has a version shown to the user and one
 	/// shown to everyone else in the room.</summary>
 	public string? MissToUser { get; set; }
@@ -48,9 +48,16 @@ public sealed class Ability
 
 	public string? HitToRoom { get; set; }
 
+	/// <summary>Message shown to everyone else in the destination room when a special ability
+	/// moves the user there.</summary>
+	public string? ArrivalToRoom { get; set; }
+
 	public string? KillToUser { get; set; }
 
 	public string? KillToRoom { get; set; }
+
+	/// <summary>Hard-coded effect performed when the ability is used, if any.</summary>
+	public SpecialAbility? Special { get; set; }
 
 	/// <summary>Mana spent to use the ability.</summary>
 	public int ManaCost { get; set; }
@@ -104,6 +111,18 @@ public sealed class Ability
 			RequireMessage("killToRoom", KillToRoom);
 		}
 
+		if (Special is { } special)
+		{
+			if (!Enum.IsDefined(special))
+				throw new GameDataException($"Ability '{Id}' has an unknown special '{special}'.");
+
+			if (special == SpecialAbility.Recall)
+			{
+				RequireMessage("hitToUser", HitToUser);
+				RequireMessage("hitToRoom", HitToRoom);
+			}
+		}
+
 		if (ManaCost < 0)
 			throw new GameDataException($"Ability '{Id}' mana cost must be non-negative.");
 
@@ -147,6 +166,7 @@ public sealed class Ability
 	{
 		if (string.IsNullOrWhiteSpace(value))
 			throw new GameDataException(
-				$"Offensive ability '{Id}' must define a non-empty '{field}' message.");
+				$"Ability '{Id}' must define a non-empty '{field}' message.");
 	}
+
 }

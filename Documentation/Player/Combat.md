@@ -5,8 +5,9 @@ does. Use `kill <target>` to start a fight; the fight then runs round by round u
 side is dead. Attacks are not one-on-one: if you attack a creature that is already fighting,
 you join the side opposing it, so a brawl can grow into a group fight. Attacking another
 player only works on servers that have player killing enabled — by default `kill` targets
-mobiles. You cannot move while fighting, but `recall` will pull you away and drop you from
-the fight. Use `consider <target>` to estimate your odds before committing to a fight.
+mobiles. You cannot move while fighting, but the `recall` ability will pull you away and drop
+you from the fight for 35 mana. Use `consider <target>` to estimate your odds before
+committing to a fight.
 Defeating a mobile awards its experience reward — and any gold it carries — to the creature
 that deals the killing blow, and tells that killer what was gained. Once you have enough
 experience for the next level, your level rises, the level's experience cost is spent, and

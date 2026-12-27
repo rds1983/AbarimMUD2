@@ -62,6 +62,7 @@ public class CommandTests
 			accounts,
 			players,
 			mobiles,
+			abilities: new[] { CreateRecallAbility() },
 			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		if (mobiles.Length > 0)
@@ -147,6 +148,25 @@ public class CommandTests
 	}
 
 	[Fact]
+	public void RecallCommand_UsesTheAbilityCosts()
+	{
+		var (context, _) = CreateContext(command: "recall");
+		var actor = (Player)context.Actor;
+		actor.Class = new PlayerClass { StartingHitpoints = 200, StartingMana = 100, StartingMoves = 150 };
+		actor.RestoreAll();
+		actor.MoveTo(GameContext.Game.World.GetRoom(2));
+		var ability = context.Game.Abilities["recall"];
+		ability.ManaCost = 40;
+		ability.MvCost = 5;
+
+		new RecallCommand().Execute(context);
+
+		Assert.Equal(1, context.CurrentRoom.Id);
+		Assert.Equal(60, actor.CurrentMana);
+		Assert.Equal(145, actor.CurrentMoves);
+	}
+
+	[Fact]
 	public void RecallCommand_EndsAFight()
 	{
 		var guard = CreateGuard();
@@ -229,6 +249,19 @@ public class CommandTests
 		Level = 2,
 		Hitpoints = 20,
 		Attacks = { new Attack { AttackType = AttackType.Hit, MaximumDamage = 3 } },
+	};
+
+	private static Ability CreateRecallAbility() => new()
+	{
+		Id = "recall",
+		Name = "Recall",
+		Description = "Returns you to where your journey began.",
+		Type = AbilityType.Spell,
+		ManaCost = 35,
+		Special = SpecialAbility.Recall,
+		HitToUser = "You recall.",
+		HitToRoom = "{user.Name} recalls.",
+		ArrivalToRoom = "{user.Name} arrives.",
 	};
 
 	private static List<BaseCommand> CreateCommands()

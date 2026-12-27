@@ -79,6 +79,75 @@ public static class AbilityHelper
 	}
 
 	/// <summary>
+	/// Runs a special ability on the player, spending its costs and applying its messages and
+	/// special effect. Special abilities do not need to be learned. Returns false when the
+	/// ability could not be used.
+	/// </summary>
+	public static bool UseSpecialAbility(this CommandContext context, Ability ability)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ability);
+
+		if (context.Actor is not Player player || !player.IsAlive)
+		{
+			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
+			return false;
+		}
+
+		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
+		{
+			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
+			return false;
+		}
+
+		if (ability.Special is not { } special)
+		{
+			context.WriteLine(context.Color("That ability has no special effect.", Ansi.Red));
+			return false;
+		}
+
+		if (!CheckCosts(context, player, ability))
+			return false;
+
+		player.TrySpendMana(ability.ManaCost);
+		player.TrySpendMoves(ability.MvCost);
+
+		switch (special)
+		{
+			case SpecialAbility.Recall:
+				UseRecall(context, player, ability);
+				break;
+		}
+
+		if (ability.CommandLagInMs > 0)
+			context.DelayNextCommands(ability.CommandLagInMs);
+
+		return true;
+	}
+
+	private static void UseRecall(CommandContext context, Player player, Ability ability)
+	{
+		var from = context.CurrentRoom;
+		SendMessages(context, player, ability, player, AbilityOutcome.Hit, 0);
+
+		context.CurrentRoom = context.Game.GetStartingRoom();
+
+		if (!ReferenceEquals(from, context.CurrentRoom))
+		{
+			SendRoomMessage(
+				context,
+				context.CurrentRoom,
+				player,
+				ability.ArrivalToRoom,
+				player,
+				player,
+				0);
+		}
+
+		RoomRenderer.Show(context);
+	}
+
+	/// <summary>
 	/// Uses <paramref name="ability"/> on a target and reports the result. Returns false when the
 	/// ability could not be used. <paramref name="checks"/> gives the success chance of each
 	/// attempt (one attempt by default); <paramref name="damageRoller"/> says how much a hit deals.
@@ -237,6 +306,11 @@ public static class AbilityHelper
 			return false;
 		}
 
+		return CheckCosts(context, player, ability);
+	}
+
+	private static bool CheckCosts(CommandContext context, Player player, Ability ability)
+	{
 		if (player.CurrentMoves < ability.MvCost)
 		{
 			context.WriteLine(context.Color("Not enough moves.", Ansi.Red));
@@ -250,6 +324,31 @@ public static class AbilityHelper
 		}
 
 		return true;
+	}
+
+	private static void SendRoomMessage(
+		CommandContext context,
+		Room room,
+		Creature except,
+		string? template,
+		Player player,
+		Creature target,
+		int damage)
+	{
+		if (string.IsNullOrWhiteSpace(template))
+			return;
+
+		foreach (var viewer in context.Game.GetRoomCreatures(room).OfType<Player>())
+		{
+			if (ReferenceEquals(viewer, except) || viewer.Session is not { } session)
+				continue;
+
+			var text = RichText.Render(
+				AbilityMessageTemplate.Render(template, player, target, damage),
+				session.Connection.SupportsColor);
+			if (text.Length > 0)
+				session.SendExternal(text);
+		}
 	}
 
 	private static void SendMessages(

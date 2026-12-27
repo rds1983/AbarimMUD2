@@ -345,8 +345,10 @@ its id ignoring case; new files should use the id's casing (for example
 | `class` | string? | Optional. Player class id. When set the ability is a **prime ability**: only that class may use it. Resolved to the real class at load. |
 | `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
-| `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room. Required for offensive abilities. |
+| `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). Required for offensive abilities and for the `recall` special. |
+| `arrivalToRoom` | string? | Optional message shown to everyone else in the destination room when a special ability moves the user there (for example `recall`). |
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
+| `special` | string? | Optional hard-coded effect performed when the ability is used: currently `recall`, which returns the player to the starting room. Special abilities do not need to be learned and use the ability's costs and messages. |
 | `manaCost` | integer | Mana spent to use the ability. At least 0. Defaults to 0. |
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
 | `commandLagInMs` | integer | How long the user's next commands are held after using the ability, in milliseconds. Commands entered meanwhile are queued and run in order. At least 0. Defaults to 0. |
@@ -372,6 +374,28 @@ minute:
 
 Items such as potions invoke an ability with `AbilityHelper.UseAbilityNoChecks`, which
 applies the ability's affects to the user.
+
+Special abilities perform a built-in effect from `special` and keep their messages in JSON.
+The `recall` ability returns the player to the starting room, ending any fight, for its mana
+and movement costs:
+
+```json
+{
+  "id": "recall",
+  "name": "Recall",
+  "description": "Returns you to where your journey began.",
+  "type": "spell",
+  "manaCost": 35,
+  "mvCost": 0,
+  "hitToUser": "The world blurs, and unseen hands draw you back to where your journey began.",
+  "hitToRoom": "{user.Name} vanishes in a swirl of mist.",
+  "arrivalToRoom": "{user.Name} steps forth from a swirl of mist.",
+  "special": "recall"
+}
+```
+
+The `recall` command uses this ability, so changing its costs or messages in JSON changes
+the command; special abilities do not need to be learned.
 
 Combat messages are templates. These tokens are replaced (case-insensitively):
 `{user.Name}` / `{target.Name}` (creature name), `{user.pronoun}` / `{target.pronoun}`

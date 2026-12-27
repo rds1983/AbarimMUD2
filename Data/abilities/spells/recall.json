@@ -1,0 +1,12 @@
+{
+  "id": "recall",
+  "name": "Recall",
+  "description": "Returns you to where your journey began.",
+  "type": "spell",
+  "manaCost": 35,
+  "mvCost": 0,
+  "hitToUser": "The world blurs, and unseen hands draw you back to where your journey began.",
+  "hitToRoom": "{user.Name} vanishes in a swirl of mist.",
+  "arrivalToRoom": "{user.Name} steps forth from a swirl of mist.",
+  "special": "recall"
+}

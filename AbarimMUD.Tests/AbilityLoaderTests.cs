@@ -190,6 +190,61 @@ public sealed class AbilityLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsAbilitySpecialAndMessages()
+	{
+		WriteAbility("spells", "recall.json", """
+			{
+			  "id": "recall",
+			  "name": "Recall",
+			  "description": "Returns you home.",
+			  "type": "spell",
+			  "manaCost": 35,
+			  "hitToUser": "You recall.",
+			  "hitToRoom": "{user.Name} recalls.",
+			  "arrivalToRoom": "{user.Name} arrives.",
+			  "special": "recall"
+			}
+			""");
+
+		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
+
+		Assert.Equal(SpecialAbility.Recall, ability.Special);
+		Assert.Equal("You recall.", ability.HitToUser);
+		Assert.Equal("{user.Name} recalls.", ability.HitToRoom);
+		Assert.Equal("{user.Name} arrives.", ability.ArrivalToRoom);
+	}
+
+	[Fact]
+	public void Ability_RejectsRecallWithoutMessages()
+	{
+		var ability = new Ability
+		{
+			Id = "recall",
+			Name = "Recall",
+			Description = "Returns you home.",
+			Type = AbilityType.Spell,
+			Special = SpecialAbility.Recall,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
+	public void Ability_RejectsUnknownSpecial()
+	{
+		var ability = new Ability
+		{
+			Id = "recall",
+			Name = "Recall",
+			Description = "Returns you home.",
+			Type = AbilityType.Spell,
+			Special = (SpecialAbility)99,
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
 	public void Load_ReadsAbilityAffects()
 	{
 		WriteAbility("spells", "potionOfHealing.json", """
