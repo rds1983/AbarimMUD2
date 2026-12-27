@@ -4,5 +4,6 @@
   "description": "Heavy boots capped with iron, made to stand firm against a charge.",
   "keywords": [ "boots", "ironboots" ],
   "type": "equipmentFeet",
+  "price": 400,
   "wornAffects": { "armorClass": 2 }
 }

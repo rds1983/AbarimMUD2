@@ -4,5 +4,6 @@
   "description": "A round shield of sturdy oak planks, bound with iron at the rim.",
   "keywords": [ "shield", "woodenshield" ],
   "type": "equipmentShield",
+  "price": 400,
   "wornAffects": { "armorClass": 4 }
 }

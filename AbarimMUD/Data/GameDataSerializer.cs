@@ -78,6 +78,10 @@ public static class GameDataSerializer
 
 	public static string SerializeMoveCosts(List<MoveCost> moveCosts) => Serialize(moveCosts);
 
+	public static Shop DeserializeShop(string json) => Deserialize<Shop>(json, "Shop");
+
+	public static string SerializeShop(Shop shop) => Serialize(shop);
+
 	private static T Deserialize<T>(string json, string label)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(json);

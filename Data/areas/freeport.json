@@ -11,6 +11,7 @@
       "longName": "The blacksmith looks up from the glowing forge, hammer in hand.",
       "description": "Soot-streaked and broad-shouldered, the blacksmith of Freeport shapes iron with practiced, powerful strokes. A heavy leather apron shields him from the sparks.",
       "keywords": [ "blacksmith", "smith", "forge", "master" ],
+      "shop": "smithy",
       "attackType": "bash"
     },
     {
@@ -20,6 +21,7 @@
       "longName": "The alchemist watches you over a bubbling flask.",
       "description": "A sharp-eyed woman in stained robes, the alchemist of Freeport works among racks of herbs, powders and strange distillations. Her hands move with a precision born of long practice.",
       "keywords": [ "alchemist", "apothecary", "potionmaker", "master" ],
+      "shop": "alchemist",
       "sex": "female",
       "attackType": "hit"
     },

@@ -4,5 +4,6 @@
   "description": "Sturdy leather leggings that guard the legs without weighing the wearer down.",
   "keywords": [ "leggings", "leatherleggings", "pants" ],
   "type": "equipmentLegs",
+  "price": 800,
   "wornAffects": { "armorClass": 4 }
 }

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AbarimMUD.Data;
 
 namespace AbarimMUD.Model;
@@ -61,6 +62,10 @@ public sealed class Mobile : IMobile
 
 	/// <summary>Behavior flags for this mobile.</summary>
 	public MobileFlags Flags { get; set; }
+
+	/// <summary>The shop this mobile keeps, if any.</summary>
+	[JsonConverter(typeof(ShopRefConverter))]
+	public Shop? Shop { get; set; }
 
 	private int _hitpoints = 1;
 
@@ -202,6 +207,9 @@ public sealed class Mobile : IMobile
 
 		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive)) != 0)
 			throw new GameDataException($"Mobile '{Id}' has unknown flags '{Flags}'.");
+
+		if (Shop is not null && string.IsNullOrWhiteSpace(Shop.Id))
+			throw new GameDataException($"Mobile '{Id}' has a blank shop id.");
 
 		if (Hitpoints < 1)
 			throw new GameDataException($"Mobile '{Id}' must have at least 1 hitpoint.");

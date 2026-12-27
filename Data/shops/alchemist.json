@@ -1,0 +1,10 @@
+{
+  "id": "alchemist",
+  "unlimitedItems": [
+    "novicePotionOfHealing",
+    "novicePotionOfMana",
+    "novicePotionOfMoves"
+  ],
+  "limitedItems": [],
+  "itemTypes": [ "potion" ]
+}

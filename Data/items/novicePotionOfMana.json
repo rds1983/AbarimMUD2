@@ -4,5 +4,6 @@
   "description": "A small vial of pale azure liquid that hums faintly, said to calm the mind and restore spent power.",
   "keywords": [ "novice", "potion", "mana" ],
   "type": "potion",
+  "price": 400,
   "ability": "potionOfMana:60"
 }

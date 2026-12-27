@@ -4,5 +4,6 @@
   "description": "Thin leather gloves that leave the fingers nimble.",
   "keywords": [ "gloves", "leathergloves" ],
   "type": "equipmentHands",
+  "price": 400,
   "wornAffects": { "armorClass": 1 }
 }

@@ -4,5 +4,6 @@
   "description": "Soft leather boots that keep the feet dry and the step light.",
   "keywords": [ "boots", "leatherboots" ],
   "type": "equipmentFeet",
+  "price": 400,
   "wornAffects": { "armorClass": 1 }
 }

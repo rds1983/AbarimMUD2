@@ -30,6 +30,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/mobiles/*.json` | One file per mobile (NPC/creature) |
 | `Data/playerClasses/*.json` | One file per player class |
 | `Data/items/*.json` | One file per item, named after its id ignoring case (for example `novicePotionOfHealing.json`) |
+| `Data/shops/*.json` | One file per shop, named after its id (for example `smithy.json`) |
 | `Data/skills/*.json` | One file per skill, named after its id (for example `melee.json`) |
 | `Data/abilities/physical/*.json` | One file per physical ability, named after its id (for example `kick.json`) |
 | `Data/abilities/spells/*.json` | One file per spell, named after its id (for example `fireball.json`) |
@@ -138,6 +139,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
 | `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `aggressive` makes it attack ordinary players who enter its room. Optional, defaults to none. |
+| `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
 
 ### Attacks
@@ -193,6 +195,7 @@ can train.
 | `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
 | `flags` | string? | Comma-separated mobile flags; overrides the base mobile's flags entirely when set. Freeport's gate guards use an area mobile with `"flags": "sentinel"` based on `cityGuard` so they stay at their gates while other city guards wander. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
+| `shop` | string? | Overrides the base mobile's shop id when set. Resolved to the loaded `Shop`; unknown ids fail loading. |
 
 Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
 the attacks with their bonus, damage and count — comes from the base mobile.
@@ -423,6 +426,7 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
   "description": "A plain short sword with a well-worn leather grip.",
   "keywords": [ "sword", "shortsword", "blade" ],
   "type": "equipmentWeapon",
+  "price": 800,
   "attackType": "slash",
   "damageRange": "3-7",
   "flags": "stab",
@@ -437,6 +441,7 @@ case; new files should use the id's casing (for example `novicePotionOfHealing.j
 | `description` | string | Shown when the item is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the item. At least one required. |
 | `type` | string | One of `equipmentLight`, `equipmentFinger`, `equipmentNeck`, `equipmentHead`, `equipmentCloak`, `equipmentBody`, `equipmentLegs`, `equipmentFeet`, `equipmentArms`, `equipmentHands`, `equipmentWaist`, `equipmentWeapon`, `equipmentShield`, `potion`, `scroll`. |
+| `price` | integer | Base value in gold. Shops sell at this price and buy at 50% of it. At least 0. Defaults to 100. |
 | `attackType` | string? | How the weapon strikes. Required for `equipmentWeapon`, forbidden otherwise. One of `hit`, `bite`, `claw`, `slash`, `chop`, `stab`, `thrust`, `bash`, `punch`, `kick`, `sting`, `gore`, `trample`. |
 | `damageRange` | string? | The weapon's damage as a `"min-max"` string (for example `"3-7"`, both integers, `0 <= min <= max`). Required for `equipmentWeapon`, forbidden otherwise. |
 | `flags` | string? | Comma-separated item flags. Currently only `stab`, meaning the weapon can be used to stab; only allowed on weapons. Optional. |
@@ -477,6 +482,37 @@ reports how many of an item are held, and `Entries` lists every line.
 It is persisted per creature as a list of `{ "item": id, "quantity": n }` entries, whose
 ids are resolved to real items on load. A new player is seeded with their class's
 `startingInventory` at creation.
+
+## Shops
+
+Each file in `Data/shops/` defines one shop, named after its id (for example `smithy.json`).
+A mobile or area mobile references a shop by id with its `shop` field; in that mobile's room
+players can use `list`, `buy`, and `sell`.
+
+```json
+{
+  "id": "smithy",
+  "unlimitedItems": [ "ironSword", "ironShield" ],
+  "limitedItems": [
+    { "item": "ironDagger", "quantity": 2 }
+  ],
+  "itemTypes": [ "equipmentWeapon", "equipmentShield", "equipmentBody", "potion" ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Symbolic id, 2–20 letters or digits. Also the file name. Unique across shops. |
+| `unlimitedItems` | string[]? | Item ids the shop always has for sale. Optional, defaults to empty. |
+| `limitedItems` | inventory | Initial stock of limited items as `{ "item": id, "quantity": n }` entries. Each shopkeeper instance copies this stock and changes it as players buy and sell. Optional, defaults to empty. |
+| `itemTypes` | string[]? | `ItemType`s the shopkeeper will buy from players (for example `potion`, `equipmentWeapon`). Optional, defaults to empty. |
+
+A shopkeeper's live limited stock is `MobileInstance.ShopInventory`; buying decrements it and
+selling adds to it. Items listed in `unlimitedItems` never run out and are ignored when sold
+back. `sell` pays 50% of the item's `price` (integer division). `buy` accepts a 1-based list
+number or an item keyword; `sell` accepts an item keyword. If a keyword matches more than one
+shop item or carried item, the command reports the ambiguity and changes nothing. `buy` and
+`sell` save the player after a successful transaction.
 
 ## Live mobiles
 

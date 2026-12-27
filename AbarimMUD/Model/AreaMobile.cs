@@ -94,6 +94,15 @@ public sealed class AreaMobile : IMobile
 
 	private AttackType? _attackTypeOverride;
 
+	/// <summary>Overrides the base mobile's shop when set.</summary>
+	[JsonPropertyName("shop")]
+	[JsonConverter(typeof(ShopRefConverter))]
+	public Shop? ShopOverride { get; set; }
+
+	/// <summary>The effective shop this area mobile keeps.</summary>
+	[JsonIgnore]
+	public Shop? Shop => ShopOverride ?? Mobile.Shop;
+
 	[JsonIgnore]
 	private IReadOnlyList<Attack>? _attacks;
 
@@ -202,5 +211,8 @@ public sealed class AreaMobile : IMobile
 		if (FlagsOverride is { } flags
 			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive)) != 0)
 			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
+
+		if (ShopOverride is not null && string.IsNullOrWhiteSpace(ShopOverride.Id))
+			throw new GameDataException($"Area mobile {Id} has a blank shop id.");
 	}
 }

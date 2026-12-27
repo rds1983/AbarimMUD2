@@ -3,5 +3,6 @@
   "shortName": "a pair of leather bracers",
   "description": "Close-fitting leather bracers that keep the forearms snug and the wrists supple.",
   "keywords": [ "bracers", "leatherbracers" ],
-  "type": "equipmentArms"
+  "type": "equipmentArms",
+  "price": 200
 }

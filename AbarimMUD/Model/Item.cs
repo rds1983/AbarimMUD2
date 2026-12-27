@@ -44,6 +44,12 @@ public sealed class Item
 	public ValueRange? DamageRange { get; set; }
 
 	/// <summary>
+	/// The item's base value in gold. Shops buy at this price and sell for a share of it.
+	/// Defaults to 100; must be non-negative.
+	/// </summary>
+	public int Price { get; set; } = 100;
+
+	/// <summary>
 	/// Flat bonuses this item grants while worn, keyed by the value they modify. Only
 	/// meaningful for equipment; non-equipment items must leave it empty.
 	/// </summary>
@@ -91,6 +97,9 @@ public sealed class Item
 
 		if (!Enum.IsDefined(this.Type))
 			throw new GameDataException($"Item '{Id}' has an unknown type '{this.Type}'.");
+
+		if (Price < 0)
+			throw new GameDataException($"Item '{Id}' price must be non-negative but was {Price}.");
 
 		var isWeapon = Type == ItemType.EquipmentWeapon;
 

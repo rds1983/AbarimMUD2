@@ -52,6 +52,9 @@ public interface IMobile
 	/// <summary>The attacks the mobile makes.</summary>
 	IReadOnlyList<Attack> Attacks { get; }
 
+	/// <summary>The shop this mobile keeps, if any.</summary>
+	Shop? Shop { get; }
+
 	/// <summary>True when <paramref name="keyword"/> starts one of the mobile's keywords.</summary>
 	bool MatchesKeyword(string keyword);
 

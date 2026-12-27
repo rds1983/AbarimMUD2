@@ -4,6 +4,7 @@
   "description": "A slim iron dagger, quick and quiet, prized by those who strike from the shadows.",
   "keywords": [ "dagger", "irondagger", "knife", "blade" ],
   "type": "equipmentWeapon",
+  "price": 500,
   "attackType": "stab",
   "damageRange": "1-6",
   "flags": "stab",

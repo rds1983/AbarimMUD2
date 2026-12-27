@@ -52,6 +52,9 @@ Useful first commands:
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
 | `use <item>` | Use a potion from your inventory, for example `use healing` |
+| `list` | Show what the local shopkeeper sells |
+| `buy <number\|keyword>` | Buy an item from the local shopkeeper |
+| `sell <item>` | Sell a carried item to the local shopkeeper |
 | `help` (`h`, `?`) | List every command |
 
 You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
@@ -60,6 +63,11 @@ one command the game asks which you meant. A few, like `quit`, must be typed in 
 New characters start with five novice potions each of healing, mana and moves. Using one
 consumes it and grants a one-minute regeneration boost for that attribute; if a keyword
 matches more than one potion the game asks which one you mean.
+
+Shopkeepers sell wares with `list` and `buy`, and buy items with `sell` for half their value.
+`buy` takes a list number or an item keyword, and `sell` takes an item keyword; if a keyword
+matches more than one item the game asks which one you mean. Shops only buy the kinds of
+items their keeper deals in, and limited stock changes as players buy and sell.
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you and how much gold training costs. `train <skill>` spends 1 skill point

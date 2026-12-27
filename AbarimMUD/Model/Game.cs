@@ -17,6 +17,7 @@ public sealed class Game
 	private readonly Dictionary<int, LevelCost> _levelCosts = new();
 	private readonly Dictionary<int, SkillCost> _skillCosts = new();
 	private readonly Dictionary<RoomType, MoveCost> _moveCosts = new();
+	private readonly Dictionary<string, Shop> _shops = new(StringComparer.OrdinalIgnoreCase);
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -32,7 +33,8 @@ public sealed class Game
 		IEnumerable<Ability>? abilities = null,
 		IEnumerable<LevelCost>? levelCosts = null,
 		IEnumerable<SkillCost>? skillCosts = null,
-		IEnumerable<MoveCost>? moveCosts = null)
+		IEnumerable<MoveCost>? moveCosts = null,
+		IEnumerable<Shop>? shops = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -145,6 +147,15 @@ public sealed class Game
 			if (!_moveCosts.TryAdd(moveCost.Type, moveCost))
 				throw new GameDataException(
 					$"Move cost for room type '{moveCost.Type}' is defined more than once.");
+		}
+
+		foreach (var shop in shops ?? Array.Empty<Shop>())
+		{
+			ArgumentNullException.ThrowIfNull(shop);
+			shop.Validate();
+
+			if (!_shops.TryAdd(shop.Id, shop))
+				throw new GameDataException($"Shop id '{shop.Id}' is defined more than once.");
 		}
 
 		// Phase 2: resolve every symbolic reference to its canonical object.
@@ -373,6 +384,69 @@ public sealed class Game
 				level.Abilities = resolved;
 			}
 		}
+
+		ResolveShopReferences(world);
+	}
+
+	private void ResolveShopReferences(World world)
+	{
+		foreach (var shop in _shops.Values)
+		{
+			for (var i = 0; i < shop.UnlimitedItems.Count; i++)
+				shop.UnlimitedItems[i] = ResolveShopItem(shop.UnlimitedItems[i], $"Shop '{shop.Id}'");
+
+			ResolveShopInventory(shop.LimitedItems, $"Shop '{shop.Id}'");
+		}
+
+		foreach (var mobile in _mobiles.Values)
+			ResolveMobileShops(mobile, $"Mobile '{mobile.Id}'");
+
+		foreach (var area in world.Areas)
+		{
+			foreach (var areaMobile in area.Mobiles)
+			{
+				if (areaMobile.ShopOverride is { } shopReference)
+				{
+					areaMobile.ShopOverride = ResolveShopRef(
+						shopReference,
+						$"Area '{area.Name}' mobile {areaMobile.Id}");
+				}
+			}
+		}
+	}
+
+	private void ResolveMobileShops(Mobile mobile, string owner)
+	{
+		if (mobile.Shop is { } shopReference)
+			mobile.Shop = ResolveShopRef(shopReference, owner);
+	}
+
+	private Item ResolveShopItem(Item? item, string owner)
+	{
+		if (item is null || string.IsNullOrWhiteSpace(item.Id))
+			throw new GameDataException($"{owner} has a blank item reference.");
+
+		if (!_items.TryGetValue(item.Id, out var resolved))
+			throw new GameDataException($"{owner} references unknown item '{item.Id}'.");
+
+		return resolved;
+	}
+
+	private void ResolveShopInventory(Inventory inventory, string owner)
+	{
+		foreach (var entry in inventory.Entries)
+			entry.Item.Definition = ResolveShopItem(entry.Item.Definition, owner);
+	}
+
+	private Shop ResolveShopRef(Shop reference, string owner)
+	{
+		if (string.IsNullOrWhiteSpace(reference.Id))
+			throw new GameDataException($"{owner} has a blank shop reference.");
+
+		if (!_shops.TryGetValue(reference.Id, out var resolved))
+			throw new GameDataException($"{owner} references unknown shop '{reference.Id}'.");
+
+		return resolved;
 	}
 
 	public IReadOnlyDictionary<string, PlayerClass> PlayerClasses
@@ -490,6 +564,27 @@ public sealed class Game
 		return best
 			?? throw new GameDataException(
 				$"No skill cost is defined for {pointsSpent} spent skill points.");
+	}
+
+	public bool TryGetMoveCost(RoomType type, [NotNullWhen(true)] out MoveCost? moveCost) =>
+		_moveCosts.TryGetValue(type, out moveCost);
+
+	public IReadOnlyDictionary<string, Shop> Shops
+	{
+		get
+		{
+			return new ReadOnlyDictionary<string, Shop>(
+				new Dictionary<string, Shop>(_shops, StringComparer.OrdinalIgnoreCase));
+		}
+	}
+
+	public bool TryGetShop(string id, [NotNullWhen(true)] out Shop? shop)
+	{
+		shop = null;
+		if (string.IsNullOrWhiteSpace(id))
+			return false;
+
+		return _shops.TryGetValue(id.Trim(), out shop);
 	}
 
 	public IReadOnlyDictionary<RoomType, MoveCost> MoveCosts

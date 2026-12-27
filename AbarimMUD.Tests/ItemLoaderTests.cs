@@ -62,6 +62,46 @@ public sealed class ItemLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsPrice()
+	{
+		WriteItem("ironSword.json", """
+			{
+			  "id": "ironSword",
+			  "shortName": "an iron sword",
+			  "description": "An iron sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "price": 800,
+			  "attackType": "slash",
+			  "damageRange": "2-8"
+			}
+			""");
+
+		var item = Assert.Single(new ItemLoader(_dataDirectory).Load());
+
+		Assert.Equal(800, item.Price);
+	}
+
+	[Fact]
+	public void Load_RejectsNegativePrice()
+	{
+		WriteItem("ironSword.json", """
+			{
+			  "id": "ironSword",
+			  "shortName": "an iron sword",
+			  "description": "An iron sword.",
+			  "keywords": [ "sword" ],
+			  "type": "equipmentWeapon",
+			  "price": -1,
+			  "attackType": "slash",
+			  "damageRange": "2-8"
+			}
+			""");
+
+		Assert.Throws<GameDataException>(() => new ItemLoader(_dataDirectory).Load());
+	}
+
+	[Fact]
 	public void Load_ReadsItemAbilityReference()
 	{
 		WriteItem("novicePotionOfHealing.json", """

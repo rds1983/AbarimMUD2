@@ -1,0 +1,37 @@
+{
+  "id": "smithy",
+  "unlimitedItems": [
+    "ironCuirass",
+    "ironBoots",
+    "ironDagger",
+    "ironSword",
+    "ironAxe",
+    "ironMace",
+    "ironGauntlets",
+    "ironLeggings",
+    "ironHelm",
+    "ironShield",
+    "leatherTunic",
+    "leatherBoots",
+    "leatherGloves",
+    "leatherLeggings",
+    "leatherCap",
+    "woodenShield"
+  ],
+  "limitedItems": [],
+  "itemTypes": [
+    "equipmentLight",
+    "equipmentFinger",
+    "equipmentNeck",
+    "equipmentHead",
+    "equipmentCloak",
+    "equipmentBody",
+    "equipmentLegs",
+    "equipmentFeet",
+    "equipmentArms",
+    "equipmentHands",
+    "equipmentWaist",
+    "equipmentWeapon",
+    "equipmentShield"
+  ]
+}
