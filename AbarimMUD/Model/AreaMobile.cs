@@ -6,10 +6,9 @@ namespace AbarimMUD.Model;
 /// <summary>
 /// A variant of a global mobile that belongs to one area and is identified by a numeric id
 /// within the area's <see cref="Area.IdRange"/>. Everything — level, hit points, armour,
-/// damage and attacks — comes from the base mobile. An area mobile may override only how it
-/// appears: its short and long names, description, keywords, sex, and attack type (which,
-/// when set, replaces the attack type of every one of the base mobile's attacks). A guild
-/// master may also name the player class whose skills they can train.
+/// damage and attacks — comes from the base mobile. An area mobile may override how it
+/// appears (short and long names, description, keywords, sex and attack type), its behavior
+/// flags, and the player class a guild master can train.
 /// </summary>
 public sealed class AreaMobile : IMobile
 {
@@ -74,6 +73,10 @@ public sealed class AreaMobile : IMobile
 	[JsonPropertyName("sex")]
 	public Sex? SexOverride { get; set; }
 
+	/// <summary>Overrides the base mobile's flags when set.</summary>
+	[JsonPropertyName("flags")]
+	public MobileFlags? FlagsOverride { get; set; }
+
 	/// <summary>Overrides the attack type of every attack when set.</summary>
 	[JsonPropertyName("attackType")]
 	public AttackType? AttackTypeOverride
@@ -127,6 +130,9 @@ public sealed class AreaMobile : IMobile
 
 	[JsonIgnore]
 	public Sex? Sex => SexOverride ?? Mobile.Sex;
+
+	[JsonIgnore]
+	public MobileFlags Flags => FlagsOverride ?? Mobile.Flags;
 
 	[JsonIgnore]
 	public IReadOnlyList<Attack> Attacks => _attacks ??= BuildAttacks();
@@ -193,5 +199,8 @@ public sealed class AreaMobile : IMobile
 
 		if (SexOverride is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Area mobile {Id} has an unknown sex '{sex}'.");
+
+		if (FlagsOverride is { } flags && (flags & ~MobileFlags.Sentinel) != 0)
+			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
 	}
 }

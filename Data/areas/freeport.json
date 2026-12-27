@@ -100,6 +100,11 @@
       "description": "A Freeport townswoman wrapped in a faded blue shawl, carrying a basket of fresh bread from the market.",
       "keywords": [ "townswoman", "citizen", "woman", "person" ],
       "sex": "female"
+    },
+    {
+      "id": 11,
+      "mobile": "cityGuard",
+      "flags": "sentinel"
     }
   ],
   "rooms": [
@@ -181,7 +186,7 @@
       "description": "The West Gate of Freeport opens onto the road leading out toward the Eldwood. A city guard stands watch beneath the portcullis, and the forest's dark edge can be seen to the west.",
       "type": "street",
       "exits": { "east": 4, "west": 101 },
-      "mobileSpawns": [ "cityGuard" ]
+      "mobileSpawns": [ 11 ]
     },
     {
       "id": 11,
@@ -189,7 +194,7 @@
       "description": "The East Gate stands at the eastern end of King's Road, its iron-bound doors barred against the road beyond. A city guard keeps watch from the gatehouse.",
       "type": "street",
       "exits": { "west": 7 },
-      "mobileSpawns": [ "cityGuard" ]
+      "mobileSpawns": [ 11 ]
     },
     {
       "id": 12,
@@ -197,7 +202,7 @@
       "description": "The North Gate closes the northern end of Merchant's Way, flanked by two watchtowers. A city guard is posted before the heavy timber gate.",
       "type": "street",
       "exits": { "south": 9 },
-      "mobileSpawns": [ "cityGuard" ]
+      "mobileSpawns": [ 11 ]
     },
     {
       "id": 13,

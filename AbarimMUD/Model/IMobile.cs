@@ -46,6 +46,9 @@ public interface IMobile
 	/// <summary>The mobile's sex, or <c>null</c> for neuter.</summary>
 	Sex? Sex { get; }
 
+	/// <summary>Behavior flags for this mobile (including any area-mobile override).</summary>
+	MobileFlags Flags { get; }
+
 	/// <summary>The attacks the mobile makes.</summary>
 	IReadOnlyList<Attack> Attacks { get; }
 

@@ -17,11 +17,16 @@ public sealed class Room
 	/// </summary>
 	public RoomType Type { get; set; } = RoomType.Indoor;
 
-	/// <summary>
-	/// Marks a room of special interest (a shop, guild, tavern and so on). Tools such
+	/// <summary>Marks a room of special interest (a shop, guild, tavern and so on). Tools such
 	/// as the map exporter highlight special rooms.
 	/// </summary>
 	public bool IsSpecial { get; set; }
+
+	/// <summary>
+	/// The area this room belongs to, assigned when the world is built; not serialized.
+	/// </summary>
+	[JsonIgnore]
+	public Area? Area { get; internal set; }
 
 	/// <summary>
 	/// Exits to neighbouring rooms. Loaded as stubs holding only a room id, then resolved

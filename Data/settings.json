@@ -8,5 +8,6 @@
   "unarmedMaxDamage": 4,
   "fightRoundSeconds": 3,
   "enablePlayerKilling": false,
-  "peaceRegenMultiplier": 2
+  "peaceRegenMultiplier": 2,
+  "npcWanderChance": 15
 }

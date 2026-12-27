@@ -95,6 +95,24 @@ public class MobileTests
 	}
 
 	[Fact]
+	public void Validate_AcceptsSentinelFlag()
+	{
+		var mobile = CreateValid();
+		mobile.Flags = MobileFlags.Sentinel;
+
+		mobile.Validate();
+	}
+
+	[Fact]
+	public void Validate_RejectsUnknownFlags()
+	{
+		var mobile = CreateValid();
+		mobile.Flags = (MobileFlags)2;
+
+		Assert.Throws<GameDataException>(mobile.Validate);
+	}
+
+	[Fact]
 	public void Validate_RejectsNegativeExperience()
 	{
 		var mobile = CreateValid();

@@ -137,6 +137,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
+| `flags` | string? | Comma-separated mobile flags. Currently only `sentinel`, which keeps the mobile from wandering. Optional, defaults to none. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
 
 ### Attacks
@@ -163,9 +164,10 @@ Attack attribute meanings and how an attack resolves are described in the
 ## Area mobile
 
 An area may define its own variants of global mobiles. Each has a numeric id within the
-area's `idRange` and wraps a global mobile, inheriting every stat from it. Only how it
-*appears* may be overridden — names, description, keywords, sex and attack type — plus an
-optional `class` naming the player class whose skills a guild master can train.
+area's `idRange` and wraps a global mobile, inheriting every stat from it. How it *appears*
+may be overridden — names, description, keywords, sex and attack type — along with its
+behavior `flags` and an optional `class` naming the player class whose skills a guild master
+can train.
 
 ```json
 {
@@ -190,6 +192,7 @@ optional `class` naming the player class whose skills a guild master can train.
 | `description` | string? | Overrides the base description when set. |
 | `keywords` | string[]? | Overrides the base keywords when set (must be non-empty). |
 | `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
+| `flags` | string? | Comma-separated mobile flags; overrides the base mobile's flags entirely when set. Freeport's gate guards use an area mobile with `"flags": "sentinel"` based on `cityGuard` so they stay at their gates while other city guards wander. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 
 Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
@@ -587,6 +590,14 @@ attacker side makes one opening attack per living member, then the defender side
 its attacks, then the attacker side makes its remaining attacks (each retargeting as foes
 fall). See Fighting below.
 
+`MobileWanderActivity` runs every 30 seconds. For each living, non-fighting mobile in the world that
+does not have the `sentinel` flag, it rolls `NpcWanderChance` (0–100, default 15). On a
+success it picks a random direction; if the current room has an exit in that direction
+leading to another room in the same area, the mobile walks through it using the normal move
+command, so players in both rooms see it leave and arrive. Mobiles never wander into another
+area or leave their current room, and area-mobile flag overrides can make specific guild,
+shop or gate guards sentinels.
+
 ## Fighting
 
 A fight (`Fight`) is a battle between two groups. `kill <target>` starts one, and attacking a
@@ -713,6 +724,7 @@ overrides the same setting from `settings.json`, and omitted settings keep the
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
 | `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
 | `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. A name that matches no player is ignored (clients use normal login). |
+| `npcWanderChance` | integer | Percentage chance (0–100) that each eligible mobile wanders on an `MobileWanderActivity` run. Defaults to 15. |
 
 ## Accounts
 

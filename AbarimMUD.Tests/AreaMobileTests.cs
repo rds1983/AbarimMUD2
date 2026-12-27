@@ -99,6 +99,26 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void Resolve_OverridesFlags()
+	{
+		var baseWolf = CreateWolf();
+		IMobile inherited = new AreaMobile { Id = 7, Mobile = baseWolf };
+		IMobile sentinel = new AreaMobile
+		{
+			Id = 8,
+			Mobile = baseWolf,
+			FlagsOverride = MobileFlags.Sentinel,
+		};
+
+		Assert.Equal(MobileFlags.None, inherited.Flags);
+		Assert.Equal(MobileFlags.Sentinel, sentinel.Flags);
+
+		baseWolf.Flags = MobileFlags.Sentinel;
+		IMobile cleared = new AreaMobile { Id = 9, Mobile = baseWolf, FlagsOverride = MobileFlags.None };
+		Assert.Equal(MobileFlags.None, cleared.Flags);
+	}
+
+	[Fact]
 	public void Area_RejectsAreaMobileOutsideIdRange()
 	{
 		var area = CreateArea(new AreaMobile { Id = 100, Mobile = new Mobile { Id = "grayWolf" } });
@@ -263,7 +283,7 @@ public class AreaMobileTests
 		    { "id": 1, "name": "Meadow", "description": "A meadow.", "exits": {}, "mobileSpawns": [ "grayWolf", 7 ] }
 		  ],
 		  "mobiles": [
-		    { "id": 7, "mobile": "grayWolf", "shortName": "the old gray wolf" }
+		    { "id": 7, "mobile": "grayWolf", "shortName": "the old gray wolf", "flags": "sentinel" }
 		  ]
 		}
 		""";
@@ -276,5 +296,6 @@ public class AreaMobileTests
 		Assert.Equal(7, spawns[1].AreaMobileId);
 		Assert.Null(spawns[1].MobileId);
 		Assert.Equal("the old gray wolf", area.Mobiles[0].ShortName);
+		Assert.Equal(MobileFlags.Sentinel, area.Mobiles[0].Flags);
 	}
 }

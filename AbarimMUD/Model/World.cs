@@ -46,6 +46,13 @@ public sealed class World
 			room.Exits = resolved;
 		}
 
+		// Tag every room with its area so movement and AI can stay within an area.
+		foreach (var area in areaList)
+		{
+			foreach (var room in area.Rooms)
+				room.Area = area;
+		}
+
 		// Rooms are final now, so each area can build its mobile spawn slots.
 		foreach (var area in areaList)
 			area.BuildSpawnSlots();

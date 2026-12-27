@@ -246,4 +246,28 @@ public class AccountAndPlayerValidationTests
 		Assert.False(GameSettings.DefaultEnablePlayerKilling);
 		Assert.False(settings.EnablePlayerKilling);
 	}
+
+	[Fact]
+	public void GameSettings_NpcWanderChanceDefaults()
+	{
+		var settings = new GameSettings { StartingRoom = new Room { Id = 1 } };
+
+		settings.Validate();
+
+		Assert.Equal(GameSettings.DefaultNpcWanderChance, settings.NpcWanderChance);
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(101)]
+	public void GameSettings_RejectsInvalidNpcWanderChance(int chance)
+	{
+		var settings = new GameSettings
+		{
+			StartingRoom = new Room { Id = 1 },
+			NpcWanderChance = chance,
+		};
+
+		Assert.Throws<GameDataException>(settings.Validate);
+	}
 }

@@ -25,6 +25,9 @@ public sealed class GameSettings
 	/// <summary>Default multiplier applied to regeneration while a creature is not fighting.</summary>
 	public const double DefaultPeaceRegenMultiplier = 2;
 
+	/// <summary>Default percentage chance a mobile wanders on each AI activity run.</summary>
+	public const int DefaultNpcWanderChance = 15;
+
 	/// <summary>Room where new players appear. Loaded as a stub holding only the id.</summary>
 	[JsonPropertyName("startingRoomId")]
 	[JsonConverter(typeof(RoomRefConverter))]
@@ -73,6 +76,11 @@ public sealed class GameSettings
 	public double PeaceRegenMultiplier { get; set; } = DefaultPeaceRegenMultiplier;
 
 	/// <summary>
+	/// Percentage chance (0–100) that a non-sentinel mobile wanders on each AI activity run.
+	/// </summary>
+	public int NpcWanderChance { get; set; } = DefaultNpcWanderChance;
+
+	/// <summary>
 	/// When set, a connecting client skips the login and main menus and enters the
 	/// game directly as this player. Loaded as a stub holding only the name.
 	/// </summary>
@@ -109,6 +117,10 @@ public sealed class GameSettings
 		if (!double.IsFinite(PeaceRegenMultiplier) || PeaceRegenMultiplier < 0)
 			throw new GameDataException(
 				$"Peace regen multiplier must be a non-negative number but was {PeaceRegenMultiplier}.");
+
+		if (NpcWanderChance is < 0 or > 100)
+			throw new GameDataException(
+				$"NPC wander chance must be between 0 and 100 but was {NpcWanderChance}.");
 
 		if (DefaultPlayer is not null && string.IsNullOrWhiteSpace(DefaultPlayer.Name))
 			DefaultPlayer = null;

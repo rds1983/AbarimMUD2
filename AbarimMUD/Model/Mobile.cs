@@ -55,11 +55,12 @@ public sealed class Mobile : IMobile
 		}
 	}
 
-	/// <summary>
-	/// The mobile's sex, used for pronouns in messages. Left unset it reads as neuter
-	/// ("it"); set it for humanoids so they read as "he" or "she".
-	/// </summary>
+	/// <summary>The mobile's sex, used for pronouns in messages. Left unset it reads as neuter
+	/// ("it"); set it for humanoids so they read as "he" or "she".</summary>
 	public Sex? Sex { get; set; }
+
+	/// <summary>Behavior flags for this mobile.</summary>
+	public MobileFlags Flags { get; set; }
 
 	private int _hitpoints = 1;
 
@@ -198,6 +199,9 @@ public sealed class Mobile : IMobile
 
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");
+
+		if ((Flags & ~MobileFlags.Sentinel) != 0)
+			throw new GameDataException($"Mobile '{Id}' has unknown flags '{Flags}'.");
 
 		if (Hitpoints < 1)
 			throw new GameDataException($"Mobile '{Id}' must have at least 1 hitpoint.");
