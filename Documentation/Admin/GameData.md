@@ -137,7 +137,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
-| `flags` | string? | Comma-separated mobile flags. Currently only `sentinel`, which keeps the mobile from wandering. Optional, defaults to none. |
+| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `aggressive` makes it attack ordinary players who enter its room. Optional, defaults to none. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
 
 ### Attacks
@@ -598,6 +598,13 @@ command, so players in both rooms see it leave and arrive. Mobiles never wander 
 area or leave their current room, and area-mobile flag overrides can make specific guild,
 shop or gate guards sentinels.
 
+`MobileAggroActivity` runs every two seconds. For each live, non-fighting mobile with the
+`aggressive` flag, it finds the first living ordinary player (`Role.Player`) in the mobile's
+room. It announces the attack to that player and the rest of the room, then runs the normal
+`kill` command for the mobile against them, so the fight and its opening round follow the
+usual combat rules. Staff players are ignored, and the mobile attacks at most one player per
+run.
+
 ## Fighting
 
 A fight (`Fight`) is a battle between two groups. `kill <target>` starts one, and attacking a
@@ -606,8 +613,9 @@ the fight becomes a group melee. `Game.StartFight` registers the fight; `Game.Fi
 the active fights; `Creature.ActiveFight`/`Creature.IsFighting` mark the participants (and a
 fighting creature cannot move). Leaving the room — for example by `recall` — drops the
 creature from its fight (`Game.LeaveFight`), ending the fight only if that empties a side.
-Attacking another player is refused unless `GameSettings.EnablePlayerKilling` is on; by
-default `kill` only targets mobiles.
+Attacking another player is refused for player attackers unless `GameSettings.EnablePlayerKilling`
+is on; by default `kill` only targets mobiles for players, while aggressive mobiles can still
+attack players.
 
 Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
 less misses, 190 or more hits, otherwise `dice + attack bonus - 100` vs armor class), then a
@@ -724,7 +732,7 @@ overrides the same setting from `settings.json`, and omitted settings keep the
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
 | `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
 | `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. A name that matches no player is ignored (clients use normal login). |
-| `npcWanderChance` | integer | Percentage chance (0–100) that each eligible mobile wanders on an `MobileWanderActivity` run. Defaults to 15. |
+| `npcWanderChance` | integer | Percentage chance (0–100) that each eligible mobile wanders on a `MobileWanderActivity` run. Defaults to 15. |
 
 ## Accounts
 

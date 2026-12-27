@@ -50,7 +50,7 @@ public sealed class KillCommand : BaseCommand
 			return;
 		}
 
-		if (target is Player && !context.Game.Settings.EnablePlayerKilling)
+		if (context.Actor is Player && target is Player && !context.Game.Settings.EnablePlayerKilling)
 		{
 			context.WriteLine(context.Color("You cannot attack other players.", Ansi.Red));
 			return;

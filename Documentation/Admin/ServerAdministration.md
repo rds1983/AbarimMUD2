@@ -69,9 +69,9 @@ The local file may be partial; it only needs the settings you want to change.
 | `unarmedMinDamage` | integer | Minimum damage of a player's bare-handed attack. At least 1. Defaults to `1`. |
 | `unarmedMaxDamage` | integer | Maximum damage of a player's bare-handed attack. At least the minimum. Defaults to `4`. |
 | `fightRoundSeconds` | integer | Seconds a fight waits after its last round before running the next. At least 1. Defaults to `3`. |
-| `enablePlayerKilling` | boolean | When `true`, players may attack other players with `kill`. When `false` (the default), `kill` only works on mobiles and attacking another player is refused. |
+| `enablePlayerKilling` | boolean | When `true`, players may attack other players with `kill`. When `false` (the default), players cannot attack other players, though aggressive mobiles can still attack players. |
 | `peaceRegenMultiplier` | number | Multiplier applied to all regeneration while a creature is not fighting. At least 0; `1` disables the bonus. Defaults to `2`. |
-| `npcWanderChance` | integer | Percentage chance, 0–100, that each eligible non-sentinel mobile wanders on an `MobileWanderActivity` run (every 30 seconds). Defaults to `15`. |
+| `npcWanderChance` | integer | Percentage chance, 0–100, that each eligible non-sentinel mobile wanders on a `MobileWanderActivity` run (every 30 seconds). Defaults to `15`. |
 
 ### Notes
 
@@ -88,8 +88,9 @@ The local file may be partial; it only needs the settings you want to change.
   value derived from class and level for players, or the definition's `hitpoints` for
   mobiles. Boosts from equipment or spells (a later feature) never change the rate.
   A creature that has been reduced to zero hit points does not regenerate.
-- **`enablePlayerKilling`** is off by default, so players cannot harm each other. Turn it on
+- **`enablePlayerKilling`** is off by default, so players cannot attack each other. Turn it on
   only if you want open player-versus-player combat; there is no other consent step.
+  Aggressive mobiles still attack ordinary players regardless of this setting.
 
 ## Reconnecting
 

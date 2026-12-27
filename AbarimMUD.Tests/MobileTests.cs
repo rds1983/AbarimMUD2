@@ -95,10 +95,10 @@ public class MobileTests
 	}
 
 	[Fact]
-	public void Validate_AcceptsSentinelFlag()
+	public void Validate_AcceptsBehaviorFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = MobileFlags.Sentinel;
+		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Aggressive;
 
 		mobile.Validate();
 	}
@@ -107,7 +107,7 @@ public class MobileTests
 	public void Validate_RejectsUnknownFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = (MobileFlags)2;
+		mobile.Flags = (MobileFlags)4;
 
 		Assert.Throws<GameDataException>(mobile.Validate);
 	}

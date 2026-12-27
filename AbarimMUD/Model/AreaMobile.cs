@@ -200,7 +200,8 @@ public sealed class AreaMobile : IMobile
 		if (SexOverride is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Area mobile {Id} has an unknown sex '{sex}'.");
 
-		if (FlagsOverride is { } flags && (flags & ~MobileFlags.Sentinel) != 0)
+		if (FlagsOverride is { } flags
+			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive)) != 0)
 			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
 	}
 }
