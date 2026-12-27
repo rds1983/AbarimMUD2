@@ -6,7 +6,7 @@
   "keywords": [ "deer", "doe", "animal" ],
   "level": 2,
   "experience": "80",
-  "hitpoints": 160,
+  "hitpoints": 200,
   "armorClass": 9,
   "damageReduction": 0,
   "attacks": [
