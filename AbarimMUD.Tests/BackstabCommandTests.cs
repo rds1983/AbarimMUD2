@@ -112,10 +112,13 @@ public sealed class BackstabCommandTests
 		return player;
 	}
 
-	private static CommandContext CreateContext(Player player, string argument) =>
+	private static CommandContext CreateContext(
+		Player player,
+		string argument,
+		string command = "backstab") =>
 		new(
 			player,
-			"backstab",
+			command,
 			argument,
 			new TextConnection(new StringReader(""), new StringWriter()),
 			_ => { });
@@ -130,6 +133,17 @@ public sealed class BackstabCommandTests
 		AttackType = AttackType.Stab,
 		DamageRange = new ValueRange(2, 4),
 		Flags = flags,
+	};
+
+	private static Item CreateNonStabWeapon() => new()
+	{
+		Id = "sword",
+		ShortName = "a sword",
+		Description = "A sword.",
+		Keywords = { "sword" },
+		Type = ItemType.EquipmentWeapon,
+		AttackType = AttackType.Slash,
+		DamageRange = new ValueRange(3, 5),
 	};
 
 	[Fact]
@@ -161,5 +175,137 @@ public sealed class BackstabCommandTests
 		Assert.False(player.IsFighting);
 		Assert.Empty(game.Fights);
 		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void Backstab_UsesConfiguredStabWeaponAndRestoresEquipment()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var sword = CreateNonStabWeapon();
+		var dagger = CreateWeapon(ItemFlags.Stab);
+		player.Equip(new ItemInstance(sword));
+		player.Inventory.Add(new ItemInstance(dagger), 1);
+		player.StabWeapon = "dagger";
+		var movesBefore = player.CurrentMoves;
+
+		new BackstabCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.True(player.IsFighting);
+		Assert.Single(game.Fights);
+		Assert.Equal("sword", player.Equipment.Weapon!.Definition.Id);
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(dagger)));
+		Assert.Equal("dagger", player.StabWeapon);
+		Assert.Equal(movesBefore - (20 * player.CreatureStats.BackstabCount), player.CurrentMoves);
+	}
+
+	[Fact]
+	public void Backstab_RefusesWhenConfiguredStabWeaponIsMissing()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var sword = CreateNonStabWeapon();
+		player.Equip(new ItemInstance(sword));
+		player.StabWeapon = "dagger";
+		var movesBefore = player.CurrentMoves;
+
+		new BackstabCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.False(player.IsFighting);
+		Assert.Empty(game.Fights);
+		Assert.Equal("sword", player.Equipment.Weapon!.Definition.Id);
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void Backstab_DoesNotSwapWeaponsWhenTargetIsNotAtFullHealth()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var sword = CreateNonStabWeapon();
+		var dagger = CreateWeapon(ItemFlags.Stab);
+		player.Equip(new ItemInstance(sword));
+		player.Inventory.Add(new ItemInstance(dagger), 1);
+		player.StabWeapon = "dagger";
+		var guard = game.MobileInstances.Single();
+		guard.TakeDamage(1);
+		var movesBefore = player.CurrentMoves;
+
+		new BackstabCommand().Execute(CreateContext(player, "guard"));
+
+		Assert.False(player.IsFighting);
+		Assert.Empty(game.Fights);
+		Assert.Equal("sword", player.Equipment.Weapon!.Definition.Id);
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(dagger)));
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void Backstab_DoesNotSwapWeaponsWhenTargetIsMissing()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var sword = CreateNonStabWeapon();
+		var dagger = CreateWeapon(ItemFlags.Stab);
+		player.Equip(new ItemInstance(sword));
+		player.Inventory.Add(new ItemInstance(dagger), 1);
+		player.StabWeapon = "dagger";
+		var movesBefore = player.CurrentMoves;
+
+		new BackstabCommand().Execute(CreateContext(player, "nobody"));
+
+		Assert.False(player.IsFighting);
+		Assert.Empty(game.Fights);
+		Assert.Equal("sword", player.Equipment.Weapon!.Definition.Id);
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(dagger)));
+		Assert.Equal(movesBefore, player.CurrentMoves);
+	}
+
+	[Fact]
+	public void StabWeaponCommand_SetsAndClearsStabWeapon()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var dagger = CreateWeapon(ItemFlags.Stab);
+		player.Inventory.Add(new ItemInstance(dagger), 1);
+
+		new StabWeaponCommand().Execute(CreateContext(player, "dagger", "stabweapon"));
+		Assert.Equal("dagger", player.StabWeapon);
+
+		new StabWeaponCommand().Execute(CreateContext(player, "off", "stabweapon"));
+		Assert.Equal(string.Empty, player.StabWeapon);
+	}
+
+	[Fact]
+	public void StabWeaponCommand_RejectsUnknownAndNonStabWeapons()
+	{
+		var game = CreateGame();
+		var player = AddPlayer(game);
+		var nonStab = CreateNonStabWeapon();
+		player.Inventory.Add(new ItemInstance(nonStab), 1);
+
+		new StabWeaponCommand().Execute(CreateContext(player, "sword", "stabweapon"));
+		Assert.Equal(string.Empty, player.StabWeapon);
+
+		new StabWeaponCommand().Execute(CreateContext(player, "dagger", "stabweapon"));
+		Assert.Equal(string.Empty, player.StabWeapon);
+	}
+
+	[Fact]
+	public void StabWeaponCommand_RejectsPlayerWithoutBackstab()
+	{
+		var game = CreateGame();
+		var player = new Player
+		{
+			Name = "Hero",
+			Account = new Account { Name = "acct" },
+			Class = game.PlayerClasses["rogue"],
+		};
+		game.AddPlayerInstance(player, game.GetStartingRoom());
+		player.Inventory.Add(new ItemInstance(CreateWeapon(ItemFlags.Stab)), 1);
+
+		new StabWeaponCommand().Execute(CreateContext(player, "dagger", "stabweapon"));
+
+		Assert.Equal(string.Empty, player.StabWeapon);
 	}
 }

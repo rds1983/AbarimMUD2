@@ -35,20 +35,33 @@ public sealed class WearCommand : BaseCommand
 			return;
 		}
 
+		TryWear(context, player, item);
+	}
+
+	/// <summary>
+	/// Moves <paramref name="item"/> from the player's inventory into its equipment slot,
+	/// replacing anything worn there, and reports the change. Returns false when the item
+	/// cannot be worn.
+	/// </summary>
+	public static bool TryWear(CommandContext context, Player player, ItemInstance item)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(player);
+		ArgumentNullException.ThrowIfNull(item);
+
 		if (!item.Type.IsEquipment())
 		{
 			context.WriteLine(context.Color($"You cannot wear {item.Name}.", Ansi.Red));
-			return;
+			return false;
 		}
 
-		// Move it from the inventory into its slot, replacing whatever was worn there.
 		player.Inventory.Add(item, -1);
 		var replaced = player.Equipment.Get(item.Type);
 		if (replaced is not null)
 			player.Inventory.Add(replaced, 1);
 
 		player.Equip(item);
-
 		context.WriteLine(context.Color(EquipmentWording.Wear(item.Type, item.Name), Ansi.Gray));
+		return true;
 	}
 }

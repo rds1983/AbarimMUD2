@@ -867,6 +867,7 @@ Data/accounts/a/admin/hero/logs/
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 | `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `fightskill`. |
+| `stabWeapon` | string? | Optional. Keyword of the stab-capable weapon `backstab` switches to when the wielded weapon cannot stab; set in game with `stabweapon`. Empty when unset. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that

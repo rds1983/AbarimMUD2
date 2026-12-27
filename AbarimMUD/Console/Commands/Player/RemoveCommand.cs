@@ -35,10 +35,26 @@ public sealed class RemoveCommand : BaseCommand
 			return;
 		}
 
-		player.Remove(worn.Type);
-		player.Inventory.Add(worn, 1);
+		RemoveWorn(context, player, worn.Type);
+	}
 
-		context.WriteLine(context.Color(EquipmentWording.Remove(worn.Type, worn.Name), Ansi.Gray));
+	/// <summary>
+	/// Takes off whatever is worn in <paramref name="slot"/>, puts it in the player's
+	/// inventory, and reports the change. Returns the removed item, or <c>null</c> when the
+	/// slot was empty.
+	/// </summary>
+	public static ItemInstance? RemoveWorn(CommandContext context, Player player, ItemType slot)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(player);
+
+		var removed = player.Remove(slot);
+		if (removed is null)
+			return null;
+
+		player.Inventory.Add(removed, 1);
+		context.WriteLine(context.Color(EquipmentWording.Remove(removed.Type, removed.Name), Ansi.Gray));
+		return removed;
 	}
 
 	private static ItemInstance? FindWorn(Player player, string keyword)

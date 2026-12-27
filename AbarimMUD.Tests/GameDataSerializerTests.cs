@@ -219,6 +219,7 @@ public class GameDataSerializerTests
 			Role = Role.Player,
 			Sex = Sex.Female,
 			Class = new PlayerClass { Id = "ranger" },
+			StabWeapon = "dagger",
 		};
 
 		var roundTripped = GameDataSerializer.DeserializePlayer(
@@ -226,6 +227,7 @@ public class GameDataSerializerTests
 
 		Assert.Equal(Sex.Female, roundTripped.Sex);
 		Assert.Equal("ranger", roundTripped.Class.Id);
+		Assert.Equal("dagger", roundTripped.StabWeapon);
 	}
 
 	[Fact]

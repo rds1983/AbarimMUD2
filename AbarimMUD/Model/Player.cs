@@ -170,6 +170,12 @@ public sealed class Player : Creature
 	[JsonConverter(typeof(AbilityRefConverter))]
 	public Ability? FightSkill { get; set; }
 
+	/// <summary>
+	/// Keyword of the stab-capable weapon backstab should use when the wielded weapon cannot
+	/// stab. Empty when no stab weapon is selected.
+	/// </summary>
+	public string StabWeapon { get; set; } = string.Empty;
+
 	/// <summary>Discards cached values derived from the player's class and skills.</summary>
 	private void InvalidateDerived()
 	{

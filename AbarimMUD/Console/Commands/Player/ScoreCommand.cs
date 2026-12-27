@@ -120,6 +120,20 @@ public sealed class ScoreCommand : BaseCommand
 				? context.Color(fightSkill.Name, Ansi.BoldYellow)
 				: "none"));
 
+		if (!string.IsNullOrWhiteSpace(player.StabWeapon))
+		{
+			var stabWeapon = AbilityHelper.FindStabWeapon(
+				player,
+				player.StabWeapon,
+				out var isWielded);
+			var stabText = stabWeapon is null
+				? $"{player.StabWeapon} (not found)"
+				: stabWeapon.Name + (isWielded ? " (wielded)" : string.Empty);
+			context.WriteLine(
+				$" {context.Color("Stab weapon: ", Ansi.Gray)}" +
+				context.Color(stabText, Ansi.BoldYellow));
+		}
+
 		context.WriteLine(string.Empty);
 
 		context.WriteLine(context.Color("Account", Ansi.BoldCyan));

@@ -46,6 +46,44 @@ public static class AbilityHelper
 		&& (weapon.Flags & ItemFlags.Stab) != 0;
 
 	/// <summary>
+	/// Finds a stab-capable weapon matching <paramref name="keyword"/> in the player's
+	/// equipment or inventory. Sets <paramref name="isWielded"/> when the wielded weapon
+	/// matched. Returns <c>null</c> when no such weapon is available.
+	/// </summary>
+	public static ItemInstance? FindStabWeapon(
+		Player player,
+		string keyword,
+		out bool isWielded)
+	{
+		ArgumentNullException.ThrowIfNull(player);
+
+		isWielded = false;
+		if (string.IsNullOrWhiteSpace(keyword))
+			return null;
+
+		var wielded = player.Equipment.Weapon;
+		if (wielded is not null
+			&& IsStabCapable(wielded)
+			&& wielded.MatchesKeyword(keyword))
+		{
+			isWielded = true;
+			return wielded;
+		}
+
+		foreach (var entry in player.Inventory.Entries)
+		{
+			if (IsStabCapable(entry.Item) && entry.Item.MatchesKeyword(keyword))
+				return entry.Item;
+		}
+
+		return null;
+	}
+
+	private static bool IsStabCapable(ItemInstance item) =>
+		item.Type == ItemType.EquipmentWeapon
+		&& (item.Definition.Flags & ItemFlags.Stab) != 0;
+
+	/// <summary>
 	/// The ability with the given id, or <c>null</c> when the player does not know it.
 	/// </summary>
 	public static Ability? EnsurePhysical(this CommandContext context, string name)
@@ -162,30 +200,16 @@ public static class AbilityHelper
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (context.Actor is not Player player || !player.IsAlive)
+		if (!TryPrepareAbility(
+			context,
+			ability,
+			targetName,
+			out var player,
+			out var target,
+			out var power))
 		{
-			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
 			return false;
 		}
-
-		if (!player.KnownAbilities.TryGetValue(ability, out var power))
-		{
-			context.WriteLine(context.Color("You don't know that ability.", Ansi.Red));
-			return false;
-		}
-
-		// A prime ability belongs to one class only.
-		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
-		{
-			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
-			return false;
-		}
-
-		if (!TryResolveTarget(context, player, ability, targetName, out var target))
-			return false;
-
-		if (!CheckTarget(context, player, ability, target))
-			return false;
 
 		var fight = player.ActiveFight ?? context.Game.StartFight(player, target);
 		var attack = player.CreatureStats.Attacks.FirstOrDefault();
@@ -227,6 +251,71 @@ public static class AbilityHelper
 		if (ability.CommandLagInMs > 0)
 			context.DelayNextCommands(ability.CommandLagInMs);
 
+		return true;
+	}
+
+	/// <summary>
+	/// Checks whether <paramref name="ability"/> can be used on the named target without
+	/// starting the attack. Reports any failure to the actor. Used before temporarily
+	/// changing equipment so invalid targets leave state untouched.
+	/// </summary>
+	public static bool CanUseAbility(
+		this CommandContext context,
+		Ability ability,
+		string targetName)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ability);
+
+		return TryPrepareAbility(
+			context,
+			ability,
+			targetName,
+			out _,
+			out _,
+			out _);
+	}
+
+	private static bool TryPrepareAbility(
+		CommandContext context,
+		Ability ability,
+		string targetName,
+		out Player player,
+		out Creature target,
+		out int power)
+	{
+		player = null!;
+		target = null!;
+		power = 0;
+
+		if (context.Actor is not Player actor || !actor.IsAlive)
+		{
+			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
+			return false;
+		}
+
+		if (!actor.KnownAbilities.TryGetValue(ability, out var knownPower))
+		{
+			context.WriteLine(context.Color("You don't know that ability.", Ansi.Red));
+			return false;
+		}
+
+		// A prime ability belongs to one class only.
+		if (ability.IsPrime && !ReferenceEquals(ability.Class, actor.Class))
+		{
+			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
+			return false;
+		}
+
+		if (!TryResolveTarget(context, actor, ability, targetName, out var resolvedTarget))
+			return false;
+
+		if (!CheckTarget(context, actor, ability, resolvedTarget))
+			return false;
+
+		player = actor;
+		target = resolvedTarget;
+		power = knownPower;
 		return true;
 	}
 
