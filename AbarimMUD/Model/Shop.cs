@@ -27,6 +27,9 @@ public sealed class Shop
 	/// </summary>
 	public HashSet<ItemType>? ItemTypes { get; set; }
 
+	/// <summary>Crafting options the shopkeeper offers through the <c>make</c> command.</summary>
+	public List<CraftingRecipe> Crafting { get; set; } = new();
+
 	public void Validate()
 	{
 		if (string.IsNullOrWhiteSpace(Id))
@@ -66,6 +69,17 @@ public sealed class Shop
 				if (!Enum.IsDefined(type))
 					throw new GameDataException($"Shop '{Id}' has an unknown item type '{type}'.");
 			}
+		}
+
+		if (Crafting is null)
+			Crafting = new();
+
+		foreach (var recipe in Crafting)
+		{
+			if (recipe is null)
+				throw new GameDataException($"Shop '{Id}' has a null crafting recipe.");
+
+			recipe.Validate();
 		}
 	}
 }

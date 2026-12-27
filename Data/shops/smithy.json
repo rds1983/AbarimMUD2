@@ -33,5 +33,12 @@
     "equipmentWaist",
     "equipmentWeapon",
     "equipmentShield"
+  ],
+  "crafting": [
+    {
+      "result": "leatherBelt",
+      "components": [ { "item": "leatherSkin", "quantity": 2 } ],
+      "price": 100
+    }
   ]
 }

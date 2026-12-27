@@ -56,6 +56,7 @@ Useful first commands:
 | `list` | Show what the local shopkeeper sells |
 | `buy <number\|keyword>` | Buy an item from the local shopkeeper |
 | `sell <item>` | Sell a carried item to the local shopkeeper |
+| `make list\|<number\|item>` | List a shopkeeper's crafting options or craft an item from components and gold |
 | `help` (`h`, `?`) | List every command |
 
 You can abbreviate most commands (`sco`, `inv`, `eq`); if a shortening could mean more than
@@ -70,6 +71,11 @@ Shopkeepers sell wares with `list` and `buy`, and buy items with `sell` for half
 matches more than one item the game asks which one you mean. Most shopkeepers only buy the
 kinds of items they deal in, while general merchants such as Freeport's second hand shop keeper
 buy anything of value; limited stock changes as players buy and sell.
+
+Some shopkeepers also craft items. Use `make list` to see their recipes, then `make <number>`
+or `make <item keyword>` to craft one; crafting consumes the listed components and gold before
+giving you the result. For example, the alchemist turns harvested rabbit, wolf and deer hearts
+into novice potions, while the blacksmith works leather skins into leather belts.
 
 When you are in a guild hall with its guild master, typing `train` asks them which skills
 they can teach you and how much gold training costs. `train <skill>` spends 1 skill point

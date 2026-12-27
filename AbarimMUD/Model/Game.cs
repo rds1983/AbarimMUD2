@@ -396,6 +396,13 @@ public sealed class Game
 				shop.UnlimitedItems[i] = ResolveItemReference(shop.UnlimitedItems[i], $"Shop '{shop.Id}'");
 
 			ResolveShopInventory(shop.LimitedItems, $"Shop '{shop.Id}'");
+
+			foreach (var recipe in shop.Crafting)
+			{
+				var owner = $"Shop '{shop.Id}' crafting recipe for '{recipe.Result.Id}'";
+				recipe.Result = ResolveItemReference(recipe.Result, owner);
+				ResolveShopInventory(recipe.Components, owner);
+			}
 		}
 
 		foreach (var mobile in _mobiles.Values)

@@ -508,6 +508,7 @@ players can use `list`, `buy`, and `sell`.
 | `unlimitedItems` | string[]? | Item ids the shop always has for sale. Optional, defaults to empty. |
 | `limitedItems` | inventory | Initial stock of limited items as `{ "item": id, "quantity": n }` entries. Each shopkeeper instance copies this stock and changes it as players buy and sell. Optional, defaults to empty. |
 | `itemTypes` | string[]? | `ItemType`s the shopkeeper will buy from players (for example `potion`, `equipmentWeapon`). Optional: when omitted or `null`, the shopkeeper buys any item type; an empty array buys none. |
+| `crafting` | array? | Crafting options offered through `make`. Each entry is `{ "result": id, "components": [ { "item": id, "quantity": n } ], "price": coins }`; result and component item ids are resolved at load, and `price` is non-negative gold. Optional, defaults to empty. |
 
 A shopkeeper's live limited stock is `MobileInstance.ShopInventory`; buying decrements it and
 selling adds to it. Items listed in `unlimitedItems` never run out and are ignored when sold
@@ -515,6 +516,12 @@ back. `sell` pays 50% of the item's `price` (integer division). `buy` accepts a 
 number or an item keyword; `sell` accepts an item keyword. If a keyword matches more than one
 shop item or carried item, the command reports the ambiguity and changes nothing. `buy` and
 `sell` save the player after a successful transaction.
+
+`make list` lists the shopkeeper's crafting options with their numbered results, required
+components and gold price. `make <number>` or `make <item keyword>` checks that the player has
+every required component and enough gold, then consumes the components, charges the gold and
+adds the result to the player's inventory. If the components or gold are missing, nothing is
+consumed; an ambiguous keyword reports the matching recipes.
 
 ## Live mobiles
 

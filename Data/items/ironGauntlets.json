@@ -1,6 +1,6 @@
 {
   "id": "ironGauntlets",
-  "shortName": "a pair of iron gauntlets",
+  "shortName": "iron gauntlets",
   "description": "Plated iron gauntlets that protect the hands while still allowing a grip.",
   "keywords": [ "gauntlets", "irongauntlets" ],
   "type": "equipmentHands",

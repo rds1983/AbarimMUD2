@@ -1,6 +1,6 @@
 {
   "id": "leatherBoots",
-  "shortName": "a pair of leather boots",
+  "shortName": "leather boots",
   "description": "Soft leather boots that keep the feet dry and the step light.",
   "keywords": [ "boots", "leatherboots" ],
   "type": "equipmentFeet",

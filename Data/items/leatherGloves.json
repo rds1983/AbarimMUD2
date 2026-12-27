@@ -1,6 +1,6 @@
 {
   "id": "leatherGloves",
-  "shortName": "a pair of leather gloves",
+  "shortName": "leather gloves",
   "description": "Thin leather gloves that leave the fingers nimble.",
   "keywords": [ "gloves", "leathergloves" ],
   "type": "equipmentHands",
