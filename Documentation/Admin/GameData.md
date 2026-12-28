@@ -726,10 +726,11 @@ round follow the usual combat rules.
 A `protective` mobile starts peaceful. When eligible players enter its room it picks one at
 random, gives a first warning, and repeats a stronger warning every four seconds (second
 warning at four seconds, third and final warning at eight seconds). If the target remains
-after four more seconds it attacks with the same `kill` process. A target leaving the room
-makes the mobile pick another eligible player at random and restart the warning sequence. If
-all eligible players have been gone for four seconds, the warning state is cleared and the
-mobile is peaceful again.
+after four more seconds it attacks with the same `kill` process. If an eligible player in the
+room is already fighting, the protective mobile skips warnings and attacks that player
+immediately. A target leaving the room makes the mobile pick another eligible player at
+random and restart the warning sequence. If all eligible players have been gone for four
+seconds, the warning state is cleared and the mobile is peaceful again.
 
 ## Fighting
 

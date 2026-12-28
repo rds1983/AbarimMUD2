@@ -91,6 +91,14 @@ public sealed class MobileAggroActivity : BaseActivity
 		}
 
 		var eligible = game.GetRoomPlayers(room).Where(IsEligible).ToList();
+		var fightingPlayer = eligible.FirstOrDefault(player => player.IsFighting);
+		if (fightingPlayer is not null)
+		{
+			mobile.ProtectiveState = null;
+			Attack(game, mobile, fightingPlayer, killCommand, connection);
+			return;
+		}
+
 		if (mobile.ProtectiveState is not { } state)
 		{
 			if (eligible.Count == 0)

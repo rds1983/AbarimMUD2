@@ -297,6 +297,39 @@ public sealed class MobileAggroActivityTests
 	}
 
 	[Fact]
+	public void Run_ProtectiveMobileImmediatelyAttacksFightingPlayer()
+	{
+		var hero = CreatePlayer("Hero");
+		var other = CreatePlayer("Other");
+		var (game, room, wolf) = CreateGame(AggroType.Protective, hero, other);
+		var activity = new MobileAggroActivity(new Random(1));
+
+		activity.Run();
+		Assert.NotNull(wolf.ProtectiveState);
+
+		var opponent = new MobileInstance(
+			new Mobile
+			{
+				Id = "cityGuard",
+				ShortName = "a city guard",
+				Description = "A guard.",
+				Keywords = { "guard" },
+				Level = 1,
+				Hitpoints = 100,
+				Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 1 } },
+			},
+			room);
+		game.StartFight(hero, opponent);
+
+		activity.Run();
+
+		Assert.True(wolf.IsFighting);
+		Assert.Null(wolf.ProtectiveState);
+		Assert.True(hero.IsFighting);
+		Assert.False(other.IsFighting);
+	}
+
+	[Fact]
 	public void Run_ProtectiveMobileIgnoresPlayersWithIgnoreAggro()
 	{
 		var builder = CreatePlayer("Builder", Role.Builder);
