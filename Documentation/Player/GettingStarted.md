@@ -74,10 +74,12 @@ matches more than one item the game asks which one you mean. Most shopkeepers on
 kinds of items they deal in, while general merchants such as Freeport's second hand shop keeper
 buy anything of value; limited stock changes as players buy and sell.
 
-Some shopkeepers also craft items. Use `make list` to see their recipes, then `make <number>`
-or `make <item keyword>` to craft one; crafting consumes the listed components and gold before
-giving you the result. For example, the alchemist turns harvested rabbit, wolf and deer hearts
-into novice potions, while the blacksmith works leather skins into leather belts.
+The blacksmith sells basic equipment: body armor, leggings, boots, shields and weapons. Other
+equipment such as helmets, gloves, bracers and belts is made to order with gold and crafting
+materials — leather skins for leather goods and iron ore for iron goods. Use `make list` at
+the blacksmith to see the recipes, then `make <number>` or `make <item keyword>` to craft one.
+For example, the alchemist turns harvested rabbit, wolf and deer hearts into novice potions,
+while the blacksmith works leather skins and iron ore into equipment.
 
 Enchanters such as Freeport's Magic Shop owner make equipment stronger. `enchant list` shows
 their enchantments, then `enchant <item keyword> <number|enchantment>` applies one to a

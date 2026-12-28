@@ -7,5 +7,9 @@
   "material": "iron",
   "enchantmentTier": 1,
   "price": 40,
+  "craftingComponents": [
+    { "item": "ironOre", "quantity": 2 }
+  ],
+  "craftingPrice": 20,
   "wornAffects": { "armorClass": 6 }
 }

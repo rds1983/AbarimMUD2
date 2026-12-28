@@ -11,12 +11,9 @@
   "manaPerLevel": 5,
   "movesPerLevel": 2,
   "startingEquipment": [
-    "ironHelm",
     "ironCuirass",
     "ironLeggings",
     "ironBoots",
-    "ironGauntlets",
-    "ironVambraces",
     "ironShield",
     "ironMace",
     "greenLantern",

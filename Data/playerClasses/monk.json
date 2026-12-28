@@ -11,12 +11,9 @@
   "manaPerLevel": 4,
   "movesPerLevel": 3,
   "startingEquipment": [
-    "leatherCap",
     "leatherTunic",
     "leatherLeggings",
     "leatherBoots",
-    "leatherGloves",
-    "leatherBracers",
     "greenLantern",
     "cloakOfTheRookie"
   ],

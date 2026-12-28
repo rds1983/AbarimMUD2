@@ -1,0 +1,8 @@
+{
+  "id": "ironOre",
+  "shortName": "an iron ore",
+  "description": "A rough chunk of iron ore, dark with metallic veins and ready to be smelted at the forge.",
+  "keywords": [ "iron", "ore", "ironore" ],
+  "type": "craftingMaterial",
+  "price": 50
+}

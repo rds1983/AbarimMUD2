@@ -2,20 +2,16 @@
   "id": "smithy",
   "unlimitedItems": [
     "ironCuirass",
+    "ironLeggings",
     "ironBoots",
+    "ironShield",
     "ironDagger",
     "ironSword",
     "ironAxe",
     "ironMace",
-    "ironGauntlets",
-    "ironLeggings",
-    "ironHelm",
-    "ironShield",
     "leatherTunic",
-    "leatherBoots",
-    "leatherGloves",
     "leatherLeggings",
-    "leatherCap",
+    "leatherBoots",
     "leatherShield"
   ],
   "limitedItems": [],
@@ -35,6 +31,13 @@
     "equipmentShield"
   ],
   "crafting": [
-    "leatherBelt"
+    "leatherBelt",
+    "leatherBracers",
+    "leatherGloves",
+    "leatherCap",
+    "ironHelm",
+    "ironGauntlets",
+    "ironVambraces",
+    "ironBelt"
   ]
 }

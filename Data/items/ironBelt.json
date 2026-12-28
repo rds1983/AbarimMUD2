@@ -1,0 +1,15 @@
+{
+  "id": "ironBelt",
+  "shortName": "an iron belt",
+  "description": "A banded belt of riveted iron plates, sturdy enough to turn a glancing blow at the waist.",
+  "keywords": [ "belt", "ironbelt", "iron" ],
+  "type": "equipmentWaist",
+  "material": "iron",
+  "enchantmentTier": 1,
+  "price": 50,
+  "craftingComponents": [
+    { "item": "ironOre", "quantity": 2 }
+  ],
+  "craftingPrice": 20,
+  "wornAffects": { "armorClass": 1 }
+}
