@@ -4,6 +4,6 @@
   "description": "A plain travelling cloak, still smelling of the training yard. It marks the wearer as a newcomer — but a determined one, and its familiar balance steadies the hand in a fight.",
   "keywords": [ "cloak", "rookie", "cloakoftherookie" ],
   "type": "equipmentCloak",
-  "price": 1000,
+  "price": 100,
   "wornAffects": { "attackBonus": 10 }
 }

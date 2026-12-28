@@ -6,7 +6,7 @@
   "type": "equipmentWeapon",
   "material": "iron",
   "enchantmentTier": 1,
-  "price": 500,
+  "price": 50,
   "attackType": "stab",
   "damageRange": "1-6",
   "flags": "stab",

@@ -6,6 +6,6 @@
   "type": "equipmentHead",
   "material": "leather",
   "enchantmentTier": 1,
-  "price": 400,
+  "price": 40,
   "wornAffects": { "armorClass": 4 }
 }

@@ -6,7 +6,7 @@
   "type": "equipmentWeapon",
   "material": "iron",
   "enchantmentTier": 1,
-  "price": 800,
+  "price": 80,
   "attackType": "bash",
   "damageRange": "2-8",
   "wornAffects": { "weaponAttackBonus": 20 }

@@ -6,6 +6,6 @@
   "type": "equipmentArms",
   "material": "iron",
   "enchantmentTier": 1,
-  "price": 400,
+  "price": 40,
   "wornAffects": { "armorClass": 1 }
 }

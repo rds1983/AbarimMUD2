@@ -4,7 +4,7 @@
   "description": "A small vial of glimmering crimson liquid whose bitter warmth is said to knit flesh and close wounds.",
   "keywords": [ "novice", "potion", "healing" ],
   "type": "potion",
-  "price": 200,
+  "price": 100,
   "ability": "potionOfHealing:60",
   "craftingComponents": [
     { "item": "rabbitHeart", "quantity": 2 }

@@ -4,7 +4,7 @@
   "description": "A small vial of amber liquid with a sharp herbal scent, said to quicken the step and ease tired limbs.",
   "keywords": [ "novice", "potion", "moves" ],
   "type": "potion",
-  "price": 200,
+  "price": 100,
   "ability": "potionOfMoves:60",
   "craftingComponents": [
     { "item": "deerHeart", "quantity": 1 }

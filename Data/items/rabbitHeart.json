@@ -4,5 +4,5 @@
   "description": "A small, still-warm heart taken from a rabbit. Alchemists prize it for tinctures and minor elixirs.",
   "keywords": [ "rabbit", "heart", "rabbitheart" ],
   "type": "alchemicalComponent",
-  "price": 100
+  "price": 50
 }
