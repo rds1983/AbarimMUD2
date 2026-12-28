@@ -1,0 +1,11 @@
+{
+  "id": "leatherShield",
+  "shortName": "a leather shield",
+  "description": "A round shield of hardened leather stretched over a sturdy frame and reinforced with iron studs.",
+  "keywords": [ "leather", "shield", "leathershield" ],
+  "type": "equipmentShield",
+  "material": "leather",
+  "enchantmentTier": 1,
+  "price": 400,
+  "wornAffects": { "armorClass": 4 }
+}
