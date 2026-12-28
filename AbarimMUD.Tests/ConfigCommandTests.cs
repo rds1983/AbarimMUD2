@@ -1,0 +1,89 @@
+using AbarimMUD.Console.Commands;
+using AbarimMUD.Model;
+using AbarimMUD.Networking;
+
+namespace AbarimMUD.Tests;
+
+public sealed class ConfigCommandTests
+{
+	private static Player CreatePlayer() => new()
+	{
+		Name = "Hero",
+		Account = new Account { Name = "acct" },
+		FightSkill = new Ability { Id = "kick", Name = "Kick" },
+		StabWeapon = "dagger",
+	};
+
+	private static (CommandContext Context, List<string> Output) CreateContext(
+		Creature actor,
+		string argument)
+	{
+		var output = new List<string>();
+		var context = new CommandContext(
+			actor,
+			"config",
+			argument,
+			new TextConnection(new StringReader(""), new StringWriter()),
+			output.Add);
+		return (context, output);
+	}
+
+	[Fact]
+	public void ConfigCommand_ShowsAllSettings()
+	{
+		var player = CreatePlayer();
+		var (context, output) = CreateContext(player, string.Empty);
+
+		new ConfigCommand().Execute(context);
+
+		Assert.NotEmpty(output);
+		Assert.Equal("Kick", player.FightSkill!.Name);
+		Assert.Equal("dagger", player.StabWeapon);
+	}
+
+	[Fact]
+	public void ConfigCommand_ShowsSettingDetails()
+	{
+		var player = CreatePlayer();
+		var (context, output) = CreateContext(player, "fightskill");
+
+		new ConfigCommand().Execute(context);
+
+		Assert.NotEmpty(output);
+		Assert.Equal("Kick", player.FightSkill!.Name);
+		Assert.Equal("dagger", player.StabWeapon);
+	}
+
+	[Fact]
+	public void ConfigCommand_RejectsUnknownSetting()
+	{
+		var player = CreatePlayer();
+		var (context, output) = CreateContext(player, "dance");
+
+		new ConfigCommand().Execute(context);
+
+		Assert.NotEmpty(output);
+		Assert.Equal("Kick", player.FightSkill!.Name);
+		Assert.Equal("dagger", player.StabWeapon);
+	}
+
+	[Fact]
+	public void ConfigCommand_RejectsNonPlayer()
+	{
+		var mobile = new MobileInstance(
+			new Mobile
+			{
+				Id = "wolf",
+				ShortName = "a wolf",
+				Description = "A wolf.",
+				Keywords = { "wolf" },
+				Attacks = { new Attack { AttackType = AttackType.Bite, MaximumDamage = 1 } },
+			},
+			new Room { Id = 1, Name = "Room", Description = "A room." });
+		var (context, output) = CreateContext(mobile, string.Empty);
+
+		new ConfigCommand().Execute(context);
+
+		Assert.NotEmpty(output);
+	}
+}

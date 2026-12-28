@@ -30,16 +30,16 @@ physical ability.
 Using an ability briefly holds your next commands. Anything you type meanwhile is not
 dropped — it is queued and runs in order once the lag ends.
 
-Use `fightskill <ability>` to have a fight-skill ability (such as `kick`) used
+Use `config fightskill <ability>` to have a fight-skill ability (such as `kick`) used
 automatically each fight round while you are not on command lag and can pay its costs.
-`fightskill off` clears it, and `score` shows the current choice.
+`config fightskill off` clears it, and `score` shows the current choice.
 
 Rogues learn Backstab. With a stab-capable weapon (such as a dagger), `backstab <target>`
 makes up to your backstab count attempts — the first at 95% and each later one 20% less
 likely. Each attempt makes a normal attack roll; on a hit it deals several weapon blows.
-If your wielded weapon cannot stab, use `stabweapon <weapon>` to choose a stab-capable weapon
-to switch to temporarily for the backstab and back again afterwards (`stabweapon off` clears
-it); `score` shows the current choice.
+If your wielded weapon cannot stab, use `config stabweapon <weapon>` to choose a
+stab-capable weapon to switch to temporarily for the backstab and back again afterwards
+(`config stabweapon off` clears it); `score` shows the current choice.
 
 Circle Stab is a rogue fight skill for stab weapons: `circlestab <target>` makes a normal
 attack roll and, on a hit, deals its power in weapon blows.

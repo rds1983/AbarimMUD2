@@ -1,0 +1,89 @@
+using AbarimMUD.Model;
+
+namespace AbarimMUD.Console.Commands;
+
+/// <summary>
+/// Shows all simple player settings (<c>config</c>), explains one
+/// (<c>config &lt;setting&gt;</c>), or changes it (<c>config &lt;setting&gt; &lt;value&gt;</c>).
+/// </summary>
+public sealed class ConfigCommand : BaseCommand
+{
+	private static readonly PlayerSetting[] Settings =
+	{
+		new FightSkillSetting(),
+		new StabWeaponSetting(),
+	};
+
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "config" };
+
+	public override string Usage => "config [setting] [value]";
+
+	public override string Description => "show or change your settings";
+
+	protected override void InternalExecute(CommandContext context)
+	{
+		if (context.Actor is not Player player)
+		{
+			context.WriteLine(context.Color("Only players can change settings.", Ansi.Red));
+			return;
+		}
+
+		var argument = context.Argument.Trim();
+		if (argument.Length == 0)
+		{
+			ShowAllSettings(context, player);
+			return;
+		}
+
+		var separator = argument.IndexOfAny(new[] { ' ', '\t' });
+		var settingName = separator < 0 ? argument : argument[..separator].Trim();
+		var value = separator < 0 ? string.Empty : argument[(separator + 1)..].Trim();
+
+		var matches = Settings
+			.Where(setting => setting.Name.StartsWith(settingName, StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		if (matches.Count > 1)
+		{
+			var names = string.Join(", ", matches.Select(setting => setting.Name));
+			context.WriteLine(context.Color(
+				$"Which setting? '{settingName}' matches {names}.", Ansi.Red));
+			return;
+		}
+
+		var chosen = matches.FirstOrDefault();
+		if (chosen is null)
+		{
+			context.WriteLine(context.Color($"There is no setting called '{settingName}'.", Ansi.Red));
+			return;
+		}
+
+		if (value.Length == 0)
+			ShowSetting(context, player, chosen);
+		else
+			chosen.Set(context, player, value);
+	}
+
+	private static void ShowAllSettings(CommandContext context, Player player)
+	{
+		context.WriteLine(context.Color("Player settings", Ansi.BoldCyan));
+		foreach (var setting in Settings)
+		{
+			context.WriteLine(
+				$" {context.Color($"{setting.Name,-11}", Ansi.BoldYellow)}" +
+				$" {setting.GetValue(player)}" +
+				$" {context.Color($"- {setting.Description}", Ansi.Gray)}");
+		}
+
+		context.WriteLine(context.Color(
+			"Use 'config <setting>' for details or 'config <setting> <value>' to change one.",
+			Ansi.Gray));
+	}
+
+	private static void ShowSetting(CommandContext context, Player player, PlayerSetting setting)
+	{
+		context.WriteLine(context.Color(setting.Name, Ansi.BoldCyan));
+		context.WriteLine($" {setting.Description}");
+		context.WriteLine($" Current: {context.Color(setting.GetValue(player), Ansi.BoldYellow)}");
+		context.WriteLine($" Set with: {setting.Usage}");
+	}
+}
