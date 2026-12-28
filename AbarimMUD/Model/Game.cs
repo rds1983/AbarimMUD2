@@ -19,6 +19,7 @@ public sealed class Game
 	private readonly Dictionary<int, SkillCost> _skillCosts = new();
 	private readonly Dictionary<RoomType, MoveCost> _moveCosts = new();
 	private readonly Dictionary<string, Shop> _shops = new(StringComparer.OrdinalIgnoreCase);
+	private readonly List<GenericLootEntry> _genericLoot = new();
 	private readonly List<MobileInstance> _mobileInstances = new();
 	private readonly List<Player> _playerInstances = new();
 
@@ -36,7 +37,8 @@ public sealed class Game
 		IEnumerable<SkillCost>? skillCosts = null,
 		IEnumerable<MoveCost>? moveCosts = null,
 		IEnumerable<Shop>? shops = null,
-		IEnumerable<Enchantment>? enchantments = null)
+		IEnumerable<Enchantment>? enchantments = null,
+		IEnumerable<GenericLootEntry>? genericLoot = null)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -106,6 +108,13 @@ public sealed class Game
 			if (!_enchantments.TryAdd(enchantment.Id, enchantment))
 				throw new GameDataException(
 					$"Enchantment id '{enchantment.Id}' is defined more than once.");
+		}
+
+		foreach (var entry in genericLoot ?? Array.Empty<GenericLootEntry>())
+		{
+			ArgumentNullException.ThrowIfNull(entry);
+			entry.Validate();
+			_genericLoot.Add(entry);
 		}
 
 		foreach (var skill in skills ?? Array.Empty<Skill>())
@@ -415,6 +424,9 @@ public sealed class Game
 			ResolveMobileShops(mobile, $"Mobile '{mobile.Id}'");
 		}
 
+		foreach (var loot in _genericLoot)
+			loot.Item = ResolveItemReference(loot.Item, "Generic loot");
+
 		foreach (var area in world.Areas)
 		{
 			foreach (var areaMobile in area.Mobiles)
@@ -658,6 +670,9 @@ public sealed class Game
 				new Dictionary<RoomType, MoveCost>(_moveCosts));
 		}
 	}
+
+	/// <summary>Loot entries that apply to any mobile whose level is in their range.</summary>
+	public IReadOnlyList<GenericLootEntry> GenericLoot => _genericLoot;
 
 	/// <summary>The movement points needed to enter <paramref name="room"/>.</summary>
 	public int GetMoveCost(Room room)

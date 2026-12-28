@@ -29,7 +29,8 @@ public sealed class LootTests
 
 	private static (Game Game, Player Player, MobileInstance Mobile) CreateWorld(
 		Mobile mobile,
-		IEnumerable<Item> items)
+		IEnumerable<Item> items,
+		IEnumerable<GenericLootEntry>? genericLoot = null)
 	{
 		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
 		room.AddMobileSpawn(mobile.Id);
@@ -51,7 +52,8 @@ public sealed class LootTests
 			Array.Empty<Player>(),
 			mobiles: new[] { mobile },
 			items: items,
-			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } },
+			genericLoot: genericLoot);
 
 		GameContext.Game = game;
 		game.World.Areas[0].BuildSpawnSlots();
@@ -208,5 +210,127 @@ public sealed class LootTests
 		});
 
 		Assert.Throws<GameDataException>(mobile.Validate);
+	}
+
+	[Fact]
+	public void Game_ResolvesGenericLootItemReferences()
+	{
+		var stone = CreateItem("tinyEnchantmentStone");
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			Percentage = 10,
+			MaximumLevel = 19,
+		};
+
+		var (game, _, _) = CreateWorld(CreateMobile("rabbit"), new[] { stone }, new[] { entry });
+
+		Assert.Same(stone, game.GenericLoot.Single().Item);
+	}
+
+	[Fact]
+	public void Game_RejectsUnknownGenericLootItem()
+	{
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "missing" },
+			Percentage = 10,
+			MaximumLevel = 19,
+		};
+
+		Assert.Throws<GameDataException>(() =>
+			CreateWorld(CreateMobile("rabbit"), Array.Empty<Item>(), new[] { entry }));
+	}
+
+	[Fact]
+	public void DeathHandler_GrantsGenericLootWithinLevelRange()
+	{
+		var stone = CreateItem("tinyEnchantmentStone");
+		var mobile = CreateMobile("rabbit");
+		mobile.Level = 19;
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			Percentage = 100,
+			MaximumLevel = 19,
+		};
+		var (_, player, victim) = CreateWorld(mobile, new[] { stone }, new[] { entry });
+		var events = new List<FightEvent>();
+
+		DeathHandler.Process(victim, player, events.Add);
+
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(stone)));
+		var lootEvent = Assert.Single(events, e => e.Kind == FightEventKind.Loot);
+		Assert.Same(stone, lootEvent.LootItem);
+	}
+
+	[Fact]
+	public void DeathHandler_SkipsGenericLootAboveMaximumLevel()
+	{
+		var stone = CreateItem("tinyEnchantmentStone");
+		var mobile = CreateMobile("orc");
+		mobile.Level = 20;
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			Percentage = 100,
+			MaximumLevel = 19,
+		};
+		var (_, player, victim) = CreateWorld(mobile, new[] { stone }, new[] { entry });
+		var events = new List<FightEvent>();
+
+		DeathHandler.Process(victim, player, events.Add);
+
+		Assert.Equal(0, player.Inventory.GetQuantity(new ItemInstance(stone)));
+		Assert.DoesNotContain(events, e => e.Kind == FightEventKind.Loot);
+	}
+
+	[Fact]
+	public void DeathHandler_SkipsGenericLootBelowMinimumLevel()
+	{
+		var stone = CreateItem("tinyEnchantmentStone");
+		var mobile = CreateMobile("rabbit");
+		mobile.Level = 4;
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			Percentage = 100,
+			MinimumLevel = 5,
+			MaximumLevel = 19,
+		};
+		var (_, player, victim) = CreateWorld(mobile, new[] { stone }, new[] { entry });
+		var events = new List<FightEvent>();
+
+		DeathHandler.Process(victim, player, events.Add);
+
+		Assert.Equal(0, player.Inventory.GetQuantity(new ItemInstance(stone)));
+		Assert.DoesNotContain(events, e => e.Kind == FightEventKind.Loot);
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(101)]
+	public void GenericLootEntry_RejectsPercentageOutOfRange(int percentage)
+	{
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			Percentage = percentage,
+		};
+
+		Assert.Throws<GameDataException>(entry.Validate);
+	}
+
+	[Fact]
+	public void GenericLootEntry_RejectsInvalidLevelRange()
+	{
+		var entry = new GenericLootEntry
+		{
+			Item = new Item { Id = "tinyEnchantmentStone" },
+			MinimumLevel = 20,
+			MaximumLevel = 19,
+		};
+
+		Assert.Throws<GameDataException>(entry.Validate);
 	}
 }

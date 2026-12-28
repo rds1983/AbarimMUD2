@@ -82,6 +82,11 @@ public static class GameDataSerializer
 
 	public static string SerializeShop(Shop shop) => Serialize(shop);
 
+	public static List<GenericLootEntry> DeserializeGenericLoot(string json) =>
+		Deserialize<List<GenericLootEntry>>(json, "Generic loot");
+
+	public static string SerializeGenericLoot(List<GenericLootEntry> entries) => Serialize(entries);
+
 	public static Enchantment DeserializeEnchantment(string json) =>
 		Deserialize<Enchantment>(json, "Enchantment");
 

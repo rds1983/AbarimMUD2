@@ -68,12 +68,13 @@ public static class DeathHandler
 				}
 
 				var looted = false;
-				foreach (var loot in mobile.Definition.Loot)
-				{
-					if (!RandomRules.RollPercentage(loot.Percentage))
-						continue;
 
-					killerPlayer.Inventory.Add(new ItemInstance(loot.Item), 1);
+				void RollLoot(Item item, int percentage)
+				{
+					if (!RandomRules.RollPercentage(percentage))
+						return;
+
+					killerPlayer.Inventory.Add(new ItemInstance(item), 1);
 					looted = true;
 					onEvent(new FightEvent(
 						FightEventKind.Loot,
@@ -81,7 +82,16 @@ public static class DeathHandler
 						victim,
 						default,
 						0,
-						LootItem: loot.Item));
+						LootItem: item));
+				}
+
+				foreach (var loot in mobile.Definition.Loot)
+					RollLoot(loot.Item, loot.Percentage);
+
+				foreach (var loot in GameContext.Game.GenericLoot)
+				{
+					if (loot.AppliesToLevel(mobile.Definition.Level))
+						RollLoot(loot.Item, loot.Percentage);
 				}
 
 				if (looted)

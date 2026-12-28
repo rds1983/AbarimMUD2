@@ -157,6 +157,37 @@ public class GameLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsGenericLoot()
+	{
+		Directory.CreateDirectory(Path.Combine(_dataDirectory, "items"));
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "items", "tinyEnchantmentStone.json"),
+			"""
+			{
+			  "id": "tinyEnchantmentStone",
+			  "shortName": "a tiny enchantment stone",
+			  "description": "A small stone.",
+			  "keywords": [ "stone" ],
+			  "type": "enchant1"
+			}
+			""");
+		File.WriteAllText(
+			Path.Combine(_dataDirectory, "genericLoot.json"),
+			"""
+			[
+			  { "item": "tinyEnchantmentStone", "percentage": 10, "maximumLevel": 19 }
+			]
+			""");
+
+		var game = new GameLoader(_dataDirectory).Load();
+
+		var entry = Assert.Single(game.GenericLoot);
+		Assert.Same(game.Items["tinyEnchantmentStone"], entry.Item);
+		Assert.Equal(10, entry.Percentage);
+		Assert.Equal(19, entry.MaximumLevel);
+	}
+
+	[Fact]
 	public void Load_ReadsLevelCosts()
 	{
 		var game = new GameLoader(_dataDirectory).Load();

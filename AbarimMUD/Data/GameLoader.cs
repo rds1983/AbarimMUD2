@@ -37,6 +37,7 @@ public sealed class GameLoader
 		var moveCosts = new MoveCostLoader(DataDirectory).Load();
 		var shops = new ShopLoader(DataDirectory).Load();
 		var enchantments = new EnchantmentLoader(DataDirectory).Load();
+		var genericLoot = new GenericLootLoader(DataDirectory).Load();
 
 		var (accounts, players) = LoadAccounts();
 
@@ -63,7 +64,8 @@ public sealed class GameLoader
 			skillCosts,
 			moveCosts,
 			shops,
-			enchantments);
+			enchantments,
+			genericLoot);
 	}
 
 	/// <summary>

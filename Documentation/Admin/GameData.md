@@ -38,6 +38,7 @@ and the server refuses to start. No model type keeps a raw id after loading — 
 | `Data/levelCosts.json` | Experience required for each level, from 2 through 100 |
 | `Data/skillCosts.json` | Gold required for training by total skill points spent, from 0 through 100 |
 | `Data/moveCosts.json` | Movement points needed to enter a room of each type |
+| `Data/genericLoot.json` | Generic loot entries shared by mobiles based on their level |
 | `Data/settings.json` | Global game settings |
 | `Data/accounts/<letter>/<account>/account.json` | One account |
 | `Data/accounts/<letter>/<account>/<player>/player.json` | One player |
@@ -206,6 +207,31 @@ can train.
 Everything else — level, experience reward, gold, hit points, armour class, damage reduction, and
 the attacks with their bonus, damage and count — comes from the base mobile.
 Spawn an area mobile from a room's `mobileSpawns` by writing its number instead of a string id.
+
+## Generic loot
+
+`Data/genericLoot.json` holds loot entries that apply to every mobile whose level falls
+within the entry's range. They are rolled independently after the mobile's own `loot`
+list, alongside it, and dropped items go to the player killer's inventory.
+
+```json
+[
+  {
+    "item": "tinyEnchantmentStone",
+    "percentage": 10,
+    "maximumLevel": 19
+  }
+]
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `item` | string | Id of the item dropped. Resolved at load; unknown ids fail loading. |
+| `percentage` | integer | Percentage chance (0-100) that the item is dropped. Defaults to 100. |
+| `minimumLevel` | integer | Optional lowest mobile level the entry applies to, at least 1. Defaults to 1. |
+| `maximumLevel` | integer | Optional highest mobile level the entry applies to, inclusive. Must be at least `minimumLevel`. Defaults to no upper limit. |
+
+`Game.GenericLoot` returns the loaded entries.
 
 ## Player class
 
