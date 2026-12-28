@@ -1,0 +1,18 @@
+{
+  "id": "bandit",
+  "shortName": "a bandit",
+  "longName": "A bandit watches the camp with a hand on a blade.",
+  "description": "A hard-faced outlaw in mismatched leathers and a dark hood, armed with a notched blade and a wary glance for strangers.",
+  "keywords": [ "bandit", "brigand", "outlaw", "cutthroat" ],
+  "sex": "male",
+  "aggroType": "aggro",
+  "level": 4,
+  "experience": "160",
+  "gold": "25",
+  "hitpoints": 220,
+  "armorClass": 14,
+  "damageReduction": 10,
+  "attacks": [
+    { "attackType": "slash", "attackBonus": 30, "minimumDamage": 6, "maximumDamage": 12, "count": 2 }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "banditBoss",
+  "shortName": "the bandit boss",
+  "longName": "The bandit boss glares from behind a scarred table.",
+  "description": "A broad, scarred outlaw with an iron gaze and a heavy blade, clearly the leader the rest of the bandits fear and follow.",
+  "keywords": [ "bandit", "boss", "leader", "captain", "banditboss" ],
+  "sex": "male",
+  "flags": "sentinel",
+  "aggroType": "aggro",
+  "level": 7,
+  "experience": "350",
+  "gold": "100",
+  "hitpoints": 500,
+  "armorClass": 22,
+  "damageReduction": 20,
+  "attacks": [
+    { "attackType": "slash", "attackBonus": 38, "minimumDamage": 9, "maximumDamage": 16, "count": 3 }
+  ]
+}

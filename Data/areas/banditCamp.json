@@ -1,0 +1,72 @@
+{
+  "name": "Bandit Camp",
+  "description": "Hidden in a rough clearing south of the Eldwood, the Bandit Camp is a ring of patched tents, timber palisades and supply wagons gathered around a smoky fire.",
+  "idRange": { "from": 201, "to": 220 },
+  "repopPeriodMinutes": 20,
+  "rooms": [
+    {
+      "id": 201,
+      "name": "Bandit Trail",
+      "description": "A trampled trail winds south from the edge of the Eldwood, marked by boot prints and the smell of woodsmoke ahead.",
+      "type": "woodland",
+      "exits": { "north": 112, "south": 202 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 202,
+      "name": "Camp Palisade",
+      "description": "Sharpened timber palisades funnel the trail through a rough gate. Beyond them, the camp sprawls around a clearing, and a lookout keeps watch from the timbers.",
+      "type": "woodland",
+      "exits": { "north": 201, "south": 203 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 203,
+      "name": "Camp Clearing",
+      "description": "The heart of the camp is a churned clearing surrounded by tents and stacks of stolen goods. A fire smolders in a stone ring at its center.",
+      "type": "grassland",
+      "exits": { "north": 202, "west": 204, "east": 205, "south": 206 },
+      "mobileSpawns": [ "bandit", "bandit" ]
+    },
+    {
+      "id": 204,
+      "name": "Western Tents",
+      "description": "Patched canvas tents huddle along the western palisade, their seams dark with soot and their floors strewn with straw and bedrolls.",
+      "type": "grassland",
+      "exits": { "east": 203, "north": 208 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 205,
+      "name": "Eastern Tents",
+      "description": "More rough tents stand along the eastern palisade, surrounded by discarded crates and the sour smell of old ale.",
+      "type": "grassland",
+      "exits": { "west": 203, "north": 207 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 206,
+      "name": "Bandit Boss's Tent",
+      "description": "The largest tent in the camp belongs to the bandit boss. A heavy table, a rough throne of lashed timbers and a rack of blades fill the dim interior.",
+      "type": "indoor",
+      "exits": { "north": 203 },
+      "mobileSpawns": [ "banditBoss" ]
+    },
+    {
+      "id": 207,
+      "name": "Supply Wagon",
+      "description": "A covered wagon sits behind the eastern tents, its canvas pulled back over barrels, rope and plundered chests.",
+      "type": "grassland",
+      "exits": { "south": 205 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 208,
+      "name": "Lookout Post",
+      "description": "A rickety timber platform rises behind the western tents, giving a clear view over the palisade and back toward the dark line of the Eldwood.",
+      "type": "woodland",
+      "exits": { "south": 204 },
+      "mobileSpawns": [ "bandit" ]
+    }
+  ]
+}
