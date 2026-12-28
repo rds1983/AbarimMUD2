@@ -12,6 +12,7 @@ public sealed class ConfigCommand : BaseCommand
 	{
 		new FightSkillSetting(),
 		new StabWeaponSetting(),
+		new IgnoreAggroSetting(),
 	};
 
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "config" };
@@ -28,10 +29,14 @@ public sealed class ConfigCommand : BaseCommand
 			return;
 		}
 
+		var availableSettings = Settings
+			.Where(setting => setting.MinRole <= player.Role)
+			.ToList();
+
 		var argument = context.Argument.Trim();
 		if (argument.Length == 0)
 		{
-			ShowAllSettings(context, player);
+			ShowAllSettings(context, player, availableSettings);
 			return;
 		}
 
@@ -39,7 +44,7 @@ public sealed class ConfigCommand : BaseCommand
 		var settingName = separator < 0 ? argument : argument[..separator].Trim();
 		var value = separator < 0 ? string.Empty : argument[(separator + 1)..].Trim();
 
-		var matches = Settings
+		var matches = availableSettings
 			.Where(setting => setting.Name.StartsWith(settingName, StringComparison.OrdinalIgnoreCase))
 			.ToList();
 		if (matches.Count > 1)
@@ -63,10 +68,13 @@ public sealed class ConfigCommand : BaseCommand
 			chosen.Set(context, player, value);
 	}
 
-	private static void ShowAllSettings(CommandContext context, Player player)
+	private static void ShowAllSettings(
+		CommandContext context,
+		Player player,
+		IReadOnlyList<PlayerSetting> settings)
 	{
 		context.WriteLine(context.Color("Player settings", Ansi.BoldCyan));
-		foreach (var setting in Settings)
+		foreach (var setting in settings)
 		{
 			context.WriteLine(
 				$" {context.Color($"{setting.Name,-11}", Ansi.BoldYellow)}" +

@@ -176,6 +176,9 @@ public sealed class Player : Creature
 	/// </summary>
 	public string StabWeapon { get; set; } = string.Empty;
 
+	/// <summary>When true, aggressive mobiles do not attack this player.</summary>
+	public bool IgnoreAggro { get; set; }
+
 	/// <summary>Discards cached values derived from the player's class and skills.</summary>
 	private void InvalidateDerived()
 	{

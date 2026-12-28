@@ -34,7 +34,7 @@ public sealed class MobileAggroActivity : BaseActivity
 
 			foreach (var player in game.GetRoomPlayers(room))
 			{
-				if (!player.IsAlive || player.Role > Role.Player)
+				if (!player.IsAlive || player.Role > Role.Player || player.IgnoreAggro)
 					continue;
 
 				player.Session?.SendExternal($"{mobile.Name} screams and attacks you!");

@@ -124,6 +124,20 @@ public sealed class MobileAggroActivityTests
 	}
 
 	[Fact]
+	public void Run_SkipsPlayersWithIgnoreAggro()
+	{
+		var hero = CreatePlayer("Hero");
+		hero.IgnoreAggro = true;
+		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, hero);
+
+		new MobileAggroActivity().Run();
+
+		Assert.False(wolf.IsFighting);
+		Assert.False(hero.IsFighting);
+		Assert.Empty(game.Fights);
+	}
+
+	[Fact]
 	public void Run_SkipsDeadPlayers()
 	{
 		var hero = CreatePlayer("Hero");

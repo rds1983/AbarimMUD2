@@ -6,10 +6,11 @@ namespace AbarimMUD.Tests;
 
 public sealed class ConfigCommandTests
 {
-	private static Player CreatePlayer() => new()
+	private static Player CreatePlayer(Role role = Role.Player) => new()
 	{
 		Name = "Hero",
 		Account = new Account { Name = "acct" },
+		Role = role,
 		FightSkill = new Ability { Id = "kick", Name = "Kick" },
 		StabWeapon = "dagger",
 	};
@@ -65,6 +66,38 @@ public sealed class ConfigCommandTests
 		Assert.NotEmpty(output);
 		Assert.Equal("Kick", player.FightSkill!.Name);
 		Assert.Equal("dagger", player.StabWeapon);
+	}
+
+	[Fact]
+	public void ConfigCommand_IgnoreAggro_IsAvailableToBuildersAndHigher()
+	{
+		var regular = CreatePlayer();
+		new ConfigCommand().Execute(CreateContext(regular, "ignoreAggro on").Context);
+		Assert.False(regular.IgnoreAggro);
+
+		var builder = CreatePlayer(Role.Builder);
+		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro on").Context);
+		Assert.True(builder.IgnoreAggro);
+
+		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro off").Context);
+		Assert.False(builder.IgnoreAggro);
+
+		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro maybe").Context);
+		Assert.False(builder.IgnoreAggro);
+	}
+
+	[Fact]
+	public void ConfigCommand_IgnoreAggro_IsHiddenFromPlayers()
+	{
+		var regular = CreatePlayer();
+		var builder = CreatePlayer(Role.Builder);
+		var (regularContext, regularOutput) = CreateContext(regular, string.Empty);
+		var (builderContext, builderOutput) = CreateContext(builder, string.Empty);
+
+		new ConfigCommand().Execute(regularContext);
+		new ConfigCommand().Execute(builderContext);
+
+		Assert.True(builderOutput.Count > regularOutput.Count);
 	}
 
 	[Fact]
