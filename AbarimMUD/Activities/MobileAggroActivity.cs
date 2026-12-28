@@ -5,9 +5,10 @@ using AbarimMUD.Networking;
 namespace AbarimMUD.Activities;
 
 /// <summary>
-/// Makes aggressive, idle mobiles attack ordinary living players in their room. The mobile
-/// announces the attack and then runs the normal <c>kill</c> command on the first eligible
-/// player, so the fight and its opening round follow the standard rules.
+/// Makes aggressive, idle mobiles attack living players in their room unless those players
+/// have ignore aggro enabled. The mobile announces the attack and then runs the normal
+/// <c>kill</c> command on the first eligible player, so the fight and its opening round follow
+/// the standard rules.
 /// </summary>
 public sealed class MobileAggroActivity : BaseActivity
 {
@@ -34,7 +35,7 @@ public sealed class MobileAggroActivity : BaseActivity
 
 			foreach (var player in game.GetRoomPlayers(room))
 			{
-				if (!player.IsAlive || player.Role > Role.Player || player.IgnoreAggro)
+				if (!player.IsAlive || player.IgnoreAggro)
 					continue;
 
 				player.Session?.SendExternal($"{mobile.Name} screams and attacks you!");

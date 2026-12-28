@@ -111,29 +111,29 @@ public sealed class MobileAggroActivityTests
 	}
 
 	[Fact]
-	public void Run_SkipsStaffRoles()
+	public void Run_AttacksStaffWithoutIgnoreAggro()
 	{
 		var builder = CreatePlayer("Builder", Role.Builder);
 		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, builder);
 
 		new MobileAggroActivity().Run();
 
-		Assert.False(wolf.IsFighting);
-		Assert.False(builder.IsFighting);
-		Assert.Empty(game.Fights);
+		Assert.True(wolf.IsFighting);
+		Assert.True(builder.IsFighting);
+		Assert.Single(game.Fights);
 	}
 
 	[Fact]
 	public void Run_SkipsPlayersWithIgnoreAggro()
 	{
-		var hero = CreatePlayer("Hero");
-		hero.IgnoreAggro = true;
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, hero);
+		var builder = CreatePlayer("Builder", Role.Builder);
+		builder.IgnoreAggro = true;
+		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, builder);
 
 		new MobileAggroActivity().Run();
 
 		Assert.False(wolf.IsFighting);
-		Assert.False(hero.IsFighting);
+		Assert.False(builder.IsFighting);
 		Assert.Empty(game.Fights);
 	}
 

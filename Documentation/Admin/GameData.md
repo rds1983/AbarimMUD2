@@ -925,7 +925,7 @@ Data/accounts/a/admin/hero/logs/
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 | `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `config fightskill`. |
 | `stabWeapon` | string? | Optional. Keyword of the stab-capable weapon `backstab` switches to when the wielded weapon cannot stab; set in game with `config stabweapon`. Empty when unset. |
-| `ignoreAggro` | boolean? | Optional. When `true`, aggressive mobiles do not attack this player. Set by builders and higher with `config ignoreAggro on|off`. Defaults to `false`. |
+| `ignoreAggro` | boolean? | Optional. When `true`, aggressive mobiles do not attack this player; builders and higher are otherwise attacked like ordinary players. Set by builders and higher with `config ignoreAggro on|off`. Defaults to `false`. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that
