@@ -20,6 +20,9 @@ public sealed class MobileInstance : Creature
 	/// <summary>The mobile definition this instance was spawned from.</summary>
 	public IMobile Definition { get; }
 
+	/// <summary>Warning progress while this protective mobile is watching a target.</summary>
+	public ProtectiveState? ProtectiveState { get; set; }
+
 	/// <summary>The shop this mobile keeps, if any.</summary>
 	public Shop? Shop => Definition.Shop;
 

@@ -4,6 +4,7 @@
   "longName": "a grey bear stands on its hind legs and roars.",
   "description": "A massive grey bear, scarred and old, with claws like daggers. It guards its territory fiercely.",
   "keywords": [ "bear", "greybear", "graybear", "grey", "gray" ],
+  "aggroType": "protective",
   "level": 9,
   "experience": "200",
   "hitpoints": 850,

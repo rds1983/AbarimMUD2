@@ -5,15 +5,25 @@ using AbarimMUD.Networking;
 namespace AbarimMUD.Activities;
 
 /// <summary>
-/// Makes aggressive, idle mobiles attack living players in their room unless those players
-/// have ignore aggro enabled. The mobile announces the attack and then runs the normal
-/// <c>kill</c> command on the first eligible player, so the fight and its opening round follow
-/// the standard rules.
+/// Handles mobile aggro every second. Aggro mobiles attack an eligible player immediately.
+/// Protective mobiles pick a target, issue three escalating warnings four seconds apart,
+/// and attack if the target remains after a further four seconds.
 /// </summary>
 public sealed class MobileAggroActivity : BaseActivity
 {
-	/// <summary>Checked every two seconds.</summary>
-	public override TimeSpan Period => TimeSpan.FromSeconds(2);
+	private const int WarningIntervalSeconds = 4;
+	private const int MaximumWarnings = 3;
+	private const int PeaceResetSeconds = 4;
+
+	private readonly Random _random;
+
+	public MobileAggroActivity(Random? random = null)
+	{
+		_random = random ?? Random.Shared;
+	}
+
+	/// <summary>Checked every second.</summary>
+	public override TimeSpan Period => TimeSpan.FromSeconds(1);
 
 	public override void Run()
 	{
@@ -24,39 +34,178 @@ public sealed class MobileAggroActivity : BaseActivity
 		foreach (var mobile in game.MobileInstances)
 		{
 			if (!mobile.IsAlive || !mobile.IsInWorld || mobile.IsFighting)
-				continue;
-
-			if ((mobile.Definition.Flags & MobileFlags.Aggressive) == 0)
-				continue;
-
-			var room = mobile.CurrentRoom;
-			if (room is null)
-				continue;
-
-			foreach (var player in game.GetRoomPlayers(room))
 			{
-				if (!player.IsAlive || player.IgnoreAggro)
-					continue;
+				mobile.ProtectiveState = null;
+				continue;
+			}
 
-				player.Session?.SendExternal($"{mobile.Name} screams and attacks you!");
-				foreach (var other in game.GetRoomPlayers(room))
-				{
-					if (ReferenceEquals(other, player))
-						continue;
+			switch (mobile.Definition.AggroType)
+			{
+				case AggroType.None:
+					mobile.ProtectiveState = null;
+					break;
 
-					other.Session?.SendExternal(
-						$"{mobile.Name} screams and attacks {player.Name}!");
-				}
+				case AggroType.Aggro:
+					mobile.ProtectiveState = null;
+					RunAggro(game, mobile, killCommand, connection);
+					break;
 
-				var context = new CommandContext(
-					mobile,
-					"kill",
-					player.Name,
-					connection,
-					_ => { });
-				killCommand.Execute(context);
-				break;
+				case AggroType.Protective:
+					RunProtective(game, mobile, killCommand, connection);
+					break;
 			}
 		}
+	}
+
+	private static bool IsEligible(Player player) => player.IsAlive && !player.IgnoreAggro;
+
+	private static void RunAggro(
+		Game game,
+		MobileInstance mobile,
+		KillCommand killCommand,
+		TextConnection connection)
+	{
+		if (mobile.CurrentRoom is not { } room)
+			return;
+
+		foreach (var player in game.GetRoomPlayers(room))
+		{
+			if (!IsEligible(player))
+				continue;
+
+			Attack(game, mobile, player, killCommand, connection);
+			break;
+		}
+	}
+
+	private void RunProtective(
+		Game game,
+		MobileInstance mobile,
+		KillCommand killCommand,
+		TextConnection connection)
+	{
+		if (mobile.CurrentRoom is not { } room)
+		{
+			mobile.ProtectiveState = null;
+			return;
+		}
+
+		var eligible = game.GetRoomPlayers(room).Where(IsEligible).ToList();
+		if (mobile.ProtectiveState is not { } state)
+		{
+			if (eligible.Count == 0)
+				return;
+
+			state = new ProtectiveState();
+			mobile.ProtectiveState = state;
+			SelectTarget(game, mobile, state, eligible);
+			return;
+		}
+
+		if (eligible.Count == 0)
+		{
+			state.EmptySeconds++;
+			if (state.EmptySeconds >= PeaceResetSeconds)
+				mobile.ProtectiveState = null;
+			return;
+		}
+
+		state.EmptySeconds = 0;
+		if (state.Target is null || !eligible.Contains(state.Target))
+		{
+			SelectTarget(game, mobile, state, eligible);
+			return;
+		}
+
+		state.SecondsSinceWarning++;
+		if (state.SecondsSinceWarning < WarningIntervalSeconds)
+			return;
+
+		state.SecondsSinceWarning = 0;
+		if (state.Warnings < MaximumWarnings)
+		{
+			state.Warnings++;
+			SendWarning(game, mobile, state.Target, state.Warnings);
+			return;
+		}
+
+		Attack(game, mobile, state.Target, killCommand, connection);
+		mobile.ProtectiveState = null;
+	}
+
+	private void SelectTarget(
+		Game game,
+		MobileInstance mobile,
+		ProtectiveState state,
+		IReadOnlyList<Player> eligible)
+	{
+		state.Target = eligible[_random.Next(eligible.Count)];
+		state.Warnings = 1;
+		state.SecondsSinceWarning = 0;
+		state.EmptySeconds = 0;
+		SendWarning(game, mobile, state.Target, state.Warnings);
+	}
+
+	private static void SendWarning(
+		Game game,
+		MobileInstance mobile,
+		Player target,
+		int warningNumber)
+	{
+		var order = warningNumber switch
+		{
+			1 => "first",
+			2 => "second",
+			_ => "third and final",
+		};
+		var verb = warningNumber switch
+		{
+			1 => "growls low",
+			2 => "snarls sharply",
+			_ => "bares its teeth",
+		};
+
+		target.Session?.SendExternal(
+			$"{mobile.Name} {verb} at you - {order} warning.");
+		if (mobile.CurrentRoom is not { } room)
+			return;
+
+		foreach (var other in game.GetRoomPlayers(room))
+		{
+			if (ReferenceEquals(other, target))
+				continue;
+
+			other.Session?.SendExternal(
+				$"{mobile.Name} {verb} at {target.Name} - {order} warning.");
+		}
+	}
+
+	private static void Attack(
+		Game game,
+		MobileInstance mobile,
+		Player target,
+		KillCommand killCommand,
+		TextConnection connection)
+	{
+		target.Session?.SendExternal($"{mobile.Name} screams and attacks you!");
+		if (mobile.CurrentRoom is { } room)
+		{
+			foreach (var other in game.GetRoomPlayers(room))
+			{
+				if (ReferenceEquals(other, target))
+					continue;
+
+				other.Session?.SendExternal(
+					$"{mobile.Name} screams and attacks {target.Name}!");
+			}
+		}
+
+		var context = new CommandContext(
+			mobile,
+			"kill",
+			target.Name,
+			connection,
+			_ => { });
+		killCommand.Execute(context);
 	}
 }

@@ -271,12 +271,16 @@ public class GameDataSerializerTests
 			Description = "A wolf.",
 			Keywords = { "wolf" },
 			Experience = 1_234_567,
+			AggroType = AggroType.Protective,
 		};
 
 		var json = GameDataSerializer.SerializeMobile(original);
 
 		Assert.Contains("\"experience\": \"1,234,567\"", json);
-		Assert.Equal(1_234_567, GameDataSerializer.DeserializeMobile(json).Experience);
+		Assert.Contains("\"aggroType\": \"protective\"", json);
+		var roundTripped = GameDataSerializer.DeserializeMobile(json);
+		Assert.Equal(1_234_567, roundTripped.Experience);
+		Assert.Equal(AggroType.Protective, roundTripped.AggroType);
 	}
 
 	[Fact]

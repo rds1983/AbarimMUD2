@@ -4,6 +4,7 @@
   "longName": "a black bear snuffles through the undergrowth.",
   "description": "A hulking black bear with glossy fur and small, clever eyes. It could crush a man with one swipe of its paw.",
   "keywords": [ "bear", "blackbear", "black" ],
+  "aggroType": "protective",
   "level": 6,
   "experience": "150",
   "hitpoints": 550,

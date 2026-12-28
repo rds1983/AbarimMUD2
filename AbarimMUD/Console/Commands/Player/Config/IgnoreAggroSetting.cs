@@ -2,7 +2,7 @@ using AbarimMUD.Model;
 
 namespace AbarimMUD.Console.Commands;
 
-/// <summary>Prevents aggressive mobiles from attacking the player when enabled.</summary>
+/// <summary>Prevents aggro mobiles from attacking the player when enabled.</summary>
 internal sealed class IgnoreAggroSetting : PlayerSetting
 {
 	public override Role MinRole => Role.Builder;
@@ -10,7 +10,7 @@ internal sealed class IgnoreAggroSetting : PlayerSetting
 	public override string Name => "ignoreAggro";
 
 	public override string Description =>
-		"Prevents aggressive mobiles from attacking you.";
+		"Prevents aggro mobiles from attacking you.";
 
 	public override string Usage => "config ignoreAggro on|off";
 

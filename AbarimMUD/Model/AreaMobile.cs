@@ -77,6 +77,10 @@ public sealed class AreaMobile : IMobile
 	[JsonPropertyName("flags")]
 	public MobileFlags? FlagsOverride { get; set; }
 
+	/// <summary>Overrides the base mobile's aggro behavior when set.</summary>
+	[JsonPropertyName("aggroType")]
+	public AggroType? AggroTypeOverride { get; set; }
+
 	/// <summary>Overrides the attack type of every attack when set.</summary>
 	[JsonPropertyName("attackType")]
 	public AttackType? AttackTypeOverride
@@ -151,6 +155,10 @@ public sealed class AreaMobile : IMobile
 	[JsonIgnore]
 	public MobileFlags Flags => FlagsOverride ?? Mobile.Flags;
 
+	/// <summary>Aggro behavior inherited from the base mobile unless overridden.</summary>
+	[JsonIgnore]
+	public AggroType AggroType => AggroTypeOverride ?? Mobile.AggroType;
+
 	[JsonIgnore]
 	public IReadOnlyList<Attack> Attacks => _attacks ??= BuildAttacks();
 
@@ -217,8 +225,12 @@ public sealed class AreaMobile : IMobile
 			throw new GameDataException($"Area mobile {Id} has an unknown sex '{sex}'.");
 
 		if (FlagsOverride is { } flags
-			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter)) != 0)
+			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter)) != 0)
 			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
+
+		if (AggroTypeOverride is { } aggroType && !Enum.IsDefined(aggroType))
+			throw new GameDataException(
+				$"Area mobile {Id} has an unknown aggro type '{aggroType}'.");
 
 		if (ShopOverride is not null && string.IsNullOrWhiteSpace(ShopOverride.Id))
 			throw new GameDataException($"Area mobile {Id} has a blank shop id.");

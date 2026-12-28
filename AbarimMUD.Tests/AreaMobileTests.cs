@@ -119,6 +119,30 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void Resolve_OverridesAggroType()
+	{
+		var baseWolf = CreateWolf();
+		baseWolf.AggroType = AggroType.Protective;
+		IMobile inherited = new AreaMobile { Id = 7, Mobile = baseWolf };
+		IMobile none = new AreaMobile
+		{
+			Id = 8,
+			Mobile = baseWolf,
+			AggroTypeOverride = AggroType.None,
+		};
+		IMobile aggro = new AreaMobile
+		{
+			Id = 9,
+			Mobile = baseWolf,
+			AggroTypeOverride = AggroType.Aggro,
+		};
+
+		Assert.Equal(AggroType.Protective, inherited.AggroType);
+		Assert.Equal(AggroType.None, none.AggroType);
+		Assert.Equal(AggroType.Aggro, aggro.AggroType);
+	}
+
+	[Fact]
 	public void Area_RejectsAreaMobileOutsideIdRange()
 	{
 		var area = CreateArea(new AreaMobile { Id = 100, Mobile = new Mobile { Id = "grayWolf" } });
@@ -350,6 +374,19 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void AreaMobile_RejectsUnknownAggroTypeOverride()
+	{
+		var areaMobile = new AreaMobile
+		{
+			Id = 7,
+			Mobile = CreateWolf(),
+			AggroTypeOverride = (AggroType)99,
+		};
+
+		Assert.Throws<GameDataException>(areaMobile.Validate);
+	}
+
+	[Fact]
 	public void MobileSpawnsJson_ReadsGlobalAndAreaIds()
 	{
 		var json = """
@@ -362,7 +399,7 @@ public class AreaMobileTests
 		    { "id": 1, "name": "Meadow", "description": "A meadow.", "exits": {}, "mobileSpawns": [ "grayWolf", 7 ] }
 		  ],
 		  "mobiles": [
-		    { "id": 7, "mobile": "grayWolf", "shortName": "the old gray wolf", "flags": "sentinel" }
+		    { "id": 7, "mobile": "grayWolf", "shortName": "the old gray wolf", "flags": "sentinel", "aggroType": "none" }
 		  ]
 		}
 		""";
@@ -376,5 +413,6 @@ public class AreaMobileTests
 		Assert.Null(spawns[1].MobileId);
 		Assert.Equal("the old gray wolf", area.Mobiles[0].ShortName);
 		Assert.Equal(MobileFlags.Sentinel, area.Mobiles[0].Flags);
+		Assert.Equal(AggroType.None, area.Mobiles[0].AggroType);
 	}
 }

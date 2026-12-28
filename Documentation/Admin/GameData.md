@@ -113,6 +113,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
   "longName": "a gray wolf growls at you.",
   "description": "A lean gray wolf with matted fur and yellow eyes.",
   "keywords": [ "wolf", "gray", "graywolf" ],
+  "aggroType": "protective",
   "level": 3,
   "experience": "500",
   "gold": "50",
@@ -139,7 +140,8 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
-| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, `aggressive` makes it attack ordinary players who enter its room, and `enchanter` lets it apply enchantments for players. Optional, defaults to none. |
+| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `enchanter` lets it apply enchantments for players. Optional, defaults to none. |
+| `aggroType` | string? | How the mobile reacts to players entering its room: `none` (never auto-attacks, the default), `protective` (warns a random player three times before attacking), or `aggro` (attacks immediately). |
 | `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
 | `loot` | array? | Items that may drop when a player kills this mobile. Each entry is `{ "item": id, "percentage": 0-100 }`; entries roll independently and dropped items go to the player killer's inventory. Item ids are resolved at load; percentages must be between 0 and 100. Optional, defaults to empty. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
@@ -196,6 +198,7 @@ can train.
 | `keywords` | string[]? | Overrides the base keywords when set (must be non-empty). |
 | `sex` | string? | `male` or `female`; overrides the base mobile's sex when set, which drives pronouns. |
 | `flags` | string? | Comma-separated mobile flags; overrides the base mobile's flags entirely when set. Freeport's gate guards use an area mobile with `"flags": "sentinel"` based on `cityGuard` so they stay at their gates while other city guards wander. |
+| `aggroType` | string? | `none`, `protective` or `aggro`; overrides the base mobile's aggro behavior when set. When omitted, the base mobile's aggro type is inherited. |
 | `attackType` | string? | When set, replaces the attack type of every one of the base mobile's attacks. |
 | `shop` | string? | Overrides the base mobile's shop id when set. Resolved to the loaded `Shop`; unknown ids fail loading. |
 | `loot` | array? | Overrides the base mobile's loot list entirely when set (including an empty list). When omitted, the base mobile's loot is inherited. Item ids are resolved at load. |
@@ -714,12 +717,19 @@ command, so players in both rooms see it leave and arrive. Mobiles never wander 
 area or leave their current room, and area-mobile flag overrides can make specific guild,
 shop or gate guards sentinels.
 
-`MobileAggroActivity` runs every two seconds. For each live, non-fighting mobile with the
-`aggressive` flag, it finds the first living ordinary player (`Role.Player`) in the mobile's
-room. It announces the attack to that player and the rest of the room, then runs the normal
-`kill` command for the mobile against them, so the fight and its opening round follow the
-usual combat rules. Staff players are ignored, and the mobile attacks at most one player per
-run.
+`MobileAggroActivity` runs every second. For each live, non-fighting mobile with
+`aggroType: "aggro"`, it finds the first eligible living player in the room (players with
+`ignoreAggro` are skipped). It announces the attack to that player and the rest of the room,
+then runs the normal `kill` command for the mobile against them, so the fight and its opening
+round follow the usual combat rules.
+
+A `protective` mobile starts peaceful. When eligible players enter its room it picks one at
+random, gives a first warning, and repeats a stronger warning every four seconds (second
+warning at four seconds, third and final warning at eight seconds). If the target remains
+after four more seconds it attacks with the same `kill` process. A target leaving the room
+makes the mobile pick another eligible player at random and restart the warning sequence. If
+all eligible players have been gone for four seconds, the warning state is cleared and the
+mobile is peaceful again.
 
 ## Fighting
 
@@ -730,7 +740,7 @@ the active fights; `Creature.ActiveFight`/`Creature.IsFighting` mark the partici
 fighting creature cannot move). Leaving the room — for example by `recall` — drops the
 creature from its fight (`Game.LeaveFight`), ending the fight only if that empties a side.
 Attacking another player is refused for player attackers unless `GameSettings.EnablePlayerKilling`
-is on; by default `kill` only targets mobiles for players, while aggressive mobiles can still
+is on; by default `kill` only targets mobiles for players, while aggro mobiles can still
 attack players.
 
 Each attack resolves per [the combat rules](../Player/Combat.md): a 1d200 hit roll (10 or
@@ -925,7 +935,7 @@ Data/accounts/a/admin/hero/logs/
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
 | `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `config fightskill`. |
 | `stabWeapon` | string? | Optional. Keyword of the stab-capable weapon `backstab` switches to when the wielded weapon cannot stab; set in game with `config stabweapon`. Empty when unset. |
-| `ignoreAggro` | boolean? | Optional. When `true`, aggressive mobiles do not attack this player; builders and higher are otherwise attacked like ordinary players. Set by builders and higher with `config ignoreAggro on|off`. Defaults to `false`. |
+| `ignoreAggro` | boolean? | Optional. When `true`, aggro mobiles do not attack this player; builders and higher are otherwise attacked like ordinary players. Set by builders and higher with `config ignoreAggro on|off`. Defaults to `false`. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that

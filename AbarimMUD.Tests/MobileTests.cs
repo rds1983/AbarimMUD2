@@ -97,9 +97,30 @@ public class MobileTests
 	public void Validate_AcceptsBehaviorFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter;
+		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Enchanter;
 
 		mobile.Validate();
+	}
+
+	[Theory]
+	[InlineData(AggroType.None)]
+	[InlineData(AggroType.Protective)]
+	[InlineData(AggroType.Aggro)]
+	public void Validate_AcceptsAggroType(AggroType aggroType)
+	{
+		var mobile = CreateValid();
+		mobile.AggroType = aggroType;
+
+		mobile.Validate();
+	}
+
+	[Fact]
+	public void Validate_RejectsUnknownAggroType()
+	{
+		var mobile = CreateValid();
+		mobile.AggroType = (AggroType)99;
+
+		Assert.Throws<GameDataException>(mobile.Validate);
 	}
 
 	[Fact]

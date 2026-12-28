@@ -4,7 +4,7 @@
   "longName": "a gray wolf growls at you.",
   "description": "A lean gray wolf with matted fur and yellow eyes. It watches you warily, lips drawn back from long teeth.",
   "keywords": [ "wolf", "gray", "graywolf" ],
-  "flags": "aggressive",
+  "aggroType": "protective",
   "level": 3,
   "experience": "50",
   "hitpoints": 150,

@@ -8,7 +8,7 @@ namespace AbarimMUD.Tests;
 
 public sealed class MobileAggroActivityTests
 {
-	private static Mobile CreateMobile(MobileFlags flags) => new()
+	private static Mobile CreateMobile(AggroType aggroType) => new()
 	{
 		Id = "grayWolf",
 		ShortName = "a gray wolf",
@@ -16,7 +16,7 @@ public sealed class MobileAggroActivityTests
 		Keywords = { "wolf" },
 		Level = 1,
 		Hitpoints = 10,
-		Flags = flags,
+		AggroType = aggroType,
 		Attacks = { new Attack { AttackType = AttackType.Bite, MinimumDamage = 1, MaximumDamage = 1 } },
 	};
 
@@ -35,7 +35,7 @@ public sealed class MobileAggroActivityTests
 	};
 
 	private static (Game Game, Room Room, MobileInstance Wolf) CreateGame(
-		MobileFlags flags,
+		AggroType aggroType,
 		params Player[] players)
 	{
 		var room = new Room { Id = 1, Name = "Meadow", Description = "A meadow." };
@@ -48,12 +48,13 @@ public sealed class MobileAggroActivityTests
 			RepopPeriodMinutes = 5,
 			Rooms = { room },
 		};
+		area.BuildSpawnSlots();
 		var game = new Game(
 			new World(new[] { area }),
 			new GameSettings { StartingRoom = new Room { Id = 1 } },
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
-			new[] { CreateMobile(flags) },
+			new[] { CreateMobile(aggroType) },
 			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		GameContext.Game = game;
@@ -65,10 +66,17 @@ public sealed class MobileAggroActivityTests
 		return (game, room, wolf);
 	}
 
-	[Fact]
-	public void Period_IsTwoSeconds()
+	private static Player AddSession(Player player)
 	{
-		Assert.Equal(TimeSpan.FromSeconds(2), new MobileAggroActivity().Period);
+		player.Session = new GameSession(
+			new TextConnection(new StringReader(string.Empty), new StringWriter()));
+		return player;
+	}
+
+	[Fact]
+	public void Period_IsOneSecond()
+	{
+		Assert.Equal(TimeSpan.FromSeconds(1), new MobileAggroActivity().Period);
 	}
 
 	[Fact]
@@ -80,13 +88,10 @@ public sealed class MobileAggroActivityTests
 	}
 
 	[Fact]
-	public void Run_AggressiveMobileAttacksPlayer()
+	public void Run_AggroMobileAttacksPlayer()
 	{
-		var hero = CreatePlayer("Hero");
-		var output = new StringWriter();
-		hero.Session = new GameSession(
-			new TextConnection(new StringReader(string.Empty), output));
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, hero);
+		var hero = AddSession(CreatePlayer("Hero"));
+		var (game, _, wolf) = CreateGame(AggroType.Aggro, hero);
 
 		new MobileAggroActivity().Run();
 
@@ -94,14 +99,13 @@ public sealed class MobileAggroActivityTests
 		Assert.True(wolf.IsFighting);
 		Assert.True(hero.IsFighting);
 		Assert.Single(game.Fights);
-		Assert.NotEmpty(output.ToString());
 	}
 
 	[Fact]
-	public void Run_NonAggressiveMobileDoesNotAttack()
+	public void Run_NoneMobileDoesNotAttack()
 	{
 		var hero = CreatePlayer("Hero");
-		var (game, _, wolf) = CreateGame(MobileFlags.None, hero);
+		var (game, _, wolf) = CreateGame(AggroType.None, hero);
 
 		new MobileAggroActivity().Run();
 
@@ -114,7 +118,7 @@ public sealed class MobileAggroActivityTests
 	public void Run_AttacksStaffWithoutIgnoreAggro()
 	{
 		var builder = CreatePlayer("Builder", Role.Builder);
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, builder);
+		var (game, _, wolf) = CreateGame(AggroType.Aggro, builder);
 
 		new MobileAggroActivity().Run();
 
@@ -128,7 +132,7 @@ public sealed class MobileAggroActivityTests
 	{
 		var builder = CreatePlayer("Builder", Role.Builder);
 		builder.IgnoreAggro = true;
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, builder);
+		var (game, _, wolf) = CreateGame(AggroType.Aggro, builder);
 
 		new MobileAggroActivity().Run();
 
@@ -141,7 +145,7 @@ public sealed class MobileAggroActivityTests
 	public void Run_SkipsDeadPlayers()
 	{
 		var hero = CreatePlayer("Hero");
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, hero);
+		var (game, _, wolf) = CreateGame(AggroType.Aggro, hero);
 		hero.TakeDamage(hero.CurrentHitpoints);
 
 		new MobileAggroActivity().Run();
@@ -155,7 +159,7 @@ public sealed class MobileAggroActivityTests
 	{
 		var hero = CreatePlayer("Hero");
 		var other = CreatePlayer("Other");
-		var (game, room, wolf) = CreateGame(MobileFlags.Aggressive, hero, other);
+		var (game, room, wolf) = CreateGame(AggroType.Aggro, hero, other);
 		var bystander = CreatePlayer("Bystander");
 		game.AddPlayerInstance(bystander, room);
 		var guard = new MobileInstance(
@@ -185,7 +189,7 @@ public sealed class MobileAggroActivityTests
 	{
 		var first = CreatePlayer("First");
 		var second = CreatePlayer("Second");
-		var (game, _, wolf) = CreateGame(MobileFlags.Aggressive, first, second);
+		var (game, _, wolf) = CreateGame(AggroType.Aggro, first, second);
 
 		new MobileAggroActivity().Run();
 
@@ -193,5 +197,116 @@ public sealed class MobileAggroActivityTests
 		Assert.True(first.IsFighting);
 		Assert.False(second.IsFighting);
 		Assert.Single(game.Fights);
+	}
+
+	[Fact]
+	public void Run_ProtectiveMobileWarnsThreeTimesThenAttacks()
+	{
+		var hero = AddSession(CreatePlayer("Hero"));
+		var (_, _, wolf) = CreateGame(AggroType.Protective, hero);
+		var activity = new MobileAggroActivity(new Random(1));
+
+		activity.Run();
+		Assert.NotNull(wolf.ProtectiveState);
+		Assert.Equal(1, wolf.ProtectiveState!.Warnings);
+		Assert.Same(hero, wolf.ProtectiveState.Target);
+		Assert.False(wolf.IsFighting);
+
+		for (var i = 0; i < 3; i++)
+			activity.Run();
+		Assert.Equal(1, wolf.ProtectiveState!.Warnings);
+		Assert.False(wolf.IsFighting);
+
+		activity.Run();
+		Assert.Equal(2, wolf.ProtectiveState!.Warnings);
+		Assert.False(wolf.IsFighting);
+
+		for (var i = 0; i < 4; i++)
+			activity.Run();
+		Assert.Equal(3, wolf.ProtectiveState!.Warnings);
+		Assert.False(wolf.IsFighting);
+
+		for (var i = 0; i < 3; i++)
+			activity.Run();
+		Assert.False(wolf.IsFighting);
+
+		activity.Run();
+		Assert.True(wolf.IsFighting);
+		Assert.True(hero.IsFighting);
+		Assert.Null(wolf.ProtectiveState);
+	}
+
+	[Fact]
+	public void Run_ProtectiveMobileChangesTargetWhenTargetLeaves()
+	{
+		var hero = CreatePlayer("Hero");
+		var other = CreatePlayer("Other");
+		var (_, room, wolf) = CreateGame(AggroType.Protective, hero, other);
+		var activity = new MobileAggroActivity(new Random(1));
+
+		activity.Run();
+		var firstTarget = wolf.ProtectiveState!.Target!;
+		var remaining = ReferenceEquals(firstTarget, hero) ? other : hero;
+		firstTarget.MoveTo(new Room { Id = 2, Name = "Elsewhere", Description = "Another room." });
+
+		activity.Run();
+		Assert.Same(remaining, wolf.ProtectiveState!.Target);
+		Assert.Equal(1, wolf.ProtectiveState.Warnings);
+
+		for (var i = 0; i < 11; i++)
+			activity.Run();
+		Assert.False(wolf.IsFighting);
+
+		activity.Run();
+		Assert.True(wolf.IsFighting);
+		Assert.True(remaining.IsFighting);
+		Assert.False(firstTarget.IsFighting);
+	}
+
+	[Fact]
+	public void Run_ProtectiveMobileResetsWhenAllPlayersLeaveForFourSeconds()
+	{
+		var hero = CreatePlayer("Hero");
+		var (game, room, wolf) = CreateGame(AggroType.Protective, hero);
+		var activity = new MobileAggroActivity(new Random(1));
+
+		activity.Run();
+		Assert.NotNull(wolf.ProtectiveState);
+		var elsewhere = new Room { Id = 2, Name = "Elsewhere", Description = "Another room." };
+		hero.MoveTo(elsewhere);
+
+		for (var i = 0; i < 3; i++)
+			activity.Run();
+		Assert.NotNull(wolf.ProtectiveState);
+
+		activity.Run();
+		Assert.Null(wolf.ProtectiveState);
+
+		game.AddPlayerInstance(hero, room);
+		activity.Run();
+		Assert.NotNull(wolf.ProtectiveState);
+		Assert.Equal(1, wolf.ProtectiveState!.Warnings);
+
+		for (var i = 0; i < 11; i++)
+			activity.Run();
+		Assert.False(wolf.IsFighting);
+
+		activity.Run();
+		Assert.True(wolf.IsFighting);
+		Assert.True(hero.IsFighting);
+	}
+
+	[Fact]
+	public void Run_ProtectiveMobileIgnoresPlayersWithIgnoreAggro()
+	{
+		var builder = CreatePlayer("Builder", Role.Builder);
+		builder.IgnoreAggro = true;
+		var (game, _, wolf) = CreateGame(AggroType.Protective, builder);
+
+		new MobileAggroActivity().Run();
+
+		Assert.Null(wolf.ProtectiveState);
+		Assert.False(wolf.IsFighting);
+		Assert.Empty(game.Fights);
 	}
 }

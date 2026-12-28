@@ -49,6 +49,9 @@ public interface IMobile
 	/// <summary>Behavior flags for this mobile (including any area-mobile override).</summary>
 	MobileFlags Flags { get; }
 
+	/// <summary>How this mobile reacts to players entering its room.</summary>
+	AggroType AggroType { get; }
+
 	/// <summary>The attacks the mobile makes.</summary>
 	IReadOnlyList<Attack> Attacks { get; }
 

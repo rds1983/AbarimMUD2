@@ -63,6 +63,9 @@ public sealed class Mobile : IMobile
 	/// <summary>Behavior flags for this mobile.</summary>
 	public MobileFlags Flags { get; set; }
 
+	/// <summary>How this mobile reacts to players entering its room.</summary>
+	public AggroType AggroType { get; set; }
+
 	/// <summary>The shop this mobile keeps, if any.</summary>
 	[JsonConverter(typeof(ShopRefConverter))]
 	public Shop? Shop { get; set; }
@@ -210,8 +213,12 @@ public sealed class Mobile : IMobile
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");
 
-		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Aggressive | MobileFlags.Enchanter)) != 0)
+		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter)) != 0)
 			throw new GameDataException($"Mobile '{Id}' has unknown flags '{Flags}'.");
+
+		if (!Enum.IsDefined(AggroType))
+			throw new GameDataException(
+				$"Mobile '{Id}' has an unknown aggro type '{AggroType}'.");
 
 		if (Shop is not null && string.IsNullOrWhiteSpace(Shop.Id))
 			throw new GameDataException($"Mobile '{Id}' has a blank shop id.");
