@@ -45,6 +45,7 @@ Useful first commands:
 | Command | What it tells you |
 | --- | --- |
 | `look` (`l`) | Redraw the room: description, creatures and exits |
+| `scan` | Show mobiles in adjacent rooms |
 | `score` | Your class, level, experience toward the next level, skill points, gold, hit points/mana/moves, regeneration, armour and attacks |
 | `skills` | Your trained skills with their level / maximum level, the level needed for the next rank when it is above your current level, and the next training cost |
 | `train` | Ask a guild master which skills they can teach you, or advance one |

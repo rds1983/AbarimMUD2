@@ -72,6 +72,7 @@ public sealed class GameSession
 			new ConsiderCommand(),
 			new RecallCommand(),
 			new LookCommand(),
+			new ScanCommand(),
 			new ScoreCommand(),
 			new SkillsCommand(),
 			new AbilitiesCommand(),
