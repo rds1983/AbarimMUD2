@@ -187,7 +187,7 @@ public sealed class MobileAggroActivity : BaseActivity
 		KillCommand killCommand,
 		TextConnection connection)
 	{
-		target.Session?.SendExternal($"{mobile.Name} screams and attacks you!");
+		target.Session?.SendExternal($"{mobile.Name} attacks you!");
 		if (mobile.CurrentRoom is { } room)
 		{
 			foreach (var other in game.GetRoomPlayers(room))
@@ -196,7 +196,7 @@ public sealed class MobileAggroActivity : BaseActivity
 					continue;
 
 				other.Session?.SendExternal(
-					$"{mobile.Name} screams and attacks {target.Name}!");
+					$"{mobile.Name} attacks {target.Name}!");
 			}
 		}
 
