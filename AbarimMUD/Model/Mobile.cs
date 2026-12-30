@@ -77,6 +77,27 @@ public sealed class Mobile : IMobile
 
 	IReadOnlyList<LootEntry> IMobile.Loot => Loot;
 
+	/// <summary>Abilities this mobile knows, mapped to their power.</summary>
+	[JsonConverter(typeof(AbilityPowerMapConverter))]
+	public Dictionary<Ability, int> Abilities { get; set; } = new();
+
+	IReadOnlyDictionary<Ability, int> IMobile.Abilities => Abilities;
+
+	private int _mana;
+
+	/// <summary>Maximum mana, at least 0.</summary>
+	public int Mana
+	{
+		get => _mana;
+		set
+		{
+			if (_mana == value)
+				return;
+			_mana = value;
+			StatsChanged?.Invoke();
+		}
+	}
+
 	private int _hitpoints = 1;
 
 	/// <summary>Maximum hit points, at least 1.</summary>
@@ -243,10 +264,13 @@ public sealed class Mobile : IMobile
 		if (Gold < 0)
 			throw new GameDataException($"Mobile '{Id}' gold reward must be non-negative.");
 
+		if (Mana < 0)
+			throw new GameDataException($"Mobile '{Id}' mana must be non-negative but was {Mana}.");
+
 		if (Sex is { } sex && !Enum.IsDefined(sex))
 			throw new GameDataException($"Mobile '{Id}' has an unknown sex '{sex}'.");
 
-		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter)) != 0)
+		if ((Flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter | MobileFlags.Healer)) != 0)
 			throw new GameDataException($"Mobile '{Id}' has unknown flags '{Flags}'.");
 
 		if (!Enum.IsDefined(AggroType))
@@ -265,6 +289,15 @@ public sealed class Mobile : IMobile
 				throw new GameDataException($"Mobile '{Id}' has a null loot entry.");
 
 			loot.Validate();
+		}
+
+		if (Abilities is null)
+			Abilities = new();
+
+		foreach (var ability in Abilities.Keys)
+		{
+			if (ability is null || string.IsNullOrWhiteSpace(ability.Id))
+				throw new GameDataException($"Mobile '{Id}' has an ability with a blank id.");
 		}
 
 		if (Hitpoints < 1)

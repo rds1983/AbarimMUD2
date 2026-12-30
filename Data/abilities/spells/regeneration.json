@@ -7,7 +7,6 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "Your wounds begin to heal rapidly.",
-  "hitToRoom": "{user.Name}'s wounds begin to heal rapidly.",
   "deactivatedToUser": "Your regeneration fades away.",
   "affects": {
     "values": { "hitpointsRegenAbsolute2": "power" },

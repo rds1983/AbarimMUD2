@@ -58,6 +58,63 @@ public class GameTests
 	}
 
 	[Fact]
+	public void Constructor_ResolvesMobileAbilities()
+	{
+		var ability = new Ability
+		{
+			Id = "cureLightWounds",
+			Name = "Cure Light Wounds",
+			Description = "Heals wounds.",
+			Type = AbilityType.Spell,
+		};
+		var mobile = new Mobile
+		{
+			Id = "healer",
+			ShortName = "the healer",
+			Description = "A healer.",
+			Keywords = { "healer" },
+			Mana = 1000,
+			Hitpoints = 100,
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
+			Abilities = { [new Ability { Id = "cureLightWounds" }] = 5 },
+		};
+
+		var game = new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles: new[] { mobile },
+			abilities: new[] { ability },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+
+		Assert.Equal(5, game.Mobiles["healer"].Abilities[ability]);
+	}
+
+	[Fact]
+	public void Constructor_ThrowsWhenMobileReferencesUnknownAbility()
+	{
+		var mobile = new Mobile
+		{
+			Id = "healer",
+			ShortName = "the healer",
+			Description = "A healer.",
+			Keywords = { "healer" },
+			Hitpoints = 100,
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
+			Abilities = { [new Ability { Id = "missing" }] = 1 },
+		};
+
+		Assert.Throws<GameDataException>(() => new Game(
+			CreateWorld(),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles: new[] { mobile },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } }));
+	}
+
+	[Fact]
 	public void Constructor_ThrowsOnDuplicatePlayerClass()
 	{
 		Assert.Throws<GameDataException>(() => new Game(

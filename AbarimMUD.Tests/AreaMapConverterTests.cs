@@ -67,6 +67,43 @@ public class AreaMapConverterTests
 	}
 
 	[Fact]
+	public void ToMapArea_AreaMobileWithoutShortNameOverrideUsesBaseShortName()
+	{
+		var baseMobile = new Mobile { Id = "cityGuard", ShortName = "a city guard" };
+		var room = MakeRoom(1, "West Gate");
+		room.MobileSpawns.Add(new MobileSpawnSlot { AreaMobileId = 11 });
+		var area = CreateArea("Freeport", room);
+		area.Mobiles.Add(new AreaMobile { Id = 11, Mobile = new Mobile { Id = "cityGuard" } });
+		var mobiles = new Dictionary<string, Mobile> { ["cityGuard"] = baseMobile };
+
+		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 1, mobiles);
+
+		var mapRoom = map.Rooms.Single(r => r.Id == 1);
+		Assert.Equal("a city guard", Assert.Single(mapRoom.Contents).Text);
+	}
+
+	[Fact]
+	public void ToMapArea_AreaMobileShortNameOverrideTakesPrecedence()
+	{
+		var baseMobile = new Mobile { Id = "cityGuard", ShortName = "a city guard" };
+		var room = MakeRoom(1, "West Gate");
+		room.MobileSpawns.Add(new MobileSpawnSlot { AreaMobileId = 11 });
+		var area = CreateArea("Freeport", room);
+		area.Mobiles.Add(new AreaMobile
+		{
+			Id = 11,
+			Mobile = new Mobile { Id = "cityGuard" },
+			ShortNameOverride = "a gate captain",
+		});
+		var mobiles = new Dictionary<string, Mobile> { ["cityGuard"] = baseMobile };
+
+		var map = AreaMapConverter.ToMapArea(area, spawnRoomId: 1, mobiles);
+
+		var mapRoom = map.Rooms.Single(r => r.Id == 1);
+		Assert.Equal("a gate captain", Assert.Single(mapRoom.Contents).Text);
+	}
+
+	[Fact]
 	public void ToMapArea_NoPortalWhenNoRoomAreaMap()
 	{
 		var area = CreateArea("A", MakeRoom(1, "One", new() { [Direction.West] = new Room { Id = 500 } }));

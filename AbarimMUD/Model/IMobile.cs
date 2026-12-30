@@ -37,6 +37,12 @@ public interface IMobile
 	/// <summary>Gold awarded to the creature that deals the killing blow.</summary>
 	long Gold { get; }
 
+	/// <summary>Maximum mana.</summary>
+	int Mana { get; }
+
+	/// <summary>Abilities this mobile knows, mapped to their power.</summary>
+	IReadOnlyDictionary<Ability, int> Abilities { get; }
+
 	/// <summary>Maximum hit points.</summary>
 	int Hitpoints { get; }
 

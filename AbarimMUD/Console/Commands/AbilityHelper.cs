@@ -195,9 +195,49 @@ public static class AbilityHelper
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(ability);
 
-		if (context.Actor is not Player player || !player.IsAlive)
+		if (!TryPrepareSpell(context, ability, out var caster, out var power))
+			return false;
+
+		if (!TryResolveSpellTarget(context, caster, ability, targetName, out var target))
+			return false;
+
+		return ExecuteSpell(context, caster, ability, power, target);
+	}
+
+	/// <summary>
+	/// Casts <paramref name="ability"/> on <paramref name="target"/>, spending its costs and
+	/// applying its affects and instant effects. Returns false when the spell could not be cast.
+	/// </summary>
+	public static bool CastSpell(this CommandContext context, Ability ability, Creature target)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ability);
+		ArgumentNullException.ThrowIfNull(target);
+
+		if (!TryPrepareSpell(context, ability, out var caster, out var power))
+			return false;
+
+		if (!target.IsAlive)
 		{
-			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
+			context.WriteLine(context.Color($"{target.Name} is dead already.", Ansi.Red));
+			return false;
+		}
+
+		return ExecuteSpell(context, caster, ability, power, target);
+	}
+
+	private static bool TryPrepareSpell(
+		CommandContext context,
+		Ability ability,
+		out Creature caster,
+		out int power)
+	{
+		caster = context.Actor;
+		power = 0;
+
+		if (!caster.IsAlive)
+		{
+			context.WriteLine(context.Color("Only living creatures can use abilities.", Ansi.Red));
 			return false;
 		}
 
@@ -207,32 +247,52 @@ public static class AbilityHelper
 			return false;
 		}
 
-		if (!player.KnownAbilities.TryGetValue(ability, out var power))
+		if (!TryGetAbilityPower(caster, ability, out power))
 		{
 			context.WriteLine(context.Color($"You don't know how to cast '{ability.Name}'.", Ansi.Red));
 			return false;
 		}
 
-		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
+		if (ability.IsPrime
+			&& caster is Player player
+			&& !ReferenceEquals(ability.Class, player.Class))
 		{
 			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
 			return false;
 		}
 
-		if (!TryResolveSpellTarget(context, player, ability, targetName, out var target))
+		return true;
+	}
+
+	private static bool TryGetAbilityPower(Creature caster, Ability ability, out int power)
+	{
+		power = 0;
+		return caster switch
+		{
+			Player player => player.KnownAbilities.TryGetValue(ability, out power),
+			MobileInstance mobile => mobile.Definition.Abilities.TryGetValue(ability, out power),
+			_ => false,
+		};
+	}
+
+	private static bool ExecuteSpell(
+		CommandContext context,
+		Creature caster,
+		Ability ability,
+		int power,
+		Creature target)
+	{
+		if (!CheckCosts(context, caster, ability))
 			return false;
 
-		if (!CheckCosts(context, player, ability))
-			return false;
+		caster.TrySpendMana(ability.ManaCost);
+		caster.TrySpendMoves(ability.MvCost);
 
-		player.TrySpendMana(ability.ManaCost);
-		player.TrySpendMoves(ability.MvCost);
-
-		context.WriteLine(context.Color($"You cast '{ability.Name}'.", Ansi.Gray));
+		context.WriteLine(BuildCasterCastLine(context, caster, ability, target));
 
 		Fight? fight = null;
 		if ((ability.Flags & AbilityFlags.Offensive) != 0)
-			fight = player.ActiveFight ?? context.Game.StartFight(player, target);
+			fight = caster.ActiveFight ?? context.Game.StartFight(caster, target);
 
 		if (ability.Affects is not null)
 			target.AddTemporaryAffect(new AbilityPower(ability, power));
@@ -244,11 +304,11 @@ public static class AbilityHelper
 			switch (effect.Type)
 			{
 				case InstantEffectType.Heal:
-					target.Heal(ScaleByPercent(rolled, player.CreatureStats.HealBonus));
+					target.Heal(ScaleByPercent(rolled, caster.CreatureStats.HealBonus));
 					break;
 
 				case InstantEffectType.HolyDamage:
-					damage += ScaleByPercent(rolled, player.CreatureStats.SpellBonus);
+					damage += ScaleByPercent(rolled, caster.CreatureStats.SpellBonus);
 					break;
 			}
 		}
@@ -261,18 +321,27 @@ public static class AbilityHelper
 			if (!target.IsAlive)
 			{
 				killed = true;
-				DeathHandler.Process(target, player, events.Add);
+				DeathHandler.Process(target, caster, events.Add);
 			}
 		}
 
-		SendMessages(
-			context,
-			player,
-			ability,
-			target,
-			killed ? AbilityOutcome.Kill : AbilityOutcome.Hit,
-			damage,
-			events);
+		var isOffensive = (ability.Flags & AbilityFlags.Offensive) != 0;
+		if (isOffensive)
+		{
+			SendMessages(
+				context,
+				caster,
+				ability,
+				target,
+				killed ? AbilityOutcome.Kill : AbilityOutcome.Hit,
+				damage,
+				events,
+				BuildRoomCastLine(caster, ability, target, isOffensive));
+		}
+		else
+		{
+			SendBeneficialSpellMessages(context, caster, ability, target);
+		}
 
 		if (fight?.IsOver == true)
 			context.Game.EndFight(fight);
@@ -285,17 +354,17 @@ public static class AbilityHelper
 
 	private static bool TryResolveSpellTarget(
 		CommandContext context,
-		Player player,
+		Creature caster,
 		Ability ability,
 		string targetName,
 		out Creature target)
 	{
 		if ((ability.Flags & AbilityFlags.Offensive) != 0)
-			return TryResolveTarget(context, player, ability, targetName, out target);
+			return TryResolveTarget(context, caster, ability, targetName, out target);
 
 		if (targetName.Length == 0)
 		{
-			target = player;
+			target = caster;
 			return true;
 		}
 
@@ -457,7 +526,7 @@ public static class AbilityHelper
 
 	private static bool TryResolveTarget(
 		CommandContext context,
-		Player player,
+		Creature player,
 		Ability ability,
 		string targetName,
 		out Creature target)
@@ -501,7 +570,7 @@ public static class AbilityHelper
 			return false;
 		}
 
-		if (candidate is Player && !context.Game.Settings.EnablePlayerKilling)
+		if (player is Player && candidate is Player && !context.Game.Settings.EnablePlayerKilling)
 		{
 			context.WriteLine(context.Color("You cannot attack other players.", Ansi.Red));
 			target = null!;
@@ -536,7 +605,7 @@ public static class AbilityHelper
 		return CheckCosts(context, player, ability);
 	}
 
-	private static bool CheckCosts(CommandContext context, Player player, Ability ability)
+	private static bool CheckCosts(CommandContext context, Creature player, Ability ability)
 	{
 		if (player.CurrentMoves < ability.MvCost)
 		{
@@ -578,14 +647,82 @@ public static class AbilityHelper
 		}
 	}
 
+	private static string BuildCasterCastLine(
+		CommandContext context,
+		Creature caster,
+		Ability ability,
+		Creature target)
+	{
+		var spell = ability.Name.ToLowerInvariant();
+		return context.Color("You utter the words, ", Ansi.Gray)
+			+ context.Color($"\"{spell}\"", Ansi.BoldYellow)
+			+ context.Color(".", Ansi.Gray);
+	}
+
+	private static string BuildRoomCastLine(
+		Creature caster,
+		Ability ability,
+		Creature target,
+		bool offensive,
+		bool targetAsYou = false)
+	{
+		var spell = ability.Name.ToLowerInvariant();
+		return
+			$"[boldcyan]{caster.Name}[/boldcyan] [white]utters the words, [/white]" +
+			$"[boldyellow]\"{spell}\"[/boldyellow][white].[/white]";
+	}
+
+	private static void SendBeneficialSpellMessages(
+		CommandContext context,
+		Creature caster,
+		Ability ability,
+		Creature target)
+	{
+		if (ReferenceEquals(target, caster) && caster is Player)
+		{
+			var text = RichText.Render(
+				AbilityMessageTemplate.Render(ability.HitToUser, caster, target, 0),
+				context.Connection.SupportsColor);
+			if (text.Length > 0)
+				context.WriteLine(text);
+		}
+
+		if (caster.CurrentRoom is not { } room)
+			return;
+
+		foreach (var viewer in context.Game.GetRoomPlayers(room))
+		{
+			if (ReferenceEquals(viewer, caster) || viewer.Session is not { } session)
+				continue;
+
+			var isTarget = ReferenceEquals(viewer, target);
+			var castLine = RichText.Render(
+				BuildRoomCastLine(caster, ability, target, offensive: false, targetAsYou: isTarget),
+				session.Connection.SupportsColor);
+			var lines = new List<string> { castLine };
+			var template = isTarget ? ability.HitToUser : ability.HitToRoom;
+			if (!string.IsNullOrWhiteSpace(template))
+			{
+				var text = RichText.Render(
+					AbilityMessageTemplate.Render(template, caster, target, 0),
+					session.Connection.SupportsColor);
+				if (text.Length > 0)
+					lines.Add(text);
+			}
+
+			session.SendExternalBatch(lines);
+		}
+	}
+
 	private static void SendMessages(
 		CommandContext context,
-		Player player,
+		Creature player,
 		Ability ability,
 		Creature target,
 		AbilityOutcome outcome,
 		int damage,
-		IReadOnlyList<FightEvent>? events = null)
+		IReadOnlyList<FightEvent>? events = null,
+		string? roomPrefix = null)
 	{
 		var (userMessage, roomMessage) = outcome switch
 		{
@@ -627,6 +764,9 @@ public static class AbilityHelper
 				continue;
 
 			var lines = new List<string>();
+			if (!string.IsNullOrWhiteSpace(roomPrefix))
+				lines.Add(RichText.Render(roomPrefix, session.Connection.SupportsColor));
+
 			var roomText = RichText.Render(
 				AbilityMessageTemplate.Render(roomMessage, player, target, damage),
 				session.Connection.SupportsColor);

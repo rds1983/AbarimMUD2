@@ -7,7 +7,7 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "Your wounds disappear.",
-  "hitToRoom": "{user.Name}'s wounds disappear.",
+  "hitToRoom": "{target.Name}'s wounds disappear.",
   "instantEffects": [
     { "type": "heal", "power": "150-150" }
   ]

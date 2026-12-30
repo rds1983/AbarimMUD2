@@ -421,6 +421,22 @@ public sealed class Game
 			foreach (var loot in mobile.Loot)
 				loot.Item = ResolveItemReference(loot.Item, $"Mobile '{mobile.Id}' loot");
 
+			if (mobile.Abilities.Count > 0)
+			{
+				var abilities = new Dictionary<Ability, int>();
+				foreach (var (abilityStub, power) in mobile.Abilities)
+				{
+					var abilityId = abilityStub.Id;
+					if (!_abilities.TryGetValue(abilityId, out var ability))
+						throw new GameDataException(
+							$"Mobile '{mobile.Id}' references unknown ability '{abilityId}'.");
+
+					abilities[ability] = power;
+				}
+
+				mobile.Abilities = abilities;
+			}
+
 			ResolveMobileShops(mobile, $"Mobile '{mobile.Id}'");
 		}
 

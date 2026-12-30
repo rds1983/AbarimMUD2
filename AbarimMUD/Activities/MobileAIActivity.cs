@@ -14,6 +14,7 @@ public sealed class MobileAIActivity : BaseActivity
 	private const int WarningIntervalSeconds = 4;
 	private const int MaximumWarnings = 3;
 	private const int PeaceResetSeconds = 4;
+	private const int HealIntervalSeconds = 5;
 
 	private static readonly Direction[] Directions =
 	{
@@ -44,17 +45,54 @@ public sealed class MobileAIActivity : BaseActivity
 				continue;
 			}
 
-			var handled = mobile.Definition.AggroType switch
+			var handled = false;
+			if ((mobile.Definition.Flags & MobileFlags.Healer) != 0)
+				handled = RunHealer(game, mobile);
+
+			if (!handled)
 			{
-				AggroType.None => ResetNoneAggro(mobile),
-				AggroType.Aggro => RunAggro(game, mobile),
-				AggroType.Protective => RunProtective(game, mobile),
-				_ => false,
-			};
+				handled = mobile.Definition.AggroType switch
+				{
+					AggroType.None => ResetNoneAggro(mobile),
+					AggroType.Aggro => RunAggro(game, mobile),
+					AggroType.Protective => RunProtective(game, mobile),
+					_ => false,
+				};
+			}
 
 			if (!handled)
 				TryWander(game, mobile);
 		}
+	}
+
+	private static bool RunHealer(Game game, MobileInstance mobile)
+	{
+		if (mobile.HealCooldownSeconds > 0)
+			mobile.HealCooldownSeconds--;
+
+		if (mobile.CurrentRoom is not { } room)
+			return false;
+
+		var target = game.GetRoomPlayers(room)
+			.FirstOrDefault(player => player.IsAlive && player.CurrentHitpoints < player.MaxHitpoints);
+		if (target is null)
+			return false;
+
+		if (mobile.HealCooldownSeconds > 0)
+			return true;
+
+		if (!game.TryGetAbility("cureLightWounds", out var ability)
+			|| !mobile.Definition.Abilities.ContainsKey(ability))
+		{
+			return false;
+		}
+
+		var context = new CommandContext(mobile, "cast", target.Name, Connection, _ => { });
+		if (!context.CastSpell(ability, target))
+			return false;
+
+		mobile.HealCooldownSeconds = HealIntervalSeconds;
+		return true;
 	}
 
 	private static bool ResetNoneAggro(MobileInstance mobile)

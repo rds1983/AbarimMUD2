@@ -7,7 +7,6 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "Your accuracy has improved.",
-  "hitToRoom": "{user.Name}'s accuracy improves.",
   "deactivatedToUser": "Your accuracy is back to normal.",
   "affects": {
     "values": { "attackBonus": "power" },

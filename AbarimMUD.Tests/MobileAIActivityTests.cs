@@ -508,6 +508,122 @@ public sealed class MobileAIActivityTests
 	}
 
 	[Fact]
+	public void Run_HealerCastsCureLightWoundsOnHurtPlayerEveryFiveSeconds()
+	{
+		var room = CreateWanderRoom(1, "Infirmary");
+		var healAbility = new Ability
+		{
+			Id = "cureLightWounds",
+			Name = "Cure Light Wounds",
+			Description = "Heals wounds.",
+			Type = AbilityType.Spell,
+			ManaCost = 10,
+			HitToUser = "You feel better.",
+			HitToRoom = "{target.Name} feels better.",
+			InstantEffects =
+			{
+				new InstantEffect { Type = InstantEffectType.Heal, Power = new ValueRange(20, 20) },
+			},
+		};
+		var healerDefinition = new Mobile
+		{
+			Id = "healer",
+			ShortName = "the healer",
+			Description = "A healer.",
+			Keywords = { "healer" },
+			Level = 5,
+			Mana = 1000,
+			Hitpoints = 250,
+			Flags = MobileFlags.Sentinel | MobileFlags.Healer,
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
+			Abilities = { [new Ability { Id = "cureLightWounds" }] = 0 },
+		};
+		room.AddMobileSpawn("healer");
+		var area = CreateWanderArea(1, 10, room);
+		var game = new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles: new[] { healerDefinition },
+			abilities: new[] { healAbility },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+		GameContext.Game = game;
+		game.RespawnAreas();
+		var hero = CreatePlayer("Hero");
+		game.AddPlayerInstance(hero, room);
+		hero.TakeDamage(50);
+		var healer = Assert.Single(game.MobileInstances);
+		Assert.Equal(1000, healer.MaxMana);
+		Assert.Equal(1000, healer.CurrentMana);
+		var activity = new MobileAIActivity();
+
+		activity.Run();
+		Assert.Equal(70, hero.CurrentHitpoints);
+		Assert.Equal(990, healer.CurrentMana);
+
+		for (var i = 0; i < 4; i++)
+			activity.Run();
+		Assert.Equal(70, hero.CurrentHitpoints);
+		Assert.Equal(990, healer.CurrentMana);
+
+		activity.Run();
+		Assert.Equal(90, hero.CurrentHitpoints);
+		Assert.Equal(980, healer.CurrentMana);
+	}
+
+	[Fact]
+	public void Run_HealerIgnoresHealthyPlayers()
+	{
+		var room = CreateWanderRoom(1, "Infirmary");
+		var healAbility = new Ability
+		{
+			Id = "cureLightWounds",
+			Name = "Cure Light Wounds",
+			Description = "Heals wounds.",
+			Type = AbilityType.Spell,
+			ManaCost = 10,
+			InstantEffects =
+			{
+				new InstantEffect { Type = InstantEffectType.Heal, Power = new ValueRange(20, 20) },
+			},
+		};
+		var healerDefinition = new Mobile
+		{
+			Id = "healer",
+			ShortName = "the healer",
+			Description = "A healer.",
+			Keywords = { "healer" },
+			Level = 5,
+			Mana = 1000,
+			Hitpoints = 250,
+			Flags = MobileFlags.Sentinel | MobileFlags.Healer,
+			Attacks = { new Attack { AttackType = AttackType.Hit, MinimumDamage = 1, MaximumDamage = 2 } },
+			Abilities = { [new Ability { Id = "cureLightWounds" }] = 0 },
+		};
+		room.AddMobileSpawn("healer");
+		var area = CreateWanderArea(1, 10, room);
+		var game = new Game(
+			new World(new[] { area }),
+			new GameSettings { StartingRoom = new Room { Id = 1 } },
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles: new[] { healerDefinition },
+			abilities: new[] { healAbility },
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+		GameContext.Game = game;
+		game.RespawnAreas();
+		var hero = CreatePlayer("Hero");
+		game.AddPlayerInstance(hero, room);
+		var healer = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Equal(hero.MaxHitpoints, hero.CurrentHitpoints);
+		Assert.Equal(1000, healer.CurrentMana);
+	}
+
+	[Fact]
 	public void Run_AggroMobileAttacksInsteadOfWandering()
 	{
 		var meadow = CreateWanderRoom(1, "Meadow");

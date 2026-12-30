@@ -97,6 +97,29 @@ public sealed class MobileLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsManaAndAbilities()
+	{
+		WriteMobile("healer.json", $$"""
+			{
+			  "id": "healer",
+			  "shortName": "the healer",
+			  "description": "A healer.",
+			  "keywords": [ "healer" ],
+			  "mana": 1000,
+			  "abilities": { "cureLightWounds": 5 },
+			  {{CombatFields}}
+			}
+			""");
+
+		var healer = Assert.Single(new MobileLoader(_dataDirectory).Load());
+
+		Assert.Equal(1000, healer.Mana);
+		var ability = Assert.Single(healer.Abilities);
+		Assert.Equal("cureLightWounds", ability.Key.Id);
+		Assert.Equal(5, ability.Value);
+	}
+
+	[Fact]
 	public void Load_LeavesExperienceNullWhenOmitted()
 	{
 		WriteMobile("grayWolf.json", $$"""

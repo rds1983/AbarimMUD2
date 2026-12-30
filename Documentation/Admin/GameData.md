@@ -138,10 +138,12 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `level` | integer | Mobile level, at least 1. Defaults to 1. |
 | `experience` | string? | Optional explicit experience reward for the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"2,500"`); at least 0. When omitted or `null`, the award is auto-calculated from the mobile's stats. |
 | `gold` | string | Gold awarded to the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. Omit it for mobiles that carry no gold. |
+| `mana` | integer | Maximum mana, at least 0. Defaults to 0. |
+| `abilities` | object? | Optional map of ability ids to their power (for example `{ "cureLightWounds": 0 }`). Ability ids are resolved at load; unknown ids fail loading. Optional, defaults to empty. |
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
 | `damageReduction` | integer | Percentage of incoming damage the mobile shrugs off, 0–100. Defaults to 0. |
-| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, and `enchanter` lets it apply enchantments for players. Optional, defaults to none. |
+| `flags` | string? | Comma-separated mobile flags: `sentinel` keeps the mobile from wandering, `enchanter` lets it apply enchantments for players, and `healer` lets it heal hurt players in its room. Optional, defaults to none. |
 | `aggroType` | string? | How the mobile reacts to players entering its room: `none` (never auto-attacks, the default), `protective` (warns a random player three times before attacking), or `aggro` (attacks immediately). |
 | `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
 | `loot` | array? | Items that may drop when a player kills this mobile. Each entry is `{ "item": id, "percentage": 0-100 }`; entries roll independently and dropped items go to the player killer's inventory. Item ids are resolved at load; percentages must be between 0 and 100. Optional, defaults to empty. |
@@ -386,7 +388,7 @@ its id ignoring case; new files should use the id's casing (for example
 | `class` | string? | Optional. Player class id. When set the ability is a **prime ability**: only that class may use it. Resolved to the real class at load. |
 | `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `options fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
-| `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). Required for offensive abilities and for the `recall` special. |
+| `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). For non-offensive spells, `hitToUser` is shown to the spell's target and `hitToRoom` to the other players in the room, while everyone except the caster also sees who cast the spell. Required for offensive abilities and for the `recall` special. |
 | `deactivatedToUser` | string? | Optional message shown when a temporary affect granted by this ability expires. |
 | `arrivalToRoom` | string? | Optional message shown to everyone else in the destination room when a special ability moves the user there (for example `recall`). |
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
@@ -743,8 +745,14 @@ attacker side makes one opening attack per living member, then the defender side
 its attacks, then the attacker side makes its remaining attacks (each retargeting as foes
 fall). See Fighting below.
 
-`MobileAIActivity` runs every second. On each run every mobile chooses one action: its aggro
-behavior acts first when it has a reaction, otherwise an idle mobile may wander.
+`MobileAIActivity` runs every second. On each run every mobile chooses one action: a healer
+reacts first when it sees a hurt player, then its aggro behavior acts when it has a
+reaction, and otherwise an idle mobile may wander.
+
+For each live, non-fighting mobile with the `healer` flag, it finds the first living player
+in its room below maximum hit points and casts its `cureLightWounds` ability on them, spending
+the ability's mana. It waits five seconds between casts. The healer at Freeport's West Gate
+is such a mobile.
 
 For each live, non-fighting mobile with `aggroType: "aggro"`, it finds the first eligible
 living player in the room (players with `ignoreAggro` are skipped). It announces the attack

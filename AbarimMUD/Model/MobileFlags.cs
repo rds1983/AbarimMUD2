@@ -11,4 +11,7 @@ public enum MobileFlags
 
 	/// <summary>The mobile can enchant equipment for players.</summary>
 	Enchanter = 2,
+
+	/// <summary>The mobile heals hurt players in its room.</summary>
+	Healer = 4,
 }

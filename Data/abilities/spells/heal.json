@@ -7,7 +7,7 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "A warm feeling runs through your body.",
-  "hitToRoom": "{user.Name} is healed.",
+  "hitToRoom": "{target.Name} is healed.",
   "instantEffects": [
     { "type": "heal", "power": "100-100" }
   ]

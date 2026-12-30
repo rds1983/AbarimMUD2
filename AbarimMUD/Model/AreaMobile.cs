@@ -143,6 +143,12 @@ public sealed class AreaMobile : IMobile
 	public long Gold => Mobile.Gold;
 
 	[JsonIgnore]
+	public int Mana => Mobile.Mana;
+
+	[JsonIgnore]
+	public IReadOnlyDictionary<Ability, int> Abilities => Mobile.Abilities;
+
+	[JsonIgnore]
 	public int Hitpoints => Mobile.Hitpoints;
 
 	[JsonIgnore]
@@ -227,7 +233,7 @@ public sealed class AreaMobile : IMobile
 			throw new GameDataException($"Area mobile {Id} has an unknown sex '{sex}'.");
 
 		if (FlagsOverride is { } flags
-			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter)) != 0)
+			&& (flags & ~(MobileFlags.Sentinel | MobileFlags.Enchanter | MobileFlags.Healer)) != 0)
 			throw new GameDataException($"Area mobile {Id} has unknown flags '{flags}'.");
 
 		if (AggroTypeOverride is { } aggroType && !Enum.IsDefined(aggroType))

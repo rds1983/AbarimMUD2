@@ -7,7 +7,6 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "You are surrounded by a protective aegis.",
-  "hitToRoom": "{user.Name} is surrounded by a protective aegis.",
   "deactivatedToUser": "Your protective aegis fades away.",
   "affects": {
     "values": { "damageReduction": "power" },

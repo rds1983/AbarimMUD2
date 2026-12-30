@@ -208,7 +208,7 @@
       "description": "The West Gate of Freeport opens onto the road leading out toward the Eldwood. A city guard stands watch beneath the portcullis, and the forest's dark edge can be seen to the west.",
       "type": "street",
       "exits": { "east": 4, "west": 101 },
-      "mobileSpawns": [ 11 ]
+      "mobileSpawns": [ 11, "healer" ]
     },
     {
       "id": 11,

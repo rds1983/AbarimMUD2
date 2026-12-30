@@ -7,7 +7,7 @@
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "You feel better.",
-  "hitToRoom": "{user.Name} feels better.",
+  "hitToRoom": "{target.Name} feels better.",
   "instantEffects": [
     { "type": "heal", "power": "20-30" }
   ]

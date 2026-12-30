@@ -41,8 +41,8 @@ public static class AreaMapConverter
 		if (slot.AreaMobileId is { } areaMobileId)
 		{
 			var areaMobile = area.Mobiles.FirstOrDefault(m => m.Id == areaMobileId);
-			if (areaMobile?.ShortName is { } overridden)
-				return overridden;
+			if (!string.IsNullOrWhiteSpace(areaMobile?.ShortNameOverride))
+				return areaMobile!.ShortNameOverride!;
 
 			if (areaMobile is not null
 				&& mobiles is not null

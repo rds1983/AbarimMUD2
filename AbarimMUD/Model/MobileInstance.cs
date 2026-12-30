@@ -23,6 +23,9 @@ public sealed class MobileInstance : Creature
 	/// <summary>Warning progress while this protective mobile is watching a target.</summary>
 	public ProtectiveState? ProtectiveState { get; set; }
 
+	/// <summary>Seconds remaining before this healer may cast again.</summary>
+	public int HealCooldownSeconds { get; set; }
+
 	/// <summary>The shop this mobile keeps, if any.</summary>
 	public Shop? Shop => Definition.Shop;
 
@@ -137,6 +140,7 @@ public sealed class MobileInstance : Creature
 	{
 		var settings = GameContext.Game.Settings;
 		var naturalHitpoints = Definition.Hitpoints;
+		var naturalMana = Definition.Mana;
 		var bonusHitpoints = CreatureStats.SumWornAffects(Equipment, ModifierType.Hitpoints)
 			+ SumTemporaryAffects(ModifierType.Hitpoints);
 		var bonusMana = CreatureStats.SumWornAffects(Equipment, ModifierType.Mana)
@@ -177,10 +181,10 @@ public sealed class MobileInstance : Creature
 
 		return new CreatureStats(
 			naturalHitpoints,
-			0,
+			naturalMana,
 			0,
 			naturalHitpoints + bonusHitpoints,
-			bonusMana,
+			naturalMana + bonusMana,
 			bonusMoves,
 			Definition.ArmorClass + armorClassBonus,
 			Definition.DamageReduction + damageReductionBonus,

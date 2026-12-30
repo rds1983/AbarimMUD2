@@ -97,9 +97,27 @@ public class MobileTests
 	public void Validate_AcceptsBehaviorFlags()
 	{
 		var mobile = CreateValid();
-		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Enchanter;
+		mobile.Flags = MobileFlags.Sentinel | MobileFlags.Enchanter | MobileFlags.Healer;
 
 		mobile.Validate();
+	}
+
+	[Fact]
+	public void Validate_RejectsNegativeMana()
+	{
+		var mobile = CreateValid();
+		mobile.Mana = -1;
+
+		Assert.Throws<GameDataException>(mobile.Validate);
+	}
+
+	[Fact]
+	public void Validate_RejectsBlankAbilityId()
+	{
+		var mobile = CreateValid();
+		mobile.Abilities[new Ability()] = 1;
+
+		Assert.Throws<GameDataException>(mobile.Validate);
 	}
 
 	[Theory]
