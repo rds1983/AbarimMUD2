@@ -1,9 +1,9 @@
 {
   "id": "healer",
   "shortName": "the healer",
-  "longName": "The healer watches over the gate, ready to tend the wounded.",
+  "longName": "The healer moves quietly among the sickbeds, tending the wounded.",
   "description": "A gentle-faced healer in a plain robe, hands fragrant with herbs and stained with salves. A soft light lingers around them as they work.",
-  "keywords": [ "healer", "priest", "physician" ],
+  "keywords": [ "healer", "infirmary", "priest", "physician" ],
   "sex": "female",
   "flags": "sentinel, healer",
   "level": 100,

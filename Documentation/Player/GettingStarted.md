@@ -23,9 +23,11 @@ The first screen offers **Log in**, **Register** and **Quit**.
 3. Give the character a name, pick a sex (`m` or `f`), and choose a class — **warrior**,
    **rogue**, **cleric**, **mage** or **monk**. Answer `y` to confirm.
 
-You start in the game's starting room, wearing the equipment your class gives you, carrying
-your class's starting gold, and at full health. The very first player created becomes the
-game's Owner; everyone after that is a regular Player.
+You start in the game's starting room — Freeport's Infirmary — wearing the equipment your
+class gives you, carrying your class's starting gold, and at full health. The Infirmary's
+healer mends any wounded player there for free every few seconds, so it is a safe place to
+recover between fights and where `recall` brings you back. The very first player created
+becomes the game's Owner; everyone after that is a regular Player.
 
 To come back later, **Log in**, choose **Play an existing player**, and pick your character.
 If that character is still connected elsewhere you'll be asked whether to take over its
@@ -119,10 +121,10 @@ chances (from "you would win easily" down to "you would be slaughtered").
 
 Start a fight with `kill <target>`. Combat is automatic from there: rounds run every few
 seconds until one side is beaten. You cannot walk away while fighting — but `recall` will
-pull you back to the starting room and out of the fight at a cost of 35 mana, and defeating
-a mobile clears it from the world until the area repopulates. If you are defeated, the fight
-ends for you and you recover as you regenerate. See the [combat guide](Combat.md) for how
-hits and damage are worked out.
+pull you back to the starting room (the Infirmary, where the healer can mend you) and out of
+the fight at a cost of 35 mana, and defeating a mobile clears it from the world until the
+area repopulates. If you are defeated, the fight ends for you and you recover as you
+regenerate. See the [combat guide](Combat.md) for how hits and damage are worked out.
 
 Defeating mobiles earns experience and may yield loot such as alchemical components and
 crafting materials. When you have enough experience for the next level — shown in `score` —

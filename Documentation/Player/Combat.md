@@ -6,8 +6,9 @@ side is dead. Attacks are not one-on-one: if you attack a creature that is alrea
 you join the side opposing it, so a brawl can grow into a group fight. Attacking another
 player only works on servers that have player killing enabled — by default `kill` targets
 mobiles. You cannot move while fighting, but the `recall` ability will pull you away and drop
-you from the fight for 35 mana. Use `consider <target>` to estimate your odds before
-committing to a fight.
+you from the fight for 35 mana, returning you to Freeport's Infirmary where the healer mends
+wounded players for free. Use `consider <target>` to estimate your odds before committing to
+a fight.
 Defeating a mobile awards its experience reward — and any gold or loot it carries — to the
 creature that deals the killing blow (including generic loot based on its level), and tells
 that killer what was gained. Once you have enough

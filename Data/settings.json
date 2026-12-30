@@ -1,5 +1,5 @@
 {
-  "startingRoomId": 10,
+  "startingRoomId": 32,
   "port": 4000,
   "hitpointsRegenPercentPerMinute": 5,
   "manaRegenPercentPerMinute": 5,

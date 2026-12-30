@@ -159,7 +159,7 @@
       "name": "West Street",
       "description": "King's Road continues straight west here, narrowing as it approaches the West Gate. The city wall rises at the end of the street.",
       "type": "street",
-      "exits": { "east": 3, "west": 10 },
+      "exits": { "east": 3, "west": 10, "south": 32 },
       "mobileSpawns": []
     },
     {
@@ -208,7 +208,7 @@
       "description": "The West Gate of Freeport opens onto the road leading out toward the Eldwood. A city guard stands watch beneath the portcullis, and the forest's dark edge can be seen to the west.",
       "type": "street",
       "exits": { "east": 4, "west": 101 },
-      "mobileSpawns": [ 11, "healer" ]
+      "mobileSpawns": [ 11 ]
     },
     {
       "id": 11,
@@ -386,6 +386,15 @@
       "isSpecial": true,
       "exits": { "west": 20 },
       "mobileSpawns": [ 12 ]
+    },
+    {
+      "id": 32,
+      "name": "Infirmary",
+      "description": "The Infirmary is a clean, quiet hall of whitewashed walls and rows of narrow beds. Herbs hang drying from the rafters, and a healer moves softly between the sickbeds.",
+      "type": "indoor",
+      "isSpecial": true,
+      "exits": { "north": 4 },
+      "mobileSpawns": [ "healer" ]
     }
   ]
 }
