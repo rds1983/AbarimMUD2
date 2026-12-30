@@ -128,10 +128,10 @@ public sealed class MapExporterCacheTests : IDisposable
 	[Fact]
 	public void ExportAll_WritesMobileXpTableSortedFromLowestToHighest()
 	{
-		// XP awards: weak = 1, explicit = 5, strong = 30.
+		// XP awards: weak = 1, strong = 30, explicit = 12,345.
 		WriteMobile("weak.json", "a weak thing", experience: null, hitpoints: 1, minDamage: 1, maxDamage: 2);
 		WriteMobile("strong.json", "a strong thing", experience: null, hitpoints: 10, minDamage: 2, maxDamage: 4);
-		WriteMobile("explicit.json", "an explicit thing", experience: 5, hitpoints: 1000, minDamage: 10, maxDamage: 20);
+		WriteMobile("explicit.json", "an explicit thing", experience: 12_345, hitpoints: 1000, minDamage: 10, maxDamage: 20);
 
 		var exporter = new MapExporter(DataDirectory, OutputDirectory);
 		exporter.ExportAll();
@@ -146,7 +146,16 @@ public sealed class MapExporterCacheTests : IDisposable
 			.ToList();
 
 		Assert.Equal(3, rows.Count);
-		Assert.Equal(new[] { "weak", "explicit", "strong" }, rows.Select(row => row[1]).ToArray());
-		Assert.Equal(new[] { "1", "5", "30" }, rows.Select(row => row[4]).ToArray());
+		Assert.Equal(new[] { "weak", "strong", "explicit" }, rows.Select(row => row[1]).ToArray());
+		Assert.Equal(new[] { "1", "10", "1000" }, rows.Select(row => row[4]).ToArray());
+		Assert.Equal(
+			new[]
+			{
+				"hit 1-2 (+0) x1",
+				"hit 2-4 (+0) x1",
+				"hit 10-20 (+0) x1",
+			},
+			rows.Select(row => row[5]).ToArray());
+		Assert.Equal(new[] { "1", "30", "12,345" }, rows.Select(row => row[6]).ToArray());
 	}
 }

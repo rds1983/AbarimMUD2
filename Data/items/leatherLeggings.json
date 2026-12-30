@@ -7,5 +7,5 @@
   "material": "leather",
   "enchantmentTier": 1,
   "price": 80,
-  "wornAffects": { "armorClass": 4 }
+  "wornAffects": { "armorClass": 5 }
 }

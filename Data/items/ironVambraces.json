@@ -11,5 +11,5 @@
     { "item": "ironOre", "quantity": 2 }
   ],
   "craftingPrice": 20,
-  "wornAffects": { "armorClass": 1 }
+  "wornAffects": { "armorClass": 4 }
 }

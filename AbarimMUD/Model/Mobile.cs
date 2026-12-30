@@ -166,30 +166,26 @@ public sealed class Mobile : IMobile
 	private long CalculateAutoXpAward()
 	{
 		// The previous game's XP multiplier was 1 in its shipped settings.
-		long xpAward = 1;
-		xpAward *= Math.Max(1, Hitpoints);
+		long xpAward = Hitpoints;
 
-		var armorFactor = CalculateArmorPenK(ArmorClass);
-		xpAward = (long)(xpAward * armorFactor);
+		xpAward *= (long)(1.0f + (ArmorClass / 100.0f));
 
 		long attackXpFactor = 0;
 		foreach (var attack in Attacks)
 		{
-			var attackBonusFactor = CalculateArmorPenK(attack.AttackBonus);
-			var attackValue = (long)(Math.Max(1, attack.AverageDamage) * attackBonusFactor);
-			attackXpFactor += attackValue * Math.Max(1, attack.Count);
+			var attackBonusFactor = (long)(1.0f + (attack.AttackBonus / 100.0f));
+			attackXpFactor += attackBonusFactor * attack.AverageDamage;
 		}
 
 		xpAward *= attackXpFactor;
 
-		if (xpAward < 1)
-			xpAward = 1;
+		xpAward /= 10;
+
+		if (xpAward < 10)
+			xpAward = 10;
 
 		return xpAward;
 	}
-
-	private static float CalculateArmorPenK(int value) =>
-		1.0f + Math.Min(value, 300) / 100.0f;
 
 	/// <summary>
 	/// Merges attacks that match in every field except <see cref="Attack.Count"/>,

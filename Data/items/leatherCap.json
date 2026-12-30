@@ -11,5 +11,5 @@
     { "item": "leatherSkin", "quantity": 2 }
   ],
   "craftingPrice": 20,
-  "wornAffects": { "armorClass": 4 }
+  "wornAffects": { "armorClass": 3 }
 }

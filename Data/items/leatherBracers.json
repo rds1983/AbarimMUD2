@@ -1,7 +1,7 @@
 {
   "id": "leatherBracers",
   "shortName": "leather bracers",
-  "description": "Close-fitting leather bracers that keep the forearms snug and the wrists supple.",
+  "description": "Close-fitting leather bracers that guard the forearms while keeping the wrists supple.",
   "keywords": [ "bracers", "leatherbracers" ],
   "type": "equipmentArms",
   "material": "leather",
@@ -10,5 +10,6 @@
   "craftingComponents": [
     { "item": "leatherSkin", "quantity": 2 }
   ],
-  "craftingPrice": 20
+  "craftingPrice": 20,
+  "wornAffects": { "armorClass": 2 }
 }
