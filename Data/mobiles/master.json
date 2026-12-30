@@ -8,8 +8,8 @@
   "level": 100,
   "gold": "10,000",
   "hitpoints": 8000,
-  "armorClass": 60,
-  "damageReduction": 60,
+  "armorClass": 100,
+  "damageReduction": 20,
   "attacks": [
     { "attackType": "hit", "attackBonus": 200, "minimumDamage": 60, "maximumDamage": 120, "count": 8 }
   ]

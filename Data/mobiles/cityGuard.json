@@ -7,8 +7,8 @@
   "level": 8,
   "gold": "50",
   "hitpoints": 240,
-  "armorClass": 48,
-  "damageReduction": 20,
+  "armorClass": 30,
+  "damageReduction": 5,
   "attacks": [
     { "attackType": "slash", "attackBonus": 42, "minimumDamage": 8, "maximumDamage": 14, "count": 2 }
   ]

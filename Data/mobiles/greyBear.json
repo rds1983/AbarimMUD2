@@ -8,7 +8,7 @@
   "level": 9,
   "hitpoints": 850,
   "armorClass": 18,
-  "damageReduction": 20,
+  "damageReduction": 15,
   "attacks": [
     { "attackType": "claw", "attackBonus": 35, "minimumDamage": 16, "maximumDamage": 26, "count": 2 },
     { "attackType": "bite", "attackBonus": 35, "minimumDamage": 20, "maximumDamage": 32, "count": 1 }

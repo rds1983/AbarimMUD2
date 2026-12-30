@@ -86,8 +86,8 @@ public sealed class MapExporter
 		var builder = new StringBuilder();
 		builder.AppendLine("# Mobiles");
 		builder.AppendLine();
-		builder.AppendLine("| Id | Short name | Level | HP | Attacks | XP |");
-		builder.AppendLine("| --- | --- | ---: | ---: | --- | ---: |");
+		builder.AppendLine("| Id | Short name | Level | HP | AC | Damage reduction | Attacks | XP |");
+		builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |");
 		foreach (var (mobile, xp) in rows)
 		{
 			var shortName = mobile.ShortName.Replace("|", "\\|", StringComparison.Ordinal);
@@ -99,7 +99,8 @@ public sealed class MapExporter
 					$"(+{attack.AttackBonus}) x{attack.Count}"));
 			builder.AppendLine(
 				$"| {mobile.Id} | {shortName} | {mobile.Level} | " +
-				$"{mobile.Hitpoints} | {attacks} | {LongJsonConverter.Format(xp)} |");
+				$"{mobile.Hitpoints} | {mobile.ArmorClass} | {mobile.DamageReduction}% | " +
+				$"{attacks} | {LongJsonConverter.Format(xp)} |");
 		}
 
 		File.WriteAllText(path, builder.ToString());

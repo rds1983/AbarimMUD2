@@ -6,8 +6,8 @@
   "keywords": [ "elk", "stag", "animal" ],
   "level": 4,
   "hitpoints": 380,
-  "armorClass": 11,
-  "damageReduction": 0,
+  "armorClass": 15,
+  "damageReduction": 10,
   "attacks": [
     { "attackType": "gore", "attackBonus": 25, "minimumDamage": 6, "maximumDamage": 12, "count": 2 }
   ]

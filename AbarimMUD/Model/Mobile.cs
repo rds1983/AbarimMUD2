@@ -168,13 +168,14 @@ public sealed class Mobile : IMobile
 		// The previous game's XP multiplier was 1 in its shipped settings.
 		long xpAward = Hitpoints;
 
-		xpAward *= (long)(1.0f + (ArmorClass / 100.0f));
+		var k = 1.0 + ((ArmorClass + DamageReduction) / 100.0);
+		xpAward = (long)(k * xpAward);
 
 		long attackXpFactor = 0;
 		foreach (var attack in Attacks)
 		{
-			var attackBonusFactor = (long)(1.0f + (attack.AttackBonus / 100.0f));
-			attackXpFactor += attackBonusFactor * attack.AverageDamage;
+			k = 1.0 + (attack.AttackBonus / 100.0);
+			attackXpFactor += (long)(k * attack.AverageDamage);
 		}
 
 		xpAward *= attackXpFactor;

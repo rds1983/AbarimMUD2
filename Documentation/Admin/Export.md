@@ -44,9 +44,9 @@ sorted from lowest XP to highest:
 <output-directory>/mobiles.md
 ```
 
-Each row shows the mobile id, short name, level, hit points, attacks (damage, attack bonus
-and count), and XP as the last column. `Experience` values left unset (`null` or omitted) in
-mobile data use the auto-calculated award, matching the game.
+Each row shows the mobile id, short name, level, hit points, armor class, damage reduction,
+attacks (damage, attack bonus and count), and XP as the last column. `Experience` values left
+unset (`null` or omitted) in mobile data use the auto-calculated award, matching the game.
 
 Example:
 

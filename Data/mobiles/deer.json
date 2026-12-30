@@ -6,8 +6,8 @@
   "keywords": [ "deer", "doe", "animal" ],
   "level": 2,
   "hitpoints": 200,
-  "armorClass": 9,
-  "damageReduction": 0,
+  "armorClass": 15,
+  "damageReduction": 5,
   "attacks": [
     { "attackType": "kick", "attackBonus": 15, "minimumDamage": 4, "maximumDamage": 8, "count": 2 }
   ],

@@ -49,7 +49,15 @@ public sealed class MapExporterCacheTests : IDisposable
 	private string CacheFile => Path.Combine(OutputDirectory, "maps", "Eldwood.json");
 	private string PngFile => Path.Combine(OutputDirectory, "maps", "Eldwood.png");
 
-	private void WriteMobile(string fileName, string shortName, long? experience, int hitpoints, int minDamage, int maxDamage)
+	private void WriteMobile(
+		string fileName,
+		string shortName,
+		long? experience,
+		int hitpoints,
+		int minDamage,
+		int maxDamage,
+		int armorClass = 0,
+		int damageReduction = 0)
 	{
 		var experienceJson = experience is null ? string.Empty : $", \"experience\": \"{experience}\"";
 		var json = $$"""
@@ -60,6 +68,8 @@ public sealed class MapExporterCacheTests : IDisposable
 			  "keywords": [ "{{Path.GetFileNameWithoutExtension(fileName)}}" ],
 			  "level": 1,
 			  "hitpoints": {{hitpoints}},
+			  "armorClass": {{armorClass}},
+			  "damageReduction": {{damageReduction}},
 			  "attacks": [
 			    {
 			      "attackType": "hit",
@@ -129,8 +139,8 @@ public sealed class MapExporterCacheTests : IDisposable
 	public void ExportAll_WritesMobileXpTableSortedFromLowestToHighest()
 	{
 		// XP awards: weak = 1, strong = 30, explicit = 12,345.
-		WriteMobile("weak.json", "a weak thing", experience: null, hitpoints: 1, minDamage: 1, maxDamage: 2);
-		WriteMobile("strong.json", "a strong thing", experience: null, hitpoints: 10, minDamage: 2, maxDamage: 4);
+		WriteMobile("weak.json", "a weak thing", experience: 1, hitpoints: 1, minDamage: 1, maxDamage: 2);
+		WriteMobile("strong.json", "a strong thing", experience: 30, hitpoints: 10, minDamage: 2, maxDamage: 4, armorClass: 12, damageReduction: 20);
 		WriteMobile("explicit.json", "an explicit thing", experience: 12_345, hitpoints: 1000, minDamage: 10, maxDamage: 20);
 
 		var exporter = new MapExporter(DataDirectory, OutputDirectory);
@@ -148,6 +158,8 @@ public sealed class MapExporterCacheTests : IDisposable
 		Assert.Equal(3, rows.Count);
 		Assert.Equal(new[] { "weak", "strong", "explicit" }, rows.Select(row => row[1]).ToArray());
 		Assert.Equal(new[] { "1", "10", "1000" }, rows.Select(row => row[4]).ToArray());
+		Assert.Equal(new[] { "0", "12", "0" }, rows.Select(row => row[5]).ToArray());
+		Assert.Equal(new[] { "0%", "20%", "0%" }, rows.Select(row => row[6]).ToArray());
 		Assert.Equal(
 			new[]
 			{
@@ -155,7 +167,7 @@ public sealed class MapExporterCacheTests : IDisposable
 				"hit 2-4 (+0) x1",
 				"hit 10-20 (+0) x1",
 			},
-			rows.Select(row => row[5]).ToArray());
-		Assert.Equal(new[] { "1", "30", "12,345" }, rows.Select(row => row[6]).ToArray());
+			rows.Select(row => row[7]).ToArray());
+		Assert.Equal(new[] { "1", "30", "12,345" }, rows.Select(row => row[8]).ToArray());
 	}
 }
