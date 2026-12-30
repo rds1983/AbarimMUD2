@@ -743,19 +743,20 @@ attacker side makes one opening attack per living member, then the defender side
 its attacks, then the attacker side makes its remaining attacks (each retargeting as foes
 fall). See Fighting below.
 
-`MobileWanderActivity` runs every 30 seconds. For each living, non-fighting mobile in the world that
-does not have the `sentinel` flag, it rolls `NpcWanderChance` (0–100, default 15). On a
-success it picks a random direction; if the current room has an exit in that direction
-leading to another room in the same area, the mobile walks through it using the normal move
-command, so players in both rooms see it leave and arrive. Mobiles never wander into another
-area or leave their current room, and area-mobile flag overrides can make specific guild,
-shop or gate guards sentinels.
+`MobileAIActivity` runs every second. On each run every mobile chooses one action: its aggro
+behavior acts first when it has a reaction, otherwise an idle mobile may wander.
 
-`MobileAggroActivity` runs every second. For each live, non-fighting mobile with
-`aggroType: "aggro"`, it finds the first eligible living player in the room (players with
-`ignoreAggro` are skipped). It announces the attack to that player and the rest of the room,
-then runs the normal `kill` command for the mobile against them, so the fight and its opening
-round follow the usual combat rules.
+For each live, non-fighting mobile with `aggroType: "aggro"`, it finds the first eligible
+living player in the room (players with `ignoreAggro` are skipped). It announces the attack
+to that player and the rest of the room, then runs the normal `kill` command for the mobile
+against them, so the fight and its opening round follow the usual combat rules.
+
+If the mobile has no aggro or protective action, it may wander when it does not have the
+`sentinel` flag and is not fighting: it rolls `NpcWanderChance` (0–100, default 15), picks a
+random direction, and if the current room has an exit in that direction leading to another
+room in the same area, walks through it using the normal move command, so players in both
+rooms see it leave and arrive. Mobiles never wander into another area or leave their current
+room, and area-mobile flag overrides can make specific guild, shop or gate guards sentinels.
 
 A `protective` mobile starts peaceful. When eligible players enter its room it picks one at
 random, gives a first warning, and repeats a stronger warning every four seconds (second
@@ -894,7 +895,7 @@ overrides the same setting from `settings.json`, and omitted settings keep the
 | `startingRoomId` | integer | Room where new players appear. Must reference an existing room. |
 | `port` | integer | TCP port the server listens on. Must be between 1 and 65535. Defaults to 4000. |
 | `defaultPlayer` | string? | Optional. When set, every connecting client skips login and the main menu and enters the game directly as this player. A name that matches no player is ignored (clients use normal login). |
-| `npcWanderChance` | integer | Percentage chance (0–100) that each eligible mobile wanders on a `MobileWanderActivity` run. Defaults to 15. |
+| `npcWanderChance` | integer | Percentage chance (0–100) that each eligible mobile wanders on a `MobileAIActivity` run. Defaults to 15. |
 
 ## Accounts
 

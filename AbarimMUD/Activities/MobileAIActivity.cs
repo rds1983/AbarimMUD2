@@ -5,31 +5,36 @@ using AbarimMUD.Networking;
 namespace AbarimMUD.Activities;
 
 /// <summary>
-/// Handles mobile aggro every second. Aggro mobiles attack an eligible player immediately.
-/// Protective mobiles pick a target, issue three escalating warnings four seconds apart,
-/// and attack if the target remains after a further four seconds.
+/// Handles mobile behavior. Each run, every mobile chooses one action: aggro and protective
+/// mobiles react to eligible players, and otherwise an idle non-sentinel mobile may wander
+/// within its current area.
 /// </summary>
-public sealed class MobileAggroActivity : BaseActivity
+public sealed class MobileAIActivity : BaseActivity
 {
 	private const int WarningIntervalSeconds = 4;
 	private const int MaximumWarnings = 3;
 	private const int PeaceResetSeconds = 4;
 
-	private readonly Random _random;
-
-	public MobileAggroActivity(Random? random = null)
+	private static readonly Direction[] Directions =
 	{
-		_random = random ?? Random.Shared;
-	}
+		Direction.North,
+		Direction.East,
+		Direction.South,
+		Direction.West,
+		Direction.Up,
+		Direction.Down,
+	};
 
-	/// <summary>Checked every second.</summary>
+	private static readonly KillCommand Kill = new();
+	private static readonly MoveCommand Move = new();
+	private static readonly TextConnection Connection = new(TextReader.Null, TextWriter.Null);
+
+	/// <summary>Runs every second.</summary>
 	public override TimeSpan Period => TimeSpan.FromSeconds(1);
 
 	public override void Run()
 	{
 		var game = GameContext.Game;
-		var killCommand = new KillCommand();
-		var connection = new TextConnection(new StringReader(string.Empty), new StringWriter());
 
 		foreach (var mobile in game.MobileInstances)
 		{
@@ -39,55 +44,51 @@ public sealed class MobileAggroActivity : BaseActivity
 				continue;
 			}
 
-			switch (mobile.Definition.AggroType)
+			var handled = mobile.Definition.AggroType switch
 			{
-				case AggroType.None:
-					mobile.ProtectiveState = null;
-					break;
+				AggroType.None => ResetNoneAggro(mobile),
+				AggroType.Aggro => RunAggro(game, mobile),
+				AggroType.Protective => RunProtective(game, mobile),
+				_ => false,
+			};
 
-				case AggroType.Aggro:
-					mobile.ProtectiveState = null;
-					RunAggro(game, mobile, killCommand, connection);
-					break;
-
-				case AggroType.Protective:
-					RunProtective(game, mobile, killCommand, connection);
-					break;
-			}
+			if (!handled)
+				TryWander(game, mobile);
 		}
 	}
 
-	private static bool IsEligible(Player player) => player.IsAlive && !player.IgnoreAggro;
-
-	private static void RunAggro(
-		Game game,
-		MobileInstance mobile,
-		KillCommand killCommand,
-		TextConnection connection)
+	private static bool ResetNoneAggro(MobileInstance mobile)
 	{
+		mobile.ProtectiveState = null;
+		return false;
+	}
+
+	private static bool RunAggro(Game game, MobileInstance mobile)
+	{
+		mobile.ProtectiveState = null;
 		if (mobile.CurrentRoom is not { } room)
-			return;
+			return false;
 
 		foreach (var player in game.GetRoomPlayers(room))
 		{
 			if (!IsEligible(player))
 				continue;
 
-			Attack(game, mobile, player, killCommand, connection);
-			break;
+			Attack(game, mobile, player);
+			return true;
 		}
+
+		return false;
 	}
 
-	private void RunProtective(
-		Game game,
-		MobileInstance mobile,
-		KillCommand killCommand,
-		TextConnection connection)
+	private static bool IsEligible(Player player) => player.IsAlive && !player.IgnoreAggro;
+
+	private bool RunProtective(Game game, MobileInstance mobile)
 	{
 		if (mobile.CurrentRoom is not { } room)
 		{
 			mobile.ProtectiveState = null;
-			return;
+			return false;
 		}
 
 		var eligible = game.GetRoomPlayers(room).Where(IsEligible).ToList();
@@ -95,50 +96,55 @@ public sealed class MobileAggroActivity : BaseActivity
 		if (fightingPlayer is not null)
 		{
 			mobile.ProtectiveState = null;
-			Attack(game, mobile, fightingPlayer, killCommand, connection);
-			return;
+			Attack(game, mobile, fightingPlayer);
+			return true;
 		}
 
 		if (mobile.ProtectiveState is not { } state)
 		{
 			if (eligible.Count == 0)
-				return;
+				return false;
 
 			state = new ProtectiveState();
 			mobile.ProtectiveState = state;
 			SelectTarget(game, mobile, state, eligible);
-			return;
+			return true;
 		}
 
 		if (eligible.Count == 0)
 		{
 			state.EmptySeconds++;
 			if (state.EmptySeconds >= PeaceResetSeconds)
+			{
 				mobile.ProtectiveState = null;
-			return;
+				return false;
+			}
+
+			return true;
 		}
 
 		state.EmptySeconds = 0;
 		if (state.Target is null || !eligible.Contains(state.Target))
 		{
 			SelectTarget(game, mobile, state, eligible);
-			return;
+			return true;
 		}
 
 		state.SecondsSinceWarning++;
 		if (state.SecondsSinceWarning < WarningIntervalSeconds)
-			return;
+			return true;
 
 		state.SecondsSinceWarning = 0;
 		if (state.Warnings < MaximumWarnings)
 		{
 			state.Warnings++;
 			SendWarning(game, mobile, state.Target, state.Warnings);
-			return;
+			return true;
 		}
 
-		Attack(game, mobile, state.Target, killCommand, connection);
+		Attack(game, mobile, state.Target);
 		mobile.ProtectiveState = null;
+		return true;
 	}
 
 	private void SelectTarget(
@@ -147,7 +153,7 @@ public sealed class MobileAggroActivity : BaseActivity
 		ProtectiveState state,
 		IReadOnlyList<Player> eligible)
 	{
-		state.Target = eligible[_random.Next(eligible.Count)];
+		state.Target = eligible[Random.Shared.Next(eligible.Count)];
 		state.Warnings = 1;
 		state.SecondsSinceWarning = 0;
 		state.EmptySeconds = 0;
@@ -188,12 +194,7 @@ public sealed class MobileAggroActivity : BaseActivity
 		}
 	}
 
-	private static void Attack(
-		Game game,
-		MobileInstance mobile,
-		Player target,
-		KillCommand killCommand,
-		TextConnection connection)
+	private static void Attack(Game game, MobileInstance mobile, Player target)
 	{
 		target.Session?.SendExternal($"{mobile.Name} attacks you!");
 		if (mobile.CurrentRoom is { } room)
@@ -212,8 +213,37 @@ public sealed class MobileAggroActivity : BaseActivity
 			mobile,
 			"kill",
 			target.Name,
-			connection,
+			Connection,
 			_ => { });
-		killCommand.Execute(context);
+		Kill.Execute(context);
+	}
+
+	private static void TryWander(Game game, MobileInstance mobile)
+	{
+		if ((mobile.Definition.Flags & MobileFlags.Sentinel) != 0)
+			return;
+
+		var chance = game.Settings.NpcWanderChance;
+		if (chance <= 0 || !RandomRules.RollPercentage(chance))
+			return;
+
+		var room = mobile.CurrentRoom;
+		if (room is null)
+			return;
+
+		var direction = Directions[Random.Shared.Next(Directions.Length)];
+		if (!room.Exits.TryGetValue(direction, out var destination))
+			return;
+
+		if (!ReferenceEquals(destination.Area, room.Area))
+			return;
+
+		var context = new CommandContext(
+			mobile,
+			direction.ToString().ToLowerInvariant(),
+			string.Empty,
+			Connection,
+			_ => { });
+		Move.Execute(context);
 	}
 }

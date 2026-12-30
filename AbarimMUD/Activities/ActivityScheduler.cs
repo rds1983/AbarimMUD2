@@ -17,8 +17,7 @@ public sealed class ActivityScheduler
 		_activities.Add(new RegenActivity());
 		_activities.Add(new FightActivity());
 		_activities.Add(new FightSkillActivity());
-		_activities.Add(new MobileWanderActivity());
-		_activities.Add(new MobileAggroActivity());
+		_activities.Add(new MobileAIActivity());
 	}
 
 	public IReadOnlyList<BaseActivity> Activities => _activities;

@@ -71,7 +71,7 @@ The local file may be partial; it only needs the settings you want to change.
 | `fightRoundSeconds` | integer | Seconds a fight waits after its last round before running the next. At least 1. Defaults to `3`. |
 | `enablePlayerKilling` | boolean | When `true`, players may attack other players with `kill`. When `false` (the default), players cannot attack other players, though aggro mobiles can still attack players. |
 | `peaceRegenMultiplier` | number | Multiplier applied to all regeneration while a creature is not fighting. At least 0; `1` disables the bonus. Defaults to `2`. |
-| `npcWanderChance` | integer | Percentage chance, 0–100, that each eligible non-sentinel mobile wanders on a `MobileWanderActivity` run (every 30 seconds). Defaults to `15`. |
+| `npcWanderChance` | integer | Percentage chance, 0–100, that each eligible non-sentinel mobile wanders on a `MobileAIActivity` run. Defaults to `15`. |
 
 ### Notes
 

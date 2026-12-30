@@ -6,7 +6,7 @@ using AbarimMUD.Networking;
 
 namespace AbarimMUD.Tests;
 
-public sealed class MobileAggroActivityTests
+public sealed class MobileAIActivityTests
 {
 	private static Mobile CreateMobile(AggroType aggroType) => new()
 	{
@@ -76,15 +76,15 @@ public sealed class MobileAggroActivityTests
 	[Fact]
 	public void Period_IsOneSecond()
 	{
-		Assert.Equal(TimeSpan.FromSeconds(1), new MobileAggroActivity().Period);
+		Assert.Equal(TimeSpan.FromSeconds(1), new MobileAIActivity().Period);
 	}
 
 	[Fact]
-	public void ActivityScheduler_IncludesMobileAggroActivity()
+	public void ActivityScheduler_IncludesMobileAIActivity()
 	{
 		var scheduler = new ActivityScheduler();
 
-		Assert.Contains(scheduler.Activities, activity => activity is MobileAggroActivity);
+		Assert.Contains(scheduler.Activities, activity => activity is MobileAIActivity);
 	}
 
 	[Fact]
@@ -93,7 +93,7 @@ public sealed class MobileAggroActivityTests
 		var hero = AddSession(CreatePlayer("Hero"));
 		var (game, _, wolf) = CreateGame(AggroType.Aggro, hero);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.False(game.Settings.EnablePlayerKilling);
 		Assert.True(wolf.IsFighting);
@@ -107,7 +107,7 @@ public sealed class MobileAggroActivityTests
 		var hero = CreatePlayer("Hero");
 		var (game, _, wolf) = CreateGame(AggroType.None, hero);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.False(wolf.IsFighting);
 		Assert.False(hero.IsFighting);
@@ -120,7 +120,7 @@ public sealed class MobileAggroActivityTests
 		var builder = CreatePlayer("Builder", Role.Builder);
 		var (game, _, wolf) = CreateGame(AggroType.Aggro, builder);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.True(wolf.IsFighting);
 		Assert.True(builder.IsFighting);
@@ -134,7 +134,7 @@ public sealed class MobileAggroActivityTests
 		builder.IgnoreAggro = true;
 		var (game, _, wolf) = CreateGame(AggroType.Aggro, builder);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.False(wolf.IsFighting);
 		Assert.False(builder.IsFighting);
@@ -148,7 +148,7 @@ public sealed class MobileAggroActivityTests
 		var (game, _, wolf) = CreateGame(AggroType.Aggro, hero);
 		hero.TakeDamage(hero.CurrentHitpoints);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.False(wolf.IsFighting);
 		Assert.Empty(game.Fights);
@@ -176,7 +176,7 @@ public sealed class MobileAggroActivityTests
 			room);
 		game.StartFight(wolf, guard);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.Single(game.Fights);
 		Assert.False(hero.IsFighting);
@@ -191,7 +191,7 @@ public sealed class MobileAggroActivityTests
 		var second = CreatePlayer("Second");
 		var (game, _, wolf) = CreateGame(AggroType.Aggro, first, second);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.True(wolf.IsFighting);
 		Assert.True(first.IsFighting);
@@ -204,7 +204,7 @@ public sealed class MobileAggroActivityTests
 	{
 		var hero = AddSession(CreatePlayer("Hero"));
 		var (_, _, wolf) = CreateGame(AggroType.Protective, hero);
-		var activity = new MobileAggroActivity(new Random(1));
+		var activity = new MobileAIActivity();
 
 		activity.Run();
 		Assert.NotNull(wolf.ProtectiveState);
@@ -242,7 +242,7 @@ public sealed class MobileAggroActivityTests
 		var hero = CreatePlayer("Hero");
 		var other = CreatePlayer("Other");
 		var (_, room, wolf) = CreateGame(AggroType.Protective, hero, other);
-		var activity = new MobileAggroActivity(new Random(1));
+		var activity = new MobileAIActivity();
 
 		activity.Run();
 		var firstTarget = wolf.ProtectiveState!.Target!;
@@ -268,7 +268,7 @@ public sealed class MobileAggroActivityTests
 	{
 		var hero = CreatePlayer("Hero");
 		var (game, room, wolf) = CreateGame(AggroType.Protective, hero);
-		var activity = new MobileAggroActivity(new Random(1));
+		var activity = new MobileAIActivity();
 
 		activity.Run();
 		Assert.NotNull(wolf.ProtectiveState);
@@ -302,7 +302,7 @@ public sealed class MobileAggroActivityTests
 		var hero = CreatePlayer("Hero");
 		var other = CreatePlayer("Other");
 		var (game, room, wolf) = CreateGame(AggroType.Protective, hero, other);
-		var activity = new MobileAggroActivity(new Random(1));
+		var activity = new MobileAIActivity();
 
 		activity.Run();
 		Assert.NotNull(wolf.ProtectiveState);
@@ -336,10 +336,203 @@ public sealed class MobileAggroActivityTests
 		builder.IgnoreAggro = true;
 		var (game, _, wolf) = CreateGame(AggroType.Protective, builder);
 
-		new MobileAggroActivity().Run();
+		new MobileAIActivity().Run();
 
 		Assert.Null(wolf.ProtectiveState);
 		Assert.False(wolf.IsFighting);
 		Assert.Empty(game.Fights);
+	}
+
+
+	private static Room CreateWanderRoom(int id, string name) =>
+		new() { Id = id, Name = name, Description = "A room." };
+
+	private static Mobile CreateWanderMobile(string id = "grayWolf", MobileFlags flags = MobileFlags.None) => new()
+	{
+		Id = id,
+		ShortName = id,
+		Description = "A mobile.",
+		Keywords = { id },
+		Level = 1,
+		Hitpoints = 10,
+		Flags = flags,
+		Attacks = { new Attack { AttackType = AttackType.Bite, MinimumDamage = 1, MaximumDamage = 1 } },
+	};
+
+	private static Area CreateWanderArea(int from, int to, params Room[] rooms) => new()
+	{
+		Name = $"Area {from}",
+		Description = "Desc",
+		IdRange = new IdRange(from, to),
+		RepopPeriodMinutes = 5,
+		Rooms = rooms.ToList(),
+	};
+
+	private static Game CreateWanderGame(
+		Area[] areas,
+		Mobile[] mobiles,
+		int wanderChance = 100)
+	{
+		var game = new Game(
+			new World(areas),
+			new GameSettings
+			{
+				StartingRoom = new Room { Id = areas[0].Rooms[0].Id },
+				NpcWanderChance = wanderChance,
+			},
+			Array.Empty<Account>(),
+			Array.Empty<Player>(),
+			mobiles,
+			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
+		GameContext.Game = game;
+		return game;
+	}
+
+	[Fact]
+	public void Run_MovesAnIdleMobileWithinItsArea()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
+		meadow.AddMobileSpawn("grayWolf");
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		var game = CreateWanderGame(new[] { area }, new[] { CreateWanderMobile() });
+		game.RespawnAreas();
+		var wolf = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(forest, wolf.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_LeavesSentinelMobileInPlace()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		meadow.Exits[Direction.North] = new Room { Id = 2 };
+		var guard = CreateWanderMobile("cityGuard");
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		area.Mobiles.Add(new AreaMobile
+		{
+			Id = 7,
+			Mobile = guard,
+			FlagsOverride = MobileFlags.Sentinel,
+		});
+		meadow.AddAreaMobileSpawn(7);
+		var game = CreateWanderGame(new[] { area }, new[] { guard });
+		game.RespawnAreas();
+		var instance = Assert.Single(game.MobileInstances);
+		Assert.Equal(MobileFlags.Sentinel, instance.Definition.Flags);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(meadow, instance.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_LeavesFightingMobileInPlace()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		meadow.Exits[Direction.North] = new Room { Id = 2 };
+		meadow.AddMobileSpawn("grayWolf");
+		meadow.AddMobileSpawn("cityGuard");
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		var game = CreateWanderGame(
+			new[] { area },
+			new[] { CreateWanderMobile("grayWolf"), CreateWanderMobile("cityGuard") });
+		game.RespawnAreas();
+		var wolf = Assert.Single(game.MobileInstances, m => m.Name == "grayWolf");
+		var guard = Assert.Single(game.MobileInstances, m => m.Name == "cityGuard");
+		game.StartFight(wolf, guard);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(meadow, wolf.CurrentRoom);
+		Assert.Same(meadow, guard.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_DoesNotCrossIntoAnotherArea()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		meadow.Exits[Direction.North] = new Room { Id = 11 };
+		meadow.AddMobileSpawn("grayWolf");
+		var area = CreateWanderArea(1, 10, meadow);
+		var other = CreateWanderArea(11, 20, CreateWanderRoom(11, "Elsewhere"));
+		var game = CreateWanderGame(new[] { area, other }, new[] { CreateWanderMobile() });
+		game.RespawnArea(area);
+		var wolf = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(meadow, wolf.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_MovesWhenWanderChanceIsFull()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
+		meadow.AddMobileSpawn("grayWolf");
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		var game = CreateWanderGame(new[] { area }, new[] { CreateWanderMobile() }, wanderChance: 100);
+		game.RespawnAreas();
+		var wolf = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(forest, wolf.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_SkipsWhenWanderChanceIsZero()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
+		meadow.AddMobileSpawn("grayWolf");
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		var game = CreateWanderGame(new[] { area }, new[] { CreateWanderMobile() }, wanderChance: 0);
+		game.RespawnAreas();
+		var wolf = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(meadow, wolf.CurrentRoom);
+	}
+
+	[Fact]
+	public void Run_AggroMobileAttacksInsteadOfWandering()
+	{
+		var meadow = CreateWanderRoom(1, "Meadow");
+		var forest = CreateWanderRoom(2, "Forest");
+		foreach (var direction in Enum.GetValues<Direction>())
+			meadow.Exits[direction] = new Room { Id = 2 };
+		var baseWolf = CreateWanderMobile();
+		var area = CreateWanderArea(1, 10, meadow, forest);
+		area.Mobiles.Add(new AreaMobile
+		{
+			Id = 7,
+			Mobile = baseWolf,
+			AggroTypeOverride = AggroType.Aggro,
+		});
+		meadow.AddAreaMobileSpawn(7);
+		var game = CreateWanderGame(new[] { area }, new[] { baseWolf }, wanderChance: 100);
+		var hero = CreatePlayer("Hero");
+		game.AddPlayerInstance(hero, meadow);
+		game.RespawnAreas();
+		var wolf = Assert.Single(game.MobileInstances);
+
+		new MobileAIActivity().Run();
+
+		Assert.Same(meadow, wolf.CurrentRoom);
+		Assert.True(wolf.IsFighting);
+		Assert.True(hero.IsFighting);
 	}
 }
