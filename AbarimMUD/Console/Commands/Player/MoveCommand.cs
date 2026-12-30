@@ -47,7 +47,16 @@ public sealed class MoveCommand : BaseCommand
 			context.CurrentRoom = to;
 			context.TellRoom(to, $"{actor.Name} arrives from {inward}.", actor);
 
+			var enteredArea = ReferenceEquals(from.Area, to.Area) ? null : to.Area;
+
 			context.WriteLine(context.Color($"You go {outward}.", Ansi.Gray));
+			if (enteredArea is not null)
+			{
+				context.WriteLine(context.Color(
+					$"You have entered {enteredArea.Name}.",
+					Ansi.BoldYellow));
+			}
+
 			RoomRenderer.Show(context);
 		}
 		catch (GameActionException ex)

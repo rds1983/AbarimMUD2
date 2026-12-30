@@ -99,7 +99,8 @@ have already spent.
 
 Walk with the compass: `north` (`n`), `south` (`s`), `east` (`e`), `west` (`w`), `up` (`u`),
 `down` (`d`). Only the exits listed for the room work; anything else leaves you where you
-are. Other players see you leave and arrive.
+are. Other players see you leave and arrive, and crossing into another area announces
+the area's name.
 
 Entering a room costs movement points based on its terrain: indoor rooms and city streets
 are cheap, while grassland, woodland, highlands and water take more. If you do not have
