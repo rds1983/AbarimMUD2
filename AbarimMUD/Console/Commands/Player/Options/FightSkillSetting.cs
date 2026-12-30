@@ -10,7 +10,7 @@ internal sealed class FightSkillSetting : PlayerSetting
 	public override string Description =>
 		"The offensive fight-skill ability used automatically during combat.";
 
-	public override string Usage => "config fightskill <ability|off>";
+	public override string Usage => "options fightskill <ability|off>";
 
 	public override string GetValue(Player player) =>
 		player.FightSkill is { } ability ? ability.Name : "none";

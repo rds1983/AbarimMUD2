@@ -12,7 +12,7 @@ internal sealed class IgnoreAggroSetting : PlayerSetting
 	public override string Description =>
 		"Prevents aggro mobiles from attacking you.";
 
-	public override string Usage => "config ignoreAggro on|off";
+	public override string Usage => "options ignoreAggro on|off";
 
 	public override string GetValue(Player player) => player.IgnoreAggro ? "on" : "off";
 

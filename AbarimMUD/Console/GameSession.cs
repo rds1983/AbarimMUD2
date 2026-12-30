@@ -68,7 +68,7 @@ public sealed class GameSession
 			new CircleStabCommand(),
 			new DeathtouchCommand(),
 			new StrikeCommand(),
-			new ConfigCommand(),
+			new OptionsCommand(),
 			new ConsiderCommand(),
 			new RecallCommand(),
 			new LookCommand(),

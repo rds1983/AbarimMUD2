@@ -10,7 +10,7 @@ internal sealed class StabWeaponSetting : PlayerSetting
 	public override string Description =>
 		"The stab-capable weapon backstab switches to when your weapon cannot stab.";
 
-	public override string Usage => "config stabweapon <weapon|off>";
+	public override string Usage => "options stabweapon <weapon|off>";
 
 	public override string GetValue(Player player) =>
 		string.IsNullOrWhiteSpace(player.StabWeapon) ? "none" : player.StabWeapon;

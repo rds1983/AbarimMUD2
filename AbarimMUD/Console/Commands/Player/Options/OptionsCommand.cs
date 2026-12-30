@@ -3,10 +3,10 @@ using AbarimMUD.Model;
 namespace AbarimMUD.Console.Commands;
 
 /// <summary>
-/// Shows all simple player settings (<c>config</c>), explains one
-/// (<c>config &lt;setting&gt;</c>), or changes it (<c>config &lt;setting&gt; &lt;value&gt;</c>).
+/// Shows all simple player settings (<c>options</c>), explains one
+/// (<c>options &lt;setting&gt;</c>), or changes it (<c>options &lt;setting&gt; &lt;value&gt;</c>).
 /// </summary>
-public sealed class ConfigCommand : BaseCommand
+public sealed class OptionsCommand : BaseCommand
 {
 	private static readonly PlayerSetting[] Settings =
 	{
@@ -15,9 +15,9 @@ public sealed class ConfigCommand : BaseCommand
 		new IgnoreAggroSetting(),
 	};
 
-	public override IReadOnlyCollection<string> Names { get; } = new[] { "config" };
+	public override IReadOnlyCollection<string> Names { get; } = new[] { "options" };
 
-	public override string Usage => "config [setting] [value]";
+	public override string Usage => "options [setting] [value]";
 
 	public override string Description => "show or change your settings";
 
@@ -83,7 +83,7 @@ public sealed class ConfigCommand : BaseCommand
 		}
 
 		context.WriteLine(context.Color(
-			"Use 'config <setting>' for details or 'config <setting> <value>' to change one.",
+			"Use 'options <setting>' for details or 'options <setting> <value>' to change one.",
 			Ansi.Gray));
 	}
 

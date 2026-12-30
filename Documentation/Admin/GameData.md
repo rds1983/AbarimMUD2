@@ -378,7 +378,7 @@ its id ignoring case; new files should use the id's casing (for example
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: abilities in `physical` have type `physical`, abilities in `spells` have type `spell`. |
 | `class` | string? | Optional. Player class id. When set the ability is a **prime ability**: only that class may use it. Resolved to the real class at load. |
-| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `config fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
+| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `options fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). Required for offensive abilities and for the `recall` special. |
 | `arrivalToRoom` | string? | Optional message shown to everyone else in the destination room when a special ability moves the user there (for example `recall`). |
@@ -960,9 +960,9 @@ Data/accounts/a/admin/hero/logs/
 | `lastLoginDateTime` | string? | UTC timestamp when the player last entered the game. Null until first played. |
 | `class` | string | Id of the player's class (see [Player class](#player-class)), for example `warrior`. Required; the server refuses to start if it is missing or unknown. |
 | `description` | string? | Optional. Shown when another player examines this one with `look <name>`; when absent, `look` reports that there is nothing special about them. |
-| `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `config fightskill`. |
-| `stabWeapon` | string? | Optional. Keyword of the stab-capable weapon `backstab` switches to when the wielded weapon cannot stab; set in game with `config stabweapon`. Empty when unset. |
-| `ignoreAggro` | boolean? | Optional. When `true`, aggro mobiles do not attack this player; builders and higher are otherwise attacked like ordinary players. Set by builders and higher with `config ignoreAggro on|off`. Defaults to `false`. |
+| `fightSkill` | string? | Optional. Id of the ability used automatically in fights; set in game with `options fightskill`. |
+| `stabWeapon` | string? | Optional. Keyword of the stab-capable weapon `backstab` switches to when the wielded weapon cannot stab; set in game with `options stabweapon`. Empty when unset. |
+| `ignoreAggro` | boolean? | Optional. When `true`, aggro mobiles do not attack this player; builders and higher are otherwise attacked like ordinary players. Set by builders and higher with `options ignoreAggro on|off`. Defaults to `false`. |
 
 The directory path is the source of truth for ownership: a player belongs to the
 account whose directory contains it, and `account.json` next to it defines that

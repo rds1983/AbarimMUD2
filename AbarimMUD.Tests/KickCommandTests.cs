@@ -121,46 +121,46 @@ public sealed class KickCommandTests
 			_ => { });
 
 	[Fact]
-	public void ConfigCommand_FightSkill_SetsAndClearsTheFightSkill()
+	public void OptionsCommand_FightSkill_SetsAndClearsTheFightSkill()
 	{
 		var game = CreateGame();
 		var player = AddPlayer(game);
 		var kick = game.Abilities["kick"];
 
-		new ConfigCommand().Execute(CreateContext(player, "fightskill kick"));
+		new OptionsCommand().Execute(CreateContext(player, "fightskill kick"));
 		Assert.Same(kick, player.FightSkill);
 
-		new ConfigCommand().Execute(CreateContext(player, "fightskill off"));
+		new OptionsCommand().Execute(CreateContext(player, "fightskill off"));
 		Assert.Null(player.FightSkill);
 	}
 
 	[Fact]
-	public void ConfigCommand_FightSkill_RejectsAnAbilityWithoutTheFightSkillFlag()
+	public void OptionsCommand_FightSkill_RejectsAnAbilityWithoutTheFightSkillFlag()
 	{
 		var game = CreateGame(flags: AbilityFlags.Offensive);
 		var player = AddPlayer(game);
 
-		new ConfigCommand().Execute(CreateContext(player, "fightskill kick"));
+		new OptionsCommand().Execute(CreateContext(player, "fightskill kick"));
 
 		Assert.Null(player.FightSkill);
 	}
 
 	[Fact]
-	public void ConfigCommand_FightSkill_RejectsAnUnknownAbility()
+	public void OptionsCommand_FightSkill_RejectsAnUnknownAbility()
 	{
 		var game = CreateGame();
 		var player = AddPlayer(game);
 
-		new ConfigCommand().Execute(CreateContext(player, "fightskill dance"));
+		new OptionsCommand().Execute(CreateContext(player, "fightskill dance"));
 
 		Assert.Null(player.FightSkill);
 	}
 
 	[Fact]
-	public void ConfigCommand_FightSkill_SavesThePlayer()
+	public void OptionsCommand_FightSkill_SavesThePlayer()
 	{
 		var dataDirectory = Path.Combine(
-			Path.GetTempPath(), "abarim-config-fightskill-" + Guid.NewGuid().ToString("N"));
+			Path.GetTempPath(), "abarim-options-fightskill-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(dataDirectory);
 
 		try
@@ -169,7 +169,7 @@ public sealed class KickCommandTests
 			var game = CreateGame();
 			var player = AddPlayer(game);
 
-			new ConfigCommand().Execute(CreateContext(player, "fightskill kick"));
+			new OptionsCommand().Execute(CreateContext(player, "fightskill kick"));
 
 			var path = AccountPaths.GetPlayerFilePath(
 				dataDirectory, player.Account.Name, player.Name);

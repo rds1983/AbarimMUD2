@@ -4,7 +4,7 @@ using AbarimMUD.Networking;
 
 namespace AbarimMUD.Tests;
 
-public sealed class ConfigCommandTests
+public sealed class OptionsCommandTests
 {
 	private static Player CreatePlayer(Role role = Role.Player) => new()
 	{
@@ -22,7 +22,7 @@ public sealed class ConfigCommandTests
 		var output = new List<string>();
 		var context = new CommandContext(
 			actor,
-			"config",
+			"options",
 			argument,
 			new TextConnection(new StringReader(""), new StringWriter()),
 			output.Add);
@@ -30,12 +30,21 @@ public sealed class ConfigCommandTests
 	}
 
 	[Fact]
-	public void ConfigCommand_ShowsAllSettings()
+	public void OptionsCommand_MatchesOptionsName()
+	{
+		var command = new OptionsCommand();
+
+		Assert.True(command.Matches("options"));
+		Assert.False(command.Matches("config"));
+	}
+
+	[Fact]
+	public void OptionsCommand_ShowsAllSettings()
 	{
 		var player = CreatePlayer();
 		var (context, output) = CreateContext(player, string.Empty);
 
-		new ConfigCommand().Execute(context);
+		new OptionsCommand().Execute(context);
 
 		Assert.NotEmpty(output);
 		Assert.Equal("Kick", player.FightSkill!.Name);
@@ -43,12 +52,12 @@ public sealed class ConfigCommandTests
 	}
 
 	[Fact]
-	public void ConfigCommand_ShowsSettingDetails()
+	public void OptionsCommand_ShowsSettingDetails()
 	{
 		var player = CreatePlayer();
 		var (context, output) = CreateContext(player, "fightskill");
 
-		new ConfigCommand().Execute(context);
+		new OptionsCommand().Execute(context);
 
 		Assert.NotEmpty(output);
 		Assert.Equal("Kick", player.FightSkill!.Name);
@@ -56,12 +65,12 @@ public sealed class ConfigCommandTests
 	}
 
 	[Fact]
-	public void ConfigCommand_RejectsUnknownSetting()
+	public void OptionsCommand_RejectsUnknownSetting()
 	{
 		var player = CreatePlayer();
 		var (context, output) = CreateContext(player, "dance");
 
-		new ConfigCommand().Execute(context);
+		new OptionsCommand().Execute(context);
 
 		Assert.NotEmpty(output);
 		Assert.Equal("Kick", player.FightSkill!.Name);
@@ -69,39 +78,39 @@ public sealed class ConfigCommandTests
 	}
 
 	[Fact]
-	public void ConfigCommand_IgnoreAggro_IsAvailableToBuildersAndHigher()
+	public void OptionsCommand_IgnoreAggro_IsAvailableToBuildersAndHigher()
 	{
 		var regular = CreatePlayer();
-		new ConfigCommand().Execute(CreateContext(regular, "ignoreAggro on").Context);
+		new OptionsCommand().Execute(CreateContext(regular, "ignoreAggro on").Context);
 		Assert.False(regular.IgnoreAggro);
 
 		var builder = CreatePlayer(Role.Builder);
-		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro on").Context);
+		new OptionsCommand().Execute(CreateContext(builder, "ignoreAggro on").Context);
 		Assert.True(builder.IgnoreAggro);
 
-		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro off").Context);
+		new OptionsCommand().Execute(CreateContext(builder, "ignoreAggro off").Context);
 		Assert.False(builder.IgnoreAggro);
 
-		new ConfigCommand().Execute(CreateContext(builder, "ignoreAggro maybe").Context);
+		new OptionsCommand().Execute(CreateContext(builder, "ignoreAggro maybe").Context);
 		Assert.False(builder.IgnoreAggro);
 	}
 
 	[Fact]
-	public void ConfigCommand_IgnoreAggro_IsHiddenFromPlayers()
+	public void OptionsCommand_IgnoreAggro_IsHiddenFromPlayers()
 	{
 		var regular = CreatePlayer();
 		var builder = CreatePlayer(Role.Builder);
 		var (regularContext, regularOutput) = CreateContext(regular, string.Empty);
 		var (builderContext, builderOutput) = CreateContext(builder, string.Empty);
 
-		new ConfigCommand().Execute(regularContext);
-		new ConfigCommand().Execute(builderContext);
+		new OptionsCommand().Execute(regularContext);
+		new OptionsCommand().Execute(builderContext);
 
 		Assert.True(builderOutput.Count > regularOutput.Count);
 	}
 
 	[Fact]
-	public void ConfigCommand_RejectsNonPlayer()
+	public void OptionsCommand_RejectsNonPlayer()
 	{
 		var mobile = new MobileInstance(
 			new Mobile
@@ -115,7 +124,7 @@ public sealed class ConfigCommandTests
 			new Room { Id = 1, Name = "Room", Description = "A room." });
 		var (context, output) = CreateContext(mobile, string.Empty);
 
-		new ConfigCommand().Execute(context);
+		new OptionsCommand().Execute(context);
 
 		Assert.NotEmpty(output);
 	}

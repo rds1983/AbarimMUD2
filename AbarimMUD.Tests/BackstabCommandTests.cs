@@ -262,37 +262,37 @@ public sealed class BackstabCommandTests
 	}
 
 	[Fact]
-	public void ConfigCommand_StabWeapon_SetsAndClearsStabWeapon()
+	public void OptionsCommand_StabWeapon_SetsAndClearsStabWeapon()
 	{
 		var game = CreateGame();
 		var player = AddPlayer(game);
 		var dagger = CreateWeapon(ItemFlags.Stab);
 		player.Inventory.Add(new ItemInstance(dagger), 1);
 
-		new ConfigCommand().Execute(CreateContext(player, "stabweapon dagger", "config"));
+		new OptionsCommand().Execute(CreateContext(player, "stabweapon dagger", "options"));
 		Assert.Equal("dagger", player.StabWeapon);
 
-		new ConfigCommand().Execute(CreateContext(player, "stabweapon off", "config"));
+		new OptionsCommand().Execute(CreateContext(player, "stabweapon off", "options"));
 		Assert.Equal(string.Empty, player.StabWeapon);
 	}
 
 	[Fact]
-	public void ConfigCommand_StabWeapon_RejectsUnknownAndNonStabWeapons()
+	public void OptionsCommand_StabWeapon_RejectsUnknownAndNonStabWeapons()
 	{
 		var game = CreateGame();
 		var player = AddPlayer(game);
 		var nonStab = CreateNonStabWeapon();
 		player.Inventory.Add(new ItemInstance(nonStab), 1);
 
-		new ConfigCommand().Execute(CreateContext(player, "stabweapon sword", "config"));
+		new OptionsCommand().Execute(CreateContext(player, "stabweapon sword", "options"));
 		Assert.Equal(string.Empty, player.StabWeapon);
 
-		new ConfigCommand().Execute(CreateContext(player, "stabweapon dagger", "config"));
+		new OptionsCommand().Execute(CreateContext(player, "stabweapon dagger", "options"));
 		Assert.Equal(string.Empty, player.StabWeapon);
 	}
 
 	[Fact]
-	public void ConfigCommand_StabWeapon_RejectsPlayerWithoutBackstab()
+	public void OptionsCommand_StabWeapon_RejectsPlayerWithoutBackstab()
 	{
 		var game = CreateGame();
 		var player = new Player
@@ -304,7 +304,7 @@ public sealed class BackstabCommandTests
 		game.AddPlayerInstance(player, game.GetStartingRoom());
 		player.Inventory.Add(new ItemInstance(CreateWeapon(ItemFlags.Stab)), 1);
 
-		new ConfigCommand().Execute(CreateContext(player, "stabweapon dagger", "config"));
+		new OptionsCommand().Execute(CreateContext(player, "stabweapon dagger", "options"));
 
 		Assert.Equal(string.Empty, player.StabWeapon);
 	}
