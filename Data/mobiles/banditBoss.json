@@ -8,7 +8,6 @@
   "flags": "sentinel",
   "aggroType": "aggro",
   "level": 7,
-  "experience": "350",
   "gold": "100",
   "hitpoints": 500,
   "armorClass": 22,

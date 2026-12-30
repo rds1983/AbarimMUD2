@@ -13,7 +13,10 @@ public sealed class LongJsonConverter : JsonConverter<long>
 	public override long Read(
 		ref Utf8JsonReader reader,
 		Type typeToConvert,
-		JsonSerializerOptions options)
+		JsonSerializerOptions options) => ReadLong(ref reader);
+
+	/// <summary>Reads a long from either a JSON number or a comma-separated string.</summary>
+	public static long ReadLong(ref Utf8JsonReader reader)
 	{
 		if (reader.TokenType == JsonTokenType.Number)
 			return reader.GetInt64();

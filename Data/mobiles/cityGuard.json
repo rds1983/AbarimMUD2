@@ -5,7 +5,6 @@
   "keywords": [ "guard", "cityguard", "man" ],
   "sex": "male",
   "level": 8,
-  "experience": "100",
   "gold": "50",
   "hitpoints": 240,
   "armorClass": 48,

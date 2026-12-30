@@ -77,6 +77,17 @@ public class AreaMobileTests
 	}
 
 	[Fact]
+	public void Resolve_CalculatesXpAwardFromBaseWhenExperienceIsNull()
+	{
+		var baseWolf = CreateWolf();
+		baseWolf.Experience = null;
+		IMobile definition = new AreaMobile { Id = 7, Mobile = baseWolf };
+
+		Assert.Null(definition.Experience);
+		Assert.Equal(baseWolf.CalculateXpAward(), definition.CalculateXpAward());
+	}
+
+	[Fact]
 	public void Resolve_WithoutOverridesEqualsBase()
 	{
 		var baseWolf = CreateWolf();

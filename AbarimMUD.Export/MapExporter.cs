@@ -31,6 +31,9 @@ public sealed class MapExporter
 
 	public string MapsDirectory => Path.Combine(_outputDirectory, "maps");
 
+	/// <summary>Path of the generated Markdown table of every mobile and its XP award.</summary>
+	public string MobilesFilePath => Path.Combine(_outputDirectory, "mobiles.md");
+
 	/// <summary>
 	/// Exports a PNG map for every area file and returns the written paths. A map is only
 	/// regenerated when its cache file is missing or the area file changed since the map
@@ -62,7 +65,36 @@ public sealed class MapExporter
 				written.Add(path);
 		}
 
+		WriteMobileTable(mobiles.Values, MobilesFilePath);
+		_log($"Wrote {MobilesFilePath}.");
+
 		return written;
+	}
+
+	/// <summary>
+	/// Writes a Markdown table listing every mobile and its effective XP award, ordered from
+	/// lowest to highest XP.
+	/// </summary>
+	private static void WriteMobileTable(IEnumerable<Mobile> mobiles, string path)
+	{
+		var rows = mobiles
+			.Select(mobile => (Mobile: mobile, Xp: mobile.CalculateXpAward()))
+			.OrderBy(row => row.Xp)
+			.ThenBy(row => row.Mobile.Id, StringComparer.OrdinalIgnoreCase)
+			.ToList();
+
+		var builder = new StringBuilder();
+		builder.AppendLine("# Mobiles");
+		builder.AppendLine();
+		builder.AppendLine("| Id | Short name | Level | XP |");
+		builder.AppendLine("| --- | --- | ---: | ---: |");
+		foreach (var (mobile, xp) in rows)
+		{
+			var shortName = mobile.ShortName.Replace("|", "\\|", StringComparison.Ordinal);
+			builder.AppendLine($"| {mobile.Id} | {shortName} | {mobile.Level} | {xp} |");
+		}
+
+		File.WriteAllText(path, builder.ToString());
 	}
 
 	private static List<(string File, Area Area)> LoadAreas(string areasDirectory)

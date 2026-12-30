@@ -28,8 +28,11 @@ public interface IMobile
 
 	int Level { get; }
 
-	/// <summary>Experience awarded to the creature that deals the killing blow.</summary>
-	long Experience { get; }
+	/// <summary>Explicit experience award, or <c>null</c> when it is auto-calculated.</summary>
+	long? Experience { get; }
+
+	/// <summary>The experience awarded to the creature that deals the killing blow.</summary>
+	long CalculateXpAward();
 
 	/// <summary>Gold awarded to the creature that deals the killing blow.</summary>
 	long Gold { get; }

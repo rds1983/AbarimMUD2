@@ -49,6 +49,30 @@ public sealed class MapExporterCacheTests : IDisposable
 	private string CacheFile => Path.Combine(OutputDirectory, "maps", "Eldwood.json");
 	private string PngFile => Path.Combine(OutputDirectory, "maps", "Eldwood.png");
 
+	private void WriteMobile(string fileName, string shortName, long? experience, int hitpoints, int minDamage, int maxDamage)
+	{
+		var experienceJson = experience is null ? string.Empty : $", \"experience\": \"{experience}\"";
+		var json = $$"""
+			{
+			  "id": "{{Path.GetFileNameWithoutExtension(fileName)}}",
+			  "shortName": "{{shortName}}",
+			  "description": "A mobile.",
+			  "keywords": [ "{{Path.GetFileNameWithoutExtension(fileName)}}" ],
+			  "level": 1,
+			  "hitpoints": {{hitpoints}},
+			  "attacks": [
+			    {
+			      "attackType": "hit",
+			      "attackBonus": 0,
+			      "minimumDamage": {{minDamage}},
+			      "maximumDamage": {{maxDamage}}
+			    }
+			  ]{{experienceJson}}
+			}
+			""";
+		File.WriteAllText(Path.Combine(DataDirectory, "mobiles", fileName), json);
+	}
+
 	[Fact]
 	public void ExportAll_WritesPngAndCacheOnFirstRun()
 	{
@@ -99,5 +123,30 @@ public sealed class MapExporterCacheTests : IDisposable
 		exporter.ExportAll();
 
 		Assert.True(File.Exists(CacheFile));
+	}
+
+	[Fact]
+	public void ExportAll_WritesMobileXpTableSortedFromLowestToHighest()
+	{
+		// XP awards: weak = 1, explicit = 5, strong = 30.
+		WriteMobile("weak.json", "a weak thing", experience: null, hitpoints: 1, minDamage: 1, maxDamage: 2);
+		WriteMobile("strong.json", "a strong thing", experience: null, hitpoints: 10, minDamage: 2, maxDamage: 4);
+		WriteMobile("explicit.json", "an explicit thing", experience: 5, hitpoints: 1000, minDamage: 10, maxDamage: 20);
+
+		var exporter = new MapExporter(DataDirectory, OutputDirectory);
+		exporter.ExportAll();
+
+		Assert.True(File.Exists(exporter.MobilesFilePath));
+		var lines = File.ReadAllLines(exporter.MobilesFilePath);
+		var rows = lines
+			.Where(line => line.StartsWith("| ", StringComparison.Ordinal))
+			.Skip(1) // header row
+			.Skip(1) // separator row
+			.Select(line => line.Split('|').Select(cell => cell.Trim()).ToArray())
+			.ToList();
+
+		Assert.Equal(3, rows.Count);
+		Assert.Equal(new[] { "weak", "explicit", "strong" }, rows.Select(row => row[1]).ToArray());
+		Assert.Equal(new[] { "1", "5", "30" }, rows.Select(row => row[4]).ToArray());
 	}
 }

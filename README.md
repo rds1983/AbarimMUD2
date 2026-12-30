@@ -53,7 +53,8 @@ Register an account, then create a player and move around with the direction com
 
 ## Exporting area maps
 
-`AbarimMUD.Export` renders a PNG map for every area using MUDMapBuilder:
+`AbarimMUD.Export` renders a PNG map for every area using MUDMapBuilder and writes a
+Markdown table of every mobile's XP award:
 
 ```sh
 dotnet run --project AbarimMUD.Export -- Data map-output
@@ -71,10 +72,10 @@ non-blank, non-comment total.
 
 | Project | Files | Lines | Blank | Comment | Code | Size |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `AbarimMUD` (engine) | 179 | 14,943 | 2,605 | 1,725 | 10,613 | 435.1 KiB |
-| `AbarimMUD.Tests` | 71 | 14,255 | 2,159 | 62 | 12,034 | 368.7 KiB |
-| `AbarimMUD.Export` | 3 | 395 | 66 | 31 | 298 | 11.5 KiB |
-| **Total** | **253** | **29,593** | **4,830** | **1,818** | **22,945** | **815.3 KiB** |
+| `AbarimMUD` (engine) | 180 | 15,017 | 2,620 | 1,738 | 10,659 | 437.6 KiB |
+| `AbarimMUD.Tests` | 71 | 14,430 | 2,181 | 66 | 12,183 | 373.6 KiB |
+| `AbarimMUD.Export` | 3 | 428 | 71 | 36 | 321 | 12.7 KiB |
+| **Total** | **254** | **29,875** | **4,872** | **1,840** | **23,163** | **823.9 KiB** |
 
 ## License
 

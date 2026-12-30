@@ -6,7 +6,6 @@
   "keywords": [ "bear", "blackbear", "black" ],
   "aggroType": "protective",
   "level": 6,
-  "experience": "150",
   "hitpoints": 550,
   "armorClass": 14,
   "damageReduction": 10,

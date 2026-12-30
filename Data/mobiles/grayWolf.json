@@ -6,7 +6,6 @@
   "keywords": [ "wolf", "gray", "graywolf" ],
   "aggroType": "protective",
   "level": 3,
-  "experience": "50",
   "hitpoints": 150,
   "armorClass": 10,
   "damageReduction": 0,

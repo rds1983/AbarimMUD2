@@ -97,6 +97,25 @@ public sealed class MobileLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_LeavesExperienceNullWhenOmitted()
+	{
+		WriteMobile("grayWolf.json", $$"""
+			{
+			  "id": "grayWolf",
+			  "shortName": "a gray wolf",
+			  "description": "A lean gray wolf.",
+			  "keywords": [ "wolf" ],
+			  {{CombatFields}}
+			}
+			""");
+
+		var wolf = Assert.Single(new MobileLoader(_dataDirectory).Load());
+
+		Assert.Null(wolf.Experience);
+		Assert.True(wolf.CalculateXpAward() > 0);
+	}
+
+	[Fact]
 	public void Load_ReadsGoldRewardWithCommas()
 	{
 		WriteMobile("grayWolf.json", $$"""

@@ -135,7 +135,9 @@ public sealed class AreaMobile : IMobile
 	public int Level => Mobile.Level;
 
 	[JsonIgnore]
-	public long Experience => Mobile.Experience;
+	public long? Experience => Mobile.Experience;
+
+	public long CalculateXpAward() => Mobile.CalculateXpAward();
 
 	[JsonIgnore]
 	public long Gold => Mobile.Gold;

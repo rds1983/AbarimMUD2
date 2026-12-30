@@ -136,7 +136,7 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `description` | string | Shown when the mobile is examined. Required. |
 | `keywords` | string[] | Words a player can use to refer to the mobile. At least one required. |
 | `level` | integer | Mobile level, at least 1. Defaults to 1. |
-| `experience` | string | Experience reward for the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"2,500"`); at least 0. Defaults to 0. |
+| `experience` | string? | Optional explicit experience reward for the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"2,500"`); at least 0. When omitted or `null`, the award is auto-calculated from the mobile's stats. |
 | `gold` | string | Gold awarded to the creature that deals the killing blow. A 64-bit integer formatted with thousands separators (for example `"50"`); at least 0. Defaults to 0. Omit it for mobiles that carry no gold. |
 | `hitpoints` | integer | Maximum hit points, at least 1. Defaults to 1. |
 | `armorClass` | integer | How hard the mobile is to hit, at least 0. Defaults to 0. |
@@ -146,6 +146,12 @@ match the mobile's id ignoring case; use the id's casing (for example `grayWolf.
 | `shop` | string? | Optional id of the shop this mobile keeps, resolved to the loaded `Shop`. When set, players in its room can use `list`, `buy`, and `sell` with it. |
 | `loot` | array? | Items that may drop when a player kills this mobile. Each entry is `{ "item": id, "percentage": 0-100 }`; entries roll independently and dropped items go to the player killer's inventory. Item ids are resolved at load; percentages must be between 0 and 100. Optional, defaults to empty. |
 | `attacks` | array | Attacks the mobile makes. At least one required. See [Attacks](#attacks). |
+
+When `experience` is omitted or `null`, `Mobile.CalculateXpAward()` uses the same formula
+as the original game: start with `max(1, hitpoints)`, multiply by
+`1 + min(armorClass, 300) / 100`, then multiply by the sum for every attack of
+`floor(max(1, averageDamage) * (1 + min(attackBonus, 300) / 100))`, counting each attack
+`count` times. The result is at least 1.
 
 ### Attacks
 

@@ -208,6 +208,28 @@ public class FightTests
 	}
 
 	[Fact]
+	public void DeathHandler_AwardsAutoCalculatedExperienceWhenNull()
+	{
+		var (game, player, _) = CreateWorld();
+		var wolf = Wolf(game);
+		var definition = (Mobile)wolf.Definition;
+		definition.Experience = null;
+		var expected = definition.CalculateXpAward();
+		wolf.TakeDamage(wolf.CurrentHitpoints);
+
+		var events = new List<FightEvent>();
+		DeathHandler.Process(wolf, player, events.Add);
+
+		Assert.True(expected > 0);
+		Assert.Equal(expected, player.Experience);
+		Assert.Contains(events, e =>
+			e.Kind == FightEventKind.Experience
+			&& ReferenceEquals(e.Attacker, player)
+			&& ReferenceEquals(e.Defender, wolf)
+			&& e.Experience == expected);
+	}
+
+	[Fact]
 	public void ExperienceEvent_RendersOnlyForTheKiller()
 	{
 		var (game, player, _) = CreateWorld();

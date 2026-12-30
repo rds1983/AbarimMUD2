@@ -6,7 +6,6 @@
   "keywords": [ "bear", "greybear", "graybear", "grey", "gray" ],
   "aggroType": "protective",
   "level": 9,
-  "experience": "200",
   "hitpoints": 850,
   "armorClass": 18,
   "damageReduction": 20,

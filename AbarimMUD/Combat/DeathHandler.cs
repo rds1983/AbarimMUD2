@@ -25,7 +25,7 @@ public static class DeathHandler
 
 		if (victim is MobileInstance mobile)
 		{
-			var experience = mobile.Definition.Experience;
+			var experience = mobile.Definition.CalculateXpAward();
 			var gold = mobile.Definition.Gold;
 			if (killer is Player killerPlayer)
 			{

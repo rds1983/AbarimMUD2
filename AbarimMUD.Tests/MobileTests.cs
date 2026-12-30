@@ -142,6 +142,62 @@ public class MobileTests
 	}
 
 	[Fact]
+	public void CalculateXpAward_UsesExplicitExperience()
+	{
+		var mobile = CreateValid();
+		mobile.Experience = 500;
+
+		Assert.Equal(500, mobile.CalculateXpAward());
+	}
+
+	[Fact]
+	public void CalculateXpAward_CalculatesFromStatsWhenNull()
+	{
+		var mobile = CreateValid();
+		mobile.Level = 10;
+		mobile.Experience = null;
+		mobile.Hitpoints = 100;
+		mobile.ArmorClass = 50;
+		mobile.Attacks = new List<Attack>
+		{
+			new()
+			{
+				AttackType = AttackType.Bite,
+				AttackBonus = 20,
+				MinimumDamage = 6,
+				MaximumDamage = 10,
+				Count = 2,
+			},
+		};
+
+		// hp 100 * armor factor 1.5 = 150; average damage 8 * attack factor 1.2 = 9,
+		// counted twice = 18; 150 * 18 = 2700.
+		Assert.Equal(2700, mobile.CalculateXpAward());
+	}
+
+	[Fact]
+	public void CalculateXpAward_ClampsArmorAndAttackFactors()
+	{
+		var mobile = CreateValid();
+		mobile.Experience = null;
+		mobile.Hitpoints = 10;
+		mobile.ArmorClass = 400;
+		mobile.Attacks = new List<Attack>
+		{
+			new()
+			{
+				AttackType = AttackType.Hit,
+				AttackBonus = 400,
+				MinimumDamage = 1,
+				MaximumDamage = 2,
+			},
+		};
+
+		// Both factors clamp at 1 + 300/100 = 4: 10 * 4 * (1 * 4) = 160.
+		Assert.Equal(160, mobile.CalculateXpAward());
+	}
+
+	[Fact]
 	public void Validate_RejectsNegativeGold()
 	{
 		var mobile = CreateValid();

@@ -36,9 +36,11 @@ public sealed class Mobile : IMobile
 
 	/// <summary>
 	/// Experience awarded to the creature that deals the killing blow (stored as a 64-bit
-	/// integer and serialized with comma thousands separators).
+	/// integer and serialized with comma thousands separators). When <c>null</c>, the award
+	/// is calculated from the mobile's stats by <see cref="CalculateXpAward"/>.
 	/// </summary>
-	public long Experience { get; set; }
+	[JsonConverter(typeof(NullableLongJsonConverter))]
+	public long? Experience { get; set; }
 
 	/// <summary>Gold awarded to the creature that deals the killing blow.</summary>
 	public long Gold { get; set; }
@@ -156,6 +158,40 @@ public sealed class Mobile : IMobile
 			: LongName;
 
 	/// <summary>
+	/// The experience award for killing this mobile: its explicit <see cref="Experience"/>
+	/// when set, otherwise a value calculated from its hit points, armour, and attacks.
+	/// </summary>
+	public long CalculateXpAward() => Experience ?? CalculateAutoXpAward();
+
+	private long CalculateAutoXpAward()
+	{
+		// The previous game's XP multiplier was 1 in its shipped settings.
+		long xpAward = 1;
+		xpAward *= Math.Max(1, Hitpoints);
+
+		var armorFactor = CalculateArmorPenK(ArmorClass);
+		xpAward = (long)(xpAward * armorFactor);
+
+		long attackXpFactor = 0;
+		foreach (var attack in Attacks)
+		{
+			var attackBonusFactor = CalculateArmorPenK(attack.AttackBonus);
+			var attackValue = (long)(Math.Max(1, attack.AverageDamage) * attackBonusFactor);
+			attackXpFactor += attackValue * Math.Max(1, attack.Count);
+		}
+
+		xpAward *= attackXpFactor;
+
+		if (xpAward < 1)
+			xpAward = 1;
+
+		return xpAward;
+	}
+
+	private static float CalculateArmorPenK(int value) =>
+		1.0f + Math.Min(value, 300) / 100.0f;
+
+	/// <summary>
 	/// Merges attacks that match in every field except <see cref="Attack.Count"/>,
 	/// summing their counts so each distinct attack appears once.
 	/// </summary>
@@ -204,7 +240,7 @@ public sealed class Mobile : IMobile
 		if (Level < 1)
 			throw new GameDataException($"Mobile '{Id}' must have a level of at least 1.");
 
-		if (Experience < 0)
+		if (Experience is < 0)
 			throw new GameDataException($"Mobile '{Id}' experience reward must be non-negative.");
 
 		if (Gold < 0)

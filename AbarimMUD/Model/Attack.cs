@@ -17,6 +17,9 @@ public sealed class Attack
 	/// <summary>How many times the creature makes this exact attack each round.</summary>
 	public int Count { get; set; } = 1;
 
+	/// <summary>The attack's average base damage for one blow.</summary>
+	public int AverageDamage => MinimumDamage + (MaximumDamage - MinimumDamage) / 2;
+
 	/// <summary>
 	/// True when every field except <see cref="Count"/> matches, so the two attacks can
 	/// be grouped together.

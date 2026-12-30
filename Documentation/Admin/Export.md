@@ -1,6 +1,7 @@
 # Map Export
 
-`AbarimMUD.Export` is a console utility that renders a PNG map for every area.
+`AbarimMUD.Export` is a console utility that renders a PNG map for every area and writes a
+Markdown table of every mobile's XP award.
 
 ## Usage
 
@@ -36,11 +37,22 @@ The cache records when the area file was last written. On each run, a map is
 time is later than the timestamp stored in the cache. Otherwise the existing PNG is
 kept and the run is fast. Editing an area's JSON therefore rebuilds just that map.
 
+The exporter also writes a Markdown table of all mobiles and their effective XP awards,
+sorted from lowest XP to highest:
+
+```
+<output-directory>/mobiles.md
+```
+
+Each row shows the mobile id, short name, level and XP. `Experience` values left unset
+(`null` or omitted) in mobile data use the auto-calculated award, matching the game.
+
 Example:
 
 ```sh
 dotnet run --project AbarimMUD.Export -- Data map-output
 # -> map-output/maps/Freeport.png
+# -> map-output/mobiles.md
 ```
 
 ## How it works

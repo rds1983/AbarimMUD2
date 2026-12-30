@@ -284,6 +284,24 @@ public class GameDataSerializerTests
 	}
 
 	[Fact]
+	public void MobileNullExperience_RoundTripsAsNull()
+	{
+		var original = new Mobile
+		{
+			Id = "grayWolf",
+			ShortName = "a gray wolf",
+			Description = "A wolf.",
+			Keywords = { "wolf" },
+			Experience = null,
+		};
+
+		var json = GameDataSerializer.SerializeMobile(original);
+		var roundTripped = GameDataSerializer.DeserializeMobile(json);
+
+		Assert.Null(roundTripped.Experience);
+	}
+
+	[Fact]
 	public void PlayerExperience_SerializesWithThousandsSeparatorsAndRoundTrips()
 	{
 		var original = new Player

@@ -19,6 +19,7 @@ try
 	var written = exporter.ExportAll();
 
 	System.Console.WriteLine($"Exported {written.Count} map(s) to {exporter.MapsDirectory}.");
+	System.Console.WriteLine($"Wrote mobile XP table to {exporter.MobilesFilePath}.");
 }
 catch (GameDataException ex)
 {
