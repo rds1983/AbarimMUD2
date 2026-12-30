@@ -271,6 +271,48 @@ public sealed class AbilityLoaderTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_ReadsInstantEffectsAndDeactivatedMessage()
+	{
+		WriteAbility("spells", "cureLightWounds.json", """
+			{
+			  "id": "cureLightWounds",
+			  "name": "Cure Light Wounds",
+			  "description": "Heals wounds.",
+			  "type": "spell",
+			  "deactivatedToUser": "Your blessing fades.",
+			  "instantEffects": [
+			    { "type": "heal", "power": "20-30" }
+			  ]
+			}
+			""");
+
+		var ability = Assert.Single(new AbilityLoader(_dataDirectory).Load());
+
+		Assert.Equal("Your blessing fades.", ability.DeactivatedToUser);
+		var effect = Assert.Single(ability.InstantEffects);
+		Assert.Equal(InstantEffectType.Heal, effect.Type);
+		Assert.Equal(new ValueRange(20, 30), effect.Power);
+	}
+
+	[Fact]
+	public void Ability_RejectsInvalidInstantEffect()
+	{
+		var ability = new Ability
+		{
+			Id = "cureLightWounds",
+			Name = "Cure Light Wounds",
+			Description = "Heals wounds.",
+			Type = AbilityType.Spell,
+			InstantEffects =
+			{
+				new InstantEffect { Type = InstantEffectType.Heal, Power = new ValueRange(30, 20) },
+			},
+		};
+
+		Assert.Throws<GameDataException>(ability.Validate);
+	}
+
+	[Fact]
 	public void Load_ReadsNumericAffectValues()
 	{
 		WriteAbility("spells", "armor.json", """

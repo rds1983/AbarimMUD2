@@ -170,13 +170,13 @@ public class MobileTests
 			},
 		};
 
-		// hp 100 * armor factor 1.5 = 150; average damage 8 * attack factor 1.2 = 9,
-		// counted twice = 18; 150 * 18 = 2700.
-		Assert.Equal(2700, mobile.CalculateXpAward());
+		// hp 100 * armor factor 1.5 = 150; average damage 8 * attack factor 1.2 = 9;
+		// 150 * 9 / 10 = 135.
+		Assert.Equal(135, mobile.CalculateXpAward());
 	}
 
 	[Fact]
-	public void CalculateXpAward_ClampsArmorAndAttackFactors()
+	public void CalculateXpAward_AppliesArmorAndAttackFactors()
 	{
 		var mobile = CreateValid();
 		mobile.Experience = null;
@@ -193,8 +193,8 @@ public class MobileTests
 			},
 		};
 
-		// Both factors clamp at 1 + 300/100 = 4: 10 * 4 * (1 * 4) = 160.
-		Assert.Equal(160, mobile.CalculateXpAward());
+		// hp 10 * armor factor 5 = 50; damage 1 * attack factor 5 = 5; 50 * 5 / 10 = 25.
+		Assert.Equal(25, mobile.CalculateXpAward());
 	}
 
 	[Fact]

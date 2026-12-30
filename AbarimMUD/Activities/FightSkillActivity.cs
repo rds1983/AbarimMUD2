@@ -21,6 +21,8 @@ public sealed class FightSkillActivity : BaseActivity
 			["strike"] = new StrikeCommand(),
 		};
 
+	private static readonly CastCommand Cast = new();
+
 	public override TimeSpan Period => TimeSpan.FromSeconds(1);
 
 	public override void Run()
@@ -54,8 +56,23 @@ public sealed class FightSkillActivity : BaseActivity
 		if (player.Session is { IsCommandLagActive: true })
 			return;
 
-		if (!Commands.TryGetValue(ability.Id, out var command))
+		BaseCommand command;
+		string argument;
+		if (ability.Type == AbilityType.Physical)
+		{
+			if (!Commands.TryGetValue(ability.Id, out command!))
+				return;
+			argument = string.Empty;
+		}
+		else if (ability.Type == AbilityType.Spell)
+		{
+			command = Cast;
+			argument = ability.Id;
+		}
+		else
+		{
 			return;
+		}
 
 		if (!player.KnownAbilities.ContainsKey(ability)
 			|| player.CurrentMana < ability.ManaCost
@@ -70,7 +87,7 @@ public sealed class FightSkillActivity : BaseActivity
 		var connection = session?.Connection
 			?? new TextConnection(new StringReader(string.Empty), new StringWriter());
 
-		var context = new CommandContext(player, command.Names.First(), string.Empty, connection, writeLine);
+		var context = new CommandContext(player, command.Names.First(), argument, connection, writeLine);
 		command.Execute(context);
 	}
 }

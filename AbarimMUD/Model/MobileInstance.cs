@@ -147,6 +147,10 @@ public sealed class MobileInstance : Creature
 			+ SumTemporaryAffects(ModifierType.ArmorClass);
 		var damageReductionBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.DamageReduction)
 			+ SumTemporaryAffects(ModifierType.DamageReduction);
+		var spellBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.SpellBonus)
+			+ SumTemporaryAffects(ModifierType.SpellBonus);
+		var healBonus = CreatureStats.SumWornAffects(Equipment, ModifierType.HealBonus)
+			+ SumTemporaryAffects(ModifierType.HealBonus);
 		var backstabCount = CreatureStats.SumWornAffects(Equipment, ModifierType.BackstabCount)
 			+ SumTemporaryAffects(ModifierType.BackstabCount);
 		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
@@ -180,6 +184,8 @@ public sealed class MobileInstance : Creature
 			bonusMoves,
 			Definition.ArmorClass + armorClassBonus,
 			Definition.DamageReduction + damageReductionBonus,
+			spellBonus,
+			healBonus,
 			backstabCount,
 			hitpointsRegenPercent,
 			manaRegenPercent,

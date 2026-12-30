@@ -1,0 +1,14 @@
+{
+  "id": "heal",
+  "name": "Heal",
+  "description": "Bathes the target in divine warmth, mending many wounds.",
+  "type": "spell",
+  "manaCost": 40,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "hitToUser": "A warm feeling runs through your body.",
+  "hitToRoom": "{user.Name} is healed.",
+  "instantEffects": [
+    { "type": "heal", "power": "100-100" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cureSeriousWounds",
+  "name": "Cure Serious Wounds",
+  "description": "Closes deeper wounds with a stronger prayer.",
+  "type": "spell",
+  "manaCost": 30,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "hitToUser": "You feel much better.",
+  "hitToRoom": "{user.Name} feels much better.",
+  "instantEffects": [
+    { "type": "heal", "power": "50-60" }
+  ]
+}

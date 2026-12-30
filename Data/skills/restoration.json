@@ -1,0 +1,18 @@
+{
+  "id": "restoration",
+  "name": "Restoration",
+  "description": "The cleric's divine arts: healing wounds, smiting foes with holy power and granting blessings.",
+  "class": "cleric",
+  "levels": [
+    { "abilities": { "cureLightWounds": 0, "holyBolt": 0 } },
+    { "abilities": { "accuracy": 10, "regeneration": 10 } },
+    { "abilities": { "cureSeriousWounds": 0 } },
+    { "abilities": { "aegis": 10, "accuracy": 5, "regeneration": 5 } },
+    { "abilities": { "heal": 0, "aegis": 10 } },
+    { "abilities": { "aegis": 10, "accuracy": 5, "regeneration": 5 } },
+    { "abilities": { "greaterHeal": 0 } },
+    { "abilities": { "aegis": 10, "accuracy": 5, "regeneration": 5 } },
+    { "abilities": { "restoration": 0 } },
+    { "abilities": { "aegis": 10, "accuracy": 5, "regeneration": 5 } }
+  ]
+}

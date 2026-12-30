@@ -387,6 +387,7 @@ its id ignoring case; new files should use the id's casing (for example
 | `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `options fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). Required for offensive abilities and for the `recall` special. |
+| `deactivatedToUser` | string? | Optional message shown when a temporary affect granted by this ability expires. |
 | `arrivalToRoom` | string? | Optional message shown to everyone else in the destination room when a special ability moves the user there (for example `recall`). |
 | `killToUser` / `killToRoom` | string | Message when the strike kills the target, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `special` | string? | Optional hard-coded effect performed when the ability is used: currently `recall`, which returns the player to the starting room. Special abilities do not need to be learned and use the ability's costs and messages. |
@@ -394,6 +395,7 @@ its id ignoring case; new files should use the id's casing (for example
 | `mvCost` | integer | Movement points spent to use the ability. At least 0. Defaults to 0. |
 | `commandLagInMs` | integer | How long the user's next commands are held after using the ability, in milliseconds. Commands entered meanwhile are queued and run in order. At least 0. Defaults to 0. |
 | `affects` | object? | Optional temporary effects. `values` maps a `ModifierType` to a number or `"power"` (use the ability's power), and `durationInSeconds` must be positive. Using the ability adds a temporary affect keyed by its id, replacing any existing one; stats include it until it expires, and `RegenActivity` removes it after its duration. |
+| `instantEffects` | array? | Optional immediate effects applied when the ability is used. Each entry is `{ "type": "heal" \| "holyDamage", "power": "min-max" }`, where `power` is an inclusive range. Healing is increased by the caster's `healBonus` percentage and holy damage by `spellBonus`. Optional, defaults to empty. |
 
 For example, the replenishment potion abilities apply a flat regeneration bonus for one
 minute:

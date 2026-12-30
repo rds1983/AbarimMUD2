@@ -53,6 +53,13 @@ skill that makes a normal attack roll and, on a hit, lands a single precise stri
 ability's power. It costs nothing to use, though Deathtouch training adds 1 power at
 levels 1, 3 and 5.
 
+Clerics learn Restoration and Wisdom. Restoration grants healing prayers and holy magic:
+use `cast '<spell>' [target]` to cast a known spell (unquoted ids also work, such as
+`cast cureLightWounds`). `cure light wounds`, `cure serious wounds`, `heal`, `greater heal`
+and `restoration` close wounds; `holy bolt <target>` smites a foe with holy damage and can
+be chosen with `options fightskill`; `accuracy`, `aegis` and `regeneration` grant temporary
+blessings. Wisdom improves healing and mana recovery.
+
 ## What an attack is
 
 Every attack has three offensive values:

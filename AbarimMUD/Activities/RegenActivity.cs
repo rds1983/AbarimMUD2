@@ -75,7 +75,11 @@ public sealed class RegenActivity : BaseActivity
 			{
 				expired ??= new List<string>();
 				expired.Add(key);
-				SendToCreature(creature, $"'{ability.Name}' wears off.");
+				SendToCreature(
+					creature,
+					string.IsNullOrWhiteSpace(ability.DeactivatedToUser)
+						? $"'{ability.Name}' wears off."
+						: ability.DeactivatedToUser);
 			}
 		}
 

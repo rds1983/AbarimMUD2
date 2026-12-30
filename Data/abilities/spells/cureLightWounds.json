@@ -1,0 +1,14 @@
+{
+  "id": "cureLightWounds",
+  "name": "Cure Light Wounds",
+  "description": "Mends minor wounds with a gentle prayer.",
+  "type": "spell",
+  "manaCost": 10,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "hitToUser": "You feel better.",
+  "hitToRoom": "{user.Name} feels better.",
+  "instantEffects": [
+    { "type": "heal", "power": "20-30" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "holyBolt",
+  "name": "Holy Bolt",
+  "description": "Strikes a foe with a bolt of holy power.",
+  "type": "spell",
+  "flags": "offensive, fightSkill",
+  "manaCost": 10,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "missToUser": "[white]Your holy bolt streaks toward[/white] [yellow]{target.Name}[/yellow] [white]but misses.[/white]",
+  "missToRoom": "[white]{user.Name}'s holy bolt streaks toward[/white] [yellow]{target.Name}[/yellow] [white]but misses.[/white]",
+  "hitToUser": "[white]Your holy bolt smites[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [boldgreen]{damage}[/boldgreen] [white]damage.[/white]",
+  "hitToRoom": "[white]{user.Name}'s holy bolt smites[/white] [yellow]{target.Name}[/yellow] [white]for[/white] [red]{damage}[/red] [white]damage.[/white]",
+  "killToUser": "[white]Your holy bolt smites[/white] [yellow]{target.Name}[/yellow] [white]to dust.[/white]",
+  "killToRoom": "[white]{user.Name}'s holy bolt smites[/white] [yellow]{target.Name}[/yellow] [white]to dust.[/white]",
+  "instantEffects": [
+    { "type": "holyDamage", "power": "6-12" }
+  ]
+}

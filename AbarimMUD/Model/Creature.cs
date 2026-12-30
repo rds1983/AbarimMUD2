@@ -316,6 +316,19 @@ public abstract class Creature
 	}
 
 	/// <summary>
+	/// Restores up to <paramref name="amount"/> hit points, never above the creature's maximum.
+	/// </summary>
+	public void Heal(int amount)
+	{
+		if (amount < 0)
+			throw new ArgumentOutOfRangeException(nameof(amount), "Healing must be non-negative.");
+
+		CurrentHitpoints = Math.Min(MaxHitpoints, CurrentHitpoints + amount);
+		if (CurrentHitpoints >= MaxHitpoints)
+			CurrentHitpointsFrac = 0f;
+	}
+
+	/// <summary>
 	/// Spends <paramref name="amount"/> mana, returning false and spending nothing when the
 	/// creature does not have enough.
 	/// </summary>

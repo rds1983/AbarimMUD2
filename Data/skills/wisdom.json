@@ -1,0 +1,18 @@
+{
+  "id": "wisdom",
+  "name": "Wisdom",
+  "description": "Faith and insight. Odd ranks strengthen healing spells; even ranks quicken mana recovery.",
+  "class": "cleric",
+  "levels": [
+    { "modifiers": { "healBonus": 2 } },
+    { "modifiers": { "manaRegenPercent": 1 } },
+    { "modifiers": { "healBonus": 2 } },
+    { "modifiers": { "manaRegenPercent": 1 } },
+    { "modifiers": { "healBonus": 2 } },
+    { "modifiers": { "manaRegenPercent": 1 } },
+    { "modifiers": { "healBonus": 2 } },
+    { "modifiers": { "manaRegenPercent": 1 } },
+    { "modifiers": { "healBonus": 2 } },
+    { "modifiers": { "manaRegenPercent": 1 } }
+  ]
+}

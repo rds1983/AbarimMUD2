@@ -186,6 +186,142 @@ public static class AbilityHelper
 	}
 
 	/// <summary>
+	/// Casts <paramref name="ability"/> on <paramref name="targetName"/> (or the caster when the
+	/// spell is not offensive and no target is given), spending its costs and applying its
+	/// affects and instant effects. Returns false when the spell could not be cast.
+	/// </summary>
+	public static bool CastSpell(this CommandContext context, Ability ability, string targetName)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ability);
+
+		if (context.Actor is not Player player || !player.IsAlive)
+		{
+			context.WriteLine(context.Color("Only living players can use abilities.", Ansi.Red));
+			return false;
+		}
+
+		if (ability.Type != AbilityType.Spell)
+		{
+			context.WriteLine(context.Color($"{ability.Name} is not a spell.", Ansi.Red));
+			return false;
+		}
+
+		if (!player.KnownAbilities.TryGetValue(ability, out var power))
+		{
+			context.WriteLine(context.Color($"You don't know how to cast '{ability.Name}'.", Ansi.Red));
+			return false;
+		}
+
+		if (ability.IsPrime && !ReferenceEquals(ability.Class, player.Class))
+		{
+			context.WriteLine(context.Color("You cannot use that ability.", Ansi.Red));
+			return false;
+		}
+
+		if (!TryResolveSpellTarget(context, player, ability, targetName, out var target))
+			return false;
+
+		if (!CheckCosts(context, player, ability))
+			return false;
+
+		player.TrySpendMana(ability.ManaCost);
+		player.TrySpendMoves(ability.MvCost);
+
+		context.WriteLine(context.Color($"You cast '{ability.Name}'.", Ansi.Gray));
+
+		Fight? fight = null;
+		if ((ability.Flags & AbilityFlags.Offensive) != 0)
+			fight = player.ActiveFight ?? context.Game.StartFight(player, target);
+
+		if (ability.Affects is not null)
+			target.AddTemporaryAffect(new AbilityPower(ability, power));
+
+		var damage = 0;
+		foreach (var effect in ability.InstantEffects)
+		{
+			var rolled = Random.Shared.Next(effect.Power.Min, effect.Power.Max + 1);
+			switch (effect.Type)
+			{
+				case InstantEffectType.Heal:
+					target.Heal(ScaleByPercent(rolled, player.CreatureStats.HealBonus));
+					break;
+
+				case InstantEffectType.HolyDamage:
+					damage += ScaleByPercent(rolled, player.CreatureStats.SpellBonus);
+					break;
+			}
+		}
+
+		var events = new List<FightEvent>();
+		var killed = false;
+		if (damage > 0)
+		{
+			target.TakeDamage(damage);
+			if (!target.IsAlive)
+			{
+				killed = true;
+				DeathHandler.Process(target, player, events.Add);
+			}
+		}
+
+		SendMessages(
+			context,
+			player,
+			ability,
+			target,
+			killed ? AbilityOutcome.Kill : AbilityOutcome.Hit,
+			damage,
+			events);
+
+		if (fight?.IsOver == true)
+			context.Game.EndFight(fight);
+
+		if (ability.CommandLagInMs > 0)
+			context.DelayNextCommands(ability.CommandLagInMs);
+
+		return true;
+	}
+
+	private static bool TryResolveSpellTarget(
+		CommandContext context,
+		Player player,
+		Ability ability,
+		string targetName,
+		out Creature target)
+	{
+		if ((ability.Flags & AbilityFlags.Offensive) != 0)
+			return TryResolveTarget(context, player, ability, targetName, out target);
+
+		if (targetName.Length == 0)
+		{
+			target = player;
+			return true;
+		}
+
+		var candidate = context.FindCreature(targetName);
+		if (candidate is null)
+		{
+			context.WriteLine(context.Color($"There is no '{targetName}' here.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		if (!candidate.IsAlive)
+		{
+			context.WriteLine(context.Color($"{candidate.Name} is dead already.", Ansi.Red));
+			target = null!;
+			return false;
+		}
+
+		target = candidate;
+		return true;
+	}
+
+	private static int ScaleByPercent(int value, int percent) =>
+		(int)Math.Round(value * (100 + percent) / 100.0, MidpointRounding.ToEven);
+
+	/// <summary>
 	/// Uses <paramref name="ability"/> on a target and reports the result. Returns false when the
 	/// ability could not be used. <paramref name="checks"/> gives the success chance of each
 	/// attempt (one attempt by default); <paramref name="damageRoller"/> says how much a hit deals.

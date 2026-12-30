@@ -16,6 +16,8 @@ public sealed class CreatureStats
 		int maxMoves,
 		int armorClass,
 		int damageReduction,
+		int spellBonus,
+		int healBonus,
 		int backstabCount,
 		int hitpointsRegenPercent,
 		int manaRegenPercent,
@@ -38,6 +40,8 @@ public sealed class CreatureStats
 		MaxMoves = maxMoves;
 		ArmorClass = armorClass;
 		DamageReduction = damageReduction;
+		SpellBonus = spellBonus;
+		HealBonus = healBonus;
 		BackstabCount = backstabCount;
 		HitpointsRegenPercent = hitpointsRegenPercent;
 		ManaRegenPercent = manaRegenPercent;
@@ -73,6 +77,12 @@ public sealed class CreatureStats
 
 	/// <summary>Percentage of incoming damage the creature shrugs off, 0–100.</summary>
 	public int DamageReduction { get; }
+
+	/// <summary>Percentage increase to spell damage.</summary>
+	public int SpellBonus { get; }
+
+	/// <summary>Percentage increase to healing from healing spells.</summary>
+	public int HealBonus { get; }
 
 	/// <summary>How many backstab attempts the creature may make.</summary>
 	public int BackstabCount { get; }

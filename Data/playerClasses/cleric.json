@@ -24,6 +24,6 @@
     { "item": "novicePotionOfMana", "quantity": 5 },
     { "item": "novicePotionOfMoves", "quantity": 5 }
   ],
-  "startingSkills": [ "melee" ],
+  "startingSkills": [ "melee", "restoration", "wisdom" ],
   "primeModifiers": { "healBonus": 5, "manaRegenAbsolute": 2 }
 }

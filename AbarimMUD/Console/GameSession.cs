@@ -70,6 +70,7 @@ public sealed class GameSession
 			new StrikeCommand(),
 			new OptionsCommand(),
 			new ConsiderCommand(),
+			new CastCommand(),
 			new RecallCommand(),
 			new LookCommand(),
 			new ScanCommand(),

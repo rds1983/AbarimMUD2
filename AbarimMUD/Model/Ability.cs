@@ -48,6 +48,9 @@ public sealed class Ability
 
 	public string? HitToRoom { get; set; }
 
+	/// <summary>Message shown when a temporary affect from this ability wears off.</summary>
+	public string? DeactivatedToUser { get; set; }
+
 	/// <summary>Message shown to everyone else in the destination room when a special ability
 	/// moves the user there.</summary>
 	public string? ArrivalToRoom { get; set; }
@@ -75,6 +78,9 @@ public sealed class Ability
 	/// Modifiers this ability grants temporarily when used, with their duration.
 	/// </summary>
 	public AbilityAffects? Affects { get; set; }
+
+	/// <summary>Immediate effects applied when the ability is used.</summary>
+	public List<InstantEffect> InstantEffects { get; set; } = new();
 
 	public void Validate()
 	{
@@ -159,6 +165,17 @@ public sealed class Ability
 					throw new GameDataException(
 						$"Ability '{Id}' affect '{modifier}' must not be zero.");
 			}
+		}
+
+		if (InstantEffects is null)
+			InstantEffects = new();
+
+		foreach (var effect in InstantEffects)
+		{
+			if (effect is null)
+				throw new GameDataException($"Ability '{Id}' has a null instant effect.");
+
+			effect.Validate(Id);
 		}
 	}
 

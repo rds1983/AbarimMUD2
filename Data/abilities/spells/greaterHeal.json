@@ -1,0 +1,14 @@
+{
+  "id": "greaterHeal",
+  "name": "Greater Heal",
+  "description": "A powerful blessing that closes even grievous wounds.",
+  "type": "spell",
+  "manaCost": 55,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "hitToUser": "Your wounds disappear.",
+  "hitToRoom": "{user.Name}'s wounds disappear.",
+  "instantEffects": [
+    { "type": "heal", "power": "150-150" }
+  ]
+}

@@ -265,6 +265,8 @@ public sealed class Player : Creature
 		var bonusMoves = Total(ModifierType.Moves);
 		var armorClass = Total(ModifierType.ArmorClass);
 		var damageReduction = Total(ModifierType.DamageReduction);
+		var spellBonus = Total(ModifierType.SpellBonus);
+		var healBonus = Total(ModifierType.HealBonus);
 		var backstabCount = Total(ModifierType.BackstabCount);
 		var hitpointsRegenPercent = settings.HitpointsRegenPercentPerMinute
 			+ Total(ModifierType.HitpointsRegenPercent);
@@ -288,6 +290,8 @@ public sealed class Player : Creature
 			naturalMoves + bonusMoves,
 			armorClass,
 			damageReduction,
+			spellBonus,
+			healBonus,
 			backstabCount,
 			hitpointsRegenPercent,
 			manaRegenPercent,

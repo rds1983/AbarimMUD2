@@ -1,0 +1,14 @@
+{
+  "id": "restoration",
+  "name": "Restoration",
+  "description": "Calls upon the fullest measure of divine healing.",
+  "type": "spell",
+  "manaCost": 60,
+  "mvCost": 0,
+  "commandLagInMs": 2000,
+  "hitToUser": "You feel much, much better.",
+  "hitToRoom": "{user.Name} glows with blinding light.",
+  "instantEffects": [
+    { "type": "heal", "power": "200-200" }
+  ]
+}
