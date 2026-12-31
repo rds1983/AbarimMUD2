@@ -56,8 +56,10 @@ ability's power. It costs nothing to use, though Deathtouch training adds 1 powe
 levels 1, 3 and 5.
 
 Clerics learn Restoration and Wisdom. Restoration grants healing prayers and holy magic:
-use `cast '<spell>' [target]` to cast a known spell (unquoted ids also work, such as
-`cast cureLightWounds`). `cure light wounds`, `cure serious wounds`, `heal`, `greater heal`
+use `cast '<spell>' [target]` to cast a known spell. The spell name must always be enclosed
+in single quotes, and may be shortened as long as it matches one known spell, such as
+`cast 'cure l'`; if several spells match, the game asks which one you meant.
+`cure light wounds`, `cure serious wounds`, `heal`, `greater heal`
 and `restoration` close wounds; `holy bolt <target>` smites a foe with holy damage and can
 be chosen with `options fightskill`; `accuracy`, `aegis` and `regeneration` grant temporary
 blessings. Wisdom improves healing and mana recovery.

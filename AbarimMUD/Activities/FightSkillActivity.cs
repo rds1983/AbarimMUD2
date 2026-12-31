@@ -67,7 +67,7 @@ public sealed class FightSkillActivity : BaseActivity
 		else if (ability.Type == AbilityType.Spell)
 		{
 			command = Cast;
-			argument = ability.Id;
+			argument = $"'{ability.Id}'";
 		}
 		else
 		{

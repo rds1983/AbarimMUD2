@@ -78,8 +78,13 @@ public sealed class CastCommandTests
 		bool withGuard = false,
 		int guardHitpoints = 100,
 		long guardGold = 0,
-		Item? guardLoot = null)
+		Item? guardLoot = null,
+		IEnumerable<Ability>? additionalAbilities = null)
 	{
+		var abilities = new List<Ability> { ability };
+		if (additionalAbilities is not null)
+			abilities.AddRange(additionalAbilities);
+
 		var room = new Room { Id = 1, Name = "Hall", Description = "A hall." };
 		var guard = CreateGuard();
 		guard.Hitpoints = guardHitpoints;
@@ -109,11 +114,11 @@ public sealed class CastCommandTests
 			Name = "Restoration",
 			Description = "Healing arts.",
 			Class = new PlayerClass { Id = "cleric" },
-			Levels =
-			{
-				new SkillLevel { Abilities = { [new Ability { Id = ability.Id }] = abilityPower } },
-			},
 		};
+		var skillLevel = new SkillLevel();
+		foreach (var known in abilities)
+			skillLevel.Abilities[new Ability { Id = known.Id }] = abilityPower;
+		restoration.Levels.Add(skillLevel);
 
 		var game = new Game(
 			new World(new[]
@@ -134,7 +139,7 @@ public sealed class CastCommandTests
 			items: guardLoot is null ? Array.Empty<Item>() : new[] { guardLoot },
 			playerClasses: new[] { cleric },
 			skills: new[] { restoration },
-			abilities: new[] { ability },
+			abilities: abilities,
 			moveCosts: new[] { new MoveCost { Type = RoomType.Indoor, Moves = 1 } });
 
 		game.World.Areas[0].BuildSpawnSlots();
@@ -173,7 +178,7 @@ public sealed class CastCommandTests
 		var ability = CreateHealAbility();
 		var (_, player, _) = CreateWorld(ability);
 		player.TakeDamage(60);
-		var (context, output) = CreateContext(player, "cureLightWounds");
+		var (context, output) = CreateContext(player, "'cureLightWounds'");
 
 		new CastCommand().Execute(context);
 
@@ -201,7 +206,7 @@ public sealed class CastCommandTests
 	{
 		var ability = CreateBuffAbility();
 		var (_, player, _) = CreateWorld(ability, abilityPower: 10);
-		var (context, _) = CreateContext(player, "accuracy");
+		var (context, _) = CreateContext(player, "'accuracy'");
 
 		new CastCommand().Execute(context);
 
@@ -251,7 +256,7 @@ public sealed class CastCommandTests
 		var ability = CreateHolyBoltAbility(damage: 10);
 		var (game, player, guard) = CreateWorld(ability, withGuard: true, guardHitpoints: 5);
 		Assert.NotNull(guard);
-		var (context, _) = CreateContext(player, "holyBolt guard");
+		var (context, _) = CreateContext(player, "'holyBolt' guard");
 
 		new CastCommand().Execute(context);
 
@@ -289,7 +294,7 @@ public sealed class CastCommandTests
 		var observerOutput = new StringWriter();
 		observer.Session = new GameSession(
 			new TextConnection(new StringReader(""), observerOutput));
-		var (context, _) = CreateContext(player, "holyBolt guard");
+		var (context, _) = CreateContext(player, "'holyBolt' guard");
 
 		new CastCommand().Execute(context);
 
@@ -299,12 +304,72 @@ public sealed class CastCommandTests
 	}
 
 	[Fact]
+	public void CastCommand_MatchesPartialQuotedSpellName()
+	{
+		var ability = CreateHealAbility();
+		var (_, player, _) = CreateWorld(ability);
+		player.TakeDamage(60);
+		var (context, _) = CreateContext(player, "'cure l'");
+
+		new CastCommand().Execute(context);
+
+		Assert.Equal(60, player.CurrentHitpoints);
+		Assert.Equal(90, player.CurrentMana);
+	}
+
+	[Fact]
+	public void CastCommand_MatchesPartialUnquotedSpellNameWithTarget()
+	{
+		var ability = CreateHolyBoltAbility(damage: 10);
+		var (_, player, guard) = CreateWorld(ability, withGuard: true);
+		Assert.NotNull(guard);
+		var (context, _) = CreateContext(player, "'holy b' guard");
+
+		new CastCommand().Execute(context);
+
+		Assert.Equal(90, guard!.CurrentHitpoints);
+		Assert.Equal(90, player.CurrentMana);
+	}
+
+	[Fact]
+	public void CastCommand_RequiresQuotedSpellName()
+	{
+		var ability = CreateHealAbility();
+		var (_, player, _) = CreateWorld(ability);
+		player.TakeDamage(60);
+		var (context, output) = CreateContext(player, "cureLightWounds");
+
+		new CastCommand().Execute(context);
+
+		Assert.Equal(40, player.CurrentHitpoints);
+		Assert.Equal(100, player.CurrentMana);
+		Assert.NotEmpty(output);
+	}
+
+	[Fact]
+	public void CastCommand_ReportsAmbiguousPartialSpellName()
+	{
+		var light = CreateHealAbility();
+		var serious = CreateHealAbility(id: "cureSeriousWounds");
+		serious.Name = "Cure Serious Wounds";
+		var (_, player, _) = CreateWorld(light, additionalAbilities: new[] { serious });
+		player.TakeDamage(60);
+		var (context, output) = CreateContext(player, "'cure'");
+
+		new CastCommand().Execute(context);
+
+		Assert.Equal(40, player.CurrentHitpoints);
+		Assert.Equal(100, player.CurrentMana);
+		Assert.NotEmpty(output);
+	}
+
+	[Fact]
 	public void CastCommand_RejectsSpellWithoutEnoughMana()
 	{
 		var ability = CreateHealAbility(manaCost: 200);
 		var (_, player, _) = CreateWorld(ability);
 		player.TakeDamage(60);
-		var (context, output) = CreateContext(player, "cureLightWounds");
+		var (context, output) = CreateContext(player, "'cureLightWounds'");
 
 		new CastCommand().Execute(context);
 

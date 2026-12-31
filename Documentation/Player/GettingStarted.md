@@ -56,7 +56,7 @@ Useful first commands:
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
 | `use <item>` | Use a potion from your inventory, for example `use healing` |
-| `cast <spell> [target]` | Cast a known spell, for example `cast 'cure light wounds'` |
+| `cast '<spell>' [target]` | Cast a known spell, for example `cast 'cure light wounds'` or `cast 'cure l'` |
 | `options [setting] [value]` | Show or change a simple player setting, such as `fightskill` or `stabweapon` (builders also have `ignoreAggro`) |
 | `list` | Show what the local shopkeeper sells |
 | `buy <number\|keyword>` | Buy an item from the local shopkeeper |

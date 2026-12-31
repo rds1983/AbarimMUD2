@@ -7,7 +7,7 @@ public sealed class CastCommand : BaseCommand
 {
 	public override IReadOnlyCollection<string> Names { get; } = new[] { "cast" };
 
-	public override string Usage => "cast <spell> [target]";
+	public override string Usage => "cast '<spell>' [target]";
 
 	public override string Description => "cast a known spell";
 
@@ -30,9 +30,24 @@ public sealed class CastCommand : BaseCommand
 			.Where(ability => ability.Type == AbilityType.Spell)
 			.ToList();
 
-		if (!TryParseSpell(spells, argument, out var ability, out var spellName, out var targetName))
+		if (!TryParseSpell(
+			spells,
+			argument,
+			out var ability,
+			out var spellName,
+			out var targetName,
+			out var ambiguous))
 		{
 			context.WriteLine(context.Color($"Usage: {Usage}.", Ansi.Red));
+			return;
+		}
+
+		if (ambiguous.Count > 1)
+		{
+			var names = string.Join(", ", ambiguous.Select(match => match.Name));
+			context.WriteLine(context.Color(
+				$"Which spell? '{spellName}' matches {names}.",
+				Ansi.Red));
 			return;
 		}
 
@@ -50,49 +65,65 @@ public sealed class CastCommand : BaseCommand
 		string argument,
 		out Ability? ability,
 		out string spellName,
-		out string targetName)
+		out string targetName,
+		out IReadOnlyList<Ability> ambiguous)
 	{
 		ability = null;
 		targetName = string.Empty;
+		ambiguous = Array.Empty<Ability>();
+		spellName = argument;
 
-		if (argument[0] is '\'' or '"')
+		if (argument[0] != '\'')
+			return false;
+
+		var end = argument.IndexOf('\'', 1);
+		if (end < 0)
+			return false;
+
+		spellName = argument[1..end].Trim();
+		if (spellName.Length == 0)
+			return false;
+
+		targetName = argument[(end + 1)..].Trim();
+		ResolveSpell(spells, spellName, out ability, out ambiguous);
+		return true;
+	}
+
+	private static bool ResolveSpell(
+		IReadOnlyList<Ability> spells,
+		string query,
+		out Ability? ability,
+		out IReadOnlyList<Ability> ambiguous)
+	{
+		ability = null;
+		ambiguous = Array.Empty<Ability>();
+
+		if (string.IsNullOrWhiteSpace(query))
+			return false;
+
+		var exact = spells
+			.Where(candidate =>
+				string.Equals(candidate.Id, query, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(candidate.Name, query, StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		var matches = exact.Count > 0
+			? exact
+			: spells
+				.Where(candidate =>
+					candidate.Id.StartsWith(query, StringComparison.OrdinalIgnoreCase)
+					|| candidate.Name.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+				.ToList();
+
+		if (matches.Count == 0)
+			return false;
+
+		if (matches.Count == 1)
 		{
-			var quote = argument[0];
-			var end = argument.IndexOf(quote, 1);
-			if (end < 0)
-			{
-				spellName = argument;
-				return false;
-			}
-
-			var quotedName = argument[1..end].Trim();
-			spellName = quotedName;
-			targetName = argument[(end + 1)..].Trim();
-			ability = spells.FirstOrDefault(candidate =>
-				string.Equals(candidate.Id, quotedName, StringComparison.OrdinalIgnoreCase)
-				|| string.Equals(candidate.Name, quotedName, StringComparison.OrdinalIgnoreCase));
+			ability = matches[0];
 			return true;
 		}
 
-		var match = spells
-			.SelectMany(candidate => new[] { candidate.Id, candidate.Name }
-				.Where(key => !string.IsNullOrWhiteSpace(key))
-				.Select(key => (Ability: candidate, Key: key)))
-			.Where(entry =>
-				string.Equals(argument, entry.Key, StringComparison.OrdinalIgnoreCase)
-				|| argument.StartsWith(entry.Key + " ", StringComparison.OrdinalIgnoreCase))
-			.OrderByDescending(entry => entry.Key.Length)
-			.FirstOrDefault();
-
-		if (match.Ability is null)
-		{
-			spellName = argument;
-			return true;
-		}
-
-		ability = match.Ability;
-		spellName = match.Key;
-		targetName = argument[match.Key.Length..].Trim();
+		ambiguous = matches;
 		return true;
 	}
 }
