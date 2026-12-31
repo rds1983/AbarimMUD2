@@ -751,8 +751,9 @@ reaction, and otherwise an idle mobile may wander.
 
 For each live, non-fighting mobile with the `healer` flag, it finds the first living player
 in its room below maximum hit points and casts its `cureLightWounds` ability on them, spending
-the ability's mana. It waits ten seconds between casts. The healer at Freeport's Infirmary
-is such a mobile.
+the ability's mana. When it first sees a wounded player it waits ten seconds before casting,
+and it waits ten seconds between casts after that. The healer at Freeport's Infirmary is such
+a mobile.
 
 For each live, non-fighting mobile with `aggroType: "aggro"`, it finds the first eligible
 living player in the room (players with `ignoreAggro` are skipped). It announces the attack

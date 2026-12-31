@@ -508,7 +508,7 @@ public sealed class MobileAIActivityTests
 	}
 
 	[Fact]
-	public void Run_HealerCastsCureLightWoundsOnHurtPlayerEveryTenSeconds()
+	public void Run_HealerWaitsTenSecondsBeforeFirstHealAndBetweenCasts()
 	{
 		var room = CreateWanderRoom(1, "Infirmary");
 		var healAbility = new Ability
@@ -557,6 +557,15 @@ public sealed class MobileAIActivityTests
 		Assert.Equal(1000, healer.MaxMana);
 		Assert.Equal(1000, healer.CurrentMana);
 		var activity = new MobileAIActivity();
+
+		activity.Run();
+		Assert.Equal(50, hero.CurrentHitpoints);
+		Assert.Equal(1000, healer.CurrentMana);
+
+		for (var i = 0; i < 9; i++)
+			activity.Run();
+		Assert.Equal(50, hero.CurrentHitpoints);
+		Assert.Equal(1000, healer.CurrentMana);
 
 		activity.Run();
 		Assert.Equal(70, hero.CurrentHitpoints);

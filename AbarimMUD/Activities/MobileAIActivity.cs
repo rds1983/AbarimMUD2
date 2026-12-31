@@ -67,7 +67,8 @@ public sealed class MobileAIActivity : BaseActivity
 
 	private static bool RunHealer(Game game, MobileInstance mobile)
 	{
-		if (mobile.HealCooldownSeconds > 0)
+		var wasCoolingDown = mobile.HealCooldownSeconds > 0;
+		if (wasCoolingDown)
 			mobile.HealCooldownSeconds--;
 
 		if (mobile.CurrentRoom is not { } room)
@@ -77,6 +78,13 @@ public sealed class MobileAIActivity : BaseActivity
 			.FirstOrDefault(player => player.IsAlive && player.CurrentHitpoints < player.MaxHitpoints);
 		if (target is null)
 			return false;
+
+		if (!wasCoolingDown)
+		{
+			// First sight of a wounded player: wait one full interval before healing.
+			mobile.HealCooldownSeconds = HealIntervalSeconds;
+			return true;
+		}
 
 		if (mobile.HealCooldownSeconds > 0)
 			return true;
