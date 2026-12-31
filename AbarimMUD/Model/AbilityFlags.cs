@@ -17,4 +17,7 @@ public enum AbilityFlags
 
 	/// <summary>The ability only works on a target that is not fighting.</summary>
 	NotFighting = 8,
+
+	/// <summary>The ability's numeric power changes its effect.</summary>
+	DependOnPower = 16,
 }

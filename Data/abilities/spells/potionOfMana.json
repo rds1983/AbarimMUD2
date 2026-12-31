@@ -3,6 +3,7 @@
   "name": "potion of mana",
   "description": "A restorative draught that gradually restores mana.",
   "type": "spell",
+  "flags": "dependOnPower",
   "manaCost": 0,
   "mvCost": 0,
   "affects": {

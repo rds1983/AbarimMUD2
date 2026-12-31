@@ -3,7 +3,7 @@
   "name": "Strike",
   "description": "A single, precisely aimed strike that lands where a foe's guard is open.",
   "type": "physical",
-  "flags": "offensive, fightSkill",
+  "flags": "offensive, fightSkill, dependOnPower",
   "manaCost": 0,
   "mvCost": 0,
   "commandLagInMs": 3000,

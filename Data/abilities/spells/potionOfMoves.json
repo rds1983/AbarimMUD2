@@ -3,6 +3,7 @@
   "name": "potion of moves",
   "description": "A restorative draught that gradually restores movement.",
   "type": "spell",
+  "flags": "dependOnPower",
   "manaCost": 0,
   "mvCost": 0,
   "affects": {

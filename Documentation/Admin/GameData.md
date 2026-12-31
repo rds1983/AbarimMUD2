@@ -386,7 +386,7 @@ its id ignoring case; new files should use the id's casing (for example
 | `description` | string | Shown when the ability is examined. Required. |
 | `type` | string | `physical` or `spell`. Must match the folder: abilities in `physical` have type `physical`, abilities in `spells` have type `spell`. |
 | `class` | string? | Optional. Player class id. When set the ability is a **prime ability**: only that class may use it. Resolved to the real class at load. |
-| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `options fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
+| `flags` | string | Comma-separated ability flags: `offensive` (the ability attacks a target), `fightSkill` (it can be chosen with `options fightskill`), `targetFullHp` (only usable on a target at full hit points), `notFighting` (only usable on a target that is not fighting), `dependOnPower` (the ability's numeric power changes its effect, so `abilities` displays it) and `stab` (requires a stab-capable weapon and makes a hit roll, then deals the ability's power in weapon blows). Optional, defaults to no flags. |
 | `missToUser` / `missToRoom` | string | Message on a miss, shown to the user / to everyone else in the room. Required for offensive abilities. |
 | `hitToUser` / `hitToRoom` | string | Message on a hit, shown to the user / to everyone else in the room (for `recall`, the user's recall message and the departure message). For non-offensive spells, `hitToUser` is shown to the spell's target and `hitToRoom` to the other players in the room, while everyone except the caster also sees who cast the spell. Required for offensive abilities and for the `recall` special. |
 | `deactivatedToUser` | string? | Optional message shown when a temporary affect granted by this ability expires. |
@@ -455,6 +455,8 @@ stripped.
 `Game.Abilities` returns the loaded abilities and `Game.TryGetAbility(id)` looks one up by
 id (case-insensitive). Abilities are learned through skill levels (see [Skill](#skill)),
 which also add power to them; power means whatever the ability defines it to mean.
+Abilities that depend on power carry the `dependOnPower` flag, and the `abilities` command
+only displays power for those abilities.
 
 ## Item
 

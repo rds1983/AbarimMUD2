@@ -3,7 +3,7 @@
   "name": "Deathtouch",
   "description": "A single, utterly focused strike that seeks a foe's life thread.",
   "type": "physical",
-  "flags": "offensive, targetFullHp, notFighting",
+  "flags": "offensive, targetFullHp, notFighting, dependOnPower",
   "manaCost": 0,
   "mvCost": 20,
   "commandLagInMs": 3000,

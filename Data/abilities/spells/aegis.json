@@ -3,6 +3,7 @@
   "name": "Aegis",
   "description": "Wraps the target in a protective aegis that turns aside blows.",
   "type": "spell",
+  "flags": "dependOnPower",
   "manaCost": 75,
   "mvCost": 0,
   "commandLagInMs": 2000,

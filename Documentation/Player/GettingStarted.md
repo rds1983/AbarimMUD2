@@ -52,7 +52,7 @@ Useful first commands:
 | `score` | Your class, level, experience toward the next level, skill points, gold, hit points/mana/moves, regeneration, armour and attacks |
 | `skills` | Your trained skills with their level / maximum level, the level needed for the next rank when it is above your current level, and the next training cost |
 | `train` | Ask a guild master which skills they can teach you, or advance one |
-| `abilities` | The abilities you know and their power |
+| `abilities` | The abilities you know, with power shown only for abilities that use it |
 | `equipment` (`eq`) | What you are wearing and wielding, slot by slot |
 | `inventory` (`inv`) | What you are carrying |
 | `use <item>` | Use a potion from your inventory, for example `use healing` |

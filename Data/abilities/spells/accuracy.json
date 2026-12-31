@@ -3,6 +3,7 @@
   "name": "Accuracy",
   "description": "Sharpens the target's aim with divine guidance.",
   "type": "spell",
+  "flags": "dependOnPower",
   "manaCost": 10,
   "mvCost": 0,
   "commandLagInMs": 2000,

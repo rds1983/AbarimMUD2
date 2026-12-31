@@ -3,6 +3,7 @@
   "name": "potion of healing",
   "description": "A restorative draught that gradually mends wounds.",
   "type": "spell",
+  "flags": "dependOnPower",
   "manaCost": 0,
   "mvCost": 0,
   "affects": {

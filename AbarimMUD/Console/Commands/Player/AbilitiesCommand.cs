@@ -34,9 +34,11 @@ public sealed class AbilitiesCommand : BaseCommand
 
 		foreach (var (ability, power) in abilities)
 		{
-			context.WriteLine(
-				$" {context.Color(ability.Name, Ansi.BoldYellow)}" +
-				$" {context.Color($"power {power}", Ansi.Green)}");
+			var line = $" {context.Color(ability.Name, Ansi.BoldYellow)}";
+			if ((ability.Flags & AbilityFlags.DependOnPower) != 0)
+				line += $" {context.Color($"power {power}", Ansi.Green)}";
+
+			context.WriteLine(line);
 		}
 	}
 }
