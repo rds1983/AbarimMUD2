@@ -3,7 +3,7 @@
   "name": "Cure Light Wounds",
   "description": "Mends minor wounds with a gentle prayer.",
   "type": "spell",
-  "manaCost": 10,
+  "manaCost": 15,
   "mvCost": 0,
   "commandLagInMs": 2000,
   "hitToUser": "You feel better.",
