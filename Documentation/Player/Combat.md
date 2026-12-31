@@ -64,6 +64,12 @@ and `restoration` close wounds; `holy bolt <target>` smites a foe with holy dama
 be chosen with `options fightskill`; `accuracy`, `aegis` and `regeneration` grant temporary
 blessings. Wisdom improves healing and mana recovery.
 
+Use `autoheal '<spell>'` (for example `autoheal 'cure l'`) to automatically cast a known
+healing spell on yourself while more than 10% below maximum hit points. It cannot start when
+you are already within 10% of maximum, needs enough mana for the first cast, and stops once
+you are within 10% of maximum, if mana runs out, if you take damage or are attacked, or as
+soon as you perform any other action.
+
 ## What an attack is
 
 Every attack has three offensive values:

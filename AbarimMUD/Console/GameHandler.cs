@@ -45,6 +45,9 @@ public sealed class GameHandler : Handler
 		}
 
 		var matched = resolution.Command;
+		if (Session.Player is { } actingPlayer && matched is not AutoHealCommand)
+			actingPlayer.InterruptAutoHeal("another action was taken");
+
 		if (matched is null)
 		{
 			var exactOnly = CommandResolver.ExactOnlyPrefixMatches(available, word);

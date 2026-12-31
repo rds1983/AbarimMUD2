@@ -171,6 +171,38 @@ public sealed class Player : Creature
 	public Ability? FightSkill { get; set; }
 
 	/// <summary>
+	/// The healing spell automatically cast on this player while badly wounded, or <c>null</c>
+	/// when auto-healing is not active. This is transient and is cleared by actions, attacks,
+	/// reaching the health threshold or running out of mana.
+	/// </summary>
+	[JsonIgnore]
+	public Ability? AutoHealSpell { get; set; }
+
+	/// <summary>True when hit points are more than 10% below maximum.</summary>
+	[JsonIgnore]
+	public bool NeedsAutoHeal => CurrentHitpoints * 10 < MaxHitpoints * 9;
+
+	/// <summary>Stops auto-healing and tells the player why it was interrupted.</summary>
+	public void InterruptAutoHeal(string reason)
+	{
+		if (AutoHealSpell is null)
+			return;
+
+		AutoHealSpell = null;
+		Session?.SendExternal($"Auto-heal interrupted: {reason}.");
+	}
+
+	/// <summary>Stops auto-healing after reaching the health threshold and tells the player.</summary>
+	public void CompleteAutoHeal()
+	{
+		if (AutoHealSpell is null)
+			return;
+
+		AutoHealSpell = null;
+		Session?.SendExternal("The healing warmth fades as your wounds close and you feel steady again.");
+	}
+
+	/// <summary>
 	/// Keyword of the stab-capable weapon backstab should use when the wielded weapon cannot
 	/// stab. Empty when no stab weapon is selected.
 	/// </summary>

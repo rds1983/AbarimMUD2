@@ -57,6 +57,7 @@ Useful first commands:
 | `inventory` (`inv`) | What you are carrying |
 | `use <item>` | Use a potion from your inventory, for example `use healing` |
 | `cast '<spell>' [target]` | Cast a known spell, for example `cast 'cure light wounds'` or `cast 'cure l'` |
+| `autoheal '<spell>'` | Automatically heal yourself with a known healing spell while wounded; cannot start when nearly full, requires enough mana for the first cast and is cancelled by any other action, taking damage or running out of mana |
 | `options [setting] [value]` | Show or change a simple player setting, such as `fightskill` or `stabweapon` (builders also have `ignoreAggro`) |
 | `list` | Show what the local shopkeeper sells |
 | `buy <number\|keyword>` | Buy an item from the local shopkeeper |

@@ -747,6 +747,17 @@ attacker side makes one opening attack per living member, then the defender side
 its attacks, then the attacker side makes its remaining attacks (each retargeting as foes
 fall). See Fighting below.
 
+`PlayerUtilityActivity` runs once a second and makes one pass over the players in the world.
+The `autoheal` command refuses to start while hit points are within 10% of maximum. For each
+player with `Player.AutoHealSpell` set it casts that healing spell on the player while hit
+points are more than 10% below maximum, stopping once within 10% of maximum or when mana runs
+out; finishing or being interrupted tells the player that auto-heal stopped (and
+why, when interrupted). Auto-heal is also cleared by any player command other than
+`autoheal`, or when the player is attacked or takes damage. Otherwise, if the player is
+fighting, it uses their
+chosen fight skill (physical commands `kick`, `circlestab` and `strike`, or an offensive spell
+cast as `cast '<spell>'`).
+
 `MobileAIActivity` runs every second. On each run every mobile chooses one action: a healer
 reacts first when it sees a hurt player, then its aggro behavior acts when it has a
 reaction, and otherwise an idle mobile may wander.

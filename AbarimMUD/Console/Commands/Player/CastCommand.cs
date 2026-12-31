@@ -60,7 +60,7 @@ public sealed class CastCommand : BaseCommand
 		context.CastSpell(ability, targetName);
 	}
 
-	private static bool TryParseSpell(
+	internal static bool TryParseSpell(
 		IReadOnlyList<Ability> spells,
 		string argument,
 		out Ability? ability,

@@ -71,6 +71,7 @@ public sealed class GameSession
 			new OptionsCommand(),
 			new ConsiderCommand(),
 			new CastCommand(),
+			new AutoHealCommand(),
 			new RecallCommand(),
 			new LookCommand(),
 			new ScanCommand(),

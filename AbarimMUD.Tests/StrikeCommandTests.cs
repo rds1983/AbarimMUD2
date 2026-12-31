@@ -188,7 +188,7 @@ public sealed class StrikeCommandTests
 	}
 
 	[Fact]
-	public void FightSkillActivity_ShowsTheStatusPromptAfterAnAutomaticStrike()
+	public void PlayerUtilityActivity_ShowsTheStatusPromptAfterAnAutomaticStrike()
 	{
 		var dataDirectory = Path.Combine(
 			Path.GetTempPath(), "abarim-strike-prompt-" + Guid.NewGuid().ToString("N"));
@@ -208,7 +208,7 @@ public sealed class StrikeCommandTests
 			game.StartFight(player, guard);
 			output.GetStringBuilder().Clear();
 
-			new FightSkillActivity().Run();
+			new PlayerUtilityActivity().Run();
 
 			Assert.Contains("->", output.ToString());
 		}

@@ -16,7 +16,7 @@ public sealed class ActivityScheduler
 		_activities.Add(new RespawnActivity());
 		_activities.Add(new RegenActivity());
 		_activities.Add(new FightActivity());
-		_activities.Add(new FightSkillActivity());
+		_activities.Add(new PlayerUtilityActivity());
 		_activities.Add(new MobileAIActivity());
 	}
 

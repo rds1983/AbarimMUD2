@@ -236,7 +236,7 @@ public sealed class CastCommandTests
 	}
 
 	[Fact]
-	public void FightSkillActivity_CastsChosenSpell()
+	public void PlayerUtilityActivity_CastsChosenSpell()
 	{
 		var ability = CreateHolyBoltAbility(damage: 10);
 		var (game, player, guard) = CreateWorld(ability, withGuard: true);
@@ -244,7 +244,7 @@ public sealed class CastCommandTests
 		player.FightSkill = game.Abilities["holyBolt"];
 		game.StartFight(player, guard);
 
-		new FightSkillActivity().Run();
+		new PlayerUtilityActivity().Run();
 
 		Assert.Equal(90, guard!.CurrentHitpoints);
 		Assert.Equal(90, player.CurrentMana);

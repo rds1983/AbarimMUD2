@@ -215,6 +215,9 @@ public sealed class Fight
 		if (!attacker.IsAlive || !defender.IsAlive)
 			return;
 
+		if (defender is Player attackedPlayer)
+			attackedPlayer.InterruptAutoHeal("you were attacked");
+
 		if (!RollsHit(attack, defender.CreatureStats.ArmorClass))
 		{
 			onEvent(new FightEvent(FightEventKind.Miss, attacker, defender, attack.AttackType, 0));

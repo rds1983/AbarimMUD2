@@ -310,6 +310,9 @@ public abstract class Creature
 		if (amount < 0)
 			throw new ArgumentOutOfRangeException(nameof(amount), "Damage must be non-negative.");
 
+		if (amount > 0 && this is Player player)
+			player.InterruptAutoHeal("you took damage");
+
 		CurrentHitpoints = Math.Max(0, CurrentHitpoints - amount);
 		if (CurrentHitpoints == 0)
 			CurrentHitpointsFrac = 0f;

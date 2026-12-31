@@ -199,7 +199,7 @@ public sealed class KickCommandTests
 	}
 
 	[Fact]
-	public void FightSkillActivity_RespectsTargetFullHp()
+	public void PlayerUtilityActivity_RespectsTargetFullHp()
 	{
 		var game = CreateGame(
 			flags: AbilityFlags.Offensive | AbilityFlags.FightSkill | AbilityFlags.TargetFullHp,
@@ -211,13 +211,13 @@ public sealed class KickCommandTests
 		player.FightSkill = game.Abilities["kick"];
 		var movesBefore = player.CurrentMoves;
 
-		new FightSkillActivity().Run();
+		new PlayerUtilityActivity().Run();
 
 		Assert.Equal(movesBefore, player.CurrentMoves);
 	}
 
 	[Fact]
-	public void FightSkillActivity_RespectsNotFighting()
+	public void PlayerUtilityActivity_RespectsNotFighting()
 	{
 		var game = CreateGame(
 			flags: AbilityFlags.Offensive | AbilityFlags.FightSkill | AbilityFlags.NotFighting,
@@ -228,13 +228,13 @@ public sealed class KickCommandTests
 		player.FightSkill = game.Abilities["kick"];
 		var movesBefore = player.CurrentMoves;
 
-		new FightSkillActivity().Run();
+		new PlayerUtilityActivity().Run();
 
 		Assert.Equal(movesBefore, player.CurrentMoves);
 	}
 
 	[Fact]
-	public void FightSkillActivity_UsesTheChosenAbility()
+	public void PlayerUtilityActivity_UsesTheChosenAbility()
 	{
 		var game = CreateGame(mvCost: 5);
 		var player = AddPlayer(game);
@@ -243,14 +243,14 @@ public sealed class KickCommandTests
 		player.FightSkill = game.Abilities["kick"];
 		var movesBefore = player.CurrentMoves;
 
-		new FightSkillActivity().Run();
+		new PlayerUtilityActivity().Run();
 
 		Assert.Equal(movesBefore - 5, player.CurrentMoves);
 		Assert.True(guard.CurrentHitpoints <= guard.MaxHitpoints);
 	}
 
 	[Fact]
-	public void FightSkillActivity_SpendsTheCostsAndStrikes()
+	public void PlayerUtilityActivity_SpendsTheCostsAndStrikes()
 	{
 		var game = CreateGame(mvCost: 5);
 		var player = AddPlayer(game);
@@ -259,7 +259,7 @@ public sealed class KickCommandTests
 		player.FightSkill = game.Abilities["kick"];
 		var movesBefore = player.CurrentMoves;
 
-		new FightSkillActivity().Run();
+		new PlayerUtilityActivity().Run();
 
 		Assert.Equal(movesBefore - 5, player.CurrentMoves);
 		Assert.True(guard.CurrentHitpoints <= guard.MaxHitpoints);
