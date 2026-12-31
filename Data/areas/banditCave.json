@@ -1,0 +1,168 @@
+{
+  "name": "Bandit Cave",
+  "description": "A labyrinth of damp tunnels and hidden chambers beneath a rocky outcrop south of the Eldwood, where bandits hoard their plunder and guard their territory.",
+  "idRange": { "from": 201, "to": 220 },
+  "repopPeriodMinutes": 20,
+  "rooms": [
+    {
+      "id": 201,
+      "name": "Cave Mouth",
+      "description": "A cold draft spills from a jagged crack in the rock, where the trail from the Eldwood ends. Faint firelight flickers somewhere deep within.",
+      "type": "indoor",
+      "exits": { "north": 112, "south": 202 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 202,
+      "name": "Winding Descent",
+      "description": "The tunnel slopes downward in a slow curve, its wet walls narrowing until the entrance is only a pale smudge behind you.",
+      "type": "indoor",
+      "exits": { "north": 201, "south": 203 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 203,
+      "name": "Fork in the Rock",
+      "description": "The passage splits around a pillar of cracked stone. Draughts from two side tunnels carry the smells of damp earth and old smoke.",
+      "type": "indoor",
+      "exits": { "north": 202, "west": 204, "east": 208, "south": 213 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 204,
+      "name": "Sloping Tunnel",
+      "description": "A rough sloping tunnel climbs toward a drafty ledge. Loose scree rattles underfoot and scratch marks scar the walls.",
+      "type": "indoor",
+      "exits": { "east": 203, "west": 206, "south": 205 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 205,
+      "name": "Lookout Ledge",
+      "description": "A natural stone ledge overlooks the tunnel below. A rough bedroll and a heap of gnawed bones mark where a lookout keeps watch.",
+      "type": "indoor",
+      "exits": { "north": 204 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 206,
+      "name": "Bat Roost",
+      "description": "The ceiling is crowded with roosting bats. Their shrill chirping echoes through the chamber, and the floor is thick with droppings.",
+      "type": "indoor",
+      "exits": { "east": 204, "west": 212, "south": 207 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 207,
+      "name": "Bandit's Cache",
+      "description": "Stolen crates and sacks are tucked into a shallow recess here. A bandit crouches among the plunder, blade drawn at the sound of footsteps.",
+      "type": "indoor",
+      "exits": { "north": 206 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 212,
+      "name": "Dripping Alcove",
+      "description": "Water drips steadily onto a pile of bedrolls and plundered sacks in this shadowy alcove. A bandit keeps watch from the shadows.",
+      "type": "indoor",
+      "exits": { "east": 206 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 208,
+      "name": "Pale Grotto",
+      "description": "Pale mushrooms glow faintly along the damp walls of this grotto, casting an eerie light over the uneven stone floor.",
+      "type": "indoor",
+      "exits": { "west": 203, "south": 209, "east": 210 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 209,
+      "name": "Bandit's Watch",
+      "description": "A crude barricade of sharpened stakes and stolen crates blocks half the passage. A bandit keeps watch from behind it, blade drawn.",
+      "type": "indoor",
+      "exits": { "north": 208 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 210,
+      "name": "Narrow Crevice",
+      "description": "The cave squeezes into a tight crevice where you have to turn sideways to pass. Cool air whispers through the gap.",
+      "type": "indoor",
+      "exits": { "west": 208, "south": 211 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 211,
+      "name": "Stolen Stores",
+      "description": "Stacked crates, barrels and sacks of plunder crowd this dry chamber. A bandit sorts through the loot by the light of a guttering torch.",
+      "type": "indoor",
+      "exits": { "north": 210 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 213,
+      "name": "Deep Passage",
+      "description": "The main tunnel drops deeper into the rock. The air grows colder and the distant sound of dripping water fills the silence.",
+      "type": "indoor",
+      "exits": { "north": 203, "south": 214 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 214,
+      "name": "Underground River",
+      "description": "A black stream slides through a channel in the floor, its surface shimmering in the gloom. The tunnel branches along both banks.",
+      "type": "indoor",
+      "exits": { "north": 213, "west": 215, "east": 216, "south": 217 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 215,
+      "name": "Bandit's Den",
+      "description": "Bedrolls and cooking pots crowd this shadowy den, and a rough table holds a half-eaten meal. A bandit rises as you enter.",
+      "type": "indoor",
+      "exits": { "east": 214 },
+      "mobileSpawns": [ "bandit" ]
+    },
+    {
+      "id": 216,
+      "name": "Cold Spring",
+      "description": "A small spring bubbles up between mossy stones, its water clear and bitterly cold. The passage continues past the pool into darkness.",
+      "type": "indoor",
+      "exits": { "west": 214, "south": 218 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 217,
+      "name": "Bone Pit",
+      "description": "A deep pit yawns in the floor, choked with rubble and old bones. The air here is cold and thick with dust.",
+      "type": "indoor",
+      "exits": { "north": 214 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 218,
+      "name": "Flooded Chamber",
+      "description": "Shallow water covers the floor of this chamber, rippling around fallen stones. A narrow passage leads on toward a faint torch glow.",
+      "type": "indoor",
+      "exits": { "north": 216, "south": 219 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 219,
+      "name": "Bandit Boss's Antechamber",
+      "description": "A low chamber lit by a single sputtering torch. A scarred stone table and scattered dice mark this as a place where the bandits wait for orders.",
+      "type": "indoor",
+      "exits": { "north": 218, "south": 220 },
+      "mobileSpawns": [  ]
+    },
+    {
+      "id": 220,
+      "name": "Bandit Boss's Lair",
+      "description": "The largest cavern in the cave opens around a scarred stone table and a rude throne of lashed timbers. The bandit boss glares at you from behind it, a heavy blade within reach.",
+      "type": "indoor",
+      "exits": { "north": 219 },
+      "mobileSpawns": [ "banditBoss" ]
+    }
+  ]
+}

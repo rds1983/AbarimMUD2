@@ -44,6 +44,8 @@ dotnet run --project AbarimMUD   # run the engine
   layer under `Data/`.
 - **New game content goes in `Data/`** as JSON, following the existing file shapes and
   naming conventions in that tree.
+- **Do not make grid-like areas unless explicitly asked.** Lay out rooms organically with
+  winding paths, irregular branches and dead ends instead of a regular square grid.
 - **Every behavior change gets tests.** Add or update xUnit tests in `AbarimMUD.Tests/`.
 - **Never add tests that may fail because of randomness.** Seed the random source (or
   inject a fixed `Random`) and assert deterministic outcomes; a test must not pass or fail

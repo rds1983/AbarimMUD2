@@ -1,10 +1,11 @@
 {
   "id": "bandit",
   "shortName": "a bandit",
-  "longName": "A bandit watches the camp with a hand on a blade.",
+  "longName": "A bandit watches the cave with a hand on a blade.",
   "description": "A hard-faced outlaw in mismatched leathers and a dark hood, armed with a notched blade and a wary glance for strangers.",
   "keywords": [ "bandit", "brigand", "outlaw", "cutthroat" ],
   "sex": "male",
+  "flags": "sentinel",
   "aggroType": "aggro",
   "level": 4,
   "gold": "25",

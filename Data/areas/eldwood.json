@@ -95,7 +95,7 @@
     {
       "id": 112,
       "name": "Southern Edge",
-      "description": "The southernmost edge of the Eldwood, where the trees give way to open land. A trampled trail leads south toward a rough encampment.",
+      "description": "The southernmost edge of the Eldwood, where the trees give way to rocky ground. A trampled trail leads south toward a dark cave mouth.",
       "type": "grassland",
       "exits": { "east": 113, "west": 123, "north": 111, "south": 201 },
       "mobileSpawns": [  ]
