@@ -123,8 +123,9 @@ public sealed class LootTests
 		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(heart)));
 		var lootEvent = Assert.Single(events, e => e.Kind == FightEventKind.Loot);
 		Assert.Same(heart, lootEvent.LootItem);
+		var onlooker = new Player { Name = "Onlooker" };
 		Assert.NotEmpty(FightRenderer.Render(lootEvent, player, supportsColor: false));
-		Assert.Empty(FightRenderer.Render(lootEvent, victim, supportsColor: false));
+		Assert.NotEmpty(FightRenderer.Render(lootEvent, onlooker, supportsColor: false));
 	}
 
 	[Fact]

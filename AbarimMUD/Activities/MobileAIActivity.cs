@@ -14,7 +14,7 @@ public sealed class MobileAIActivity : BaseActivity
 	private const int WarningIntervalSeconds = 4;
 	private const int MaximumWarnings = 3;
 	private const int PeaceResetSeconds = 4;
-	private const int HealIntervalSeconds = 5;
+	private const int HealIntervalSeconds = 10;
 
 	private static readonly Direction[] Directions =
 	{

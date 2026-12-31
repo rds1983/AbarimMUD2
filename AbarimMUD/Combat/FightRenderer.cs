@@ -76,19 +76,32 @@ public static class FightRenderer
 					: string.Empty;
 
 			case FightEventKind.Gold:
-				return isAttacker
-					? Plain("You get ") + gold + Plain(" coins from the corpse of ") + defenderName + Plain(".")
-					: string.Empty;
+				if (isAttacker)
+				{
+					return Plain("You get ") + gold + Plain(" coins from the corpse of ") +
+						defenderName + Plain(".");
+				}
+
+				return isDefender
+					? Plain($"{attacker} gets ") + gold + Plain(" coins from your corpse.")
+					: Plain($"{attacker} gets ") + gold + Plain(" coins from the corpse of ") +
+						defenderName + Plain(".");
 
 			case FightEventKind.Loot:
-				if (!isAttacker || fightEvent.LootItem is not { } lootItem)
+				if (fightEvent.LootItem is not { } lootItem)
 					return string.Empty;
 
-				return Plain("You take ") +
-					Paint(lootItem.ShortName, Console.Ansi.BoldYellow) +
-					Plain(" from the corpse of ") +
-					defenderName +
-					Plain(".");
+				var itemName = Paint(lootItem.ShortName, Console.Ansi.BoldYellow);
+				if (isAttacker)
+				{
+					return Plain("You take ") + itemName + Plain(" from the corpse of ") +
+						defenderName + Plain(".");
+				}
+
+				return isDefender
+					? Plain($"{attacker} takes ") + itemName + Plain(" from your corpse.")
+					: Plain($"{attacker} takes ") + itemName + Plain(" from the corpse of ") +
+						defenderName + Plain(".");
 
 			default:
 				return string.Empty;

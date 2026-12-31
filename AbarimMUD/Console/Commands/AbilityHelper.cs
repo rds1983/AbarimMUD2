@@ -732,9 +732,6 @@ public static class AbilityHelper
 		};
 
 		var allEvents = events ?? Array.Empty<FightEvent>();
-		var burials = allEvents
-			.Where(e => e.Kind == FightEventKind.Bury)
-			.ToList();
 		var feedback = allEvents
 			.Where(e => e.Kind is FightEventKind.Bury
 				or FightEventKind.Experience
@@ -772,8 +769,9 @@ public static class AbilityHelper
 				session.Connection.SupportsColor);
 			if (roomText.Length > 0)
 				lines.Add(roomText);
-			lines.AddRange(burials.Select(burial =>
-				FightRenderer.Render(burial, viewer, session.Connection.SupportsColor)));
+			lines.AddRange(feedback
+				.Select(followUp => FightRenderer.Render(followUp, viewer, session.Connection.SupportsColor))
+				.Where(line => line.Length > 0));
 
 			if (lines.Count > 0)
 				session.SendExternalBatch(lines);

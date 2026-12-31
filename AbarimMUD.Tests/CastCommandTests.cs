@@ -1,4 +1,5 @@
 using AbarimMUD.Activities;
+using AbarimMUD.Console;
 using AbarimMUD.Console.Commands;
 using AbarimMUD.Model;
 using AbarimMUD.Networking;
@@ -75,11 +76,16 @@ public sealed class CastCommandTests
 		int healBonus = 0,
 		int spellBonus = 0,
 		bool withGuard = false,
-		int guardHitpoints = 100)
+		int guardHitpoints = 100,
+		long guardGold = 0,
+		Item? guardLoot = null)
 	{
 		var room = new Room { Id = 1, Name = "Hall", Description = "A hall." };
 		var guard = CreateGuard();
 		guard.Hitpoints = guardHitpoints;
+		guard.Gold = guardGold;
+		if (guardLoot is not null)
+			guard.Loot.Add(new LootEntry { Item = guardLoot, Percentage = 100 });
 		if (withGuard)
 			room.AddMobileSpawn(guard.Id);
 
@@ -125,6 +131,7 @@ public sealed class CastCommandTests
 			Array.Empty<Account>(),
 			Array.Empty<Player>(),
 			mobiles: new[] { guard },
+			items: guardLoot is null ? Array.Empty<Item>() : new[] { guardLoot },
 			playerClasses: new[] { cleric },
 			skills: new[] { restoration },
 			abilities: new[] { ability },
@@ -252,6 +259,43 @@ public sealed class CastCommandTests
 		Assert.Empty(game.MobileInstances);
 		Assert.Empty(game.Fights);
 		Assert.True(player.Experience > 0);
+	}
+
+	[Fact]
+	public void CastCommand_KillReportsLootAndGoldToOtherPlayers()
+	{
+		var ability = CreateHolyBoltAbility(damage: 10);
+		var loot = new Item
+		{
+			Id = "guardToken",
+			ShortName = "a guard token",
+			Description = "A token.",
+			Keywords = { "token" },
+		};
+		var (game, player, guard) = CreateWorld(
+			ability,
+			withGuard: true,
+			guardHitpoints: 5,
+			guardGold: 25,
+			guardLoot: loot);
+		Assert.NotNull(guard);
+		var observer = new Player
+		{
+			Name = "Observer",
+			Account = new Account { Name = "obs" },
+			Class = game.PlayerClasses["cleric"],
+		};
+		game.AddPlayerInstance(observer, player.CurrentRoom!);
+		var observerOutput = new StringWriter();
+		observer.Session = new GameSession(
+			new TextConnection(new StringReader(""), observerOutput));
+		var (context, _) = CreateContext(player, "holyBolt guard");
+
+		new CastCommand().Execute(context);
+
+		Assert.NotEmpty(observerOutput.ToString());
+		Assert.Equal(25, player.Gold);
+		Assert.Equal(1, player.Inventory.GetQuantity(new ItemInstance(loot)));
 	}
 
 	[Fact]

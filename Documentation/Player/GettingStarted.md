@@ -25,7 +25,7 @@ The first screen offers **Log in**, **Register** and **Quit**.
 
 You start in the game's starting room — Freeport's Infirmary — wearing the equipment your
 class gives you, carrying your class's starting gold, and at full health. The Infirmary's
-healer mends any wounded player there for free every few seconds, so it is a safe place to
+healer mends any wounded player there for free every ten seconds, so it is a safe place to
 recover between fights and where `recall` brings you back. The very first player created
 becomes the game's Owner; everyone after that is a regular Player.
 

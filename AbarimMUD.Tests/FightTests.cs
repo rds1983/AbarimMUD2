@@ -242,15 +242,16 @@ public class FightTests
 	}
 
 	[Fact]
-	public void GoldEvent_RendersOnlyForTheKiller()
+	public void GoldEvent_RendersForTheKillerAndOnlookers()
 	{
 		var (game, player, _) = CreateWorld();
 		var wolf = Wolf(game);
+		var onlooker = CreatePlayer("Onlooker");
 		var goldEvent = new FightEvent(
 			FightEventKind.Gold, player, wolf, default, 0, 0, null, 50);
 
 		Assert.NotEmpty(FightRenderer.Render(goldEvent, player, supportsColor: false));
-		Assert.Empty(FightRenderer.Render(goldEvent, wolf, supportsColor: false));
+		Assert.NotEmpty(FightRenderer.Render(goldEvent, onlooker, supportsColor: false));
 	}
 
 	[Fact]

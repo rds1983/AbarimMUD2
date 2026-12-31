@@ -11,7 +11,8 @@ wounded players for free. Use `consider <target>` to estimate your odds before c
 a fight.
 Defeating a mobile awards its experience reward — and any gold or loot it carries — to the
 creature that deals the killing blow (including generic loot based on its level), and tells
-that killer what was gained. Once you have enough
+that killer what was gained. Other players in the room also see the killer take the gold and
+loot from the corpse. Once you have enough
 experience for the next level, your level rises, the level's experience cost is spent, and
 your maximum hit points, mana and moves increase by your class's per-level gains; you also
 gain skill points, and the game tells you the new level and the gains. Any leftover
